@@ -1,0 +1,19 @@
+# X36.11 file API modes on x86 and x64
+
+The native Windows test programs are compiled from the same probe.c with the Windows ABI and only KERNEL32.dll imports. The package and executable names are intentionally identical on two separate clones. input.py chooses a fresh filename token and 128 random bytes before either guest runs. Four UTF-8 byte paths and the corresponding UTF-16 paths are generated independently from the recorded Unicode names. The payload is supplied as a separate user document. Each expected file has its own 32-byte input slice.
+
+Both developer guests boot from separate sparse copies of the same installed donor. Before boot the harness copies the development EFI partition, three runtime files, MSI and challenge while stopped and pairs the existing install records with the development build ID and CRC. native.json lists build and file identifiers. The old pin.json identifies the donor only. No ISO is created or booted. The harness opens each MSI from Files and confirms installation. It launches the installed executable twice from Windows Apps in the same session.
+
+## Checks
+
+Both ACP and OEMCP are 65001 in this profile. A mode change is visible through AreFileApisANSI and deliberately does not switch the encoding. The guest dynamically resolves all five exports and tests a missing name. The main thread selects OEM, and a second thread observes that process state and switches it back to ANSI. Another worker then observes ANSI and switches it to OEM. Each mode includes a file created via CreateFileA and read via CreateFileW, and a different file created with CreateFileW and read with CreateFileA. The names contain Turkish letters, a CJK character and a supplementary Unicode character. Two malformed UTF-8 sequences per mode must return an invalid handle and error 1113, leaving no extra pathname. The first process exits in OEM mode. A different PID starts in ANSI mode.
+
+The guest reports 160 little-endian uint32 words in report.bin. The header occupies 16 words, four file results take 20 words each, four negative results take three words each and two thread results take 16 words each. The tail is unused. restart.bin contains the first six fields from the new process. Verify.py tests those values and the actual V6 catalog, data bytes and hashes at multiple stopped points. It checks case-sensitive Unicode paths and that malformed opens created no extra token-prefixed files. Unsuccessful return values are checked with their status codes. Last error after successful file opens is recorded but not used as a pass criterion.
+
+## Replay
+
+Run python -B verify.py for the recorded reports, both package identities, caller-visible status, disk bytes, serial health and in-memory mutation controls. Run python -B rebuild.py cp32 and python -B rebuild.py cp64 with Windows CPython 3.12 AMD64, Clang, LLD and llvm-dlltool. Regenerating packages via fixtures.py must happen in a scratch copy. MSI identifiers are generated afresh. Running input.py again also changes the challenge and filename token, so skip it to reproduce the recorded PE digests.
+
+For another QEMU trial use the source in native.json, the repository build environment and the same donor or an independently installed donor with a new baseline. Run devkernel-long.py with tools/build on PYTHONPATH. This script extends the compiler timeout and stops at EFI packaging. Run watch.py from the repository root with the expected layout ../cpbuild.log, ../dev36/esp.bin and ../../x367/qa/base with a disk locator and donor hash. Inputs and outputs are local to the test harness and its dedicated developer clone paths. Guest disk images and generated MSIs are omitted from this replay kit.
+
+This test covers the measured UTF-8 profile and two successive processes. It cannot establish compatibility with legacy Windows code pages, simultaneous process switching or arbitrary Unicode normalization.

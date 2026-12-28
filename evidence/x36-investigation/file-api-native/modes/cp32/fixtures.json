@@ -1,0 +1,11 @@
+{
+  "cpprobe": {
+    "product": "{84028947-CB54-4D88-9948-1269B4663D87}",
+    "arch": "Intel;1033",
+    "files": {
+      "cpprobe.exe": "d5f8a849018b3b1aac77d001e2443093c64849a7575d7d74d2e68ddcc49e0404"
+    },
+    "sha256": "a998a3c3ca45623409f5fac424c9328877afee43f3fa2922bcf81783e3c4e4db"
+  },
+  "challenge": "ff7f31002ff6c2bbcef74f564d9d34ceb9dfcac63dcc2743423bd42bd2e72e23"
+}

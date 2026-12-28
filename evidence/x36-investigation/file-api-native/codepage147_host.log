@@ -1,0 +1,2 @@
+CP1252 0x80 -> UTF-16LE ac20
+PASS own codec and code-page checks 25319

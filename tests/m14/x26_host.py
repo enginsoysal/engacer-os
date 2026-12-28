@@ -54,7 +54,7 @@ source+=r"""
 typedef struct {unsigned shared,generation,live,legacy,object;uint64_t position;} file8;
 typedef struct {uint64_t size;} file_object143;
 static file_object143 object={123456},*file_objects143[]={&object};
-typedef struct {unsigned compat_error[16],compat_image36,compat_size36,seal_mask36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
+typedef struct {unsigned compat_error[16],compat_image36,compat_size36,seal_mask36,file_oem36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
 #define files8 (space.files)
 
 static private_space142 space,parent,*spaces142[]={&space,&parent};
@@ -168,6 +168,7 @@ static int64_t file_open143(const char *path,unsigned access,unsigned share,unsi
 source+=read("include/engine/network/clock.h")
 source+=read("kernel/network/calendar.c").replace("#include <engine/network/clock.h>","")
 source+='unsigned clock7_read(clock7_time *out){return clock_failed||clock7_calendar(2024,2,29,12,34,56,out);}\n'
+source+=read("include/engine/winfilecp36.h")
 source+=portion(read("kernel/windows8/path143.inc"),"static int64_t path_ansi26(","#endif")
 source+=portion(calls,"static uint32_t pe32_create_file1410(","static uint32_t pe32_read1410(")
 source+=portion(read("kernel/windows8/pe32_memory22.inc"),"#define PE32_BLOCKS22","static uint32_t pe32_alloc22(")
@@ -254,6 +255,14 @@ tests+=r"""
  CHECK(CALL(X86_ENV26,out,out+128,4)==3&&word(out+128)==0x00434241&&!ERR,"env match");
  CHECK(!CALL(X86_ENV26,out+1,out+128,4)&&ERR==203,"env missing");
  CHECK(!CALL(X86_ENV26,out,0x5fefffff,4)&&ERR==998,"env range");
+ const char utf8name[]="\xc4\xb0\xe6\xbc\xa2\xf0\x9f\x8c\x8d";
+ w8_path_result143 pathcheck;
+ for(unsigned mode=0;mode<2;mode++){
+  spaces142[active_space142]->file_oem36=mode;
+  CHECK(!user8(out,(void*)utf8name,sizeof(utf8name),1)&&!path_ansi26(out,&pathcheck)&&
+        !strcmp(pathcheck.native,utf8name),"Unicode path");
+ }
+ spaces142[active_space142]->file_oem36=0;
  CHECK(!user8(out,"payload.dat",12,1),"path seed");
  uint32_t request[7]={out,0x40000000u,1,0,2,0,0};
  CHECK(pe32_create_file1410(request,1)==handle,"ANSI open");
@@ -298,7 +307,7 @@ mutants=[
  ("env size","if(c>='a'&&c<='z')c-=32;",""),
  ("env missing","return 203;","return 87;"),
  ("ANSI open","ansi?path_ansi26","!ansi?path_ansi26"),
- ("ANSI refusal","if((uint8_t)text[i]>=128)return -1113;","if((uint8_t)text[i]>=128)return -87;"),
+ ("ANSI refusal","if(!decode_utf8_143(text,bytes,&at,&scalar))return -1113;","if(!decode_utf8_143(text,bytes,&at,&scalar))return -87;"),
  ("verification","!v6_verify(m6_volume(),source)&&\n        win_pe32_parse1410(","win_pe32_parse1410("),
  ("entry","*entry=base+image.entry","*entry=base+image.entry+1"),
  ("permissions","section->flags&0x20000000u?0:","section->flags&0x20000000u?NX:"),

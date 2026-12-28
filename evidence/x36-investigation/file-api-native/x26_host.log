@@ -1,0 +1,43 @@
+kernel/windows8/process.c f9af1084f4506ad62adfe357c1ccc36ff6d02cef4d9d2335a392fa342c783d4f
+kernel/windows8/pe32_apis1410.inc 6b5151379763587eeba60c10f8ba0c9bf9b2105c011f56a6e29e708ce0708579
+kernel/windows8/pe32_calls1410.inc 8b3159bc1871e443a7fd49c2091ec114111e3adf0c1add99b8ed8dc2b3dd5bd7
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+kernel/windows8/pe32_1410.inc 252a5be1befb6196eba5a1d4d715e4b9245769b488a5d7604f70112af7c5868a
+include/engine/winpe32_1410.h 1b21fb543fc2746e96f79b101f6f91509d6676979ac751068d6873937a43177e
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+kernel/windows8/files143.inc 3b1a3e1d10a0c33e072e49d592118b0900c0fa4d772172d07cf1ea081420fed4
+include/engine/network/clock.h a9c1a14e98f28ff7009ba297b3f79601ef5e8b77e97a1c3fe27175054eb04932
+kernel/network/calendar.c 21741f03ae66fea99f2e14f8b176f85431ecd1dc606e6959c0e9c6795a5ca517
+include/engine/winfilecp36.h b1925cf7df6ab1d191db605dbcf7a8769d4165ea2893fc39e213354168d5edef
+kernel/windows8/path143.inc dcf641a297e0c9572045b8c8d2eb45c3bfabad756f6d9c723da4c1a617508825
+kernel/windows8/pe32_memory22.inc 42992bfaeddc3d15c1c19839d580026aa280e1e20fce5ea6ca51778d7ef56743
+kernel/windows8/pe32_console26.inc 5c270e197686307b89555cd44ab99a403c91f161ec9e6e58d609f24fbaf3d16e
+kernel/windows8/process142.inc 5c5d97d2bed4749ec2a5b10f06a3ceb9f39afe05939c148c83f074c4e4ad6da2
+FASM.EXE 7a67c0d0beebe8cc399166faf2269b94e58eb2b99574afee0dc82e845b5eb509
+production 0 matched None
+detected 1 CRT namespace 'library,"msvcrt.dll")?2:'
+detected 2 cdecl 'stub[7]=0xc3'
+detected 3 data extents 'space36->compat_data36[used36].start=start;'
+detected 4 environment lifetime 'destination=UINT32_C(0x5fb00000);'
+detected 5 seek end 'int64_t distance=(int32_t)a[1]'
+detected 6 seek range 'user8(a[2],&high,4,0))return pe32_error1410(998'
+detected 7 command 'return COMMAND_A26;'
+detected 8 leap day '(utc.days+6u)%7u'
+detected 9 clock failure 'pe32_error1410(31,0)'
+detected 10 capacity 'used*100/total'
+detected 11 virtual memory 'regions[i]+15u'
+detected 12 env size 'if(a[2]<size)return size;'
+detected 13 env size "if(c>='a'&&c<='z')c-=32;"
+detected 14 env missing 'return 203;'
+detected 15 ANSI open 'ansi?path_ansi26'
+detected 16 ANSI refusal 'if(!decode_utf8_143(text,bytes,&at,&scalar))return -1113;'
+detected 17 verification '!v6_verify(m6_volume(),source)&&\n        win_pe32_parse1410('
+detected 18 entry '*entry=base+image.entry'
+detected 19 permissions 'section->flags&0x20000000u?0:'
+detected 20 IAT 'if(user8(base+iat,&target,sizeof(target),1))'
+detected 21 gate 'uint32_t call=PE32_GATE_FIRST1410+i'
+detected 22 stdcall 'pe32_kernel1410[i].arguments*4'
+detected 23 relocation 'value+=delta;'
+Verified environment_copy143 and worker lookup before and after reap_threads142. Verified PE mapping, two relocations, 14 IAT addresses and stdcall argument widths.
+Validated ASCII open, command, environment, seeks, leap day, memory status. Time input, path resolution, file open, page tables and V6 simulated. PE32 file parsed as data only, no guest execution.

@@ -1,0 +1,11 @@
+{
+  "cpprobe": {
+    "product": "{77A20E48-5B96-438E-8BE9-478255A7D97A}",
+    "arch": "x64;1033",
+    "files": {
+      "cpprobe.exe": "24195a67d60425083c4e1e036367bc0bae9ff2a9546feaa78a88c3a8442cfab4"
+    },
+    "sha256": "96d95401f1293d1b8dcc314cd4123543a906d3605c13a825a9f170de6617f18a"
+  },
+  "challenge": "ff7f31002ff6c2bbcef74f564d9d34ceb9dfcac63dcc2743423bd42bd2e72e23"
+}
