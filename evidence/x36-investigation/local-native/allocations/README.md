@@ -1,0 +1,15 @@
+# X36.11 · Fixed LocalAlloc and LocalFree
+
+Two Windows programs built from probe.c dynamically look up the two functions in KERNEL32.DLL. There are no static imports of those two names. Each architecture installation runs twice with inputs from a 128-byte random document. A deliberately missing symbol must fail separately.
+
+The guest first allocates a fixed block longer than two 4 KiB pages plus a live neighbor. The test fills both with different challenge-derived patterns. It attempts to release an interior pointer, then records all original bytes before releasing the proper base. It checks a second free before reallocation. Both invalid frees must return the supplied address and report 6. The next zero-initialized request is the same size as the first block. The test requires reuse of that particular address in these runs so the byte-for-byte zero check cannot pass merely because a pristine page was supplied. This is a measurement condition, not an address reuse guarantee of the API. It writes and reads another pattern, checks freeing NULL, and requests an unsupported movable allocation expecting rejection with 50. It records all bytes of the original live neighbor before releasing it. A separate pair of 89-byte requests exercises a small recycled slot while its same-sized neighbor remains live. The 32-bit test also checks that the two small blocks were on the same page.
+
+The verifier uses the observed address pairs, caller error states, the contents of the actual files from V6 and an independent recomputation of the byte patterns. Program exit alone only reports a successful measurement write. These two inputs do not cover every flag, allocation size or resource pressure.
+
+## Procedure
+
+These are installed donor clones, with the development ESP, three runtime files and paired build identifiers updated on the stopped guest disks. No release ISO is built or tested here. Each QEMU boot receives the package and challenge as user files. The harness opens the MSI from Files, clicks install, selects the app and runs it twice. It checks the raw files in the V6 volume during pauses and after QEMU exits. See native.json for hashes, base.json for the clean disk and pin.json for the donor build only.
+
+Run python -B verify.py for replay. To rebuild both executables use python -B rebuild.py mem32 and python -B rebuild.py mem64 in a scratch directory with Windows CPython 3.12 AMD64, Clang, LLD and llvm-dlltool. To generate new MSIs use fixtures.py mem32 and fixtures.py mem64 with the same tools and 7-Zip. MSI identifiers will be different.
+
+For new QEMU measurements use the source in native.json with its build dependencies, test tools and donor disk. Set PYTHONPATH to tools/build and run devkernel-long.py from the repository root with output in ../local36build.log. This development build stops before ISO packaging. Run watch.py from the same repository root with ../dev36/esp.bin and ../../x367/qa/base containing the donor disk locator and hash. Developer clone locations must be unused. Disk images, generated MSI files and local build tools are not in the public kit.

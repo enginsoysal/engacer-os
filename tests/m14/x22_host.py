@@ -170,10 +170,30 @@ int main(void){
  CHECK(big&&user_access142(big,69633,3),"CRT multi");
  crt_free36(big);
  CHECK(!user_access142(big,1,1)&&virtual_pages141==start,"CRT multi release");
+ CHECK(!local_free36(0),"Local NULL");
+ CHECK(!local_alloc36(2,32)&&space.compat_error[0]==50,"Local flags");
+ uint32_t first=local_alloc36(0,32),neighbor=local_alloc36(0,32),cptr=crt_malloc36(32);
+ CHECK(first&&neighbor&&cptr&&virtual_pages141==start+2,"Local classes");
+ CHECK(!user8(first,bytes,32,1)&&!user8(neighbor,bytes+64,32,1),"Local seed");
+ CHECK(local_free36(cptr)==cptr&&space.compat_error[0]==6,"Local foreign");
+ crt_free36(first);
+ CHECK(space.compat_error[0]==487&&user_access142(first,32,3),"CRT rejects local");
+ CHECK(local_free36(first+1)==first+1&&space.compat_error[0]==6,"Local interior");
+ CHECK(!local_free36(first)&&local_free36(first)==first&&space.compat_error[0]==6,"Local stale");
+ uint32_t recycled=local_alloc36(0x40,32);
+ CHECK(recycled==first&&!user8(recycled,out,32,0)&&!memcmp(out,(uint8_t[32]){0},32),"Local zeros");
+ CHECK(!user8(neighbor,out,32,0)&&!memcmp(out,bytes+64,32),"Local neighbor");
+ crt_free36(cptr);
+ CHECK(!local_free36(recycled)&&!local_free36(neighbor)&&virtual_pages141==start,"Local reclaim");
  puts("matched");return 0;
 }
 """
 mutants=[
+ ("Local flags","if(flags&~0x40u)","if(flags&~0x42u)"),
+ ("Local classes","s->local!=local||s->stride","s->stride"),
+ ("Local foreign","!s||s->local!=local||offset","!s||local>1||offset"),
+ ("Local zeros","if(flags&0x40u){","if(flags&0x80u){"),
+ ("Local foreign","pe32_error1410(6,address)","pe32_error1410(6,0)"),
  ("CRT interior","||offset%s->stride",""),
  ("CRT double release","if(!(s->used[n/64]&bit))","if(0)"),
  ("CRT reclaim","if(s->live==1){","if(0){"),
@@ -205,7 +225,7 @@ with tempfile.TemporaryDirectory() as tmp:
         if result.returncode!=int(bool(i)) or result.stdout.strip()!=wanted:
             raise RuntimeError((i,wanted,result))
         print("detected" if i else "production",i,wanted,repr(old.splitlines()[-1]) if old else "")
-if len(mutants)!=16: raise ValueError("Missing output check")
+if len(mutants)!=21: raise ValueError("Missing output check")
 print("128 reuse rounds; checked page rights, accounting, allocation failure, file bytes, counts and zero I/O on invalid ranges.")
 print("Physical pages, page tables, files and console simulated. No guest or real TLB exercised.")
 

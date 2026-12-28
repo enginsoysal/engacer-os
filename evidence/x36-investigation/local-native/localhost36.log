@@ -1,0 +1,30 @@
+kernel/windows8/process.c f9af1084f4506ad62adfe357c1ccc36ff6d02cef4d9d2335a392fa342c783d4f
+kernel/windows8/pe32_apis1410.inc da3ac6d6528e41c07b32a1460033fa6d681a84ccc2668bcd96b74afb983ac3fb
+kernel/windows8/pe32_calls1410.inc fe1e399ca14631d0074e8f6db4854fad6a7a1a1feb85b61accea027b345b4a3a
+kernel/windows8/pe32_memory22.inc 42992bfaeddc3d15c1c19839d580026aa280e1e20fce5ea6ca51778d7ef56743
+include/engine/windows8.h fdddbc14d9ca1950852d5113f2f83aba998b3b5a1b929b0421911d01216f1d56
+kernel/windows8/pe32_heap36.inc 26efec136f011e402c4131dd0034cfb2d2f425bf68c04b3f19ba49bc0cb2f2c1
+production 0 matched 
+detected 1 Local flags 'if(flags&~0x40u)'
+detected 2 Local classes 's->local!=local||s->stride'
+detected 3 Local foreign '!s||s->local!=local||offset'
+detected 4 Local zeros 'if(flags&0x40u){'
+detected 5 Local foreign 'pe32_error1410(6,address)'
+detected 6 CRT interior '||offset%s->stride'
+detected 7 CRT double release 'if(!(s->used[n/64]&bit))'
+detected 8 CRT reclaim 'if(s->live==1){'
+detected 9 overflow '((uint64_t)args[1]+4095)'
+detected 10 readonly 'args[3]==4?3:1'
+detected 11 alignment '(base&65535)'
+detected 12 size 'if(args[1]||args[2]!=0x8000)'
+detected 13 mode 'args[2]!=0x8000'
+detected 14 invalid write 'user_access142(args[1],args[2],1)'
+detected 15 invalid read 'user_access142(args[1],args[2],2)'
+detected 16 destination 'user_access142(args[1],args[2],2)'
+detected 17 reuse 'regions[slot]=0;'
+detected 18 accounting 'virtual_pages141-=pages;'
+detected 19 release '  free_owned8(physical);'
+detected 20 split read count ' if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);'
+detected 21 split write count ' if(!user_access142(output,sizeof(done),2))return pe32_error1410(998,0);'
+128 reuse rounds; checked page rights, accounting, allocation failure, file bytes, counts and zero I/O on invalid ranges.
+Physical pages, page tables, files and console simulated. No guest or real TLB exercised.

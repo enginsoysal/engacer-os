@@ -1,0 +1,11 @@
+{
+  "ramprobe": {
+    "product": "{709BB201-85E3-425E-84EC-4D1AABB77FE9}",
+    "arch": "x64;1033",
+    "files": {
+      "ramprobe.exe": "50cf34b3894b3c5aa5f491bef34853555e21d575ab07e14e6e06de929a9faa30"
+    },
+    "sha256": "32c2b8e7fc2ec2d825b737c099501d5c955f204213a4d1a34382ea9a1191a86d"
+  },
+  "challenge": "c0fe84c3a84fd33b0fef83e8e03d2746c22b2210c8a91162ceed00ecdd5acb21"
+}

@@ -1,0 +1,11 @@
+{
+  "ramprobe": {
+    "product": "{3AF29C06-D424-4BCB-91BE-EFC6DA5CC147}",
+    "arch": "Intel;1033",
+    "files": {
+      "ramprobe.exe": "419e96e38ae7165466dcac598624933fe6981ddbc5746b96ba19caa3cbcae8aa"
+    },
+    "sha256": "7ead890e53f714e7205f7e50e1987ea547141f81f53ef36a2c691f5f39b8a2fa"
+  },
+  "challenge": "c0fe84c3a84fd33b0fef83e8e03d2746c22b2210c8a91162ceed00ecdd5acb21"
+}
