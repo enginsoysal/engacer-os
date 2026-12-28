@@ -1,0 +1,11 @@
+{
+  "fpcprobe": {
+    "product": "{80DB2FC0-E446-43BC-AC18-9A68F2E7DAD8}",
+    "arch": "x64;1033",
+    "files": {
+      "fpcprobe.exe": "5fa756046d63d1158167228aac3bab0e59230ac45dac75ece4bf2ddb14499d7d"
+    },
+    "sha256": "23383361eea45e5df1f54ae1fd34a3f73f87427b0ca090cd96416cacbc325289"
+  },
+  "challenge": "0c05c4f4fc2c8d68169dc4c663ebf2becf3a10494d69e271fcd13455489caf1f"
+}
