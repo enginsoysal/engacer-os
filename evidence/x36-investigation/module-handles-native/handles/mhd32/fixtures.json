@@ -1,0 +1,12 @@
+{
+  "mhdprobe": {
+    "product": "{0246DC7F-62FA-407A-9C2F-A5F2A5D625B4}",
+    "arch": "Intel;1033",
+    "files": {
+      "mhdprobe.exe": "c10a13f96ca2d83b45be38ccf25356742ad66903c08677d07704380f51b8dbdb",
+      "marker.dll": "69ac47f54918b85e70763c7105a0db8720e671eadacd5bf6954c5d17118f2ce2"
+    },
+    "sha256": "c6f53fd9a9880a8b342410666884d8038fb83b6a1b20faa44609223cf05fd12a"
+  },
+  "challenge": "568f202d9776c390e3ddf0b5734e030eaa9f7aa0fa3c1cfbb16a360a61577dcd"
+}

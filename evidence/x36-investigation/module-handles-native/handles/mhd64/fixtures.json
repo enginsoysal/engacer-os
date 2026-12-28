@@ -1,0 +1,12 @@
+{
+  "mhdprobe": {
+    "product": "{CAF02297-9A9D-46D9-B1D7-A0539A50C277}",
+    "arch": "x64;1033",
+    "files": {
+      "mhdprobe.exe": "8a658202b0a0697387e890d66b0e9220d008c6d93a2c86c61bb743321b6d9248",
+      "marker.dll": "f4ed5b93a49dd1919d4d09416dd0216706f51b136248bc63e9b2695945a0026e"
+    },
+    "sha256": "242112cc746597559b545d49262f0b1a28c32f31dde30d55718b83e3161b585b"
+  },
+  "challenge": "568f202d9776c390e3ddf0b5734e030eaa9f7aa0fa3c1cfbb16a360a61577dcd"
+}
