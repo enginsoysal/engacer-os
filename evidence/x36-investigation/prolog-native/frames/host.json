@@ -1,0 +1,32 @@
+{
+  "x86": {
+    "frames": [
+      [
+        -16,
+        -4,
+        -16,
+        true,
+        true,
+        4294967295,
+        true,
+        true
+      ],
+      [
+        -16,
+        -4,
+        -16,
+        true,
+        true,
+        4294967295,
+        true,
+        true
+      ]
+    ],
+    "nested": true,
+    "restored": true
+  },
+  "x64": [
+    0,
+    127
+  ]
+}

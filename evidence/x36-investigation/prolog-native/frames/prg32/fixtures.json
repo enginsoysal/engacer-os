@@ -1,0 +1,11 @@
+{
+  "prgprobe": {
+    "product": "{FB4B77BB-E39A-4435-8695-44B44306EB58}",
+    "arch": "Intel;1033",
+    "files": {
+      "prgprobe.exe": "ec54d82ba53edcb865e410d76578ae7d8aa249dd7f55b5ec7dfbb3cd164944e3"
+    },
+    "sha256": "5aa5560e232438a569108877036afb33f2267e1f6c2c428defa8c09cfd0c3937"
+  },
+  "challenge": "969af6349263e64c6a77f0ab1764625128eb5ae1083e65e9d6b87ed923fe833a"
+}

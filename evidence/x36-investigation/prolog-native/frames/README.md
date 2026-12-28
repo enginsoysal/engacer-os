@@ -1,0 +1,7 @@
+# i386 CRT exception registration and x64 absence
+
+The optional independent host observation uses freestanding callers compiled from reference.c and frame.h. It records only relative offsets and equality of live CPU values, including EAX against an assembler continuation label. No Microsoft code is copied into the guest. The caller passes two distinct handler addresses in EAX, observes live ESP, EBP, FS:[0], the saved link and registration fields after each call, then restores the caller's saved state explicitly. This checks registration, not a separate CRT epilogue.
+
+On QEMU the same probe additionally calls RaiseException while the two frames are registered. Its inner handler records the software exception and requests further search. The outer handler records the exception then resumes execution. A fresh exception after both frames have been removed must reach a separate top-level callback exactly once. x64 tests absence with 127 and ordinary top-level dispatch. These tests do not cover general C++ catch or unwind.
+
+Run python -B verify.py for replay against V6 snapshots, CPU entry samples and negative controls. Rebuild the optional Windows comparison in a separate writable copy with reference.py using Clang, LLD and Windows SDK 10.0.22621.0. For the guest PE probes use fixtures.py and rebuild.py for prg32 and prg64 with Windows Python 3.12 and the repository build dependencies. watch.py expects ../prolog36build.log, ../dev36, the donor snapshot and repository tools. There is no ISO. The donor disk and full CPU logs are excluded.

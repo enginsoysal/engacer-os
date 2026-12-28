@@ -1,0 +1,11 @@
+{
+  "prgprobe": {
+    "product": "{98CF8CFE-83E8-48DF-AED2-8C98C83027E4}",
+    "arch": "x64;1033",
+    "files": {
+      "prgprobe.exe": "ca791763ba50842225c261dbce3c73b1a87693de56d7b705377043017ced62c7"
+    },
+    "sha256": "411e0ba172ff60fbf0977d19fbb9ea54a57d403d0a83fb51e8821ff5c890f604"
+  },
+  "challenge": "969af6349263e64c6a77f0ab1764625128eb5ae1083e65e9d6b87ed923fe833a"
+}
