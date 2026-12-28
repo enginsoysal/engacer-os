@@ -173,6 +173,15 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   unsigned error=file_end36(files8+slot);
   return error?pe32_error1410(error,0):1;
  }
+ if(api==X86_AFFINITY36){
+  uint64_t handle=UINT64_MAX;
+  if(args[0]!=UINT32_MAX){
+   if((args[0]>>29)!=1)return pe32_error1410(6,0);
+   handle=W8_PROCESS_TAG|(args[0]&(PROCESS_TAG27-1));
+  }
+  int64_t status=affinity36(handle,args[1],args[2],4);
+  return status?pe32_error1410((unsigned)-status,0):1;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

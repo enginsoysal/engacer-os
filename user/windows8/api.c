@@ -532,7 +532,11 @@ static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask)
  unsigned status=version_compare148(current,requested,types,mask);if(status){last8(status);return 0;}return 1;
 }
 static void MS f_GetSystemInfo(void*out){memset(out,0,48);*(uint16_t*)out=9;*(uint32_t*)((uint8_t*)out+4)=4096;*(uint64_t*)((uint8_t*)out+8)=W8_BASE;*(uint64_t*)((uint8_t*)out+16)=W8_LIMIT-1;*(uint64_t*)((uint8_t*)out+24)=1;*(uint32_t*)((uint8_t*)out+32)=1;*(uint32_t*)((uint8_t*)out+36)=8664;*(uint32_t*)((uint8_t*)out+40)=65536;*(uint16_t*)((uint8_t*)out+44)=6;}
-static int MS f_GetProcessAffinityMask(HANDLE p,uint64_t*process,uint64_t*system){if(p!=UINT64_MAX||!process||!system){last8(87);return 0;}*process=*system=1;return 1;}
+static int MS f_GetProcessAffinityMask(HANDLE p,uint64_t*process,uint64_t*system){
+ int64_t status=(int64_t)sys8(W8_SYS_INFO,W8_INFO_AFFINITY36,p,(uintptr_t)process,(uintptr_t)system,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
 static int MS f_SetProcessAffinityMask(HANDLE p,uint64_t mask){if(p!=UINT64_MAX||mask!=1){last8(87);return 0;}return 1;}
 static uint64_t MS f_SetThreadAffinityMask(HANDLE p,uint64_t mask){if((p!=UINT64_MAX-1&&p!=1)||mask!=1){last8(87);return 0;}return 1;}
 typedef struct {uint64_t mask;uint16_t group,reserved[3];} group_affinity1411;

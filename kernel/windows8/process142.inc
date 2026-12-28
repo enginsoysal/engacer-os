@@ -1,6 +1,6 @@
 /* Retained lifetime objects are distinct from live private address spaces. */
 static int new_process_object142(void){
- if(process_id142==UINT32_MAX)return -1;for(unsigned i=0;i<32;++i)if(!process_objects142[i].used){process_objects142[i]=(process_object142){.used=1,.pid=process_id142++,.slot=UINT32_MAX};return (int)i;}return -1;
+ if(process_id142==UINT32_MAX)return -1;for(unsigned i=0;i<32;++i)if(!process_objects142[i].used){process_objects142[i]=(process_object142){.affinity36=WINDOWS_ONLINE36,.used=1,.pid=process_id142++,.slot=UINT32_MAX};return (int)i;}return -1;
 }
 static void drop_process_object142(unsigned object){process_object142*o=process_objects142+object;if(o->used&&!o->live&&!o->refs)memset(o,0,sizeof(*o));}
 static int process_handle_slot142(uint64_t handle){
@@ -137,7 +137,33 @@ static int64_t process_status142(uint64_t handle,uint64_t output,unsigned requir
  else{int slot=process_handle_slot142(handle);if(slot<0)return -1;process_handle142*h=spaces142[active_space142]->handles+slot;kind=h->kind;if(required&&kind!=required)return -1;if(!(h->access&(required?0x1400u:0x100000u)))return -5;o=process_objects142+h->object;}
  unsigned done=kind==1?!o->live:o->primary_done,code=kind==1?o->code:o->primary_code;if(output&&user8(output,&code,4,1))return -1;return done?0:259;
 }
-static int choose_space142(void){for(unsigned n=0;n<SPACES142;++n){unsigned slot=(space_cursor142+n)%SPACES142;if(!spaces142[slot])continue;active_space142=slot;reap_threads142();if(choose_thread142()){space_cursor142=(slot+1)%SPACES142;return 1;}}active_space142=0;return 0;}
+static unsigned worker_mask36(unsigned object){
+ return process_objects142[object].affinity36&WINDOWS_ONLINE36;
+}
+static int choose_space142(void){
+ for(unsigned n=0;n<SPACES142;++n){
+  unsigned slot=(space_cursor142+n)%SPACES142;
+  if(!spaces142[slot]||!(worker_mask36(spaces142[slot]->object)&(1u<<WINDOWS_WORKER36)))continue;
+  active_space142=slot;
+  reap_threads142();
+  if(choose_thread142()){space_cursor142=(slot+1)%SPACES142;return 1;}
+ }
+ active_space142=0;return 0;
+}
+static int64_t affinity36(uint64_t handle,uint64_t process,uint64_t system,unsigned width){
+ private_space142 *space=spaces142[active_space142];
+ unsigned object=space->object;
+ if(handle!=UINT64_MAX){
+  int h=process_handle_slot142(handle);
+  if(h<0||space->handles[h].kind!=1)return -6;
+  if(!(space->handles[h].access&0x1400u))return -5;
+  object=space->handles[h].object;
+ }
+ if(!process||!system)return -87;
+ if(!user_access142(process,width,2)||!user_access142(system,width,2))return -998;
+ uint64_t allowed=worker_mask36(object),online=WINDOWS_ONLINE36;
+ return user8(process,&allowed,width,1)||user8(system,&online,width,1)?-998:0;
+}
 #ifdef ENGINE_M14
 typedef struct {
  uint64_t magic,generation,drive_bytes;
