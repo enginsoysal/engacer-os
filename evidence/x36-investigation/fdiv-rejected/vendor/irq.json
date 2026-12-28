@@ -1,0 +1,4 @@
+{
+  "symbol": "218e00           218e00       e8     1                 block_irq",
+  "instruction": "218e36: 53                           \tpushq\t%rbx"
+}
