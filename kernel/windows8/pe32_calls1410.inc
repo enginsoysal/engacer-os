@@ -104,6 +104,39 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
   if(args[2])return 87;
   request.type=args[3];request.data=args[4];request.bytes=args[5];
   return (uint32_t)-registry_request1410(3,request,0);
+ case X86_DELKEY36:
+  if(!request.name)return 87;
+  return (uint32_t)-registry_request1410(10,request,0);
+ case X86_ENUMKEY36:case X86_ENUMVALUE36:case X86_DELVALUE36:{
+  unsigned values=api==X86_ENUMVALUE36,remove=api==X86_DELVALUE36;
+  if(!remove){
+   request.index=args[1];request.name=0;request.name_output=args[2];
+   if(values){
+    if(!args[3]||args[4]||(args[6]&&!args[7]))return 87;
+    request.data=args[6];
+    if(user8(args[3],&request.name_capacity,4,0)||
+       (args[7]&&user8(args[7],&request.bytes,4,0)))return 998;
+   }else request.name_capacity=args[3];
+  }
+  /* Predefined roots need the same temporary view as the 64-bit API.
+   * For all other handles keep the caller's original access mask. */
+  unsigned predefined=args[0]==0x80000001u||args[0]==0x80000002u;
+  if(predefined){
+   w8_registry_request143 open={.root=request.root,.access=remove?2u:values?1u:8u};
+   w8_registry_result143 view={0};
+   status=registry_request1410(1,open,&view);
+   if(status)return (uint32_t)-status;
+   request.root=view.handle;
+  }
+  status=registry_request1410(remove?6:values?7:9,request,&result);
+  if(predefined)(void)registry_close143(request.root);
+  if(values&&(!status||status==-234)){
+   if(user8(args[3],&result.name_units,4,1)||
+      (args[5]&&user8(args[5],&result.type,4,1))||
+      (args[7]&&user8(args[7],&result.bytes,4,1)))return 998;
+  }
+  return (uint32_t)-status;
+ }
  case X86_REG_CLOSE1410:return (uint32_t)-registry_request1410(5,request,0);
  default:return 50;
  }
@@ -498,6 +531,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  case X86_COMMAND1410:return PE32_COMMAND1410;
  case X86_FILTER1410:return pe32_set_filter1410(args[0]);
  case X86_REG_OPEN1410:case X86_REG_CREATE1410:case X86_REG_QUERY1410:
+ case X86_ENUMKEY36:case X86_ENUMVALUE36:case X86_DELKEY36:case X86_DELVALUE36:
  case X86_REG_SET1410:case X86_REG_CLOSE1410:return pe32_registry1410(api,args);
  default:return pe32_error1410(50,0);
  }

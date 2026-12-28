@@ -388,7 +388,9 @@ static int64_t registry_request1410(uint64_t operation,w8_registry_request143 re
  }
 #endif
  if(operation==12){if(!(cap->access&1))return -5;if(request.bytes!=sizeof(w8_registry_info148)||!request.data||request.name||request.result)return -87;uint64_t page=registry_page143();if(!page)return -8;w8_registry_info148 info;unsigned error=registry_info148(object,&info,(void*)(uintptr_t)page);registry_free143(page);if(!error&&user8(request.data,&info,sizeof(info),1))error=998;return -(int64_t)error;}
- if(operation==7||operation==9){if(!(cap->access&(operation==7?1u:8u)))return -5;uint64_t temporary=registry_page143();if(!temporary)return -8;unsigned error=registry_enum143((unsigned)operation,object,&request,&result,(void*)(uintptr_t)temporary);if(request.result&&user8(request.result,&result,sizeof(result),1))error=998;registry_free143(temporary);return -(int64_t)error;}
+ if(operation==7||operation==9){if(!(cap->access&(operation==7?1u:8u)))return -5;uint64_t temporary=registry_page143();if(!temporary)return -8;unsigned error=registry_enum143((unsigned)operation,object,&request,&result,(void*)(uintptr_t)temporary);
+  if(native_result)*native_result=result;
+  if(request.result&&user8(request.result,&result,sizeof(result),1))error=998;registry_free143(temporary);return -(int64_t)error;}
  if(operation!=3&&operation!=4&&operation!=6)return -50;
  if(!(cap->access&(operation==4?1u:2u)))return -5;
  uint64_t page=registry_page143();if(!page)return -8;registry_value_record143*value=(void*)(uintptr_t)page;char path[256];unsigned error=registry_value_name143(object,request.name,value,path);

@@ -61,6 +61,7 @@ enum {
  X86_CRT_WCSLEN36,X86_CRT_WCSCMP36,X86_CRT_WCSSTR36,X86_CRT_BEGIN36,X86_CRT_END36,
  X86_CRT_STRCPY36,X86_CRT_STRNCPY36,X86_CRT_STRCAT36,X86_CRT_WCSCPY36,X86_CRT_WCSNCPY36,X86_CRT_WCSCAT36,
  X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,X86_TYPE_DTOR36,X86_SIGNAL36,X86_XCPT36,X86_ONEXIT36,X86_CEXIT36,X86_NORMAL_EXIT36,X86_MAINARGS36,X86_ENV_PTR36,X86_COMMODE36,X86_FMODE36,X86_APP_TYPE36,X86_ERROR_MODE36,X86_AMSG36,X86_CONTROLFP36,X86_PURE36,X86_FIRST_STREAM36,X86_NEXT_STREAM36,X86_DEFAULT_DIRS36,X86_DLL_DIR36,X86_MEMORY_EX36,X86_BSTR36,X86_BSTR_LEN36,X86_BSTR_BYTES36,X86_BSTR_FREE36,X86_BSTR_SIZE36,X86_BSTR_BSIZE36,X86_VINIT36,X86_VCLEAR36,X86_VCOPY36,
+ X86_ENUMKEY36,X86_ENUMVALUE36,X86_DELKEY36,X86_DELVALUE36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -129,6 +130,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},{"??1type_info@@UAE@XZ",0,2},{"signal",2,2},{"_XcptFilter",2,2},{"_onexit",1,2},{"_cexit",0,2},{"exit",1,2},{"__getmainargs",5,2},{"__p___initenv",0,2},{"__p__commode",0,2},{"__p__fmode",0,2},{"__set_app_type",1,2},{"_set_error_mode",1,2},{"_amsg_exit",1,2},{"_controlfp",2,2},{"_purecall",0,2},{"FindFirstStreamW",4,0},{"FindNextStreamW",2,0},{"SetDefaultDllDirectories",1,0},{"SetDllDirectoryW",1,0},{"GlobalMemoryStatusEx",1,0},
  {"SysAllocString",1,3},{"SysAllocStringLen",2,3},{"SysAllocStringByteLen",2,3},
  {"SysFreeString",1,3},{"SysStringLen",1,3},{"SysStringByteLen",1,3},{"VariantInit",1,3},{"VariantClear",1,3},{"VariantCopy",2,3},
+ {"RegEnumKeyW",4,1},{"RegEnumValueW",8,1},{"RegDeleteKeyW",2,1},{"RegDeleteValueW",2,1},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

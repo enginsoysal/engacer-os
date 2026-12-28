@@ -114,6 +114,9 @@ static int MS f_RegEnumKeyExW(HANDLE handle,unsigned index,WCHAR*name,unsigned*n
  w8_registry_request143 request={.root=view,.index=index,.name_output=(uint64_t)(uintptr_t)name,.name_capacity=*name_units};w8_registry_result143 result={0};status=registry_api143(9,&request,&result);
  if(!status||status==234){*name_units=result.name_units;if(class_units)*class_units=0;if(time){time->lo=(uint32_t)result.time;time->hi=(uint32_t)(result.time>>32);}}if(view!=handle)f_RegCloseKey(view);return status;
 }
+static int MS f_RegEnumKeyW(HANDLE handle,unsigned index,WCHAR*name,unsigned capacity){
+ return f_RegEnumKeyExW(handle,index,name,&capacity,0,0,0,0);
+}
 static int MS f_RegFlushKey(HANDLE handle){HANDLE view=0;int status=registry_root_view143(handle,1,0,&view);if(status)return status;w8_registry_request143 request={.root=view};status=registry_api143(8,&request,0);if(view!=handle)f_RegCloseKey(view);return status;}
 #ifdef ENGINE_M14
 static int MS f_RegQueryValueW(HANDLE handle,const WCHAR *subkey,WCHAR *out,
