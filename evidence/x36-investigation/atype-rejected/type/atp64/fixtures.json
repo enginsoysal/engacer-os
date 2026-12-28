@@ -1,0 +1,13 @@
+{
+  "atpprobe": {
+    "product": "{ECC3C124-2DB0-4016-86D5-459DDD643227}",
+    "arch": "x64;1033",
+    "files": {
+      "atpprobe.exe": "a32e6d6e521e5aa1c189c6a6d3165a730e43d534e33eaf145d932136fc5ac52b",
+      "same.exe": "1047e93eb335ebf3aee26c7fde6377952df0b7e8592d107dfc20cea93f4c72b0",
+      "other.exe": "8dfa1fc07a5c48c957faaeb0e213dc9391ad5519ef4a055eddff24c2420fe5e9"
+    },
+    "sha256": "5383471fda5df193639396bb267670ec88ee9ce3c4bcd429e916d914ed996800"
+  },
+  "challenge": "87e7e380388907893b127bff8eb471c5479ac464c3bd4eb3f805acd069635446"
+}
