@@ -192,7 +192,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_MODNAME_W36||api==X86_MODNAME_A36)return pe32_modname36(args,api==X86_MODNAME_W36);
  if(api==X86_LOCAL_ALLOC36)return local_alloc36(args[0],args[1]);
  if(api==X86_LOCAL_FREE36)return local_free36(args[0]);
- if(api==X86_FORMAT_W36||api==X86_FORMAT_A36)return pe32_message36(args,api==X86_FORMAT_W36);
+ if(api==X86_FORMAT_W36||api==X86_FORMAT_A36){
+  if(spaces142[active_space142]->seal_mask36){
+   serial_text("PE32_MESSAGE36 flags=");serial_hex(args[0]);
+   serial_text(" code=");serial_hex(args[2]);serial_text("\n");
+  }
+  return pe32_message36(args,api==X86_FORMAT_W36);
+ }
  if(api==X86_MODULE_W36||api==X86_MODULE_A36)return pe32_module_handle36(args[0],api==X86_MODULE_W36);
  if(api>=X86_VINIT36&&api<=X86_VCOPY36)return pe32_variant36(api,args);
  if(api>=X86_BSTR36&&api<=X86_BSTR_BSIZE36)return pe32_bstr36(api,args);

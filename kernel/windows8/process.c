@@ -3052,7 +3052,27 @@ trap_frame *w8_trap(trap_frame*f){
  }
  if(f->vector==128){
 #ifdef ENGINE_M14
-  if(spaces142[active_space142]->compat_x86){f->rax=dispatch_pe321410(f);return f;}
+  if(spaces142[active_space142]->compat_x86){
+   unsigned api=(uint32_t)f->rax-PE32_GATE_FIRST1410;
+   f->rax=dispatch_pe321410(f);
+   if(spaces142[active_space142]->seal_mask36&&api<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410)){
+    switch(api){
+    case X86_CREATE_FILE1410:case X86_CREATE_A26:case X86_WRITE1410:
+    case X86_MKDIR36:case X86_SETATTR36:case X86_GETATTR36:case X86_DELETE36:
+    case X86_EVENT24:case X86_EVENT_A36:case X86_RESET24:case X86_SET24:
+    case X86_THREAD24:case X86_WAIT24:case X86_WAIT_MANY36:case X86_CRT_BEGIN36:
+    case X86_ALLOC22:case X86_GET_ERROR1410:case X86_SET_ERROR1410:
+    case X86_FORMAT_W36:case X86_FORMAT_A36:case X86_VCLEAR36:case X86_EOF36:
+     /* LastError is meaningful only where the API contract says so. */
+     serial_text("PE32_RESULT36 api=");serial_text(pe32_kernel1410[api].name);
+     serial_text(" result=");serial_hex((uint32_t)f->rax);
+     serial_text(" last=");serial_hex(spaces142[active_space142]->compat_error[current142]);
+     serial_text("\n");break;
+    default:break;
+    }
+   }
+   return f;
+  }
 #endif
   f->rax=(uint64_t)dispatch8(f);return f;
  }
