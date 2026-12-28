@@ -284,6 +284,8 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  const uint32_t base=pe32_base36(&image);
  spaces142[active_space142]->compat_image36=base;
  spaces142[active_space142]->compat_size36=image.bytes;
+ /* Preserve the validated extent before any user-mode header changes. */
+ spaces142[active_space142]->compat_headers36=(image.headers+4095u)&~4095u;
  if(pe32_map1410(source,&image)||pe32_install_thunks1410()||install_seh36()||
     pe32_bind_imports1410(&image)||pe32_protect1410(base,&image)||
     map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3))return 1;

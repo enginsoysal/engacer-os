@@ -17,6 +17,12 @@ static uint32_t pe32_protect36(const uint32_t *args){
    uint64_t base=PE32_ARENA22+(slot<<16);
    owned=end<=base+(uint64_t)regions[slot]*4096;
   }
+ }else if(first>=space->compat_image36&&
+          end<=(uint64_t)space->compat_image36+space->compat_headers36){
+  /* The loader copied the headers into this address space. The validated
+   * sections start on later pages. The original file stays immutable. */
+  if(mode==0x20)return pe32_error1410(5,0);
+  owned=1;
  }else{
   for(unsigned i=0;i<32&&space->compat_data36[i].start;++i){
    if(first>=space->compat_data36[i].start&&end<=space->compat_data36[i].end){

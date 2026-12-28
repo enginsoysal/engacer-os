@@ -389,7 +389,17 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  case X86_GET_OEM36:return WIN_OEMCP36;
  case X86_LOAD_A36:case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
  case X86_TICKS24:return (uint32_t)(m3_clock_ticks()*10);
- case X86_PROTECT36:return pe32_protect36(args);
+ case X86_PROTECT36:{
+  uint32_t ok=pe32_protect36(args);
+  if(spaces142[active_space142]->seal_mask36){
+   serial_text("PE32_PROTECT36 base=");serial_hex(args[0]);
+   serial_text(" bytes=");serial_hex(args[1]);serial_text(" mode=");serial_hex(args[2]);
+   serial_text(" out=");serial_hex(args[3]);serial_text(" ok=");serial_hex(ok);
+   if(!ok){serial_text(" error=");serial_hex(spaces142[active_space142]->compat_error[current142]);}
+   serial_text("\n");
+  }
+  return ok;
+ }
  case X86_ALLOC22:return pe32_alloc22(args);
  case X86_FREE22:
   if(crt_owner36(args[0]))return pe32_error1410(487,0);

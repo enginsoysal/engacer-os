@@ -116,7 +116,7 @@ typedef struct {
  unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;
  struct crt_slab36 *crt36[32];
- uint32_t compat_image36,compat_size36,seal_mask36,file_oem36;
+ uint32_t compat_image36,compat_size36,compat_headers36,seal_mask36,file_oem36;
  struct {uint32_t start,end;} compat_data36[32];
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];

@@ -54,7 +54,7 @@ source+=r"""
 typedef struct {unsigned shared,generation,live,legacy,object;uint64_t position;} file8;
 typedef struct {uint64_t size;} file_object143;
 static file_object143 object={123456},*file_objects143[]={&object};
-typedef struct {unsigned compat_error[16],compat_image36,compat_size36,seal_mask36,file_oem36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
+typedef struct {unsigned compat_error[16],compat_image36,compat_size36,compat_headers36,seal_mask36,file_oem36;struct {uint32_t start,end;} compat_data36[32];uint16_t *compat_regions22;file8 files[32];unsigned compat_x86;thread142 threads[16];uint64_t thread_duplicates1411[16],thread_duplicate_targets1411[16];} private_space142;
 #define files8 (space.files)
 
 static private_space142 space,parent,*spaces142[]={&space,&parent};
