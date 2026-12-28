@@ -1,9 +1,14 @@
 /* Shared file identities, per-process grants and bounded sparse dirty pages.
  * All callers run on the one Windows worker CPU with syscall serialization. */
 #define FILE_OBJECTS143 128u
-#define FILE_DIRTY_LIMIT143 2048u
+/* Cache pressure triggers writeback, never a fixed maximum file length.
+ * Bound private content by both the mounted volume and the page index. */
+static uint64_t file_capacity36(void){
+ uint64_t bytes=v6_capacity(m6_volume()),indexed=UINT64_C(4096)<<32;
+ return bytes<indexed?bytes:indexed;
+}
 typedef struct {uint32_t index,pad;uint64_t page;} file_dirty_entry143;
-typedef struct file_dirty_chunk143 {uint64_t next;unsigned count,pad;file_dirty_entry143 entries[255];} file_dirty_chunk143;
+typedef struct file_dirty_chunk143 {uint64_t next;unsigned count,group;file_dirty_entry143 entries[255];} file_dirty_chunk143;
 _Static_assert(sizeof(file_dirty_chunk143)==4096,"Dirty directory must occupy one page");
 typedef struct {uint64_t offset,length;unsigned owner,exclusive,live,reserved;} file_lock143;
 typedef struct {char path[256];uint64_t size,backing_size,chunks,installation;unsigned refs,dirty,existed,crc,delete_pending,staged,metadata_dirty;file_metadata143 metadata;file_lock143 locks[16];} file_object143;
@@ -16,7 +21,7 @@ static unsigned file_io_lock143(file_object143*object,unsigned owner,uint64_t of
  for(unsigned i=0;i<16;++i){file_lock143*lock=object->locks+i;if(lock->live&&file_overlap143(offset,bytes,lock->offset,lock->length)&&((lock->exclusive&&lock->owner!=owner)||(write&&!lock->exclusive)))return 33;}return 0;
 }
 static void file_account143(int delta){if(delta>0)file_resident143+=(unsigned)delta;else file_resident143-=(unsigned)-delta;group_peak142();}
-static uint64_t file_page143(void){if(file_resident143>=FILE_DIRTY_LIMIT143+256||file_resident143-file_dirty_pages143>=256)return 0;uint64_t page=page_alloc();if(page){memset((void*)(uintptr_t)page,0,4096);file_account143(1);}return page;}
+static uint64_t file_page143(void){if(file_resident143-file_dirty_pages143>=256)return 0;uint64_t page=page_alloc();if(page){memset((void*)(uintptr_t)page,0,4096);file_account143(1);}return page;}
 static void file_free_page143(uint64_t page){page_free(page);file_account143(-1);}
 static void file_clear_dirty143(file_object143*object){
  uint64_t next=object->chunks;object->chunks=0;
@@ -26,19 +31,26 @@ static void file_clear_dirty143(file_object143*object){
  }
 }
 static uint64_t file_dirty143(file_object143*object,unsigned index,unsigned create){
- file_dirty_chunk143*available=0;
- for(uint64_t at=object->chunks;at;){file_dirty_chunk143*chunk=(void*)(uintptr_t)at;
-  for(unsigned i=0;i<chunk->count;++i){if(chunk->entries[i].page&&chunk->entries[i].index==index)return chunk->entries[i].page;if(!chunk->entries[i].page&&!available)available=chunk;}
-  if(chunk->count<255&&!available)available=chunk;at=chunk->next;
+ /* A sparse group indexes 255 adjacent pages. Sequential insertions
+  * hit the most recent group without walking all earlier dirty pages. */
+ file_dirty_chunk143 *available=0;
+ unsigned slot=index%255;
+ for(uint64_t at=object->chunks;at;){
+  file_dirty_chunk143 *chunk=(void*)(uintptr_t)at;
+  if(chunk->group==index/255){
+   if(chunk->entries[slot].page)return chunk->entries[slot].page;
+   available=chunk;break;
+  }
+  at=chunk->next;
  }
- if(!create||file_dirty_pages143==FILE_DIRTY_LIMIT143)return 0;
+ if(!create)return 0;
  uint64_t page=file_page143();if(!page)return 0;
  uint64_t offset=(uint64_t)index*4096;
- if(offset<object->backing_size){unsigned got=0,bytes=(unsigned)(object->backing_size-offset);if(bytes>4096)bytes=4096;
+ if(offset<object->backing_size){uint64_t remain=object->backing_size-offset;unsigned got=0,bytes=remain>4096?4096:(unsigned)remain;
   if(v6_read(m6_volume(),object->path,offset,(void*)(uintptr_t)page,bytes,&got)||got!=bytes){file_free_page143(page);return 0;}}
  if(!available){uint64_t chunk_page=file_page143();if(!chunk_page){file_free_page143(page);return 0;}
-  available=(void*)(uintptr_t)chunk_page;available->next=object->chunks;object->chunks=chunk_page;}
- unsigned slot=0;while(slot<available->count&&available->entries[slot].page)++slot;if(slot==available->count)++available->count;
+  available=(void*)(uintptr_t)chunk_page;available->group=index/255;available->next=object->chunks;object->chunks=chunk_page;}
+ if(slot>=available->count)available->count=slot+1;
  available->entries[slot]=(file_dirty_entry143){index,0,page};++file_dirty_pages143;return page;
 }
 static unsigned file_source143(void*context,uint64_t offset,void*out,unsigned bytes){
@@ -47,7 +59,8 @@ static unsigned file_source143(void*context,uint64_t offset,void*out,unsigned by
   uint64_t page=file_dirty143(object,(unsigned)(offset/4096),0);
   if(page)memcpy(destination,(void*)(uintptr_t)(page+(offset&4095)),part);
   else{memset(destination,0,part);if(offset<object->backing_size){uint64_t remaining=object->backing_size-offset;unsigned got=0,read=remaining<part?(unsigned)remaining:part;
-    if(v6_read(m6_volume(),object->path,offset,destination,read,&got)||got!=read)return 1;}}
+    if(v6_read(m6_volume(),object->path,offset,destination,read,&got)||got!=read)return 1;
+    if(read<part)memset(destination+read,0,part-read);}}
   offset+=part;destination+=part;bytes-=part;
  }return 0;
 }
@@ -104,7 +117,7 @@ static unsigned file_sharing143(unsigned object,unsigned access,unsigned share){
  return 0;
 }
 static unsigned file_resize143(file_object143*object,uint64_t size){
- if(size>64*1024*1024)return 223;
+ if(size>file_capacity36())return 223;
  if(size<object->size){
   /* A zero tail is retained in a dirty page so later growth cannot expose data. */
   if(size&4095){uint64_t page=file_dirty143(object,(unsigned)(size/4096),1);if(!page)return 8;memset((void*)(uintptr_t)(page+(size&4095)),0,4096-(unsigned)(size&4095));}
@@ -271,9 +284,22 @@ static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){
 }
 static int64_t file_write143(unsigned slot,uint64_t input,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&2))return -5;
- if(bytes>4096)return -87;if((*file_position143(grant))>64*1024*1024||bytes>64*1024*1024-(*file_position143(grant)))return -223;
+ if(bytes>4096)return -87;
+ uint64_t limit=file_capacity36(),pos=*file_position143(grant);
+ if(pos>limit||bytes>limit-pos)return -223;
  if(bytes&&user8(input,io8,bytes,0))return -998;if(!bytes)return 0;file_object143*value=file_objects143[grant->object];
  unsigned error=file_io_lock143(value,grant->generation,(*file_position143(grant)),bytes,1);if(error)return -(int64_t)error;
+ /* Leave space for metadata and filesystem work. Only commit the
+  * current object, never another owner's pending transaction. Staged
+  * legacy creations remain unpublished until explicit commit. */
+ page_stats stats=pages_stats();
+ uint64_t spare=stats.total_pages>stats.current_pages?stats.total_pages-stats.current_pages:0;
+ if(value->dirty&&!value->staged&&value->chunks&&
+    ((uint64_t)file_dirty_pages143*7>=spare||file_resident143-file_dirty_pages143>=240)){
+  unsigned status=file_flush143(value);
+  if(status)return -(int64_t)status;
+  if(user8(input,io8,bytes,0))return -998;
+ }
  /* At most two pages are touched. Reserve both before changing visible bytes. */
  unsigned first=(unsigned)((*file_position143(grant))/4096),last=(unsigned)(((*file_position143(grant))+bytes-1)/4096);
  uint64_t pages[2];pages[0]=file_dirty143(value,first,1);pages[1]=last==first?pages[0]:file_dirty143(value,last,1);if(!pages[0]||!pages[1])return -8;
@@ -284,7 +310,7 @@ static int64_t file_write143(unsigned slot,uint64_t input,unsigned bytes){
 static int64_t file_seek143(unsigned slot,int64_t offset,unsigned method){
  if(slot>=32||!files8[slot].live)return -6;if(method>2)return -87;file8*grant=files8+slot;file_object143*value=file_objects143[grant->object];
  int64_t base=method==0?0:method==1?(int64_t)(*file_position143(grant)):(int64_t)value->size,position;
- if(__builtin_add_overflow(base,offset,&position)||position<0||(position>64*1024*1024&&(uint64_t)position>value->size))return -87;(*file_position143(grant))=(uint64_t)position;return position;
+ if(__builtin_add_overflow(base,offset,&position)||position<0||((uint64_t)position>file_capacity36()&&(uint64_t)position>value->size))return -87;(*file_position143(grant))=(uint64_t)position;return position;
 }
 static unsigned file_try_lock143(unsigned slot,uint64_t offset,uint64_t length,unsigned exclusive){
  file8*grant=files8+slot;if(!(grant->access&3))return 5;file_object143*object=file_objects143[grant->object];unsigned empty=16;

@@ -11,6 +11,7 @@ src=r'''
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+static uint64_t file_capacity36(void){return 1ULL<<30;}
 #define SPACES142 2
 typedef struct {unsigned access,object,shared,live,generation;uint64_t position;} file8;
 typedef struct {file8 files[32];} space;
@@ -45,7 +46,9 @@ int main(void){
  p->position=9900;
  C(!file_end36(g)&&file.size==9900&&file.backing_size==4101&&p->position==9900,"extend");
  p->position=67108865;
- C(file_end36(g)==223&&file.size==9900&&changed==2,"limit");
+ C(!file_end36(g)&&file.size==67108865&&changed==3,"large");
+ p->position=(1ULL<<30)+1;
+ C(file_end36(g)==223&&file.size==67108865&&changed==3,"limit");
  puts("matched");return 0;
 }
 '''
@@ -56,6 +59,7 @@ changes=[
  ('shrink','object->backing_size=size','object->backing_size=0'),
  ('reclaim','--file_dirty_pages143','++file_dirty_pages143'),
  ('tail','memset((void*)(uintptr_t)(page+(size&4095)),0,','memset((void*)(uintptr_t)(page+(size&4095)),1,'),
+ ('large','size>file_capacity36()','size>64*1024*1024'),
  ('limit','return 223;','return 0;')]
 with tempfile.TemporaryDirectory() as tmp:
  for i,(wanted,a,b) in enumerate([('matched',None,None)]+changes):

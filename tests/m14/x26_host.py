@@ -145,6 +145,7 @@ source+=codec.replace('#include "unicode-table143.inc"',read('kernel/windows8/un
 source+=api[api.index('typedef struct {const char *name;'):].replace('#include "pe32_seh36.inc"',read('kernel/windows8/pe32_seh36.inc')).replace('#include "pe32_cpp36.inc"',read('kernel/windows8/pe32_cpp36.inc'))
 files=read("kernel/windows8/files143.inc")
 source+=portion(files,"static uint64_t file_token143(","#ifdef ENGINE_M14")
+source+="static uint64_t file_capacity36(void){return 1ULL<<30;}\n"
 source+=portion(files,"static int64_t file_seek143(","static unsigned file_try_lock143(")
 source+=r"""
 
