@@ -1,0 +1,11 @@
+{
+  "waitprobe": {
+    "product": "{42B29D28-7129-4BBF-9606-726BD6498D4F}",
+    "arch": "Intel;1033",
+    "files": {
+      "waitprobe.exe": "4457f726e845d47603c309675c62815a8edb778b0d357be88881b7f014c1b4d1"
+    },
+    "sha256": "e33d39a17eb90be3decefb8300454d2ee3dce643ebfa0d0dd29bf7406fb8efed"
+  },
+  "challenge": "01a7565f45cee268a1ef1e907b9ca00a910fcc235fa489e1d945a1f21d61bc0c"
+}

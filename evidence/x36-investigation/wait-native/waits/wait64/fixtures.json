@@ -1,0 +1,11 @@
+{
+  "waitprobe": {
+    "product": "{102DB7F3-4894-4D48-8A46-CF1AB1681578}",
+    "arch": "x64;1033",
+    "files": {
+      "waitprobe.exe": "d2cc92914e91b8518360a3589c298cabc2f0fb95437f8505ce8cac8de9b8a054"
+    },
+    "sha256": "21af0283864363c322320366f7c36b52d1ab2f442288b3e3439e5bde01e83455"
+  },
+  "challenge": "01a7565f45cee268a1ef1e907b9ca00a910fcc235fa489e1d945a1f21d61bc0c"
+}

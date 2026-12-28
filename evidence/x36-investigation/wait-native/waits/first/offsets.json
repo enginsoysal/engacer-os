@@ -1,0 +1,14 @@
+{
+  "thread": {
+    "size": 1584,
+    "state": 736,
+    "generation": 740,
+    "wait_count": 1560
+  },
+  "space": {
+    "size": 94096,
+    "threads": 47392
+  },
+  "object_wait": 6,
+  "objectSHA": "14a60045df350fbf7b93d08775d69dc643223901d330324c1551abb6dd3dd24c"
+}
