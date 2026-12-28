@@ -54,7 +54,7 @@ static unsigned protected_prepare143(const char*s){
  abort();
 }
 static w8_mailbox input8={.user_root=USER,.product_root=WIN_PRODUCT_BASE147 A,.windows_root="C:\\Program Files\\Acme",.command=W8_RUN};
-typedef struct {unsigned compat_x86,compat_error[1],app_admission1410,install_authority147,setup_published1412;
+typedef struct {char *cwd36;unsigned seal_mask36,compat_x86,compat_error[1],app_admission1410,install_authority147,setup_published1412;
  char named_owner1410[65],app_id1410[39],setup_id1412[33];uint64_t app_generation1410;} private_space142;
 static private_space142 space={.compat_x86=1,.app_admission1410=W8_RUN,.named_owner1410="tester",.app_id1410=A,.app_generation1410=31},*spaces142[]={&space};
 static unsigned current142,active_space142;
@@ -90,7 +90,9 @@ src+=part(paths,'static unsigned path_user_string143','static int64_t path_user_
 src+=part(api,'#define PE32_THUNKS1410','static unsigned pe32_string25')
 src+=part(calls,'static unsigned pe32_error1410','#include')
 src+=part(console,'static unsigned pe32_env_lookup32','static uint32_t clamp26')
-src+=part(calls,'static uint32_t dispatch_pe321410',' if(api==X86_DIRECTORY27')+' return 0;}\n'
+# Execute the actual dispatch checks and TempPath branch. Unexpected calls abort.
+src+=part(calls,'static uint32_t dispatch_pe321410',' if(api>=X86_SCALE36')
+src+=part(calls,' if(api==X86_TEMP32)',' if(api==X86_SETDIR_W36')+' abort();}\n'
 tests=r"""
 #define CHECK(x,msg) do{if(!(x)){puts(msg);return 1;}}while(0)
 #define ENV(s) do{input8.environment=4096;input8.environment_bytes=sizeof(u##s);memcpy(ram+4096,u##s,sizeof(u##s));}while(0)
@@ -163,7 +165,7 @@ mutations=[
  ("stale identity","generation==space->app_generation1410","1"),
  ("missing owner","space->named_owner1410[0]&&",""),
  ("wrong app","root,sizeof(root),space->app_id1410","root,sizeof(root),A"),
- ("default","if(api==X86_TEMP32)return pe32_temp32(args);",""),
+ ("default","if(api==X86_TEMP32)return pe32_temp32(args);","if(api==X86_TEMP32)return pe32_error1410(50,0);"),
  ("size query","if(args[0]<=n)return n+1;","if(args[0]<=n)return n;"),
  ("short buffer","if(args[0]<=n)return n+1;","if(args[0]<n)return n+1;"),
  ("null buffer","if(args[0]&&!args[1])","if(0)"),

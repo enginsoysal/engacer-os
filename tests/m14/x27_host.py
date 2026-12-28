@@ -97,6 +97,7 @@ static process_object142 process_objects142[32];
 #define app_work_grant1411(...) 0
 #include "path-core143.inc"
 '''
+source+=part(read('include/engine/winpipe147.h'),'#define WPIPE_TAG147 ','#define WPIPE_TAG_MASK147')
 source+=part(paths,'static unsigned path_user_string143','#ifdef ENGINE_M14\nstatic int64_t path_ansi_mode36')
 source+=part(ops,'static int new_process_object142','#ifdef ENGINE_M14')
 source+=part(ops,'static int64_t process_status142','static int choose_space142')
@@ -193,6 +194,9 @@ int main(void){
  CHECK(pe32_directory27(out)==strlen(cwd)&&!memcmp(ram+3500,ram+4100,(strlen(cwd)+1)*2),"directory view");
  w8_path_result143 path;
  CHECK(!path_text26("result.bin",0,&path,0)&&!strcmp(path.native,"/Users/Guest/Documents/Work space/result.bin"),"relative output");
+ child.cwd36="C:\\Users\\Guest\\Documents";
+ CHECK(!path_text26("result.bin",0,&path,0)&&!strcmp(path.native,"/Users/Guest/Documents/result.bin"),"changed directory");
+ child.cwd36=NULL;
  active_space142=0;spaces142[1]=NULL;
  memset(ram+3000,0xff,16);wide(100,"absent.exe");
  CHECK(!pe32_spawn27(args)&&error_code==2&&starts==1,"missing child");
@@ -200,10 +204,10 @@ int main(void){
  wide(100,"\"unterminated");CHECK(!pe32_spawn27(args)&&error_code==87,"unclosed quote");
  wide(100,"other");wide(1000,"C:\\Users\\Guest\\Documents\\absent");
  CHECK(!pe32_spawn27(args)&&error_code==3&&starts==1,"missing directory");
- args[7]=0;args[4]=1;
- CHECK(!pe32_spawn27(args)&&error_code==50,"inherit rejected");
- args[4]=0; strcpy(parent.input.startup_directory,"/Apps/Fixture/bin");
- CHECK(pe32_spawn27(args)==1&&!strcmp(seen.source,"/Apps/Fixture/bin/other.exe")&&!strcmp(seen.directory,"/Apps/Fixture/bin"),"inherited directory");
+ args[7]=0;args[5]=1;
+ CHECK(!pe32_spawn27(args)&&error_code==50,"flags rejected");
+ args[5]=0;args[4]=1; strcpy(parent.input.startup_directory,"/Apps/Fixture/bin");
+ CHECK(pe32_spawn27(args)==1&&seen.inherit147&&!strcmp(seen.source,"/Apps/Fixture/bin/other.exe")&&!strcmp(seen.directory,"/Apps/Fixture/bin"),"inherited directory");
  CHECK(!pe32_process_handle27(NULL,X86_EXIT_CODE27,call)&&error_code==6,"old generation");
  parent.compat_x86=0;pe(1);
  w8_process_request req={.source="/Apps/Fixture/bin/small.exe",.command="small.exe \"example arg\"",.directory="/Users/Guest/Documents"};
@@ -230,12 +234,14 @@ mutations=[
  ("exit code",'o->code:o->primary_code','0:o->primary_code'),
  ("directory size",'if(args[0]<=n)return n+1;','if(args[0]<=n)return n;'),
  ("directory view",'out[n]=0;\n return user8(args[1]', 'out[n]=0;out[1]=0;\n return user8(args[1]'),
+ ("changed directory","if(current)return path_copy143","if(0&&current)return path_copy143"),
  ("relative output",'else error=startup_path27(&context,cwd,sizeof(cwd));',r'else error=path_copy143(cwd,"C:\\Users\\Guest\\Documents",sizeof(cwd));'),
  ("missing child",'if(!e||e->kind!=1)return 2;', 'if(!e||e->kind!=1)return 5;'),
  ("clear handles",'uint32_t result[4]={0}', 'uint32_t result[4]={42}'),
  ("unclosed quote",'if(!n||(quoted&&!*line))','if(!n)'),
  ("missing directory",'if(!directory||directory->kind!=2)return -3;', 'if(!directory||directory->kind!=2)return -2;'),
- ("inherit rejected",'a[3]||a[4]||a[5]','a[3]||a[5]'),
+ ("flags rejected",'a[3]||a[5]||a[6]','a[3]||a[6]'),
+ ("inherited directory",'request.inherit147=!!a[4]','request.inherit147=0'),
  ("old generation",'h->live&&h->generation==((handle&UINT64_C(0x1fffffff))>>6)','h->live'),
  ("amd64 to x86",'compat_x86=1;error=0;', 'compat_x86=0;error=0;'),
  ("amd64 missing",'if(status)return status;\n return user8(result_address','if(status)return 0;\n return user8(result_address')

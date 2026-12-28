@@ -1,0 +1,11 @@
+{
+  "cwdprobe": {
+    "product": "{9779DB9A-3FB8-40F9-BF42-92C16DC5070F}",
+    "arch": "x64;1033",
+    "files": {
+      "cwdprobe.exe": "9da67cb7aeb864d07a2ce70bd4a8903b2864fa3e1c5544473356637ce7cf04c8"
+    },
+    "sha256": "8884db3bf6824e9d7d39daf94f106691489bec96524b6eb9529726abefecb823"
+  },
+  "challenge": "5a857d3c0d882eb7581a2430f64357ac02a1bf05a13e820035e8b2e7d2f0e74b"
+}

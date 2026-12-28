@@ -1,0 +1,11 @@
+{
+  "cwdprobe": {
+    "product": "{EB6538C0-1CD1-4629-8C61-A0038FAEDAA9}",
+    "arch": "Intel;1033",
+    "files": {
+      "cwdprobe.exe": "fef972c62e6b89b4659750e4b047e87ca03953a70169c87b4928d3794ac51ecf"
+    },
+    "sha256": "2fbfd166f379b841692aaee94e8c3d6da8d0036cd31292047e0e1747374a2c23"
+  },
+  "challenge": "5a857d3c0d882eb7581a2430f64357ac02a1bf05a13e820035e8b2e7d2f0e74b"
+}

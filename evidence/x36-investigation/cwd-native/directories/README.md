@@ -1,0 +1,13 @@
+# X36.11 · Per-process Windows current directory
+
+Two Windows ABI programs dynamically resolve SetCurrentDirectoryA/W and GetCurrentDirectoryA/W. Two successive processes measure the initial Documents path, set a directory with Turkish, CJK and supplementary characters through the wide setter, measure UTF-8 bytes and UTF-16 code units, change to the parent via a relative path, then set the same directory through the narrow setter. The second program must start in Documents even though the first ended inside a subdirectory.
+
+Each of the 24 getter measurements per process checks return counts and buffer bytes including canaries. Sizes cover zero, too small, the length without a terminator, exact fit and a larger buffer. A missing directory, an ordinary file and malformed UTF-8 must fail without changing the prior path. The probe creates two relative files through different encodings, reads them back through the opposite API, and reads another document via the parent component. Both process reports and paused and stopped V6 volume snapshots are compared against the input document and expected filenames. The verifier rejects changed reports and an injected spurious path. Returning zero only means the process wrote an observation.
+
+## Procedure
+
+These are installed donor clones, with the development ESP, three runtime files and paired build identifiers updated on the stopped guest disks. No release ISO is built or tested here. Each QEMU boot receives the package and challenge as user files. The harness opens the MSI from Files, clicks install, selects the app and runs it twice. It checks the raw files in the V6 volume during pauses and after QEMU exits. See native.json for hashes, base.json for the clean disk and pin.json for the donor build only.
+
+Run python -B verify.py for replay. To rebuild both executables use python -B rebuild.py cwd32 and python -B rebuild.py cwd64 in a scratch directory with Windows CPython 3.12 AMD64, Clang, LLD and llvm-dlltool. To generate new MSIs use fixtures.py cwd32 and fixtures.py cwd64 with the same tools and 7-Zip. MSI identifiers will be different.
+
+For new QEMU measurements use the source in native.json with its build dependencies, test tools and donor disk. Set PYTHONPATH to tools/build and run devkernel-long.py from the repository root with output in ../cwd36build.log. This development build stops before ISO packaging. Run watch.py from the same repository root with ../dev36/esp.bin and ../../x367/qa/base containing the donor disk locator and hash. Developer clone locations must be unused. Disk images, generated MSI files and local build tools are not in the public kit.
