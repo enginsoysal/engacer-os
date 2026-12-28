@@ -2596,7 +2596,10 @@ static int MS legacy_RegCloseKey(HANDLE h){if(h<0x4000||h>=0x4010||!registry_han
 #include "registry143.inc"
 
 #define GUARD8(symbol,label) static NORETURN void MS symbol(void){fail8(label " is not implemented in this Windows profile.");}
-GUARD8(guard_cxx8,"C++ exception termination")
+/* Default terminate invokes abort. This profile has no installed SIGABRT
+ * handler or error-reporting service. Do not run normal CRT exit callbacks. */
+static NORETURN void MS f_abort(void){exit8(3);}
+static NORETURN void MS crt_terminate36(void){f_abort();}
 /* Keep throw calls distinct from language handlers reached by a hardware fault. */
 #ifndef ENGINE_M14
 static NORETURN void MS guard_throw146(void*object,const void*info){
@@ -3123,7 +3126,7 @@ static const api8 api8_table[]={
 #else
  {"_CxxThrowException",guard_throw146,2},
 #endif
- {"__CxxFrameHandler",guard_frame146,2},{"?terminate@@YAXXZ",guard_cxx8,2},{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
+ {"__CxxFrameHandler",guard_frame146,2},{"?terminate@@YAXXZ",crt_terminate36,2},API8(abort,2),{"__C_specific_handler",f___C_specific_handler,2},{"_XcptFilter",guard_seh8,2},{"_purecall",guard_pure8,2},{"??1type_info@@UEAA@XZ",f_type_info_destructor,2},
  API8(GetEnvironmentVariableW,1),API8(GetEnvironmentVariableA,1),API8(SetEnvironmentVariableW,1),API8(SetEnvironmentVariableA,1),API8(GetEnvironmentStringsW,1),API8(GetEnvironmentStringsA,1),API8(FreeEnvironmentStringsW,1),API8(FreeEnvironmentStringsA,1),API8(ExpandEnvironmentStringsW,1),API8(ExpandEnvironmentStringsA,1),API8(OpenProcess,1),API8(ReadProcessMemory,1),API8(FlushInstructionCache,1),API8(QueryFullProcessImageNameW,1),API8(CreateProcessW,1),API8(CreateProcessA,1),API8(GetExitCodeProcess,1),API8(GetProcessId,1),API8(TerminateProcess,1),API8(GetStartupInfoW,1),API8(GetStartupInfoA,1),API8(ExitProcess,1),API8(GetCommandLineW,1),API8(GetCommandLineA,1),API8(GetLastError,1),API8(SetLastError,1),API8(GetCurrentProcessId,1),API8(GetCurrentThreadId,1),API8(GetCurrentProcess,1),API8(GetCurrentThread,1),API8(GetStdHandle,1),API8(GetTickCount,1),API8(QueryPerformanceCounter,1),API8(QueryPerformanceFrequency,1),API8(GetSystemTimeAsFileTime,1),API8(GetVersion,1),API8(GetVersionExW,1),API8(GetSystemInfo,1),API8(GetProcessAffinityMask,1),API8(SetProcessAffinityMask,1),API8(SetThreadAffinityMask,1),API8(GlobalMemoryStatusEx,1),API8(GetLargePageMinimum,1),API8(VirtualAlloc,1),API8(VirtualFree,1),API8(VirtualProtect,1),API8(VirtualQuery,1),API8(TlsAlloc,1),API8(TlsFree,1),API8(TlsGetValue,1),API8(TlsSetValue,1),API8(IsProcessorFeaturePresent,1),
  API8(CreateFileW,1),API8(CreateFileA,1),API8(ReadFile,1),API8(WriteFile,1),API8(SetFilePointer,1),API8(SetFilePointerEx,1),API8(GetFileSize,1),API8(GetFileSizeEx,1),API8(SetEndOfFile,1),API8(FlushFileBuffers,1),API8(LockFileEx,1),API8(UnlockFileEx,1),API8(LockFile,1),API8(UnlockFile,1),API8(GetFileInformationByHandle,1),API8(GetFileTime,1),API8(SetFileTime,1),API8(GetFileAttributesW,1),API8(GetFileAttributesA,1),API8(SetFileAttributesW,1),API8(SetFileAttributesA,1),API8(CreateDirectoryA,1),API8(RemoveDirectoryA,1),API8(DeleteFileA,1),API8(MoveFileA,1),API8(MoveFileExA,1),
  API8(CreateDirectoryW,1),API8(DeleteFileW,1),API8(RemoveDirectoryW,1),API8(MoveFileW,1),API8(MoveFileExW,1),API8(MoveFileWithProgressW,1),API8(CreateHardLinkW,1),API8(GetFullPathNameW,1),API8(GetFullPathNameA,1),API8(GetCurrentDirectoryW,1),API8(GetCurrentDirectoryA,1),API8(SetCurrentDirectoryW,1),API8(SetCurrentDirectoryA,1),API8(GetTempPathW,1),API8(GetTempPathA,1),API8(GetTempFileNameW,1),API8(GetTempFileNameA,1),API8(GetDiskFreeSpaceExW,1),API8(GetDiskFreeSpaceW,1),API8(GetLogicalDriveStringsW,1),API8(FindFirstFileW,1),API8(FindFirstFileA,1),API8(FindNextFileW,1),API8(FindClose,1),API8(FindFirstStreamW,1),API8(FindNextStreamW,1),API8(DeviceIoControl,1),

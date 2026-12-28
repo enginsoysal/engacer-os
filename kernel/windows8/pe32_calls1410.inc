@@ -316,7 +316,10 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return pe32_free22(args);
  case X86_MALLOC36:return crt_malloc36(args[0]);
  case X86_CFREE36:return crt_free36(args[0]);
- case X86_EXIT1410:finish8(args[0]);return 0;
+ /* The default CRT termination policy has no signal handler or WER.
+  * Abort the process, including any other waiting threads. */
+ case X86_CRT_TERMINATE36:case X86_CRT_ABORT36:finish8(3);return 0;
+ case X86_CRT_EXIT36:case X86_EXIT1410:finish8(args[0]);return 0;
  case X86_GET_ERROR1410:return spaces142[active_space142]->compat_error[current142];
  case X86_SET_ERROR1410:return pe32_error1410(args[0],0);
  case X86_PID1410:return input8.process_id;
