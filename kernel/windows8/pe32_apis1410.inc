@@ -33,6 +33,7 @@ enum {
  X86_SETDIR_W36,X86_SETDIR_A36,X86_GETDIR_A36,X86_TEMP_A36,
  X86_FIND_A36,X86_FIND_W36,X86_NEXT_A36,X86_NEXT_W36,X86_FIND_CLOSE36,X86_EOF36,X86_AFFINITY36,X86_INFO36,X86_NATIVE_INFO36,X86_FILE_INFO36,X86_WAIT_MANY36,X86_SLEEP36,X86_VERSION_A36,X86_VERSION_W36,X86_EVENT_A36,X86_PROCESS_A36,
  X86_SECTION_A36,X86_SECTION_W36,X86_VIEW36,X86_UNVIEW36,X86_RAISE36,
+ X86_EXCHANGE36,X86_COMPAREEXCHANGE36,X86_EXCHANGEADD36,X86_INCREMENT36,X86_DECREMENT36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -91,6 +92,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"FindFirstFileA",2,0},{"FindFirstFileW",2,0},{"FindNextFileA",2,0},{"FindNextFileW",2,0},{"FindClose",1,0},{"SetEndOfFile",1,0},{"GetProcessAffinityMask",3,0},
  {"GetSystemInfo",1,0},{"GetNativeSystemInfo",1,0},{"GetFileInformationByHandle",2,0},{"WaitForMultipleObjects",4,0},{"Sleep",1,0},{"GetVersionExA",1,0},{"GetVersionExW",1,0},{"CreateEventA",4,0},{"CreateProcessA",10,0},
  {"CreateFileMappingA",6,0},{"CreateFileMappingW",6,0},{"MapViewOfFile",5,0},{"UnmapViewOfFile",1,0},{"RaiseException",4,0},
+ {"InterlockedExchange",2,0},{"InterlockedCompareExchange",3,0},{"InterlockedExchangeAdd",2,0},{"InterlockedIncrement",1,0},{"InterlockedDecrement",1,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

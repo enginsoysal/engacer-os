@@ -117,6 +117,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_process27.inc"
 #include "pe32_cwd36.inc"
 #include "pe32_find36.inc"
+#include <engine/winatomic36.h>
 #include "pe32_event36.inc"
 #include "pe32_mapping36.inc"
 #include "pe32_pipe28.inc"
@@ -212,6 +213,22 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if((api>=X86_SECTION_A36&&api<=X86_UNVIEW36)||
     (api==X86_CLOSE_HANDLE1410&&(args[0]>>28)==9))return section36(api,args);
  if(api==X86_RAISE36)return pe32_raise36(frame,args);
+ if(api>=X86_EXCHANGE36&&api<=X86_DECREMENT36){
+  uint64_t address=args[0];
+  if((address&3)||!user_access142(address,4,2)){finish8(0xc0000005u);return 0;}
+  uint64_t *entry=pte8(address,0);
+  if(!(*entry&1)&&commit141(address,1,0)){finish8(0xc0000005u);return 0;}
+  if((*entry&7)!=7){finish8(0xc0000005u);return 0;}
+  if(*entry&WRITE_WATCH1411)*entry|=PAGE_DIRTY1411;
+  volatile uint32_t *p=(void*)(uintptr_t)((*entry&UINT64_C(0x000ffffffffff000))+(address&4095));
+  switch(api){
+  case X86_EXCHANGE36:return exchange36(p,args[1]);
+  case X86_COMPAREEXCHANGE36:return compare_exchange36(p,args[1],args[2]);
+  case X86_EXCHANGEADD36:return exchange_add36(p,args[1]);
+  case X86_INCREMENT36:return increment36(p);
+  case X86_DECREMENT36:return decrement36(p);
+  }
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
