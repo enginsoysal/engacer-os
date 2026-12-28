@@ -1,0 +1,20 @@
+{
+  "source": "80e58c290532d1ae46a10057f0aac106eb145b01",
+  "auxiliary_diff": [
+    "tests/m14/x36_wide_host.py"
+  ],
+  "build": "af267c47e98feecbf0fe481847376ff5",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "9e48213f78816b9d0459d954b9f7d137c7e1237dd41c14e668d524ff6742d3e6",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "a2d9194d89bc1d664eb2fdf846ab15d387e2aac205758b737b64f139b020da5d",
+    "INIT.BIN": "2d1662445243773daae9028174903202c4d0b89f1182dee1603c5784c6c39689",
+    "KERNEL.ELF": "7c76023e2f9c96bdb4d580e9d4e8d97db47576c9dd5083a1280f09700b67ad0b",
+    "kernel.map": "d300b838a768cc2479a72cb8114ccd1d02f71250e7b86bf0fc71a9c19b7c8672"
+  },
+  "esp_trimmed": "3dd89530ee45574a04babe6d434ab8b57b7921d8db999cd986cf53e636a970f2",
+  "build_confirmation": "Development ESP b'af267c47e98feecbf0fe481847376ff5' 10240 b84cd763e87d252d8620aa2b84af52959c6319fcbb88d0f1ea5e77291a283a06"
+}

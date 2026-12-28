@@ -1,0 +1,11 @@
+{
+  "wcsprobe": {
+    "product": "{442B1272-55A3-4F3E-85A2-BBE106ACA0EA}",
+    "arch": "Intel;1033",
+    "files": {
+      "wcsprobe.exe": "8269095b637af308c7a07cf20972f151510703a9d9db69959a55dbff6c32a73f"
+    },
+    "sha256": "4b883e0912f2d8f4402033316f9ee0b5192d6f5f4cf3c2bb7f77f4e7508317b5"
+  },
+  "challenge": "1280a3d2c8924e39bcee3973b44e5cf9621725da6c03520f21cd5f9a5014af63"
+}

@@ -1,0 +1,11 @@
+{
+  "wcsprobe": {
+    "product": "{0F72B79A-958F-40E8-A9E5-0F5112154A2C}",
+    "arch": "x64;1033",
+    "files": {
+      "wcsprobe.exe": "8a7374b9c03075b2247a5c08a1ba4f5305901d545794dac672591470991b3de8"
+    },
+    "sha256": "2e355f55a195fd339a44619244d62eab1a1803fce04f7bbe5286a8aa9b946f16"
+  },
+  "challenge": "1280a3d2c8924e39bcee3973b44e5cf9621725da6c03520f21cd5f9a5014af63"
+}
