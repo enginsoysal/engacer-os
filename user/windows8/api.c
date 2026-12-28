@@ -531,7 +531,10 @@ static int MS f_VerifyVersionInfoW(const void*data,unsigned types,uint64_t mask)
  const uint32_t current[8]={windows_minor148,windows_major148,windows_build148,windows_platform148,0,0,0,windows_product148};
  unsigned status=version_compare148(current,requested,types,mask);if(status){last8(status);return 0;}return 1;
 }
-static void MS f_GetSystemInfo(void*out){memset(out,0,48);*(uint16_t*)out=9;*(uint32_t*)((uint8_t*)out+4)=4096;*(uint64_t*)((uint8_t*)out+8)=W8_BASE;*(uint64_t*)((uint8_t*)out+16)=W8_LIMIT-1;*(uint64_t*)((uint8_t*)out+24)=1;*(uint32_t*)((uint8_t*)out+32)=1;*(uint32_t*)((uint8_t*)out+36)=8664;*(uint32_t*)((uint8_t*)out+40)=65536;*(uint16_t*)((uint8_t*)out+44)=6;}
+static void MS f_GetSystemInfo(void*out){
+ int64_t status=(int64_t)sys8(W8_SYS_INFO,W8_INFO_PROCESSOR36,(uintptr_t)out,0,0,0);
+ if(status<0)last8((unsigned)-status);
+}
 static int MS f_GetProcessAffinityMask(HANDLE p,uint64_t*process,uint64_t*system){
  int64_t status=(int64_t)sys8(W8_SYS_INFO,W8_INFO_AFFINITY36,p,(uintptr_t)process,(uintptr_t)system,0);
  if(status<0){last8((unsigned)-status);return 0;}
