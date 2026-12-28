@@ -1,0 +1,13 @@
+{
+  "startprobe": {
+    "product": "{BBA81D1F-F3B5-4F3C-A8FD-4AC2C3B39990}",
+    "arch": "x64;1033",
+    "files": {
+      "startprobe.exe": "057eaa39436ba8027b74110a7788baa79ea9e68414df9bb72fcc397f00a213b2",
+      "same.exe": "41f4b2fdd1c48b0d06073c605db9e388a433a0b603b17f0d19c4e62a9f77ae89",
+      "other.exe": "e91e870dc25a30868878936a7fde446c3a23142359622bf29af9e4573edd9771"
+    },
+    "sha256": "81d2343f81274ea7368310ef51167223f885c5e64504d38b49bc85289dfee1e8"
+  },
+  "challenge": "00e58d4611458b74048353e15bed37bd3220b7ee1631dff0805aaf1949cf9f08"
+}

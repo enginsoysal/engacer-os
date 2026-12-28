@@ -62,11 +62,13 @@ source+=read('kernel/windows8/pipe147.inc').replace('#include <engine/winpipe147
 gate=read('kernel/windows8/pe32_calls1410.inc')
 source+=extract(gate,'static unsigned pe32_error1410(', '#include "pe32_memory22.inc"')
 source+=read('kernel/windows8/pe32_pipe28.inc')
+source+='static w8_process_request input8;\n'
 source+='static uint32_t call(trap_frame *frame,unsigned api,const uint32_t *args){\n'
-source+=extract(gate,' if(api==X86_PIPE28',' if(api==X86_CREATE_PROCESS27)')
+source+=extract(gate,' if(api==X86_PIPE28',' if(api==X86_CREATE_PROCESS27||')
+source+=extract(gate,' if(api==X86_START_A36',' if(api==X86_SELF36)')
 source+='return 888;}\n'
 source+='static uint32_t startup(const uint32_t *a,uint32_t *startup,w8_process_request *out){\n'
-source+=extract(read('kernel/windows8/pe32_process27.inc'),' if(a[2]||a[3]',' unsigned error=path_user_string143')
+source+=extract(read('kernel/windows8/pe32_process27.inc'),' if(a[2]||a[3]',' unsigned error=process_text36')
 source+='*out=request;return 1;}\n'
 checks=r"""
 #define CHECK(exp,message) do{if(!(exp)){puts(message);return 1;}}while(0)
@@ -78,6 +80,9 @@ static int park_read(uint64_t reader){
  return threads142->state==T147_PIPE&&context8.rip==86;
 }
 int main(void){
+ memset(RAM+3996,0xab,76);
+ CALL(X86_START_W36,4000);
+ CHECK(word(4000)==68&&word(4044)==0&&word(4056)==1&&word(4060)==2&&word(4064)==3&&word(3996)==0xabababab&&word(4068)==0xabababab,"default startup");
  CHECK(!strcmp(pe32_kernel1410[X86_PIPE28].name,"CreatePipe")&&pe32_kernel1410[X86_PIPE28].arguments==4,"ABI");
  CHECK(CALL(X86_CLOSE_HANDLE1410,0x80000040)==888&&CALL(X86_READ1410,0x10000011)==888,"other handles");
  wpipe_pair147 pair={.inherit=1};
@@ -137,6 +142,9 @@ int main(void){
  uint32_t a[10]={0},start[17]={0};
  a[4]=1;start[11]=256;start[14]=1;start[15]=writer;start[16]=writer;
  CHECK(startup(a,start,&req)==1&&req.inherit147==1&&req.std_handles147[1]==(WPIPE_TAG147|writer),"reverse startup");
+ input8=req;memset(RAM+3996,0xab,76);
+ CALL(X86_START_A36,4000);
+ CHECK(word(4044)==256&&word(4060)==writer&&word(4068)==0xabababab,"passed startup");
  CHECK(!pipe_inherit147(1,2,&req)&&!pipe_find147(2,WPIPE_TAG147|reader),"reverse inherit");
  CHECK(CALL(X86_CLOSE_HANDLE1410,writer)==1,"drop writer");
  CHECK(park_read(WPIPE_TAG147|reader),"park");
@@ -161,6 +169,9 @@ int main(void){
 }
 """
 mutations=[
+ ("default startup","uint32_t startup[17]={sizeof(startup)}","uint32_t startup[17]={64}"),
+ ("passed startup","startup[11]=input8.startup_flags147","startup[11]=0"),
+ ("passed startup","(uint32_t)input8.std_handles147[i]","(uint32_t)input8.std_handles147[0]"),
  ("ABI",'{"CreatePipe",4','{"CreatePipe",2'),
  ("other handles",'(args[0]>>30)==3','(args[0]>>30)!=2'),
  ("usb overlap",'0x1049000000000000','0x5049000000000000'),

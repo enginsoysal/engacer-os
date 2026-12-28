@@ -1,0 +1,13 @@
+{
+  "startprobe": {
+    "product": "{FEF157EA-2A37-498C-843B-7C477F030AED}",
+    "arch": "Intel;1033",
+    "files": {
+      "startprobe.exe": "f5c2fd18361d8a341082964af019945499cca71fb1c174a6020a8e7641e98dd2",
+      "same.exe": "e91e870dc25a30868878936a7fde446c3a23142359622bf29af9e4573edd9771",
+      "other.exe": "41f4b2fdd1c48b0d06073c605db9e388a433a0b603b17f0d19c4e62a9f77ae89"
+    },
+    "sha256": "58a2d876beb11155808ead239ddcd02497d8f0cd051b70ad5254e2c124351120"
+  },
+  "challenge": "00e58d4611458b74048353e15bed37bd3220b7ee1631dff0805aaf1949cf9f08"
+}

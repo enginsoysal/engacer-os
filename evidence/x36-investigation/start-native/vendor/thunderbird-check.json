@@ -1,0 +1,8 @@
+{
+  "sha256": "c65166a95d33b6e8b677f15ab94aebe4c57e50ef3c87ae200e3833a74a33d7fb",
+  "sha512": "861773bb13d1ca59f08a3bf40963bb00efa035261e89233f3f071a1b03b5cdb7cba6e562e022821c05d9546732c157780e38336cc87a80bb92401eb1a17e4c25",
+  "status": "Valid",
+  "signer": "CN=Mozilla Corporation, OU=Firefox Engineering Operations, O=Mozilla Corporation, L=San Francisco, S=California, C=US",
+  "certificate": "6663D5C4FDAF9EFD5F823A26C9C410DC9928C44A",
+  "bytes": 74743808
+}
