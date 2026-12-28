@@ -101,6 +101,7 @@ typedef struct {
  unsigned setup_published1412;
  unsigned compat_x86,compat_error[THREADS142],compat_filter,compat_exception[THREADS142];
  void *dll25;
+ char *cwd36;
  uint64_t tls24;
  unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;

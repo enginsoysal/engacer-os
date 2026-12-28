@@ -115,6 +115,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_message36.inc"
 #include "pe32_console26.inc"
 #include "pe32_process27.inc"
+#include "pe32_cwd36.inc"
 #include "pe32_pipe28.inc"
 #include "pe32_shared36.inc"
 #include "pe32_paths36.inc"
@@ -169,6 +170,8 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
  if(api>=X86_CS_INIT36&&api<=X86_CS_DELETE36)return pe32_critical36(frame,api,args);
  if(api==X86_TEMP32)return pe32_temp32(args);
+ if(api==X86_SETDIR_W36||api==X86_SETDIR_A36)return pe32_setdir36(args[0],api==X86_SETDIR_W36);
+ if(api==X86_GETDIR_A36)return pe32_getdira36(args);
  if(api==X86_DIRECTORY27)return pe32_directory27(args);
  if(api==X86_EXIT_CODE27||((api==X86_WAIT24||api==X86_CLOSE_HANDLE1410||api==X86_STATUS24)&&
     (args[0]>>29)==1))return pe32_process_handle27(frame,api,args);

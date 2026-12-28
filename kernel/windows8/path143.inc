@@ -14,6 +14,8 @@ static unsigned path_user_string143(uint64_t source,char*out,unsigned cap){
 /* Reconstruct the Windows view of a native startup directory. The kernel
  * checks its native location when admitting a child. */
 static unsigned startup_path27(const path_context143 *ctx,char *cwd,unsigned cap){
+ const char *current=spaces142[active_space142]->cwd36;
+ if(current)return path_copy143(cwd,current,cap);
  const char *path=input8.startup_directory;
  unsigned error;
  if(!*path||prefix8(path,ctx->user)){

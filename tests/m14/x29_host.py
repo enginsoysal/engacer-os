@@ -68,7 +68,7 @@ source+=portion(trap,'typedef struct {','_Static_assert')
 source+=portion(api,'#define PE32_THUNKS1410','typedef struct {const char *name;')
 
 source+=r"""
-typedef struct {unsigned compat_x86,compat_error[16];void *dll25;} private_space142;
+typedef struct {unsigned compat_x86,compat_error[16];void *dll25;char *cwd36;} private_space142;
 static private_space142 space,*spaces142[]={&space};
 static unsigned current142,active_space142; static unsigned thread_token142(unsigned i){return 0x40000100+i;} static void finish8(unsigned);
 static struct {unsigned process_id; char product_root[256],source[256],user_root[256],windows_root[256],startup_directory[256];} input8={63,"/Applications/Windows/sample","/Applications/Windows/sample/bin/tool.exe","/Users/Guest","C:\\Program Files\\Sample",""};

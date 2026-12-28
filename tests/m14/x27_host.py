@@ -76,7 +76,7 @@ typedef struct {
  unsigned command,process_id,environment,environment_bytes,startup_flags147,std_handles147[6],error_mode148,reserved147,profile147;
 } box;
 typedef struct {
- box input; process_handle142 handles[32];
+ box input; char *cwd36; process_handle142 handles[32];
  unsigned compat_x86,object,app_admission1410,exe_context148,install_authority147,image_pin148;
  char service_name1411[256];
  struct {unsigned type,state;} service_status1411;
@@ -97,7 +97,7 @@ static process_object142 process_objects142[32];
 #define app_work_grant1411(...) 0
 #include "path-core143.inc"
 '''
-source+=part(paths,'static unsigned path_user_string143','#ifdef ENGINE_M14\nstatic int64_t path_ansi26')
+source+=part(paths,'static unsigned path_user_string143','#ifdef ENGINE_M14\nstatic int64_t path_ansi_mode36')
 source+=part(ops,'static int new_process_object142','#ifdef ENGINE_M14')
 source+=part(ops,'static int64_t process_status142','static int choose_space142')
 source+=part(ops,'static unsigned child_image142','static unsigned environment_validate143')
