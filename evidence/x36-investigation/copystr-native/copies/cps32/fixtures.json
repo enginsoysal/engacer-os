@@ -1,0 +1,11 @@
+{
+  "cpsprobe": {
+    "product": "{45B4EFBF-697B-469E-9889-9E6CD363093A}",
+    "arch": "Intel;1033",
+    "files": {
+      "cpsprobe.exe": "e12f10d8dabdb67e8d045bb144619a7a944ffa721473da655f8858f538b5391c"
+    },
+    "sha256": "be2f59beba7196596270a93ab0f8202f9238582fd4ac9cbe92651bdb9f30f3b8"
+  },
+  "challenge": "87c44ab71d84a433ec96143863e3fd51c4d9209e13ae3888059b4c40cdf32774"
+}

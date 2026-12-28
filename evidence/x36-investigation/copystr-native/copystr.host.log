@@ -1,0 +1,9 @@
+pe32_strings36.inc 2d0a848dc84e041bc9c185fc88ef44edd8205d5b8daa8500b6ff895b715148c2
+pe32_wide36.inc 2044304ff8195bb4f07fb40f26b285163e9785aa923f6c29c42cbf7e067ec487
+pe32_copystr36.inc d0ca587ef9834cf8632d4a34d51e12752e1f48428d9c342340966c807817cdbe
+matched 6144 guarded buffers  0
+detected return args[0]; 1
+detected --left; 2
+detected padding=1; 3
+detected if(!v)break; 4
+Hosted RAM only. No guest or real page tables.

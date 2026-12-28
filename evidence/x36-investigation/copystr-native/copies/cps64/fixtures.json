@@ -1,0 +1,11 @@
+{
+  "cpsprobe": {
+    "product": "{54A8AD21-347F-48B1-B72B-9A7BDBB4F119}",
+    "arch": "x64;1033",
+    "files": {
+      "cpsprobe.exe": "0c8eb687f287673c1695a31519f3938cfc0fc0ff9ece2917692b0399d8c00f43"
+    },
+    "sha256": "5d468046b7d908c90ab5d0bf92a4594738aee329871866ee9a78557b2fdfa2b9"
+  },
+  "challenge": "87c44ab71d84a433ec96143863e3fd51c4d9209e13ae3888059b4c40cdf32774"
+}
