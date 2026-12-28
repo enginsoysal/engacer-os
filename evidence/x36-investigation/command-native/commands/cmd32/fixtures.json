@@ -1,0 +1,13 @@
+{
+  "cmdprobe": {
+    "product": "{1033F94C-B759-49C6-9F2E-5C539C965258}",
+    "arch": "Intel;1033",
+    "files": {
+      "cmdprobe.exe": "9c893b369588d038e7a92c36e5f9bda4b3e77128e38021ab7591714bd9d13813",
+      "same.exe": "43e646c33661f3826a6ff6a1bf40cff0b3b69f81ba7a381b48ee22890f2ca20b",
+      "other.exe": "01d1b4d7d7fa2b71de6e59bc68bac3bbf51bdb785cb7772575d9101e4852511e"
+    },
+    "sha256": "32c930c026053ecf0b83f628f19de186d7cabffced4b9e210193cd5f2eeef7a8"
+  },
+  "challenge": "dbe14d41d9e287092b6d33a8a90dee90bedbf367ce5bf6b59ffc55b01521ab12"
+}
