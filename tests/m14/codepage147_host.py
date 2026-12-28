@@ -51,6 +51,14 @@ def main():
   if len(source)>1:check(lib.wc147(65001,0,buf,units,output,len(source)-1,None,None)==0 and lib.error_get147()==122)
  for source in [b'\x80',b'\xc0\x80',b'\xc1\xbf',b'\xe0\x80\x80',b'\xed\xa0\x80',b'\xf0\x80\x80\x80',b'\xf4\x90\x80\x80']+[bytes([lead])+b'\x80'*3 for lead in range(0xf5,256)]:check(lib.mb147(65001,8,source,len(source),None,0)==0 and lib.error_get147()==1113)
  check(lib.mb147(65001,0,b'A',1,None,1)==0 and lib.error_get147()==87);check(lib.wc147(65001,0,c.create_string_buffer(b'A\0'),1,None,1,None,None)==0 and lib.error_get147()==87)
+ # Invalid UTF-8 prefixes, embedded NULs and replacement boundaries.
+ for source in [b'\xe0\xa0X',b'\xf0\x90\x80',b'\xed\xa0\x80',b'\xf4\x90\x80\x80',b'\xc2\0']+[bytes(rng.randrange(256) for _ in range(rng.randrange(1,65))) for _ in range(1024)]:
+  expected=source.decode('utf-8','replace').encode('utf-16-le')
+  units=len(expected)//2
+  output=(c.c_ubyte*(len(expected)+8))(*([0xa5]*(len(expected)+8)))
+  check(lib.mb147(65001,0,source,len(source),None,0)==units)
+  check(lib.mb147(65001,0,source,len(source),output,units)==units)
+  check(bytes(output)==expected+b'\xa5'*8)
  # UTF-16 including runs of unpaired units, embedded NULs and valid pairs.
  for units in [[0xd800],[0xdc00,65],[0xd800,0xd801,0xdc00],[0xd800,0,0xdc00],
                [0xdbff,0xdfff]]+[[rng.choice([0xd800,0xdbff,0xdc00,0xdfff,0,65,0x20ac]) for _ in range(9)] for _ in range(800)]:
@@ -69,5 +77,5 @@ def main():
    check(buf.raw[:len(raw)]==raw)
  check(not lib.wc147(65001,0x400,buf,1,None,0,None,None) and lib.error_get147()==1004)
  check(not lib.wc147(65001,0,buf,1,None,0,b'?',None) and lib.error_get147()==87)
- sources=['user/windows8/codepage147.inc','tests/m14/codepage147_host.c','tests/m14/codepage147_host.py'];report=dict(passed=True,checks=checks,scope='Own selected codecs vs Python data references; no host execution of original app, CRT or custom action',limits=['UTF-8 ACP/OEM and explicit Windows-1252 only','UTF-16 to explicit UTF-8 supports replacement and strict checking; not all Windows replacement, best-fit, normalization or flag semantics'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS own codec and code-page checks',checks)
+ sources=['include/engine/wintext36.h','user/windows8/codepage147.inc','tests/m14/codepage147_host.c','tests/m14/codepage147_host.py'];report=dict(passed=True,checks=checks,scope='Own selected codecs vs Python data references; no host execution of original app, CRT or custom action',limits=['UTF-8 ACP/OEM and explicit Windows-1252 only','UTF-16 to explicit UTF-8 supports replacement and strict checking; not all Windows replacement, best-fit, normalization or flag semantics'],sources={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest()for p in sources});(out/'results.json').write_bytes((json.dumps(report,indent=2)+'\n').encode());print('PASS own codec and code-page checks',checks)
 if __name__=='__main__':main()

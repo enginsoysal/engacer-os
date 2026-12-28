@@ -39,7 +39,11 @@ static uint32_t pe32_convert36(unsigned wide,const uint32_t *a){
    if(!consumed)return pe32_error1410(1113,0);
    produced=win_units_out36(value,dst);
   }
-  if(produced>INT32_MAX-used||(cap&&used+produced>(unsigned)cap))return pe32_error1410(122,0);
+  if(produced>INT32_MAX-used||(cap&&used+produced>(unsigned)cap)){
+   /* The substitution flag includes the scalar that did not fit. */
+   if(wide&&a[7]&&user8(a[7],&replaced,4,1))return pe32_error1410(998,0);
+   return pe32_error1410(122,0);
+  }
   if(cap&&user8(a[4]+(uint64_t)used*step,dst,produced*step,1))return pe32_error1410(998,0);
   i+=consumed;used+=produced;
  }
