@@ -1,0 +1,11 @@
+{
+  "mthprobe": {
+    "product": "{5E22406E-62D3-4E87-BD64-17EACCCF2BB0}",
+    "arch": "x64;1033",
+    "files": {
+      "mthprobe.exe": "59cffffab5b380f52d401b956bbad3d76194db9c86ae75f7a3eb3b54daf14825"
+    },
+    "sha256": "662dd0837531f731474bfdaa1c3d858288a3f5a16b2f937b485d2c5873209a74"
+  },
+  "challenge": "5541fe78ea08a31d953050abd7391d346539ab8313e7e1fb36701b98f8da3121"
+}

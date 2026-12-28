@@ -1,0 +1,11 @@
+{
+  "mthprobe": {
+    "product": "{2D0EAAD3-E90D-46AE-BFC2-14A34294FF3C}",
+    "arch": "Intel;1033",
+    "files": {
+      "mthprobe.exe": "ec717a2b97c7bf1dbf99d4e8196b530028fff34cf54d5dfacb2dc9e57ff50475"
+    },
+    "sha256": "4a165054c230168f59ddfbc941df1c668ac85d8e7fb0068c33fb28aae00ada58"
+  },
+  "challenge": "5541fe78ea08a31d953050abd7391d346539ab8313e7e1fb36701b98f8da3121"
+}
