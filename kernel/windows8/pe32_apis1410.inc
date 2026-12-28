@@ -4,6 +4,8 @@
 #define PE32_STACK1410 UINT32_C(0x5ff00000)
 #define PE32_TEB1410 UINT32_C(0x5fe00000)
 #define PE32_STACK_BYTES1410 UINT32_C(0x10000)
+#define COMMAND_A26 UINT32_C(0x5fc00000)
+#define PE32_CRT_COMMAND36 (COMMAND_A26+4096u-8u)
 #define PE32_COMMAND1410 (PE32_TEB1410+0x400u)
 #define PE32_EXCEPTION_RETURN1410 UINT32_C(0x40000fe0)
 #define PE32_EXCEPTION_RESUME1410 UINT32_C(0x141000ff)
@@ -123,6 +125,8 @@ static unsigned pe32_name_equal1410(const char *a,const char *b){
 #include "pe32_seh36.inc"
 static uint32_t pe32_find_api1410(const char *library,const char *name){
  unsigned registry=pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
+ if(registry==2&&equal8(name,"_acmdln"))return PE32_CRT_COMMAND36;
+ if(registry==2&&equal8(name,"_wcmdln"))return PE32_CRT_COMMAND36+4;
  if(registry==2&&equal8(name,"_except_handler3"))
   return PE32_SEH36+(uint32_t)((uintptr_t)seh36_handler-(uintptr_t)seh36_begin);
  if(!registry&&!pe32_name_equal1410(library,"kernel32.dll")&&
@@ -246,6 +250,12 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
      !encode_utf16_143(code,command,1199,&used))return 1;
  }
  command[used]=0;
+ /* Initialise writable CRT data exports before any user entry point.
+  * The pointers and both argument buffers are private to this process. */
+ uint32_t slots[2]={COMMAND_A26,PE32_COMMAND1410};
+ if(length>=4096-sizeof(slots)||map8(COMMAND_A26,4096,3)||
+    user8(COMMAND_A26,input8.startup_command,length+1,1)||
+    user8(PE32_CRT_COMMAND36,slots,sizeof(slots),1))return 1;
  if(user8(PE32_COMMAND1410,command,(used+1)*sizeof(*command),1))return 1;
  uint32_t returning=PE32_EXIT_RETURN1410;
  *entry=base+image.entry;*stack=PE32_STACK1410-4;

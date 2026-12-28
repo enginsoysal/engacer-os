@@ -1,7 +1,6 @@
 /* Console calls shared by installed i386 programs and child processes.
- * ANSI entry points support the ASCII subset. Reject other encodings
+ * The command line is the validated startup UTF-8 buffer. Other ANSI calls support the ASCII subset. Reject other encodings
  * instead of silently rewriting a path or an environment variable. */
-#define COMMAND_A26 UINT32_C(0x5fc00000)
 static unsigned pe32_env_lookup32(const char *key,unsigned n,unsigned *start,unsigned *count){
  uint32_t units=input8.environment_bytes/2;
  for(unsigned off=0;off<units;){
@@ -91,16 +90,7 @@ static uint32_t environment26(const uint32_t *a){
 }
 static uint32_t clamp26(uint64_t n){return n>UINT32_MAX?UINT32_MAX:(uint32_t)n;}
 static uint32_t pe32_console26(unsigned api,const uint32_t *a){
- if(api==X86_COMMAND_A26){
-  uint64_t *page=pte8(COMMAND_A26,0);
-  if(!page||!(*page&1)){
-   unsigned n=length8(input8.startup_command);
-   for(unsigned i=0;i<n;++i)if((uint8_t)input8.startup_command[i]>=128)return pe32_error1410(1113,0);
-   if(map8(COMMAND_A26,4096,3))return pe32_error1410(8,0);
-   if(user8(COMMAND_A26,input8.startup_command,n+1,1))return pe32_error1410(998,0);
-  }
-  return COMMAND_A26;
- }
+ if(api==X86_COMMAND_A26)return COMMAND_A26;
  if(api==X86_ENV26)return environment26(a);
  if(api==X86_SEEK26){
   int file=file_handle143(a[0]);

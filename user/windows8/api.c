@@ -14,6 +14,7 @@ static WCHAR command8[1200],cwd8[512];
 static lock142 cwd_lock143;
 static char command_utf8[1200],argv_text8[1200],*argv8[64],**env8;
 static char *command_pointer144=command_utf8;
+static WCHAR *command_wide36=command8;
 static void *guard_lookup144(unsigned,const char*,unsigned);
 static unsigned guard_address144(void*);
 static unsigned guard_address145(void*);
@@ -3155,7 +3156,7 @@ static const api8 api8_table[]={
  API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strrchr,2),API8(strstr,2),API8(wcsstr,2),
  API8(strcpy,2),API8(strncpy,2),API8(strcat,2),API8(wcscpy,2),API8(wcsncpy,2),API8(wcscat,2),
  API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
- {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
+ {"_acmdln",&command_pointer144,2},{"_wcmdln",&command_wide36,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
 #ifdef ENGINE_M14
  API8(_CxxThrowException,2),API8(__CxxFrameHandler3,2),
 #else
