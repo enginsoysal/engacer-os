@@ -1,0 +1,50 @@
+{
+  "firefox": {
+    "common": 133765,
+    "common_sha256": "9fcb4cd9fa1e56aeebbe7e42aa8f4e7cd173274e2ba7c91cfb04a24b810e8e79",
+    "next_api": "WaitForSingleObject",
+    "raw_sha256": "3d1d65cb14acf366a3d9b7dc9776374a351d4c8b985b16cc4e0c187e6f1b9d5c",
+    "prefix_count": 135230,
+    "prefix_sha256": "40766aa46eeadcacc3fdef794a6ef5a3f081c25485e009038286b41197b76475",
+    "before": [
+      "WaitForMultipleObjects",
+      "memcpy",
+      "ResetEvent",
+      "SetEvent",
+      "WriteFile",
+      "WriteFile",
+      "GetLastError",
+      "SetEvent",
+      "free",
+      "SetEvent"
+    ],
+    "total": 135468,
+    "memcmp": 131807,
+    "read": 49,
+    "proc": 115
+  },
+  "thunderbird": {
+    "common": 192990,
+    "common_sha256": "96a87ab2d5910a967af2ad66a7033adc215f9b69f4ef898c9ff0a7901c4a8297",
+    "next_api": "memcpy",
+    "raw_sha256": "1f9f773765ffa3e98ed193b58ba6c6b5aeeac4fa8c011cc19df28263c03a422c",
+    "prefix_count": 194325,
+    "prefix_sha256": "ea8a72ba8532955d3d915ce5c02e215d6e9f5ff2a98dc5ebb44f5edf8127b242",
+    "before": [
+      "SetEvent",
+      "WaitForMultipleObjects",
+      "memcpy",
+      "ResetEvent",
+      "SetEvent",
+      "WriteFile",
+      "GetLastError",
+      "SetEvent",
+      "free",
+      "SetEvent"
+    ],
+    "total": 194563,
+    "memcmp": 191203,
+    "read": 64,
+    "proc": 115
+  }
+}

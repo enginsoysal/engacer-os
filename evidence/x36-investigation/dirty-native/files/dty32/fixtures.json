@@ -1,0 +1,11 @@
+{
+  "dtyprobe": {
+    "product": "{243011AC-42F9-4C36-A8CC-653CEC4DCAA6}",
+    "arch": "Intel;1033",
+    "files": {
+      "dtyprobe.exe": "56d5ef264e34d96f6d4f69ddba9af64d985a77bdf11c1cb8f4293679ee8f324e"
+    },
+    "sha256": "96baedf46660dc213f001603c79ea7e8f7c486cbac60b454e431a1fd52a730ff"
+  },
+  "challenge": "ec390c77c5ce509f31be9e022fe80227ac08a28ba6e2c941bd211ab1d9285bc2"
+}

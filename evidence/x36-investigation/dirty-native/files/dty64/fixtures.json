@@ -1,0 +1,11 @@
+{
+  "dtyprobe": {
+    "product": "{B3413D94-21EE-4451-B0EF-A64E5E9D238A}",
+    "arch": "x64;1033",
+    "files": {
+      "dtyprobe.exe": "45b1dea4809cad98d39d0d7efd42cc3ea3c0dc194fd2c3c2c4a0bd979d4903fe"
+    },
+    "sha256": "2e6e2a2ea52ae36275284530d28b628865ce8b6b4cea23bd20e7188cd72630b5"
+  },
+  "challenge": "ec390c77c5ce509f31be9e022fe80227ac08a28ba6e2c941bd211ab1d9285bc2"
+}
