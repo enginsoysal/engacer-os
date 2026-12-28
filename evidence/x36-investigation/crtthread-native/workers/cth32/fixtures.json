@@ -1,0 +1,11 @@
+{
+  "cthprobe": {
+    "product": "{0340052F-A8F4-40CA-BFC1-0AD04C66F68E}",
+    "arch": "Intel;1033",
+    "files": {
+      "cthprobe.exe": "4c6377fd393b97aaec10bbff7fb137989f21ab7f47678fb6509a8780585759ed"
+    },
+    "sha256": "f938649e222ddc83ddb3bb3a73377257283e25c146d509bb60acf963b46a7f44"
+  },
+  "challenge": "c78931bc6707bee7d474fe9da15f69f34e1e718082ae0e4c20a2561323a65c9a"
+}

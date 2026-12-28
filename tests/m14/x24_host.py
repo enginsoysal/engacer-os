@@ -192,6 +192,16 @@ int main(void){
  CHECK(CLOSE(first)&&!CLOSE(first),"close thread");
  reap_threads142();
  CHECK(!t->state&&virtual_pages141==baseline,"reap");
+ CHECK(word(0x40000000+X86_CRT_BEGIN36*16+7)%256==0xc3&&word(0x40000000+X86_CRT_END36*16+7)%256==0xc3,"cdecl");
+ CHECK(!call(X86_CRT_BEGIN36,0,0,0x41000110,123,128,output)&&ERR==50&&!t->state,"invalid CRT flags");
+ unsigned crt=call(X86_CRT_BEGIN36,0,0,0x41000110,345,0,output);
+ CHECK(crt&&crt!=first&&word(output)==crt&&word(t->frame.rsp+4)==345,"CRT entry");
+ current142=1;
+ CHECK(call(X86_CRT_END36,0xbadc0de)==BLOCK,"CRT exit");
+ current142=0;
+ CHECK(!WAIT(crt,0)&&call(X86_STATUS24,crt,output)&&word(output)==0xbadc0de&&CLOSE(crt),"CRT result");
+ reap_threads142();
+ CHECK(!t->state&&virtual_pages141==baseline,"CRT reap");
  unsigned second=call(X86_THREAD24,0,0,0x41000110,123,0,output);
  CHECK(second&&second!=first&&WAIT(first,0)==UINT32_MAX&&ERR==6&&WAIT(second,0)==258,"stale thread");
  CHECK(CLOSE(h)&&!CLOSE(h),"close event");
@@ -225,6 +235,9 @@ int main(void){
 """
 
 mutants=[
+ ("cdecl","library==2&&i!=X86_THROW36","library==2&&i!=X86_THROW36&&i!=X86_CRT_END36"),
+ ("invalid CRT flags","if(api==X86_CRT_BEGIN36)return create24(args);","if(api==X86_CRT_BEGIN36)return 1;"),
+ ("CRT exit","if(api==X86_CRT_END36)return pe32_thread24(frame,X86_EXIT_THREAD24,args);","if(api==X86_CRT_END36)return 0;"),
  ("split status","if(!user_access142(a[1],4,2))return pe32_error1410(998,0);",""),
  ("arguments","t->frame.rsp=top-20;","t->frame.rsp=top-8;"),
  ("return gate","exit_call=PE32_GATE_FIRST1410+X86_EXIT_THREAD24","exit_call=PE32_GATE_FIRST1410+X86_EXIT1410"),

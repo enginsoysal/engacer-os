@@ -1,0 +1,11 @@
+{
+  "cthprobe": {
+    "product": "{35ED36C2-4D91-4A5D-AB2B-A4AF9BDC2F36}",
+    "arch": "x64;1033",
+    "files": {
+      "cthprobe.exe": "586523abed22799b0acd5fa792881b79a605d7971efbfbc85e37ea7727d11aca"
+    },
+    "sha256": "0f08f2721cb8793295dc7b39ae2ddca6025f8f6cf24ba758a33b93450fcf704a"
+  },
+  "challenge": "c78931bc6707bee7d474fe9da15f69f34e1e718082ae0e4c20a2561323a65c9a"
+}
