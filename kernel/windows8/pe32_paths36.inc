@@ -1,11 +1,14 @@
 /* Translate only the i386 call frame. Keep the existing file grants,
  * generation checks, sharing rules, metadata and V6 operations. */
 static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
+ unsigned narrow=api==X86_GETATTR_A36||api==X86_SETATTR_A36;
+ if(narrow)api=api==X86_GETATTR_A36?X86_GETATTR36:X86_SETATTR36;
  uint32_t failure=api==X86_GETATTR36?UINT32_MAX:0;
  if((api==X86_MKDIR36&&args[1])||(api==X86_MOVEEX36&&(args[2]&~1u)))
   return pe32_error1410(50,failure);
  w8_path_result143 source;
- int64_t status=path_user_resolve1410(args[0],0,&source,0);
+ if(narrow&&!args[0])return pe32_error1410(87,failure);
+ int64_t status=narrow?path_ansi26(args[0],&source):path_user_resolve1410(args[0],0,&source,0);
  if(status)return pe32_error1410((unsigned)-status,failure);
  const char *path=source.native;
  unsigned error=0;
