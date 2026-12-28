@@ -228,6 +228,17 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
    return builtin_handle36(i);
   }
   l->loading=1;l->error=load25(l,name,&l->root);
+  if(space->seal_mask36&&l->error){
+   const char *leaf=name;
+   for(const char *p=name;*p;++p)if(*p=='/'||*p=='\\')leaf=p+1;
+   unsigned n=0;
+   while((leaf[n]>='A'&&leaf[n]<='Z')||(leaf[n]>='a'&&leaf[n]<='z')||
+         (leaf[n]>='0'&&leaf[n]<='9')||leaf[n]=='_'||leaf[n]=='-'||leaf[n]=='.')++n;
+   if(n&&!leaf[n]){
+    serial_text("PE32_MODULE_FAILURE name=");serial_text(leaf);
+    serial_text(" error=");serial_hex(l->error);serial_text("\n");
+   }
+  }
   if(!l->error&&l->modules[l->root].refs==UINT32_MAX)l->error=8;
  }else{
   unsigned i=0;
