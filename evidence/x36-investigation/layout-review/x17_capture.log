@@ -1,0 +1,12 @@
+original firefox [(1604, 'RunInstallNoDir', 251, 'b6acd54a01c042de1150cc4ee1d276c5d5d6d74baaaf3776d4b1ee0f4532a681')]
+original thunderbird [(1604, 'RunInstallNoDir', 194, 'b4becd2f2b6833e0288946eca6eeb4c4b54f7462e21e4a69e27aead4115bafac')]
+original path [(1603, 'RunInstallDirPath', 312, 'e0dabd271eb0363a37856b97147ae123d809eb3592f4fe9fbeb5c5709642251e')]
+original name [(1602, 'RunInstallDirName', 293, 'ff153525fe655ee493c05576a23d25d31561ac0113401911ceda7e21a40de72f')]
+original extract [(1601, 'RunExtractOnly', 49, '329bad6b965f1dd4e885b9cb77a8a335d32bc02f540e037ad8e99ed77b5eb442')]
+original late [(1601, 'RunExtractOnly', 53, '5c19ad65b48daca2b532596c4d6b7f17b5d24496fcad8b4510e512de8c28bfd9')]
+original ordered [(1601, 'RunExtractOnly', 53, 'e0bd96a996a1cb8b5360d126949fd19f8c2f7761bc57c156f8e56e2ba1121117'), (1606, 'CheckAfterCapture', 18, '891dc9f2836f1100dc1c8b0a7454d610aa7835ea7228944151dd265865a593e4')]
+original none []
+ignore false none rejected
+skip assignment ordered rejected
+overwrite capture path rejected
+wrong sequence ordered rejected
