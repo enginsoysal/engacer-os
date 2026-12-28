@@ -34,7 +34,7 @@ source=r"""
 source+=portion(trap,'typedef struct {','_Static_assert')
 source+=portion(api,'#define PE32_THUNKS1410','enum {')
 source+=r"""
-typedef struct { unsigned compat_error,compat_filter,compat_exception; } private_space142;
+typedef struct { unsigned compat_error[2],compat_filter;uint64_t compat_exception[2]; } private_space142;
 typedef struct {uint64_t low,top,committed_stack_low,stack_guarantee;} thread142;
 static thread142 threads142[2];
 static unsigned current142=1,active_space142=1;
@@ -51,19 +51,20 @@ static uint64_t executable=5,noncode=7|NX;
 static uint64_t *pte8(uint64_t a,unsigned create){
  (void)create;
  if(a>=0x41000000&&a<0x41001000)return &executable;
- if(a>=0x5fd00000&&a<0x5fd02000&&mapped)return &noncode;
+ if(a>=0x5fd02000&&a<0x5fd04000&&mapped)return &noncode;
  return NULL;
 }
 static unsigned map8(uint64_t a,uint64_t n,unsigned flags){
- if(no_map||mapped||a!=0x5fd00000||n!=8192||flags!=3)return 1;
+ if(no_map||mapped||a!=0x5fd02000||n!=8192||flags!=3)return 1;
  mapped=1;return 0;
 }
 static unsigned user8(uint64_t a,void *buf,unsigned n,unsigned write){
- if(!mapped||a<0x5fd00000||a>=0x5fd02000||n>0x5fd02000-a)return 1;
+ if(!write&&a==0x5000ff10&&n==4){uint32_t pc=0x410000aa;memcpy(buf,&pc,4);return 0;}
+ if(!mapped||a<0x5fd02000||a>=0x5fd04000||n>0x5fd04000-a)return 1;
  if(write&&deny_write&&!--deny_write)return 1;
  if(!write&&deny_read&&!--deny_read)return 1;
- if(write)memcpy(memory+(a-0x5fd00000),buf,n);
- else memcpy(buf,memory+(a-0x5fd00000),n);
+ if(write)memcpy(memory+(a-0x5fd02000),buf,n);
+ else memcpy(buf,memory+(a-0x5fd02000),n);
  return 0;
 }
 static void finish8(unsigned code){terminated++;exit_code=code;}
@@ -72,7 +73,7 @@ static int app_context_current1410(private_space142 *current){return current==&s
 source+=portion(calls,'static unsigned pe32_error1410(', '#include "pe32_memory22.inc"')
 source+=portion(fallback,'static unsigned exception_code1411(', 'static unsigned access_exception142(')
 source+=exc.replace('#include <engine/winexception32_1410.h>',abi)
-source+=portion(calls,'static uint32_t dispatch_pe321410(', ' uint32_t api=')
+source+=portion(calls,'static uint32_t dispatch_pe321410(', ' if((uint32_t)frame->rax==X86_RESUME25')
 source+=' return 0; /* Other syscalls outside host scope. */\n}\n'
 tests=r"""
 #define CHECK(x,msg) do { if(!(x)){puts(msg);return 1;} } while(0)
@@ -83,7 +84,7 @@ static uint32_t get(unsigned offset){
 static void put(unsigned offset,uint32_t u){memcpy(memory+offset,&u,4);}
 static void respond(trap_frame *f,uint32_t disposition){
  put(8176,disposition);
- f->rip=0x40000fea;f->rsp=0x5fd01fec;f->rax=0x141000ff;
+ f->rip=0x40000fea;f->rsp=0x5fd03fec;f->rax=0x141000ff;
  f->rax=dispatch_pe321410(f);
 }
 int main(void){
@@ -94,19 +95,19 @@ int main(void){
  trap_frame f=initial;
  CHECK(!pe32_deliver_exception1410(&f,0)&&exception_code1411(&f,0)==DIVIDE&&!mapped,"unhandled");
  no_map=1;
- CHECK(!pe32_set_filter1410(0x41000010)&&space.compat_error==8&&!space.compat_filter,"allocation failure");
+ CHECK(!pe32_set_filter1410(0x41000010)&&space.compat_error[1]==8&&!space.compat_filter,"allocation failure");
  no_map=0;
  CHECK(!pe32_set_filter1410(0x41000010)&&mapped&&space.compat_filter==0x41000010,"install");
- CHECK(!pe32_set_filter1410(0x5fd00000)&&space.compat_error==998&&space.compat_filter==0x41000010,"noncode");
+ CHECK(!pe32_set_filter1410(0x5fd02000)&&space.compat_error[1]==998&&space.compat_filter==0x41000010,"noncode");
  CHECK(pe32_set_filter1410(0x41000020)==0x41000010,"replace");
  for(unsigned i=1;i<=2;i++){
   deny_write=i;
-  CHECK(!pe32_deliver_exception1410(&f,0)&&!space.compat_exception&&f.rip==initial.rip,"packet failure");
+  CHECK(!pe32_deliver_exception1410(&f,0)&&!space.compat_exception[1]&&f.rip==initial.rip,"packet failure");
  }
- CHECK(pe32_deliver_exception1410(&f,0)&&space.compat_exception==DIVIDE,"delivery");
- CHECK(f.rip==0x41000020&&f.rsp==0x5fd01fec&&get(8172)==0x40000fe0&&get(8176)==0x5fd00000,"callback");
+ CHECK(pe32_deliver_exception1410(&f,0)&&space.compat_exception[1]==(UINT64_C(0x100000000)|DIVIDE),"delivery");
+ CHECK(f.rip==0x41000020&&f.rsp==0x5fd03fec&&get(8172)==0x40000fe0&&get(8176)==0x5fd02000,"callback");
  CHECK(f.rflags==0x203,"callback flags");
- CHECK(get(0)==0x5fd00008&&get(4)==0x5fd00058&&get(8)==DIVIDE&&get(20)==initial.rip&&!get(24),"record");
+ CHECK(get(0)==0x5fd02008&&get(4)==0x5fd02058&&get(8)==DIVIDE&&get(20)==initial.rip&&!get(24),"record");
  const unsigned c=88;
  CHECK(get(c)==0x10007&&get(c+144)==0x43&&get(c+188)==0x3b&&get(c+200)==0x23,"segments");
  CHECK(get(c+184)==initial.rip&&get(c+196)==initial.rsp&&get(c+192)==initial.rflags,"context");
@@ -115,14 +116,14 @@ int main(void){
  for(unsigned i=0;i<7;i++)put(c+156+i*4,301+i);
  put(c+184,0x41000038);put(c+196,0x5000ff50);put(c+192,UINT32_MAX);
  respond(&f,UINT32_MAX);
- CHECK(!terminated&&!space.compat_exception&&f.rip==0x41000038&&f.rsp==0x5000ff50,"resume");
+ CHECK(!terminated&&!space.compat_exception[1]&&f.rip==0x41000038&&f.rsp==0x5000ff50,"resume");
  CHECK(f.rax==306&&f.rdi==301&&f.rsi==302&&f.rbx==303&&f.rdx==304&&f.rcx==305&&f.rbp==307,"registers");
  CHECK(f.rflags==0xad7,"flags");
  for(unsigned i=0;i<18;i++){
-  f=initial;space.compat_exception=0;terminated=0;exit_code=0;
+  f=initial;space.compat_exception[1]=0;terminated=0;exit_code=0;
   CHECK(pe32_deliver_exception1410(&f,0),"redelivery");
   switch(i){
-  case 2:put(c+184,0x5fd00000);break;
+  case 2:put(c+184,0x5fd02000);break;
   case 3:put(c+196,0x5feff010);break;
   case 4:put(c+196,0x50010004);break;
   case 5:put(c+196,0x4ffffffc);break;
@@ -141,21 +142,35 @@ int main(void){
   respond(&f,i<2?i:UINT32_MAX);
   CHECK(terminated==1&&exit_code==(i==9?0xc0000005u:DIVIDE),"refusal");
  }
- deny_read=0;space.compat_exception=0;terminated=0;
+ deny_read=0;space.compat_exception[1]=0;terminated=0;
  respond(&f,UINT32_MAX);
  CHECK(terminated==1&&exit_code==0xc000001du,"no frame");
+ for(unsigned flags=0;flags<=1;flags++){
+  terminated=0;exit_code=0;f=initial;
+  uint32_t args[4]={0x91234567,flags,2,0x5fd02400};
+  put(1024,73);put(1028,95);
+  pe32_raise36(&f,args);
+  CHECK(!terminated&&get(8)==0x81234567&&get(12)==flags&&get(24)==2&&get(28)==73&&get(32)==95,"software record");
+  CHECK(get(20)==0x410000aa&&get(c+184)==0x410000aa&&get(c+196)==0x5000ff24,"caller");
+  put(12,0); /* A changed user packet cannot permit continuation. */
+  respond(&f,UINT32_MAX);
+  CHECK(flags?(terminated&&exit_code==0x81234567):(!terminated&&f.rip==0x410000aa),"software disposition");
+ }
  CHECK(pe32_set_filter1410(0)==0x41000020&&!space.compat_filter&&!other.compat_filter,"remove");
  puts("matched");return 0;
 }
 """
 
 mutants=[
+ ("caller","frame->rsp+=20","frame->rsp+=16"),
+ ("software record","record.count*4","record.count*2"),
+ ("software disposition","(pending>>32)>1||",""),
  ("unhandled","frame->vector==0?0xc0000094u","frame->vector==0?0xc0000001u"),
  ("delivery","case 0:return 0xc0000094u","case 0:return 0xc0000001u"),
  ("segments",".fs=0x43",".fs=0"),
  ("callback","8192-20","8192-8"),
  ("capture",".edi=(uint32_t)frame->rdi",".edi=(uint32_t)frame->rsi"),
- ("nested","!status||space->compat_exception||","!status||"),
+ ("nested","||space->compat_exception[current142]||","||"),
  ("resume","frame->rip=saved.eip","frame->rip=saved.eip+1"),
  ("registers","return saved.eax;","return saved.ebx;"),
  ("flags","saved.eflags&0x8d5u","saved.eflags"),

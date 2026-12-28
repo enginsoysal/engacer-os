@@ -1,0 +1,11 @@
+{
+  "raiseprobe": {
+    "product": "{C09A2619-282B-4912-8A53-CE05FA43623E}",
+    "arch": "Intel;1033",
+    "files": {
+      "raiseprobe.exe": "5331e76aa6bf92a3d812f26d560afbe3f595a91832e0c843ba33753d2c3988df"
+    },
+    "sha256": "2b169cd98e08bf8055f43a5bbecc424f01257976c97cd761b326b248909a343f"
+  },
+  "challenge": "ce1b7215c3d0c06e9c4558b509fed52fd37b3e9659ba5a2fcced453da56f8103"
+}

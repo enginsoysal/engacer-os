@@ -1,0 +1,7 @@
+# X36.11 RaiseException on PE32 and PE32+
+
+Two separately compiled freestanding callers resolve RaiseException and SetUnhandledExceptionFilter, then reject a missing name. Each MSI is installed on its own clean installed-disk clone. Four processes per guest write distinct reports. Run python verify.py from this directory. The test replays V6 bytes, recorded guest output, actual caller entry samples, guest exit status and deliberate corruptions. The CPU trace can repeat identical entry addresses. Process IDs, exits and the four files establish separate runs.
+
+Two normal processes install their callback, raise a continuable exception with 15 pointer-width arguments, resume, raise another with zero arguments and resume again. The callback records exception code, flags, presence of the return address and context, nesting, argument count and every argument. Returning -1 requests continuation. The probe verifies filter replacement when uninstalling. A third process asks to continue a noncontinuable exception after recording the actual filter packet in fatal.bin. A fourth process writes unhandled.bin before raising without a filter. The two terminal cases must end with the actual raised code.
+
+This checks the top-level filter path only. Run summarize.py ../dev36 --save after a new local trial to prepare filtered CPU records. Full register state stays local. These are development ESP tests without a new ISO.

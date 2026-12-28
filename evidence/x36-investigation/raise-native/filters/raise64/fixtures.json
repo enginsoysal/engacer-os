@@ -1,0 +1,11 @@
+{
+  "raiseprobe": {
+    "product": "{EE248163-F643-47BB-B9EA-E7B509EDAE26}",
+    "arch": "x64;1033",
+    "files": {
+      "raiseprobe.exe": "8bf45e92266a99116416ce501ff99536897b8af72f56006abb2dbc1c3a3db856"
+    },
+    "sha256": "81c663e33181f7b6f8df54243dc1c8c1e6c949828706a66f33db7a7a06263d66"
+  },
+  "challenge": "ce1b7215c3d0c06e9c4558b509fed52fd37b3e9659ba5a2fcced453da56f8103"
+}
