@@ -1,0 +1,11 @@
+{
+  "trmprobe": {
+    "product": "{09D326CF-ACCD-4EAD-A455-E1219E545409}",
+    "arch": "x64;1033",
+    "files": {
+      "trmprobe.exe": "f7a1e84f1312434b9a9ea08a46c71a391fa5c5f261cfb903f3036e6968bc71de"
+    },
+    "sha256": "e39f30844530fadf5dc0465427ba985e86d326c5f6c758695002134e026d2e6f"
+  },
+  "challenge": "18a025920b77cf930f3bf2e129bed1ad1c412381ea687e90d83ef2931c97cd6e"
+}

@@ -1,0 +1,9 @@
+# Default CRT process termination, i386 and x86-64
+
+Two freestanding MSI probes are installed on independent copies of the donor disk in QEMU using the development ESP and matching runtime in native.json. There is no ISO. Each PE starts four times. It resolves ?terminate@@YAXXZ, abort and _exit dynamically from msvcrt.dll. The first two calls execute on the primary thread and should exit with status 3. The third calls _exit on a worker with status derived from challenge.bin. The fourth calls terminate on a worker expecting status 3. The waiting primary thread writes returned.bin if the worker merely ends or the wait reaches its deadline. Each call site also writes returned.bin on unexpected return. Any such marker or missing expected process exit is a failure.
+
+Run python -B verify.py for replay of the retained evidence. It checks V6 snapshots before and after each call, entrypoint samples, thread identifiers, terminal process records, byte-level challenge and synthetic mutations. Rebuild using fixtures.py and rebuild.py for trm32 or trm64 with Windows Python 3.12 and the repository build dependencies. watch.py expects the original donor, a separate local ../dev36 development directory and ../term36build.log. Full CPU logs and system images are excluded.
+
+This test covers the default profile only. No user-defined signal processing, atexit behavior or exception unwinding is claimed.
+
+Both samples produce M8_JOB_FAILED with the expected nonzero status in this harness. The verifier requires the matching M142_ROOT_EXIT PID and exit status in the same interval. These are deliberate termination tests. The sampled CPU IP is the application entry, not an instruction trace of each CRT call. Evidence for individual calls comes from the independently rebuilt probes, persisted data immediately before each indirect call and matching terminal process results.

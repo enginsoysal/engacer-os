@@ -1,0 +1,11 @@
+{
+  "trmprobe": {
+    "product": "{872F2E13-CA72-4DA3-9754-8195204FF1E5}",
+    "arch": "Intel;1033",
+    "files": {
+      "trmprobe.exe": "4fff1fad7520fa83f138d3fd3d4ea06bf052fbe315000816fb2a39e07104083d"
+    },
+    "sha256": "b363e785422d60d777d4af34bffd352db454f5cb87c2d088de5e0333f3f20655"
+  },
+  "challenge": "18a025920b77cf930f3bf2e129bed1ad1c412381ea687e90d83ef2931c97cd6e"
+}
