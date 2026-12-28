@@ -1465,7 +1465,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  }
  memset(&context8,0,sizeof(context8));context8.cs=code_selector;context8.ss=0x23;
  context8.rflags=0x202;context8.rip=start_ip;context8.rsp=start_sp;entry8=start_ip;
- memset(fx8,0,sizeof(fx8));*(uint16_t*)fx8=0x37f;*(uint32_t*)(fx8+24)=0x1f80;cancel8=0;
+ memset(fx8,0,sizeof(fx8));*(uint16_t*)fx8=0x27f;*(uint32_t*)(fx8+24)=0x1f80;cancel8=0;
 
  threads142[0].state=request&&(request->flags&4)?T142_SUSPENDED:T142_READY;threads142[0].generation=++generation142;
  threads142[0].created_time=now8();
@@ -2731,7 +2731,7 @@ static int64_t dispatch8(trap_frame*f){
   uint64_t peb=W8_PEB;
   if(user8(teb+0x40,&pid,8,1)||user8(teb+0x30,&teb,8,1)||user8(teb+8,&top,8,1)||user8(teb+16,&t->committed_stack_low,8,1)||user8(teb+0x48,&id,8,1)||user8(teb+0x60,&peb,sizeof(peb),1))return -1;
   t->frame.cs=0x1b;t->frame.ss=0x23;t->frame.rflags=0x202;t->frame.rip=a;t->frame.rsp=top-8;t->frame.rdi=b;t->frame.rsi=c;
-  *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;return (int64_t)id;
+  *(uint16_t*)t->fx=0x27f;*(uint32_t*)(t->fx+24)=0x1f80;return (int64_t)id;
  }
  case W8_SYS_PROCESS_CREATE:return d||e?-87:create_process142(a,b,c,0);
  case W8_SYS_PROCESS_STATUS:return process_status142(a,b,(unsigned)c);

@@ -39,7 +39,7 @@ static uint32_t create24(const uint32_t *a){
  memset(spaces142[active_space142]->compat_signals36[slot],0,3*sizeof(uint32_t));
  t->frame.cs=0x3b;t->frame.ss=0x23;t->frame.rflags=0x202;
  t->frame.rip=a[2];t->frame.rsp=top-20;
- *(uint16_t*)t->fx=0x37f;*(uint32_t*)(t->fx+24)=0x1f80;
+ *(uint16_t*)t->fx=0x27f;*(uint32_t*)(t->fx+24)=0x1f80;
  t->created_time=now8();t->state=T142_READY;
  return tid;
 }

@@ -127,6 +127,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_mapping36.inc"
 #include "pe32_pipe28.inc"
 #include "pe32_error36.inc"
+#include <engine/wincontrol36.h>
 #include "pe32_shared36.inc"
 #include "pe32_paths36.inc"
 #include "pe32_text36.inc"
@@ -306,6 +307,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(api==X86_NORMAL_EXIT36)finish8(args[0]);
   return 0;
  }
+ if(api==X86_CONTROLFP36)return fp_control36(args[0],args[1],1);
  if(api==X86_APP_TYPE36){spaces142[active_space142]->crt_type36=args[0];return 0;}
  if(api==X86_ERROR_MODE36){
   private_space142 *space=spaces142[active_space142];

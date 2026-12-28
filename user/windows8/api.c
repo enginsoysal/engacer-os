@@ -430,6 +430,8 @@ static int MS f_ReadFile(HANDLE h,void *out,unsigned size,unsigned *got,void *ov
 static int MS f_WriteFile(HANDLE h,const void *in,unsigned size,unsigned *written,void *overlapped);
 #ifdef ENGINE_M14
 #include <engine/crterror36.h>
+#include <engine/wincontrol36.h>
+static unsigned MS f__controlfp(unsigned value,unsigned mask){return fp_control36(value,mask,0);}
 static int MS f_MessageBoxW(HANDLE,const WCHAR*,const WCHAR*,unsigned);
 static int error_mode36;
 static int MS f__set_error_mode(int mode){
@@ -3187,7 +3189,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),
- API8(_callnewh,2),API8(_amsg_exit,2),API8(_set_error_mode,2),
+ API8(_callnewh,2),API8(_amsg_exit,2),API8(_set_error_mode,2),API8(_controlfp,2),
  API8(_vsnwprintf,2),API8(fopen,2),API8(fclose,2),API8(fgets,2),API8(_fileno,2),API8(_setmode,2),
  API8(InitOnceInitialize,1),API8(InitOnceBeginInitialize,1),API8(InitOnceComplete,1),API8(InitOnceExecuteOnce,1),
  {"?_set_new_handler@@YAP6AH_K@ZP6AH0@Z@Z",(void*)(uintptr_t)&f__set_new_handler,2},
