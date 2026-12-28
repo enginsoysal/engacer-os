@@ -105,6 +105,7 @@ typedef struct {
  unsigned compat_x86,compat_error[THREADS142],compat_filter;
  uint64_t compat_exception[THREADS142];
  uint32_t compat_signals36[THREADS142][3];
+ uint32_t exit_count36,exit_callbacks36[64];
  void *dll25;
  char *cwd36;
  struct search36 *searches36;

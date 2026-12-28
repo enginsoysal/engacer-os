@@ -283,6 +283,28 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   }
   frame->rsp-=16;frame->rip=handler;return 0;
  }
+ if(api==X86_ONEXIT36||api==X86_CEXIT36||api==X86_NORMAL_EXIT36){
+  private_space142 *space=spaces142[active_space142];
+  if(api==X86_ONEXIT36){
+   if(space->exit_count36>=64||!pe32_executable1410(args[0]))return 0;
+   space->exit_callbacks36[space->exit_count36++]=args[0];
+   return args[0];
+  }
+  if(space->exit_count36){
+   /* Pop before entering the callback. A new registration made by the
+    * callback becomes the next item. Return to this same immutable gate
+    * with the original arguments and the original aligned stack. */
+   uint32_t fn=space->exit_callbacks36[--space->exit_count36];
+   uint32_t back=PE32_SEH36+(uint32_t)((uintptr_t)crt36_callback_return-(uintptr_t)seh36_begin);
+   uint32_t call[4]={back,0,0,(uint32_t)frame->rip-7};
+   if(frame->rsp<16||!pe32_executable1410(fn)||user8(frame->rsp-16,call,sizeof(call),1)){
+    finish8(0xc0000005u);return 0;
+   }
+   frame->rsp-=16;frame->rip=fn;return 0;
+  }
+  if(api==X86_NORMAL_EXIT36)finish8(args[0]);
+  return 0;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

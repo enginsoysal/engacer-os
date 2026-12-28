@@ -195,7 +195,7 @@ static NORETURN void MS f__exit(unsigned code){pe8_exit(code);}
 static NORETURN void MS f_ExitProcess(unsigned code){pe8_exit(code);}
 static void MS f__cexit(void){callbacks8();f_fflush(0);}
 static void MS f__c_exit(void){exit_count8=0;}
-static uint64_t MS f__onexit(uint64_t fn){if(exit_count8==64)return 0;exit_callbacks8[exit_count8++]=fn;return fn;}
+static uint64_t MS f__onexit(uint64_t fn){if(!fn||exit_count8==64)return 0;exit_callbacks8[exit_count8++]=fn;return fn;}
 static uint64_t MS f___dllonexit(uint64_t fn,uint64_t**begin,uint64_t**end){if(!begin||!end)return 0;size_t count=*begin&&*end>=*begin?(size_t)(*end-*begin):0;if(count>=64)return 0;uint64_t*p=realloc8(*begin,(count+1)*8);if(!p)return 0;p[count]=fn;*begin=p;*end=p+count+1;return fn;}
 static void MS f__initterm(uint64_t*begin,uint64_t*end){if(!begin||!end||end<begin||end-begin>4096)fail8("Invalid CRT initializer table.");while(begin<end){uint64_t fn=*begin++;if(fn)((void(MS*)(void))(uintptr_t)fn)();}}
 static void MS f___set_app_type(unsigned type){app_type8=type;}

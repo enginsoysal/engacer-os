@@ -4,7 +4,7 @@
  * Each scope is {enclosing level, filter or NULL, handler}. The compiler
  * expects EBP = registration + 16 in filter, finally and except funclets.
  * The first gate ends dispatch when a handler takes over its own stack. */
-extern const unsigned char seh36_begin[],seh36_end[],seh36_handler[],seh36_signal_return[];
+extern const unsigned char seh36_begin[],seh36_end[],seh36_handler[],seh36_signal_return[],crt36_callback_return[];
 __asm__(
  ".pushsection .rodata\n"
  ".balign 16\n"
@@ -145,6 +145,9 @@ __asm__(
  "seh36_signal_return:\n"
  " add $12,%esp\n"
  " mov $-1,%eax\n"
+ " ret\n"
+ "crt36_callback_return:\n"
+ " add $8,%esp\n"
  " ret\n"
  "seh36_end:\n"
  ".code64\n"
