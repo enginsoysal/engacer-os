@@ -1,0 +1,13 @@
+{
+  "purprobe": {
+    "product": "{25CBBF5C-5F33-407A-9F8B-01752DEEF0B2}",
+    "arch": "x64;1033",
+    "files": {
+      "purprobe.exe": "a32e6d6e521e5aa1c189c6a6d3165a730e43d534e33eaf145d932136fc5ac52b",
+      "same.exe": "7ca1d4229c4a60a33613fcdb459da946ab1842b34325444ae235dd8532ace6bb",
+      "other.exe": "f3d4d9803e5509c1091ca1a04c1f87c8f2315aeb7bc6bcd855992f16bbd7d685"
+    },
+    "sha256": "43ab560db8e7f02225baf17d0d1196e233331aa9f4b2586c9ab91e759014f2fe"
+  },
+  "challenge": "338760057ed63131d0c7d719328292884f30568459da24f1f49c9dc4100c7090"
+}

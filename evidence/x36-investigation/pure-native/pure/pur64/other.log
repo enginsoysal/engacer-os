@@ -1,0 +1,65 @@
+
+File: other.exe
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x20F0
+  ImportAddressTableRVA: 0x211C
+  Symbol: ExitProcess (0)
+  Symbol: FreeLibrary (0)
+  Symbol: GetCurrentProcessId (0)
+  Symbol: GetProcAddress (0)
+  Symbol: GetStdHandle (0)
+  Symbol: LoadLibraryA (0)
+  Symbol: ReadFile (0)
+  Symbol: WriteFile (0)
+}
+Import {
+  Name: msvcrt.dll
+  ImportLookupTableRVA: 0x2114
+  ImportAddressTableRVA: 0x2140
+  Symbol: _purecall (0)
+}
+
+virtual.obj:	file format coff-i386
+
+Disassembly of section .text:
+
+00000000 <?dispatch@@YAXPAUBase@@@Z>:
+       0: 8b 4c 24 04                  	movl	0x4(%esp), %ecx
+       4: 8b 01                        	movl	(%ecx), %eax
+       6: ff 20                        	jmpl	*(%eax)
+       8: 0f 1f 84 00 00 00 00 00      	nopl	(%eax,%eax)
+
+00000010 <??0Base@@QAE@XZ>:
+      10: 56                           	pushl	%esi
+      11: 89 ce                        	movl	%ecx, %esi
+      13: c7 01 00 00 00 00            	movl	$0x0, (%ecx)
+			00000015:  IMAGE_REL_I386_DIR32	??_7Base@@6B@
+      19: 51                           	pushl	%ecx
+      1a: e8 00 00 00 00               	calll	0x1f <??0Base@@QAE@XZ+0xf>
+			0000001b:  IMAGE_REL_I386_REL32	?dispatch@@YAXPAUBase@@@Z
+      1f: 83 c4 04                     	addl	$0x4, %esp
+      22: 89 f0                        	movl	%esi, %eax
+      24: 5e                           	popl	%esi
+      25: c3                           	retl
+      26: 66 2e 0f 1f 84 00 00 00 00 00	nopw	%cs:(%eax,%eax)
+
+00000030 <_exercise>:
+      30: 50                           	pushl	%eax
+      31: c7 04 24 00 00 00 00         	movl	$0x0, (%esp)
+			00000034:  IMAGE_REL_I386_DIR32	??_7Base@@6B@
+      38: 89 e0                        	movl	%esp, %eax
+      3a: 50                           	pushl	%eax
+      3b: e8 00 00 00 00               	calll	0x40 <_exercise+0x10>
+			0000003c:  IMAGE_REL_I386_REL32	?dispatch@@YAXPAUBase@@@Z
+      40: 83 c4 04                     	addl	$0x4, %esp
+      43: 58                           	popl	%eax
+      44: c3                           	retl
+
+Disassembly of section .text:
+
+00000000 <?test@Concrete@@UAEXXZ>:
+       0: c3                           	retl

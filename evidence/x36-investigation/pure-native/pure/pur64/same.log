@@ -1,0 +1,63 @@
+
+File: same.exe
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x20F8
+  ImportAddressTableRVA: 0x2150
+  Symbol: ExitProcess (0)
+  Symbol: FreeLibrary (0)
+  Symbol: GetCurrentProcessId (0)
+  Symbol: GetProcAddress (0)
+  Symbol: GetStdHandle (0)
+  Symbol: LoadLibraryA (0)
+  Symbol: ReadFile (0)
+  Symbol: WriteFile (0)
+}
+Import {
+  Name: msvcrt.dll
+  ImportLookupTableRVA: 0x2140
+  ImportAddressTableRVA: 0x2198
+  Symbol: _purecall (0)
+}
+
+virtual.obj:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000000 <?dispatch@@YAXPEAUBase@@@Z>:
+       0: 48 8b 01                     	movq	(%rcx), %rax
+       3: 48 ff 20                     	jmpq	*(%rax)
+       6: 66 2e 0f 1f 84 00 00 00 00 00	nopw	%cs:(%rax,%rax)
+
+0000000000000010 <??0Base@@QEAA@XZ>:
+      10: 56                           	pushq	%rsi
+      11: 48 83 ec 20                  	subq	$0x20, %rsp
+      15: 48 89 ce                     	movq	%rcx, %rsi
+      18: 48 8d 05 00 00 00 00         	leaq	(%rip), %rax            # 0x1f <??0Base@@QEAA@XZ+0xf>
+		000000000000001b:  IMAGE_REL_AMD64_REL32	??_7Base@@6B@
+      1f: 48 89 01                     	movq	%rax, (%rcx)
+      22: e8 00 00 00 00               	callq	0x27 <??0Base@@QEAA@XZ+0x17>
+		0000000000000023:  IMAGE_REL_AMD64_REL32	?dispatch@@YAXPEAUBase@@@Z
+      27: 48 89 f0                     	movq	%rsi, %rax
+      2a: 48 83 c4 20                  	addq	$0x20, %rsp
+      2e: 5e                           	popq	%rsi
+      2f: c3                           	retq
+
+0000000000000030 <exercise>:
+      30: 48 83 ec 28                  	subq	$0x28, %rsp
+      34: 48 8d 05 00 00 00 00         	leaq	(%rip), %rax            # 0x3b <exercise+0xb>
+		0000000000000037:  IMAGE_REL_AMD64_REL32	??_7Base@@6B@
+      3b: 48 89 44 24 20               	movq	%rax, 0x20(%rsp)
+      40: 48 8d 4c 24 20               	leaq	0x20(%rsp), %rcx
+      45: e8 00 00 00 00               	callq	0x4a <exercise+0x1a>
+		0000000000000046:  IMAGE_REL_AMD64_REL32	?dispatch@@YAXPEAUBase@@@Z
+      4a: 48 83 c4 28                  	addq	$0x28, %rsp
+      4e: c3                           	retq
+
+Disassembly of section .text:
+
+0000000000000000 <?test@Concrete@@UEAAXXZ>:
+       0: c3                           	retq
