@@ -129,6 +129,10 @@ static uint32_t pe32_find_api1410(const char *library,const char *name){
  if(registry==2&&equal8(name,"__initenv"))return ARGS_PAGE36;
  if(registry==2&&equal8(name,"_acmdln"))return PE32_CRT_COMMAND36;
  if(registry==2&&equal8(name,"_wcmdln"))return PE32_CRT_COMMAND36+4;
+ if(registry==2&&equal8(name,"_initterm"))
+  return PE32_SEH36+(uint32_t)((uintptr_t)crt36_init-(uintptr_t)seh36_begin);
+ if(registry==2&&equal8(name,"_initterm_e"))
+  return PE32_SEH36+(uint32_t)((uintptr_t)crt36_init_e-(uintptr_t)seh36_begin);
  if(registry==2&&equal8(name,"_except_handler3"))
   return PE32_SEH36+(uint32_t)((uintptr_t)seh36_handler-(uintptr_t)seh36_begin);
  if(!registry&&!pe32_name_equal1410(library,"kernel32.dll")&&

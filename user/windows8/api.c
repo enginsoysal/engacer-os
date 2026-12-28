@@ -199,7 +199,26 @@ static void MS f__cexit(void){callbacks8();f_fflush(0);}
 static void MS f__c_exit(void){exit_count8=0;}
 static uint64_t MS f__onexit(uint64_t fn){if(!fn||exit_count8==64)return 0;exit_callbacks8[exit_count8++]=fn;return fn;}
 static uint64_t MS f___dllonexit(uint64_t fn,uint64_t**begin,uint64_t**end){if(!begin||!end)return 0;size_t count=*begin&&*end>=*begin?(size_t)(*end-*begin):0;if(count>=64)return 0;uint64_t*p=realloc8(*begin,(count+1)*8);if(!p)return 0;p[count]=fn;*begin=p;*end=p+count+1;return fn;}
-static void MS f__initterm(uint64_t*begin,uint64_t*end){if(!begin||!end||end<begin||end-begin>4096)fail8("Invalid CRT initializer table.");while(begin<end){uint64_t fn=*begin++;if(fn)((void(MS*)(void))(uintptr_t)fn)();}}
+static void MS f__initterm(uint64_t *begin,uint64_t *end){
+ if(begin==end)return;
+ if(!begin||!end||end<begin)fail8("Invalid CRT initializer table.");
+ while(begin<end){
+  uint64_t fn=*begin++;
+  if(fn)((void(MS*)(void))(uintptr_t)fn)();
+ }
+}
+static int MS f__initterm_e(uint64_t *begin,uint64_t *end){
+ if(begin==end)return 0;
+ if(!begin||!end||end<begin)fail8("Invalid CRT initializer table.");
+ while(begin<end){
+  uint64_t fn=*begin++;
+  if(fn){
+   int result=((int(MS*)(void))(uintptr_t)fn)();
+   if(result)return result;
+  }
+ }
+ return 0;
+}
 static void MS f___set_app_type(unsigned type){app_type8=type;}
 static uint64_t MS f___setusermatherr(uint64_t handler){uint64_t previous=matherr8;matherr8=handler;return previous;}
 static int MS f___getmainargs(int*argc,char***argv,char***env,int expand,void*startup){(void)startup;if(expand){last8(50);return -1;}env8=environment_crt143();if(!env8)return -1;initenv8=env8;*argc=(int)argc8;*argv=argv8;*env=env8;return 0;}
@@ -3137,7 +3156,7 @@ static const api8 api8_table[]={
  API8(FindResourceW,1),API8(FindResourceExW,1),API8(LoadResource,1),API8(LockResource,1),API8(SizeofResource,1),API8(FreeResource,1),API8(LoadStringW,4),
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
- API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
+ API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(_initterm_e,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
  API8(clock,2),API8(time,2),{"_time64",(void*)(uintptr_t)&f_time,2},
  API8(EventActivityIdControl,5),
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),API8(_splitpath_s,2),
