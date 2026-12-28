@@ -1,0 +1,11 @@
+{
+  "findprobe": {
+    "product": "{42EA52F4-E902-4B83-B572-1CB8F8C20691}",
+    "arch": "Intel;1033",
+    "files": {
+      "findprobe.exe": "b28a34044cd9474115b45435720dcc45cdf8d15922544a62701dbd78389c7229"
+    },
+    "sha256": "ae708f763c333b9d6b7728829b6cae32b5cadf0a2fa93e9b0250e4f46a28ec6c"
+  },
+  "challenge": "48c14e1aa53cce9ac05c61911103625dad78eb0cb69d71f813055033c9c93a9d"
+}

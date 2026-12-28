@@ -1,0 +1,11 @@
+{
+  "findprobe": {
+    "product": "{EEA78841-C8A8-4BA0-A443-447DA443ED8B}",
+    "arch": "x64;1033",
+    "files": {
+      "findprobe.exe": "891118d59c2e760a4304a7fecc6fa09cdd07645e25938e7668c2700e2bf57179"
+    },
+    "sha256": "8eca61df44bf424e1f85cf237020db4f8a891650f6ae27a660073c4460cbffb1"
+  },
+  "challenge": "48c14e1aa53cce9ac05c61911103625dad78eb0cb69d71f813055033c9c93a9d"
+}
