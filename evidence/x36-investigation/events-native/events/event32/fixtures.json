@@ -1,0 +1,11 @@
+{
+  "eventprobe": {
+    "product": "{B00483FF-834E-4852-9329-851F8C69334D}",
+    "arch": "Intel;1033",
+    "files": {
+      "eventprobe.exe": "eee5b7a629c046f1cbf8d13cc5f9d23674f471eb94711ae4a41e7ccbd6463100"
+    },
+    "sha256": "fa95fa75a7014ce08ac0639374c50a53a600435f12e126632c644b12cc40ed66"
+  },
+  "challenge": "37fbcca5840e1954f00115c3398a4a7334593cadb69807fb528885f812c6fe4a"
+}

@@ -1,0 +1,11 @@
+{
+  "eventprobe": {
+    "product": "{145FDECA-6533-4098-8C37-26FC84E19275}",
+    "arch": "x64;1033",
+    "files": {
+      "eventprobe.exe": "b6580c799d9444c96fd3df79f561f6c7c2060c23c5cb1619a991d8694c612b6e"
+    },
+    "sha256": "e851f4f6df0eabcf0b1053c149f2984e61c84c704a21e6e68ef7cec624e4da1f"
+  },
+  "challenge": "37fbcca5840e1954f00115c3398a4a7334593cadb69807fb528885f812c6fe4a"
+}
