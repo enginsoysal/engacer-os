@@ -202,6 +202,30 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_DIRECTORY27)return pe32_directory27(args);
  if(api==X86_EXIT_CODE27||((api==X86_WAIT24||api==X86_CLOSE_HANDLE1410||api==X86_STATUS24)&&
     (args[0]>>29)==1))return pe32_process_handle27(frame,api,args);
+ if(api==X86_WAIT_MANY36){
+  uint32_t tokens[32];
+  unsigned n=args[0];
+  if(!n||n>32||!args[1])return pe32_error1410(87,UINT32_MAX);
+  if(user8(args[1],tokens,n*4,0))return pe32_error1410(998,UINT32_MAX);
+  thread142 *t=threads142+current142;
+  for(unsigned i=0;i<n;++i){
+   uint32_t h=tokens[i];
+   for(unsigned j=0;j<i;++j)if(tokens[j]==h)return pe32_error1410(87,UINT32_MAX);
+   if((h>>29)==1)t->wait_handles[i]=W8_PROCESS_TAG|(h&(PROCESS_TAG27-1));
+   else if(h==UINT32_MAX)t->wait_handles[i]=UINT64_MAX;
+   else if(h==UINT32_MAX-1)t->wait_handles[i]=UINT64_MAX-1;
+   else if((h>>28)==8||(h>>30)==1)t->wait_handles[i]=h;
+   else return pe32_error1410(6,UINT32_MAX);
+  }
+  t->wait_count=n;t->wait_all=!!args[2];t->alertable=0;
+  int64_t result=finish_wait142(frame,t,args[3]);
+  return result<0?pe32_error1410((unsigned)-result,UINT32_MAX):(uint32_t)result;
+ }
+ if(api==X86_SET24){
+  uint32_t result=pe32_thread24(frame,api,args);
+  if(result)refresh_sync_waits142();
+  return result;
+ }
  if(api>=X86_THREAD24&&api<=X86_TLS_FREE24)return pe32_thread24(frame,api,args);
  switch(api){
  case X86_FILE_ANSI36:return !spaces142[active_space142]->file_oem36;

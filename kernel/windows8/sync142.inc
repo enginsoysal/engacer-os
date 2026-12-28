@@ -97,6 +97,13 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
     if(signaled&&o->mutex_depth==UINT32_MAX)return -8;
    }else if(o->kind==5)signaled=memory_notification_signaled1411(o);
    else{update_sync_timer142(o,now);signaled=o->count>0;}}
+#ifdef ENGINE_M14
+  else if(spaces142[active_space142]->compat_x86&&(h>>28)==8){
+   uint32_t event=spaces142[active_space142]->events24[h&31];
+   if((event&0x8fffffffu)!=h)return -6;
+   signaled=(event&0x20000000u)!=0;
+  }
+#endif
   else if((h&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG){int64_t status=process_status142(h,0,0);if(status<0)return status==-5?-5:-6;signaled=status==0;}
   else if(h==UINT64_MAX)signaled=0;
   else if(h==UINT64_MAX-1||(h&UINT64_C(0xffffffffc0000000))==UINT64_C(0x40000000)||(h&UINT64_C(0xffff000000000000))==W8_THREAD_DUP_TAG1411){int slot=h==UINT64_MAX-1?(int)(t-threads142):thread_slot142(h);if(slot<0)return -6;signaled=threads142[slot].state==T142_EXITED;}
@@ -108,6 +115,15 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
  if((all&&ready+message_ready==t->wait_count+messages)||(!all&&first!=UINT32_MAX)){
   unsigned abandoned=UINT32_MAX;
   for(unsigned i=0;i<t->wait_count;++i){
+#ifdef ENGINE_M14
+   /* Do not consume an auto-reset event until every handle has been
+    * validated and the all/any condition has been satisfied. */
+   uint64_t token=t->wait_handles[i];
+   if(consume&&spaces142[active_space142]->compat_x86&&(token>>28)==8&&(all||i==first)){
+    unsigned *event=&spaces142[active_space142]->events24[token&31];
+    if(!(*event&0x10000000u))*event&=~0x20000000u;
+   }
+#endif
    sync_object142 *object=objects[i];
    if(!object||(!all&&i!=first))continue;
    if(object->kind==4){
@@ -122,6 +138,10 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
 static void refresh_sync_waits142(void){unsigned saved=active_space142;uint64_t now=m3_clock_ticks()*10;for(unsigned p=0;p<SPACES142;++p)if(spaces142[p]){active_space142=p;for(unsigned i=0;i<THREADS142;++i){thread142*t=threads142+i;if(t->state!=T142_OBJECT)continue;int64_t result=evaluate_wait142(t,1);if(result==-1&&t->deadline!=UINT64_MAX&&now>=t->deadline)result=258;if(result!=-1){
 #ifdef ENGINE_M14
   /* A successful object wait gets one scheduling turn of temporary priority. */
+  if(spaces142[p]->compat_x86&&result<0){
+   spaces142[p]->compat_error[i]=(unsigned)-result;
+   result=UINT32_MAX;
+  }
   t->wake_boost=result>=0&&result<64&&!spaces142[p]->disable_priority_boost;
 #endif
   t->state=T142_READY;t->frame.rax=(uint64_t)result;}}}active_space142=saved;}
