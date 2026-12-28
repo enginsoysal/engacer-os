@@ -1,4 +1,5 @@
 #include "path-core143.inc"
+#include <engine/winfilecp36.h>
 #include "find-core143.inc"
 static unsigned path_user_string143(uint64_t source,char*out,unsigned cap){
  unsigned at=0;
@@ -99,7 +100,12 @@ static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_re
 static int64_t path_ansi26(uint32_t name,w8_path_result143 *result){
  char text[1024];
  if(string8(name,text,sizeof(text)))return -998;
- for(unsigned i=0;text[i];++i)if((uint8_t)text[i]>=128)return -1113;
+ /* The V6 path resolver consumes UTF-8. Validate the entire input
+  * before resolving or creating anything. Never substitute a filename. */
+ if(win_file_cp36(spaces142[active_space142]->file_oem36)!=65001)return -87;
+ unsigned bytes=0,at=0,scalar;
+ while(text[bytes])++bytes;
+ while(at<bytes)if(!decode_utf8_143(text,bytes,&at,&scalar))return -1113;
  return path_text26(text,0,result,0);
 }
 #endif

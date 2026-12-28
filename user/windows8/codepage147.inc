@@ -1,7 +1,8 @@
 /* Selected UTF-8 ACP/OEM and explicit Windows-1252 codec profile. */
 #include "../../include/engine/wintext36.h"
-static unsigned MS f_GetOEMCP(void){return 65001;}
-static unsigned MS f_GetACP(void){return 65001;}
+#include <engine/winfilecp36.h>
+static unsigned MS f_GetOEMCP(void){return WIN_OEMCP36;}
+static unsigned MS f_GetACP(void){return WIN_ACP36;}
 /* UTF-8 is variable-width, not a Windows double-byte code page. Neither
  * supported explicit encoding has DBCS lead ranges; preserve last error on
  * valid negative results and reject unsupported code pages explicitly. */

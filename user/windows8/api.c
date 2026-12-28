@@ -1100,17 +1100,20 @@ static int MS f_GetDiskFreeSpaceExW(const WCHAR*root,uint64_t*available,uint64_t
  if(total)*total=sys8(W8_SYS_INFO,4,0,0,0,0);
  return 1;
 }
+#include <engine/winfilecp36.h>
 static unsigned file_oem8;
+static unsigned file_mode36(void){return __atomic_load_n(&file_oem8,__ATOMIC_ACQUIRE);}
+static unsigned file_page36(void){return win_file_cp36(file_mode36());}
 static unsigned MS f_GetFileAttributesA(const char *name){
  WCHAR wide[512];
  if(!name){last8(87);return UINT32_MAX;}
- if(!f_MultiByteToWideChar(file_oem8?1:0,0,name,-1,wide,512))return UINT32_MAX;
+ if(!f_MultiByteToWideChar(file_page36(),8,name,-1,wide,512))return UINT32_MAX;
  return f_GetFileAttributesW(wide);
 }
 static int MS f_SetCurrentDirectoryA(const char *name){
  WCHAR wide[512];
  if(!name){last8(87);return 0;}
- return f_MultiByteToWideChar(file_oem8?1:0,0,name,-1,wide,512)&&f_SetCurrentDirectoryW(wide);
+ return f_MultiByteToWideChar(file_page36(),8,name,-1,wide,512)&&f_SetCurrentDirectoryW(wide);
 }
 static HANDLE MS f_CreateFileA(const char *name,unsigned access,unsigned share,void *security,
                                unsigned creation,unsigned flags,HANDLE template){
@@ -1122,13 +1125,13 @@ static HANDLE MS f_CreateFileA(const char *name,unsigned access,unsigned share,v
   if(!name[bytes++])break;
  }
  if(name[bytes-1]){last8(206);return UINT64_MAX;}
- if(!f_MultiByteToWideChar(file_oem8?1:0,0,name,(int)bytes,wide,512))return UINT64_MAX;
+ if(!f_MultiByteToWideChar(file_page36(),8,name,(int)bytes,wide,512))return UINT64_MAX;
  return f_CreateFileW(wide,access,share,security,creation,flags,template);
 }
 
 static int MS f_GetDiskFreeSpaceExA(const char *root,uint64_t *available,uint64_t *total,uint64_t *free){
  WCHAR wide[512];
- if(root&&!f_MultiByteToWideChar(file_oem8?1:0,0,root,-1,wide,512))return 0;
+ if(root&&!f_MultiByteToWideChar(file_page36(),8,root,-1,wide,512))return 0;
  return f_GetDiskFreeSpaceExW(root?wide:0,available,total,free);
 }
 static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*bytes,unsigned*free,unsigned*total){
@@ -1142,7 +1145,7 @@ static int MS f_GetDiskFreeSpaceW(const WCHAR*root,unsigned*sectors,unsigned*byt
 static int MS f_GetDiskFreeSpaceA(const char *root,unsigned *sectors,unsigned *bytes,
                                  unsigned *free,unsigned *total){
  WCHAR wide[512];
- if(root&&!f_MultiByteToWideChar(file_oem8?1:0,0,root,-1,wide,512))return 0;
+ if(root&&!f_MultiByteToWideChar(file_page36(),8,root,-1,wide,512))return 0;
  return f_GetDiskFreeSpaceW(root?wide:0,sectors,bytes,free,total);
 }
 static unsigned MS f_GetLogicalDriveStringsW(unsigned cap,WCHAR*out){if(cap<5)return 5;out[0]='C';out[1]=':';out[2]='\\';out[3]=out[4]=0;return 4;}
@@ -1205,7 +1208,7 @@ static HANDLE MS f_FindFirstFileExA(const char *name,unsigned level,void *out,
   last8(87);return UINT64_MAX;
  }
  if(operation==2||(flags&1u)){last8(50);return UINT64_MAX;}
- unsigned codepage=file_oem8?1:0;
+ unsigned codepage=file_mode36();
  WCHAR path[512];
  if(!f_MultiByteToWideChar(codepage,0,name,-1,path,512))return UINT64_MAX;
  unsigned length=wlen8(path);
@@ -1224,7 +1227,7 @@ static HANDLE MS f_FindFirstFileA(const char *name,void *out){
 static int MS f_FindNextFileA(HANDLE handle,void *out){
  if(!out){last8(87);return 0;}
  uint32_t wide[148];
- return f_FindNextFileW(handle,wide)&&find_data_ansi1411(wide,out,file_oem8?1:0);
+ return f_FindNextFileW(handle,wide)&&find_data_ansi1411(wide,out,file_mode36());
 }
 static HANDLE MS f_FindFirstStreamW(const WCHAR*name,unsigned level,void*out,unsigned flags){
  if(!out){last8(87);return UINT64_MAX;}if(level||flags){last8(50);return UINT64_MAX;}w8_file_info info;if(!file_path_api143(15,name,&info,0))return UINT64_MAX;if(info.kind!=1){last8(50);return UINT64_MAX;}
@@ -1684,8 +1687,9 @@ static int MS f_GenerateConsoleCtrlEvent(unsigned event,unsigned group){
  f_CloseHandle(thread);
  return 1;
 }
-static void MS f_SetFileApisToOEM(void){file_oem8=1;}
-static int MS f_AreFileApisANSI(void){return !file_oem8;}
+static void MS f_SetFileApisToOEM(void){__atomic_store_n(&file_oem8,1,__ATOMIC_RELEASE);}
+static void MS f_SetFileApisToANSI(void){__atomic_store_n(&file_oem8,0,__ATOMIC_RELEASE);}
+static int MS f_AreFileApisANSI(void){return !file_mode36();}
 #include "codepage147.inc"
 #ifdef ENGINE_M14
 #include "crt-wide-format1413.inc"
@@ -2974,7 +2978,7 @@ static const api8 api8_table[]={
 #ifdef ENGINE_M14
  API8(CreatePipe,1),API8(DuplicateHandle,1),API8(GetHandleInformation,1),API8(SetHandleInformation,1),API8(SetStdHandle,1),API8(GetFileType,1),API8(GetPriorityClass,1),
 #endif
- API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateMutexW,1),API8(OpenMutexW,1),API8(ReleaseMutex,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(SuspendThread,1),API8(ResumeThread,1),API8(SetThreadStackGuarantee,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleTextAttribute,1),API8(SetConsoleCtrlHandler,1),API8(GenerateConsoleCtrlEvent,1),API8(SetFileApisToOEM,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
+ API8(InitializeCriticalSection,1),API8(InitializeCriticalSectionAndSpinCount,1),API8(InitializeCriticalSectionEx,1),API8(EnterCriticalSection,1),API8(TryEnterCriticalSection,1),API8(LeaveCriticalSection,1),API8(DeleteCriticalSection,1),API8(CreateWaitableTimerW,1),API8(SetWaitableTimer,1),API8(CancelWaitableTimer,1),API8(CreateEventW,1),API8(CreateMutexW,1),API8(OpenMutexW,1),API8(ReleaseMutex,1),API8(CreateSemaphoreW,1),API8(SetEvent,1),API8(ResetEvent,1),API8(ReleaseSemaphore,1),API8(OpenEventW,1),API8(OpenSemaphoreW,1),API8(OpenWaitableTimerW,1),API8(WaitForSingleObject,1),API8(WaitForMultipleObjects,1),API8(CloseHandle,1),API8(CreateThread,1),API8(ExitThread,1),API8(GetExitCodeThread,1),API8(GetThreadId,1),API8(SuspendThread,1),API8(ResumeThread,1),API8(SetThreadStackGuarantee,1),API8(Sleep,1),API8(GetProcessTimes,1),API8(GetConsoleCP,1),API8(GetConsoleOutputCP,1),API8(WriteConsoleW,1),API8(ReadConsoleW,1),API8(GetConsoleMode,1),API8(SetConsoleMode,1),API8(GetConsoleScreenBufferInfo,1),API8(SetConsoleTextAttribute,1),API8(SetConsoleCtrlHandler,1),API8(GenerateConsoleCtrlEvent,1),API8(SetFileApisToOEM,1),API8(SetFileApisToANSI,1),API8(GetOEMCP,1),API8(GetACP,1),API8(MultiByteToWideChar,1),API8(WideCharToMultiByte,1),API8(FormatMessageW,1),API8(LocalFree,1),API8(FileTimeToSystemTime,1),API8(FileTimeToDosDateTime,1),API8(DosDateTimeToFileTime,1),API8(FileTimeToLocalFileTime,1),API8(LocalFileTimeToFileTime,1),API8(CompareFileTime,1),API8(GetModuleHandleA,1),API8(GetModuleHandleW,1),API8(GetProcAddress,1),API8(LoadLibraryExW,1),API8(LoadLibraryW,1),API8(LoadLibraryA,1),API8(FreeLibrary,1),API8(GetModuleFileNameW,1),API8(GetModuleFileNameA,1),API8(IsDebuggerPresent,1),
  API8(CreateFileMappingW,1),API8(OpenFileMappingW,1),API8(MapViewOfFile,1),API8(MapViewOfFileEx,1),API8(UnmapViewOfFile,1),
  API8(CreateMenu,4),API8(CreatePopupMenu,4),API8(IsMenu,4),API8(InsertMenuItemW,4),API8(SetMenuItemInfoW,4),API8(GetMenuItemInfoW,4),API8(GetMenuItemCount,4),API8(GetSubMenu,4),API8(GetMenuItemID,4),API8(DestroyMenu,4),API8(RemoveMenu,4),API8(AppendMenuW,4),API8(EnableMenuItem,4),API8(CheckMenuItem,4),API8(GetMenu,4),API8(SetMenu,4),API8(DrawMenuBar,4),API8(LoadMenuW,4),
  API8(LoadAcceleratorsW,4),API8(CreateAcceleratorTableW,4),API8(CopyAcceleratorTableW,4),API8(DestroyAcceleratorTable,4),API8(TranslateAcceleratorW,4),API8(GetWindowPlacement,4),API8(SetWindowPlacement,4),API8(GetFocus,4),API8(SetFocus,4),API8(GetCapture,4),API8(SetCapture,4),API8(ReleaseCapture,4),API8(SetTimer,4),API8(KillTimer,4),API8(CreateStatusWindowW,6),API8(SetParent,4),API8(CreateToolbarEx,6),API8(SHGetSpecialFolderLocation,10),API8(SHGetFileInfoW,10),API8(SHGetSpecialFolderPathW,10),
