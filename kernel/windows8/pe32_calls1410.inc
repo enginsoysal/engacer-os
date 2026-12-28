@@ -290,6 +290,10 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return result;
  }
  if(api>=X86_THREAD24&&api<=X86_TLS_FREE24)return pe32_thread24(frame,api,args);
+ /* CRT callers pop the cdecl arguments. The worker itself uses the same
+  * stdcall entry and return trampoline as a Windows thread. */
+ if(api==X86_CRT_BEGIN36)return create24(args);
+ if(api==X86_CRT_END36)return pe32_thread24(frame,X86_EXIT_THREAD24,args);
  switch(api){
  case X86_FILE_ANSI36:return !spaces142[active_space142]->file_oem36;
  case X86_SET_ANSI36:case X86_SET_OEM36:
