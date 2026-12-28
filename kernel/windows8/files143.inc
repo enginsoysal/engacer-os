@@ -21,7 +21,12 @@ static unsigned file_io_lock143(file_object143*object,unsigned owner,uint64_t of
  for(unsigned i=0;i<16;++i){file_lock143*lock=object->locks+i;if(lock->live&&file_overlap143(offset,bytes,lock->offset,lock->length)&&((lock->exclusive&&lock->owner!=owner)||(write&&!lock->exclusive)))return 33;}return 0;
 }
 static void file_account143(int delta){if(delta>0)file_resident143+=(unsigned)delta;else file_resident143-=(unsigned)-delta;group_peak142();}
-static uint64_t file_page143(void){if(file_resident143-file_dirty_pages143>=256)return 0;uint64_t page=page_alloc();if(page){memset((void*)(uintptr_t)page,0,4096);file_account143(1);}return page;}
+/* Charge sparse directory pages separately from the index space
+ * needed for dense file contents. A dense chunk maps 255 data pages. */
+static unsigned file_overhead36(void){
+ return file_resident143-file_dirty_pages143-file_dirty_pages143/255u;
+}
+static uint64_t file_page143(void){if(file_overhead36()>=256)return 0;uint64_t page=page_alloc();if(page){memset((void*)(uintptr_t)page,0,4096);file_account143(1);}return page;}
 static void file_free_page143(uint64_t page){page_free(page);file_account143(-1);}
 static void file_clear_dirty143(file_object143*object){
  uint64_t next=object->chunks;object->chunks=0;
@@ -294,8 +299,14 @@ static int64_t file_write143(unsigned slot,uint64_t input,unsigned bytes){
   * legacy creations remain unpublished until explicit commit. */
  page_stats stats=pages_stats();
  uint64_t spare=stats.total_pages>stats.current_pages?stats.total_pages-stats.current_pages:0;
+ /* V6 commits to a new contiguous extent and retains the previous
+  * generation. Spilling a growing prefix too early can strand enough
+  * space to prevent the final replacement. Use up to a quarter of the
+  * available page pool for growing files. Keep the smaller threshold
+  * for overwrites which do not grow the file. */
+ unsigned growth=pos+bytes>value->backing_size;
  if(value->dirty&&!value->staged&&value->chunks&&
-    ((uint64_t)file_dirty_pages143*7>=spare||file_resident143-file_dirty_pages143>=240)){
+    ((uint64_t)file_dirty_pages143*(growth?3u:7u)>=spare||file_overhead36()>=240)){
   unsigned status=file_flush143(value);
   if(status)return -(int64_t)status;
   if(user8(input,io8,bytes,0))return -998;
