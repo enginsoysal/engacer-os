@@ -1,0 +1,11 @@
+{
+  "infprobe": {
+    "product": "{419889A8-DE11-4236-B097-2E553D997D17}",
+    "arch": "Intel;1033",
+    "files": {
+      "infprobe.exe": "5a574dbbc51fa67d50afedd861c55b2f4c686ce06a3a9c4eaa344f24c809690f"
+    },
+    "sha256": "ed55c0743b977c371a282c81cc5e412aaf24fe9d12667ed27d124e8f4ad934c1"
+  },
+  "challenge": "8fcc50c947e1383d27a6d24c777b161ca85346d923ec85afc5f97ad64c0cdd4a"
+}

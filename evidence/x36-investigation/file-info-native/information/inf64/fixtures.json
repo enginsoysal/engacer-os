@@ -1,0 +1,11 @@
+{
+  "infprobe": {
+    "product": "{47C6A987-043B-49AB-BCB0-8D86F7859AD4}",
+    "arch": "x64;1033",
+    "files": {
+      "infprobe.exe": "e9e60ace6e54900b8d96385b57590e48b7aac984cb9866eed74b2bfeb77c87ca"
+    },
+    "sha256": "5a1308bc90f78fc7b71395c735df69c61aba772686c2418671fe5179368cb232"
+  },
+  "challenge": "8fcc50c947e1383d27a6d24c777b161ca85346d923ec85afc5f97ad64c0cdd4a"
+}
