@@ -117,6 +117,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_process27.inc"
 #include "pe32_cwd36.inc"
 #include "pe32_find36.inc"
+#include "pe32_event36.inc"
 #include "pe32_pipe28.inc"
 #include "pe32_shared36.inc"
 #include "pe32_paths36.inc"
@@ -217,6 +218,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_DIRECTORY27)return pe32_directory27(args);
  if(api==X86_EXIT_CODE27||((api==X86_WAIT24||api==X86_CLOSE_HANDLE1410||api==X86_STATUS24)&&
     (args[0]>>29)==1))return pe32_process_handle27(frame,api,args);
+ if(api==X86_EVENT_A36||api==X86_EVENT24){
+  if(args[3])return named_event36(args,api==X86_EVENT24);
+  uint32_t token=pe32_thread24(frame,X86_EVENT24,args);
+  return token?pe32_error1410(0,token):0;
+ }
+ if((args[0]>>29)==5&&(api==X86_SET24||api==X86_RESET24||api==X86_WAIT24||api==X86_CLOSE_HANDLE1410))
+  return named_operation36(frame,api,args);
  if(api==X86_WAIT_MANY36){
   uint32_t tokens[32];
   unsigned n=args[0];
@@ -226,7 +234,8 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   for(unsigned i=0;i<n;++i){
    uint32_t h=tokens[i];
    for(unsigned j=0;j<i;++j)if(tokens[j]==h)return pe32_error1410(87,UINT32_MAX);
-   if((h>>29)==1)t->wait_handles[i]=W8_PROCESS_TAG|(h&(PROCESS_TAG27-1));
+   if((h>>29)==5)t->wait_handles[i]=named_token36(h);
+   else if((h>>29)==1)t->wait_handles[i]=W8_PROCESS_TAG|(h&(PROCESS_TAG27-1));
    else if(h==UINT32_MAX)t->wait_handles[i]=UINT64_MAX;
    else if(h==UINT32_MAX-1)t->wait_handles[i]=UINT64_MAX-1;
    else if((h>>28)==8||(h>>30)==1)t->wait_handles[i]=h;

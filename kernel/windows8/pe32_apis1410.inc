@@ -31,7 +31,7 @@ enum {
  X86_MODNAME_W36,X86_MODNAME_A36,X86_LOCAL_ALLOC36,X86_LOCAL_FREE36,X86_FORMAT_W36,X86_FORMAT_A36,X86_GETATTR_A36,X86_SETATTR_A36,
  X86_MKDIR_A36,X86_RMDIR_A36,X86_DELETE_A36,X86_MOVE_A36,X86_MOVEEX_A36,X86_MODULE_W36,X86_MODULE_A36,
  X86_SETDIR_W36,X86_SETDIR_A36,X86_GETDIR_A36,X86_TEMP_A36,
- X86_FIND_A36,X86_FIND_W36,X86_NEXT_A36,X86_NEXT_W36,X86_FIND_CLOSE36,X86_EOF36,X86_AFFINITY36,X86_INFO36,X86_NATIVE_INFO36,X86_FILE_INFO36,X86_WAIT_MANY36,X86_SLEEP36,X86_VERSION_A36,X86_VERSION_W36,
+ X86_FIND_A36,X86_FIND_W36,X86_NEXT_A36,X86_NEXT_W36,X86_FIND_CLOSE36,X86_EOF36,X86_AFFINITY36,X86_INFO36,X86_NATIVE_INFO36,X86_FILE_INFO36,X86_WAIT_MANY36,X86_SLEEP36,X86_VERSION_A36,X86_VERSION_W36,X86_EVENT_A36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -88,7 +88,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"GetModuleHandleW",1,0},{"GetModuleHandleA",1,0},
  {"SetCurrentDirectoryW",1,0},{"SetCurrentDirectoryA",1,0},{"GetCurrentDirectoryA",2,0},{"GetTempPathA",2,0},
  {"FindFirstFileA",2,0},{"FindFirstFileW",2,0},{"FindNextFileA",2,0},{"FindNextFileW",2,0},{"FindClose",1,0},{"SetEndOfFile",1,0},{"GetProcessAffinityMask",3,0},
- {"GetSystemInfo",1,0},{"GetNativeSystemInfo",1,0},{"GetFileInformationByHandle",2,0},{"WaitForMultipleObjects",4,0},{"Sleep",1,0},{"GetVersionExA",1,0},{"GetVersionExW",1,0},
+ {"GetSystemInfo",1,0},{"GetNativeSystemInfo",1,0},{"GetFileInformationByHandle",2,0},{"WaitForMultipleObjects",4,0},{"Sleep",1,0},{"GetVersionExA",1,0},{"GetVersionExW",1,0},{"CreateEventA",4,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
