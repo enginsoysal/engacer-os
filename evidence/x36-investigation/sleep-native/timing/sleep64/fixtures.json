@@ -1,0 +1,11 @@
+{
+  "sleepprobe": {
+    "product": "{0B2A1D0C-4384-428B-8422-16E3AA5E3B06}",
+    "arch": "x64;1033",
+    "files": {
+      "sleepprobe.exe": "46480921004d40a449c4ef152b517752dca1a11f2c83b802d1683c4269ff44ba"
+    },
+    "sha256": "f653db8209fc1133fa0b48534de24ba85fbdc971b0b4656b1ffe3f968df3831c"
+  },
+  "challenge": "c40bf1bea201bb45af63940e3783fd2d03768e4adc72de29ff21757df2975282"
+}

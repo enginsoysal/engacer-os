@@ -1,0 +1,11 @@
+{
+  "sleepprobe": {
+    "product": "{3D9FAB14-4D33-4F96-8693-0510987704F3}",
+    "arch": "Intel;1033",
+    "files": {
+      "sleepprobe.exe": "7374a9e324b33e6f05f4ce259707a551fd74fc9aefd776ca4cef1176f9baa559"
+    },
+    "sha256": "6db0cef8748a86f66984fd261db9ba7e078e8b4a2fcc383e5bbbda552e349fb5"
+  },
+  "challenge": "c40bf1bea201bb45af63940e3783fd2d03768e4adc72de29ff21757df2975282"
+}
