@@ -1,0 +1,7 @@
+# OLE Automation VARIANT ABI
+
+Two fresh processes per guest, i386 and x86-64, exercise VariantInit, VariantClear and VariantCopy. Exports must resolve by name and ordinal (8, 9 and 10 respectively). Cases include full initialization, VT_I4, VT_R8, embedded NUL BSTR deep copy, VT_BYREF | VT_BSTR, self assignment, invalid type 0xffff, guard and reserved fields. Additional named export calls copy a random 64-unit BSTR over another allocated BSTR. The source is then changed and cleared and the destination must still return the original challenge. No COM, interface, array or arbitrary type support is claimed.
+
+The same freestanding measure.h caller ran against the local Windows oleaut32.dll in two temporary host processes. reference.py compiles reference.c for each ABI with the specified Windows SDK and records host.json. Only measured values are packaged. The host DLL is never shipped or used by the guest. The verifier compares 106 recorded words per process to this reference and also checks explicit byte vectors independently.
+
+Run python -B verify.py for replay against V6 snapshots, CPU entry samples and negative controls. Rebuild with fixtures.py and rebuild.py for vrr32 and vrr64 using Windows Python 3.12 with msilib and the repository build dependencies. watch.py expects ../var36build.log, ../dev36, the donor snapshot and repository tools. There is no ISO. The donor disk and full CPU logs are excluded.

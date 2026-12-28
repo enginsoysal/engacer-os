@@ -1,0 +1,11 @@
+{
+  "vrrprobe": {
+    "product": "{6CFAE8A9-427F-47E4-9E70-AA7C9A5A8376}",
+    "arch": "x64;1033",
+    "files": {
+      "vrrprobe.exe": "ae4a7caa6dcf117316804e4c7a134319a2abb5772c8af019e2ae96413877a6bd"
+    },
+    "sha256": "260740b03edeb341f7e58425d5b7d558974c8ffd91afb27440b41a76836a8a3a"
+  },
+  "challenge": "55ca622b4a2c4215e95197db9864c3c6d051d4ad31c241db7c251a523697ed3d"
+}

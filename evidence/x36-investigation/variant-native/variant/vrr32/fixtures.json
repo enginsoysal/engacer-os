@@ -1,0 +1,11 @@
+{
+  "vrrprobe": {
+    "product": "{CABB3A14-E28F-4271-B566-53576BF5A219}",
+    "arch": "Intel;1033",
+    "files": {
+      "vrrprobe.exe": "f7251beebe7ef68d30c55f2fdaf8ccabaddbc0539202b4ecbb5120331a89d454"
+    },
+    "sha256": "2a0b23c6555eb6d2b2d4a6320a077852131f38c00805cb1920d948ba44f6bd0a"
+  },
+  "challenge": "55ca622b4a2c4215e95197db9864c3c6d051d4ad31c241db7c251a523697ed3d"
+}
