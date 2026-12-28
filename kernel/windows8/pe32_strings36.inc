@@ -36,7 +36,7 @@ static uint32_t pe32_strings36(unsigned api,const uint32_t *args){
   if(api==X86_STRNCMP36&&i==args[2])return 0;
   int x=byte_at36(&lhs,a+i);
   if(x<0)goto fault;
-  if(api==X86_STRCMP36||api==X86_STRNCMP36){
+  if(api==X86_CRT_STRCMP36||api==X86_STRNCMP36){
    int y=byte_at36(&rhs,b+i);
    if(y<0)goto fault;
    if(!x||x!=y)return (uint32_t)(x-y);
