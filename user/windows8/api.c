@@ -301,14 +301,26 @@ static int MS __attribute__((target("sse2"))) f__finite(double value){
  memcpy(&bits,&value,sizeof(bits));
  return (bits&UINT64_C(0x7ff0000000000000))!=UINT64_C(0x7ff0000000000000);
 }
-static float MS __attribute__((target("sse2"))) f_sqrtf(float value){
- uint32_t bits;
+typedef struct {int kind;const char *name;double argument,other,result;} math_error36;
+static double __attribute__((target("sse2"))) root36(double value,const char *name){
+ uint64_t bits;
  memcpy(&bits,&value,sizeof(bits));
- uint32_t magnitude=bits&UINT32_C(0x7fffffff);
- if(magnitude>UINT32_C(0x7f800000)||((bits>>31)&&magnitude))*f__errno()=33;
- float root;
- __asm__("sqrtss %1,%0":"=x"(root):"x"(value));
+ uint64_t magnitude=bits&UINT64_C(0x7fffffffffffffff);
+ if((bits>>63)&&magnitude&&magnitude<=UINT64_C(0x7ff0000000000000)){
+  math_error36 e={1,name,value,0,__builtin_nan("")};
+  uint64_t fn=matherr8;
+  if(!fn||!((int(MS*)(math_error36*))(uintptr_t)fn)(&e))*f__errno()=33;
+  return e.result;
+ }
+ double root;
+ __asm__("sqrtsd %1,%0":"=x"(root):"x"(value));
  return root;
+}
+static double MS __attribute__((target("sse2"))) f_sqrt(double value){
+ return root36(value,"sqrt");
+}
+static float MS __attribute__((target("sse2"))) f_sqrtf(float value){
+ return (float)root36(value,"sqrtf");
 }
 #ifdef ENGINE_M14
 float engacer_math_acosf(float);
@@ -3162,7 +3174,7 @@ static const api8 api8_table[]={
  API8(_errno,2),API8(memcpy_s,2),API8(memmove_s,2),API8(strcpy_s,2),API8(strncpy_s,2),API8(strcat_s,2),API8(_splitpath_s,2),
  API8(tolower,2),API8(islower,2),API8(isalpha,2),API8(isupper,2),API8(isalnum,2),API8(isxdigit,2),
  API8(_strlwr,2),API8(_strupr,2),API8(strcspn,2),API8(strcoll,2),API8(_stricmp,2),API8(_strnicoll,2),API8(_strncoll,2),API8(_itoa_s,2),API8(_ultoa,2),
- API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),
+ API8(_atoi64,2),API8(qsort,2),API8(_finite,2),API8(sqrtf,2),API8(sqrt,2),
 #ifdef ENGINE_M14
  API8(acosf,2),API8(atan2f,2),API8(cosf,2),API8(sinf,2),
  API8(_getmbcp,2),API8(_setmbcp,2),API8(_ismbblead,2),API8(iswdigit,2),

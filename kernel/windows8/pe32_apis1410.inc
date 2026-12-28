@@ -129,6 +129,12 @@ static uint32_t pe32_find_api1410(const char *library,const char *name){
  if(registry==2&&equal8(name,"__initenv"))return ARGS_PAGE36;
  if(registry==2&&equal8(name,"_acmdln"))return PE32_CRT_COMMAND36;
  if(registry==2&&equal8(name,"_wcmdln"))return PE32_CRT_COMMAND36+4;
+ if(registry==2&&equal8(name,"_errno"))
+  return PE32_SEH36+(uint32_t)((uintptr_t)crt36_errno-(uintptr_t)seh36_begin);
+ if(registry==2&&equal8(name,"__setusermatherr"))
+  return PE32_SEH36+(uint32_t)((uintptr_t)crt36_matherr-(uintptr_t)seh36_begin);
+ if(registry==2&&equal8(name,"sqrt"))
+  return PE32_SEH36+(uint32_t)((uintptr_t)crt36_sqrt-(uintptr_t)seh36_begin);
  if(registry==2&&equal8(name,"_initterm"))
   return PE32_SEH36+(uint32_t)((uintptr_t)crt36_init-(uintptr_t)seh36_begin);
  if(registry==2&&equal8(name,"_initterm_e"))
