@@ -235,7 +235,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
    uint32_t h=tokens[i];
    for(unsigned j=0;j<i;++j)if(tokens[j]==h)return pe32_error1410(87,UINT32_MAX);
    if((h>>29)==5)t->wait_handles[i]=named_token36(h);
-   else if((h>>29)==1)t->wait_handles[i]=h;
+   else if((h>>29)==1)t->wait_handles[i]=W8_WAIT_PROCESS32|W8_PROCESS_TAG|(h&(PROCESS_TAG27-1));
    else if(h==UINT32_MAX)t->wait_handles[i]=UINT64_MAX;
    else if(h==UINT32_MAX-1)t->wait_handles[i]=UINT64_MAX-1;
    else if((h>>28)==8||(h>>30)==1)t->wait_handles[i]=h;

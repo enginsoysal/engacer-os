@@ -111,10 +111,10 @@ static int64_t evaluate_wait142(thread142*t,unsigned consume){
    signaled=(event&0x20000000u)!=0;
   }
 #endif
-  /* Retain i386 process tokens through the consume pass. Native process
-   * handles overlap i386 anonymous events, including the generation bits. */
-  else if(spaces142[active_space142]->compat_x86?(h>>29)==1:(h&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG){
-   uint64_t process=spaces142[active_space142]->compat_x86?W8_PROCESS_TAG|(h&UINT64_C(0x1fffffff)):h;
+  /* Distinguish translated process handles from both i386 anonymous
+   * events (0x8...) and native sync objects (0x2...) through consumption. */
+  else if((h&W8_HANDLE_TAG_MASK)==(spaces142[active_space142]->compat_x86?(W8_WAIT_PROCESS32|W8_PROCESS_TAG):W8_PROCESS_TAG)){
+   uint64_t process=h&~W8_WAIT_PROCESS32;
    int64_t status=process_status142(process,0,0);
    if(status<0)return status==-5?-5:-6;
    signaled=status==0;

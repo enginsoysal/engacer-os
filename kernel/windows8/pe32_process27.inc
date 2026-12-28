@@ -11,7 +11,7 @@ static uint32_t pe32_process_handle27(trap_frame *frame,unsigned api,const uint3
   return close_process_handle142(handle)?pe32_error1410(6,0):1;
  if(api==X86_WAIT24){
   thread142 *t=threads142+current142;
-  t->wait_count=1;t->wait_all=0;t->alertable=0;t->wait_handles[0]=token;
+  t->wait_count=1;t->wait_all=0;t->alertable=0;t->wait_handles[0]=W8_WAIT_PROCESS32|handle;
   int64_t status=finish_wait142(frame,t,args[1]);
   return status<0?pe32_error1410((unsigned)-status,UINT32_MAX):(uint32_t)status;
  }

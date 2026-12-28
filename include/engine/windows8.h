@@ -139,6 +139,7 @@ typedef struct {uint16_t title[128];char queue[1024];} w8_print_metadata1413;
 #define W8_SECURITY_USERS148 2u
 #define W8_SECURITY_INTERACTIVE148 4u
 #define W8_PROFILE_SID_BYTES1411 28u
+#define W8_WAIT_PROCESS32 UINT64_C(0x100000000) /* Internal wait list only. */
 #define W8_PROCESS_TAG UINT64_C(0x80000000)
 #define W8_HANDLE_TAG_MASK UINT64_C(0xffffffffe0000000)
 typedef struct {char source[256],command[1200],directory[256];uint32_t flags;uint64_t environment;uint32_t environment_bytes,error_mode148;uint32_t inherit147,startup_flags147;uint64_t std_handles147[3];} w8_process_request;
