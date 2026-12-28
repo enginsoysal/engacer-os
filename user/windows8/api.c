@@ -332,7 +332,21 @@ static int MS f_strncmp(const char *a,const char *b,size_t count){
 }
 static int MS f_wcscmp(const WCHAR*a,const WCHAR*b){while(*a&&*a==*b){++a;++b;}return (int)*a-(int)*b;}
 static char *MS f_strchr(const char*s,int c){do{if((uint8_t)*s==(uint8_t)c)return (char*)s;}while(*s++);return 0;}
-static char *MS f_strstr(const char*a,const char*b){unsigned n=len8(b);if(!n)return (char*)a;for(;*a;++a)if(len8(a)>=n&&!memcmp(a,b,n))return (char*)a;return 0;}
+static char *MS f_strrchr(const char*s,int c){
+ const char *last=0;
+ do{if((uint8_t)*s==(uint8_t)c)last=s;}while(*s++);
+ return (char*)last;
+}
+static char *MS f_strstr(const char*a,const char*b){
+ if(!*b)return (char*)a;
+ for(;*a;++a){
+  size_t i=0;
+  while(b[i]&&a[i]==b[i])++i;
+  if(!b[i])return (char*)a;
+  if(!a[i])break;
+ }
+ return 0;
+}
 static WCHAR *MS f_wcsstr(const WCHAR*a,const WCHAR*b){unsigned n=wlen8(b);if(!n)return (WCHAR*)a;for(;*a;++a)if(wlen8(a)>=n&&!memcmp(a,b,n*2))return (WCHAR*)a;return 0;}
 static crt_file8 *MS f___iob_func(void){return iob8;}
 static HANDLE MS f_GetStdHandle(int32_t kind);
@@ -3057,7 +3071,7 @@ static const api8 api8_table[]={
  {"?_query_new_handler@@YAP6AH_K@ZXZ",(void*)(uintptr_t)&f__query_new_handler,2},
 #endif
  API8(_lock,2),API8(_unlock,2),API8(GetVersionExA,1),
- API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
+ API8(malloc,2),API8(calloc,2),API8(free,2),API8(realloc,2),API8(memcpy,2),API8(memmove,2),API8(memset,2),API8(memcmp,2),API8(strlen,2),API8(strcmp,2),API8(strncmp,2),API8(wcscmp,2),API8(strchr,2),API8(strrchr,2),API8(strstr,2),API8(wcsstr,2),API8(__iob_func,2),API8(fputc,2),API8(fputs,2),API8(fflush,2),API8(fgetc,2),API8(_isatty,2),API8(_get_osfhandle,2),API8(_beginthreadex,2),API8(_endthreadex,2),
  {"_acmdln",&command_pointer144,2},{"_iob",iob8,2},{"__initenv",&initenv8,2},{"_fmode",&fmode8,2},{"_commode",&commode8,2},
 #ifdef ENGINE_M14
  API8(_CxxThrowException,2),API8(__CxxFrameHandler3,2),
