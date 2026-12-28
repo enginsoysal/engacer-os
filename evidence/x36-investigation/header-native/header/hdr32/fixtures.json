@@ -1,0 +1,11 @@
+{
+  "hdrprobe": {
+    "product": "{8D3FF70A-8485-48D7-9D6B-F74AE490ACBB}",
+    "arch": "Intel;1033",
+    "files": {
+      "hdrprobe.exe": "8e4f70c18469372064ec2534f3d551144640370121fd13d6c8ffadfd5ec8324b"
+    },
+    "sha256": "c318ad91ee4aae580081ef3babb666cd5ffe4c024514c468cf1392db45874134"
+  },
+  "challenge": "fb53461431f1e2afbf47a310dfd811adb2643a56d33e3fd8bf98ae0a921831f0"
+}
