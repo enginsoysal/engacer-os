@@ -1,0 +1,11 @@
+{
+  "cxxprobe": {
+    "product": "{8E337F81-778D-45C1-A978-AEE7DC73DB5C}",
+    "arch": "x64;1033",
+    "files": {
+      "cxxprobe.exe": "b4e70fe248b0e2e463f12e7e73b6d79e3ca6c1a097c58297e6af1ad476d69879"
+    },
+    "sha256": "36921409be2f899dc7c101b6cee827bc201b049fb465c013c47711f6234d7fea"
+  },
+  "challenge": "46fd58543c5f12efa98a22c64c5c533bfdb194ee64c74ab0bcc8f23db7b467ce"
+}

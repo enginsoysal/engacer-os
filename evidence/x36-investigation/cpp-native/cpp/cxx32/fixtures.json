@@ -1,0 +1,11 @@
+{
+  "cxxprobe": {
+    "product": "{E83D9522-A68B-4755-81DF-2D9E76E62B9B}",
+    "arch": "Intel;1033",
+    "files": {
+      "cxxprobe.exe": "4a5cd753e12414664d6aa9a41918e69a6ea04d2440cb1732f5728ebcfd7f19a8"
+    },
+    "sha256": "30829c03afbead912e95c67ce0da67dc462d040e6631348a1d0c2fc2d8c15b6a"
+  },
+  "challenge": "46fd58543c5f12efa98a22c64c5c533bfdb194ee64c74ab0bcc8f23db7b467ce"
+}
