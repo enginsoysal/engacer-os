@@ -238,17 +238,27 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
     return pe32_error1410(126,0);
    if(api==X86_FREE25){--l->builtin_refs36[k];return 1;}
    if(api!=X86_PROC25)return pe32_error1410(6,0);
-   if(a[1]<=65535)return pe32_error1410(50,0);
+   if(a[1]<=65535){
+    serial_text("PE32_EXPORT_ORDINAL library=");serial_text(builtin_names36[k]);
+    serial_text(" ordinal=");serial_hex(a[1]);serial_text("\n");
+    return pe32_error1410(50,0);
+   }
    char symbol[160];
-   if(string8(a[1],symbol,sizeof(symbol)))return pe32_error1410(998,0);
+   if(string8(a[1],symbol,sizeof(symbol))){
+    serial_text("PE32_EXPORT_NAME_UNREADABLE library=");serial_text(builtin_names36[k]);serial_text("\n");
+    return pe32_error1410(998,0);
+   }
    uint32_t address=pe32_find_api1410(builtin_names36[k],symbol);
    if(!address){
     unsigned n=0;
-    while(symbol[n]&&n<80&&((symbol[n]>='A'&&symbol[n]<='Z')||
-          (symbol[n]>='a'&&symbol[n]<='z')||(symbol[n]>='0'&&symbol[n]<='9')||symbol[n]=='_'))++n;
+    while(symbol[n]&&n<sizeof(symbol)-1&&((symbol[n]>='A'&&symbol[n]<='Z')||
+          (symbol[n]>='a'&&symbol[n]<='z')||(symbol[n]>='0'&&symbol[n]<='9')||symbol[n]=='_'||
+          symbol[n]=='?'||symbol[n]=='@'||symbol[n]=='$'||symbol[n]=='.'))++n;
     if(n&&!symbol[n]){
      serial_text("PE32_MISSING_EXPORT library=");serial_text(builtin_names36[k]);
      serial_text(" symbol=");serial_text(symbol);serial_text("\n");
+    }else{
+     serial_text("PE32_EXPORT_NAME_REDACTED library=");serial_text(builtin_names36[k]);serial_text("\n");
     }
    }
    return address?address:pe32_error1410(127,0);
