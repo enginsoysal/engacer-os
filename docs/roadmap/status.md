@@ -8,7 +8,42 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Synchronization and file APIs under test.** Independent x86 and x64 programs exercised critical sections, process-wide ANSI/OEM mode changes and Unicode paths. Both modes use UTF-8. The disk checks matched four names and their contents per architecture. Both original helpers reached 11 function lookups and stopped at GetModuleFileNameW. Neither installation succeeded. No storage error 1117 was observed in the ten development boots across these two groups. [Synchronization evidence](https://github.com/enginsoysal/engacer-os/tree/6af19689fbd4563058a747e88e8ed7232dadabbf/evidence/x36-investigation/critical-native) · [File API evidence](https://github.com/enginsoysal/engacer-os/tree/b4aef5107884570d4ac4e3fff682e2b7f0e3018e/evidence/x36-investigation/file-api-native)
+**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. The latest measured helpers both stop at `msvcrt.dll!_beginthreadex`. The installation jobs return code 2 and neither product is registered. X35 remains the public download.
+
+Each row links to a separate tested development build. Independent QEMU runs used installed disk clones with updated boot and runtime files. The lookup count includes the failed request. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
+
+| Independent measurements | Lookups per helper | First missing export |
+| --- | ---: | --- |
+| [Critical sections](https://github.com/enginsoysal/engacer-os/tree/6af19689fbd4563058a747e88e8ed7232dadabbf/evidence/x36-investigation/critical-native) | 7 | AreFileApisANSI |
+| [Unicode paths](https://github.com/enginsoysal/engacer-os/tree/b4aef5107884570d4ac4e3fff682e2b7f0e3018e/evidence/x36-investigation/file-api-native) | 11 | GetModuleFileNameW |
+| [Executable and DLL paths](https://github.com/enginsoysal/engacer-os/tree/5b2821c057419577a3ed1133d1d7bebe6e1aa2c1/evidence/x36-investigation/module-native) | 13 | LocalFree |
+| [Fixed local memory](https://github.com/enginsoysal/engacer-os/tree/d5b99f4a4c081008d61d3c97a5bb53eae250934f/evidence/x36-investigation/local-native) | 14 | FormatMessageW |
+| [English system messages](https://github.com/enginsoysal/engacer-os/tree/e2b4da9f883f38220f9484a42905b3795d1bde75/evidence/x36-investigation/message-native) | 22 | SetFileAttributesA |
+| [File attributes](https://github.com/enginsoysal/engacer-os/tree/7014d29b7d8ddd2a2c6f3f552bf3dbbc53b68748/evidence/x36-investigation/attributes-native) | 24 | RemoveDirectoryA |
+| [Directory and file operations](https://github.com/enginsoysal/engacer-os/tree/4aa0635ab8d2e3d667b58113acdbd2c234bcb3e9/evidence/x36-investigation/directory-native) | 26 | GetModuleHandleW |
+| [Module handles](https://github.com/enginsoysal/engacer-os/tree/4f3d7b6f259fedf255b0db6d0883ee3ddd992c10/evidence/x36-investigation/module-handles-native) | 31 | SetCurrentDirectoryW |
+| [Working directory](https://github.com/enginsoysal/engacer-os/tree/ef66befc69074659d9b4af493d42b65b31afc5fd/evidence/x36-investigation/cwd-native) | 36 | GetTempPathA |
+| [Temporary files](https://github.com/enginsoysal/engacer-os/tree/123b9110f0d8d94daac26a00df3c084373306aa8/evidence/x36-investigation/temp-native) | 40 | FindClose |
+| [File searches](https://github.com/enginsoysal/engacer-os/tree/36f224c3a4261dc272ba43c8608ae26b945e20a7/evidence/x36-investigation/find-native) | 53 | SetEndOfFile |
+| [File length](https://github.com/enginsoysal/engacer-os/tree/8897d9d7f7fa8250d28c9f14877406fe2e12f17f/evidence/x36-investigation/eof-native) | 54 | GetProcessAffinityMask |
+| [Process affinity](https://github.com/enginsoysal/engacer-os/tree/0bb3cf1443c262274d559d2307327d5ddfac9564/evidence/x36-investigation/affinity-native) | 56 | GetSystemInfo |
+| [Processor information](https://github.com/enginsoysal/engacer-os/tree/f0032104451ddb9982ff909da4e6855b9ad4d635/evidence/x36-investigation/system-info-native) | 59 | GetFileInformationByHandle |
+| [File information by handle](https://github.com/enginsoysal/engacer-os/tree/f93ed481453d8042b189b43f8a60f1d479032f9d/evidence/x36-investigation/file-info-native) | 60 | WaitForMultipleObjects |
+| [Multiple-object waits](https://github.com/enginsoysal/engacer-os/tree/be668f55f73c3bd1b393a5ff01b156197fe267ef/evidence/x36-investigation/wait-native) | 61 | Sleep |
+| [Thread sleep and yielding](https://github.com/enginsoysal/engacer-os/tree/d5ae27a40f97d20e4322eff25c7b00c8328e8cfe/evidence/x36-investigation/sleep-native) | 64 | GetVersionExA |
+| [Compatibility version](https://github.com/enginsoysal/engacer-os/tree/1cbefa7991f47b75611e3a903befa630b6b7e3b1/evidence/x36-investigation/version-native) | 68 | CreateEventA |
+| [Named and anonymous events](https://github.com/enginsoysal/engacer-os/tree/6b652f8fed84ec459539968c07edb3d40122efb0/evidence/x36-investigation/events-native) | 70 | CreateProcessA |
+| [Process creation and waits](https://github.com/enginsoysal/engacer-os/tree/bc0b1cf09e79727ab9946cd144fc6dda63d2a07f/evidence/x36-investigation/spawn-native) | 72 | MapViewOfFile |
+| [Shared memory views](https://github.com/enginsoysal/engacer-os/tree/bde71031bd7b546d546e19ff090e488d174b113c/evidence/x36-investigation/map-native) | 74 | RaiseException |
+| [Software exceptions](https://github.com/enginsoysal/engacer-os/tree/38c28ec32879da8d77f90dee29d3de6c27c40027/evidence/x36-investigation/raise-native) | 75 | InterlockedExchange |
+| [Atomic LONG operations](https://github.com/enginsoysal/engacer-os/tree/7ae8fc08dd2a4a3e2ea39bfe11ac0413cdb16bb3/evidence/x36-investigation/atomic-native) | 77 | GetStartupInfoA |
+| [Startup information](https://github.com/enginsoysal/engacer-os/tree/963932dcd20101f167427c8ac8539a7eec34c25a/evidence/x36-investigation/start-native) | 78 | msvcrt.dll!memcpy |
+| [CRT byte operations](https://github.com/enginsoysal/engacer-os/tree/608e4f6eba1afa0ecd116f45c3b8bf20f121fe7c/evidence/x36-investigation/bytes-native) | 79 | msvcrt.dll!_CxxThrowException |
+| [C++ throw delivery](https://github.com/enginsoysal/engacer-os/tree/38d58e846793a2a533f99b79aa57d6e4e46405af/evidence/x36-investigation/throw-native) | 81 | msvcrt.dll!strstr |
+| [CRT byte strings](https://github.com/enginsoysal/engacer-os/tree/674cdc4c0d206e41d83d456c36bb0cb102b68263/evidence/x36-investigation/strings-native) | 82 | msvcrt.dll!wcsstr |
+| [CRT UTF-16 strings](https://github.com/enginsoysal/engacer-os/tree/ff9361faf13f44b75ad44f1c32d2437ae660d940/evidence/x36-investigation/wide-native) | 86 | msvcrt.dll!_beginthreadex |
+
+Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, a 64 MiB ceiling for the Windows file resize operation one Windows scheduling context, 1 MiB per committed RAM section and top-level i386 C++ throw delivery without catch matching or destructor unwinding. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
 **X36.10 · Native startup confirmed for two original installer helpers.** Independent QEMU CPU traces show the original Firefox and Thunderbird helpers running in 32-bit user mode. Reviewed installation helpers can fill a code page before first execution. Once executed, that page is read-only. Both helpers loaded a module, then failed to find a function. Neither product installed. No storage error 1117 appeared in four developer boots. X35 remains the download. [CPU evidence and limitations](https://github.com/enginsoysal/engacer-os/tree/b146722b5d32b21280eb245a0c18d3a74ee7fa01/evidence/x36-investigation/native-seal)
 
