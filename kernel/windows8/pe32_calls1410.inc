@@ -197,6 +197,16 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   sleep_thread36(frame,args[0],0,0);
   return 0;
  }
+ if(api==X86_VERSION_A36||api==X86_VERSION_W36){
+  uint32_t fields[71];
+  unsigned size=api==X86_VERSION_A36?148:276;
+  if(!args[0]||user8(args[0],fields,4,0))return pe32_error1410(87,0);
+  unsigned bytes=fields[0];
+  if((bytes!=size&&bytes!=size+8)||!user_access142(args[0],bytes,2))
+   return pe32_error1410(87,0);
+  version_profile148(fields,bytes,size+8);
+  return user8(args[0],fields,bytes,1)?pe32_error1410(87,0):1;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

@@ -8,6 +8,16 @@ enum {
  windows_platform148=2,windows_product148=1
 };
 
+static inline void version_profile148(void *data,unsigned bytes,unsigned extended_size){
+ uint32_t *fields=data;
+ for(unsigned i=4;i<bytes;++i)((uint8_t*)data)[i]=0;
+ fields[1]=windows_major148;
+ fields[2]=windows_minor148;
+ fields[3]=windows_build148;
+ fields[4]=windows_platform148;
+ if(bytes==extended_size)((uint8_t*)data)[extended_size-2]=windows_product148;
+}
+
 static inline uint32_t win_version36(void){
  return windows_build148<<16|windows_minor148<<8|windows_major148;
 }
