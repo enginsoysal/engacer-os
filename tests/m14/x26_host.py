@@ -248,6 +248,12 @@ tests+=r"""
  space.compat_regions22=regions;
  CALL(X86_MEMORY26,out);
  CHECK(word(out+24)==134217728&&word(out+28)==134217728-196608,"virtual memory");
+ uint32_t cb=64;
+ CHECK(!CALL(X86_MEMORY_EX36,out)&&ERR==87&&word(out)==32,"memory length");
+ CHECK(!user8(out,&cb,4,1)&&CALL(X86_MEMORY_EX36,out)==1&&word(out+48)==134217728-196608,"memory free");
+ stats.total_pages=2097152;
+ CHECK(CALL(X86_MEMORY_EX36,out)&&word(out+12)==2&&word(out+20)==1,"memory high");
+ stats.total_pages=16384;
  const uint16_t env[]={'X','=','1',0,'P','a','T','h','=','A','B','C',0,0};
  input8.environment=out+256;input8.environment_bytes=sizeof(env);
  CHECK(!user8(input8.environment,(void*)env,sizeof(env),1)&&!user8(out,"PATH",5,1),"setup");
@@ -301,6 +307,9 @@ mutants=[
  ("command","return COMMAND_A26;","return COMMAND_A26+1;"),
  ("leap day","(utc.days+6u)%7u","(utc.days+5u)%7u"),
  ("clock failure","pe32_error1410(31,0)","pe32_error1410(87,0)"),
+ ("memory length","length!=64)","length==64)"),
+ ("memory free","free_bytes,arena,remaining,0","free_bytes,arena,arena,0"),
+ ("memory high","total,free_bytes,total,free_bytes","clamp26(total),free_bytes,total,free_bytes"),
  ("capacity","used*100/total","used*90/total"),
  ("virtual memory","regions[i]+15u","regions[i]+14u"),
  ("env size","if(a[2]<size)return size;","if(a[2]<size)return size-1;"),

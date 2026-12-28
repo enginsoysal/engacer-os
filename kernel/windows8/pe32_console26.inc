@@ -114,14 +114,25 @@ static uint32_t pe32_console26(unsigned api,const uint32_t *a){
   if(!user_access142(a[0],sizeof(time),2)||user8(a[0],time,sizeof(time),1))return pe32_error1410(998,0);
   return 0;
  }
- if(api==X86_MEMORY26){
+ if(api==X86_MEMORY26||api==X86_MEMORY_EX36){
   page_stats p=pages_stats();
   uint64_t total=(uint64_t)p.total_pages*4096,used=(uint64_t)p.current_pages*4096;
   uint32_t available=clamp26(total>used?total-used:0);
   uint32_t arena=PE32_BLOCKS22*65536u,remaining=arena;
   uint16_t *regions=spaces142[active_space142]->compat_regions22;
   if(regions)for(unsigned i=0;i<PE32_BLOCKS22;++i)remaining-=((regions[i]+15u)/16u)*65536u;
-  uint32_t status[8]={32,total?clamp26(used*100/total):0,clamp26(total),available,
+  uint32_t load=total?clamp26(used*100/total):0;
+  if(api==X86_MEMORY_EX36){
+   uint32_t length;
+   if(!a[0]||!user_access142(a[0],64,3)||user8(a[0],&length,4,0)||length!=64)
+    return pe32_error1410(87,0);
+   /* No swap backing. The commit budget follows physical memory.
+    * The virtual budget follows the i386 allocation arena. */
+   uint64_t free_bytes=total>used?total-used:0;
+   uint64_t values[8]={64|((uint64_t)load<<32),total,free_bytes,total,free_bytes,arena,remaining,0};
+   return user8(a[0],values,sizeof(values),1)?pe32_error1410(998,0):1;
+  }
+  uint32_t status[8]={32,load,clamp26(total),available,
                       clamp26(total),available,arena,remaining};
   if(!user_access142(a[0],32,2)||user8(a[0],status,32,1))return pe32_error1410(998,0);
   return 0;

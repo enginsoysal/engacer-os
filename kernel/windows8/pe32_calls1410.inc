@@ -166,8 +166,21 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->rsp>UINT32_MAX-4||count>sizeof(args)/sizeof(*args)||
     (count&&user8(frame->rsp+4,args,count*sizeof(*args),0)))return pe32_error1410(998,0);
  if(spaces142[active_space142]->seal_mask36){
-  serial_text("PE32_CALL36 pid=");serial_hex(input8.process_id);
-  serial_text(" api=");serial_text(pe32_kernel1410[api].name);serial_text("\n");
+  /* Compress consecutive identical calls within this process. No change
+   * to dispatch. A crash can leave the final repeated run incomplete. */
+  private_space142 *space=spaces142[active_space142];
+  if(space->trace_api36!=api||space->trace_count36==UINT32_MAX){
+   if(space->trace_count36>8){
+    serial_text("PE32_REPEAT36 pid=");serial_hex(input8.process_id);
+    serial_text(" api=");serial_text(pe32_kernel1410[space->trace_api36].name);
+    serial_text(" additional=");serial_hex(space->trace_count36-8);serial_text("\n");
+   }
+   space->trace_api36=api;space->trace_count36=0;
+  }
+  if(++space->trace_count36<=8){
+   serial_text("PE32_CALL36 pid=");serial_hex(input8.process_id);
+   serial_text(" api=");serial_text(pe32_kernel1410[api].name);serial_text("\n");
+  }
  }
  if(api==X86_PIPE28||api==X86_GET_FLAGS28||api==X86_SET_FLAGS28||
     ((api==X86_READ1410||api==X86_WRITE1410||api==X86_CLOSE_HANDLE1410)&&
@@ -446,7 +459,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  case X86_WRITE1410:return pe32_write1410(args);
  case X86_CREATE_FILE1410:case X86_CREATE_A26:return pe32_create_file1410(args,api==X86_CREATE_A26);
- case X86_COMMAND_A26:case X86_ENV26:case X86_SEEK26:case X86_TIME26:case X86_MEMORY26:
+ case X86_COMMAND_A26:case X86_ENV26:case X86_SEEK26:case X86_TIME26:case X86_MEMORY_EX36:case X86_MEMORY26:
   return pe32_console26(api,args);
  case X86_READ1410:return pe32_read1410(args);
  case X86_CLOSE_HANDLE1410:{

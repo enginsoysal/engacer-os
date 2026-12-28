@@ -102,6 +102,7 @@ typedef struct {
  unsigned app_admission1410,dependency_resolution1412,bootstrap_source1412;
  char setup_id1412[33];
  unsigned setup_published1412;
+ unsigned trace_api36,trace_count36;
  unsigned search_flags36;
  char *search_dir36;
  uint64_t crt_dialog36;
