@@ -70,7 +70,9 @@ static NORETURN void MS f__amsg_exit(unsigned error)
  if(error_mode36==2||(!error_mode36&&app_type8==2)){
   WCHAR text[128];
   unsigned i=0;
-  do{text[i]=(unsigned char)message[i];}while(message[i++]);
+  /* The surrounding CRLF pair belongs to the console stream. */
+  for(;message[i+2];++i)text[i]=(unsigned char)message[i+2];
+  text[i-2]=0;
   if(f_MessageBoxW(0,text,u"Runtime Error",0x10))exit8(255);
  }
  unsigned written;
