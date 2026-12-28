@@ -170,6 +170,15 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   /* Compress consecutive identical calls within this process. No change
    * to dispatch. A crash can leave the final repeated run incomplete. */
   private_space142 *space=spaces142[active_space142];
+  if(api==X86_CREATE_FILE1410||api==X86_CREATE_A26){
+   serial_text("PE32_OPEN36 access=");serial_hex(args[1]);
+   serial_text(" share=");serial_hex(args[2]);serial_text(" security=");serial_hex(!!args[3]);
+   serial_text(" create=");serial_hex(args[4]);serial_text(" flags=");serial_hex(args[5]);
+   serial_text(" template=");serial_hex(!!args[6]);serial_text("\n");
+  }
+  if(api==X86_SETATTR36||api==X86_SETATTR_A36){
+   serial_text("PE32_ATTRIBUTES36 flags=");serial_hex(args[1]);serial_text("\n");
+  }
   if(space->trace_api36!=api||space->trace_count36==UINT32_MAX){
    if(space->trace_count36>8){
     serial_text("PE32_REPEAT36 pid=");serial_hex(input8.process_id);
@@ -452,7 +461,15 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  case X86_FREE22:
   if(crt_owner36(args[0]))return pe32_error1410(487,0);
   return pe32_free22(args);
- case X86_MALLOC36:return crt_malloc36(args[0]);
+ case X86_MALLOC36:{
+  uint32_t result=crt_malloc36(args[0]);
+  if(spaces142[active_space142]->seal_mask36&&(!result||args[0]>=65536u)){
+   serial_text("PE32_HEAP36 bytes=");serial_hex(args[0]);
+   serial_text(" result=");serial_hex(result);serial_text(" limit=");serial_hex(mapping_limit141(PE32_ARENA22,args[0]));
+   serial_text(" pages=");serial_hex(virtual_pages141);serial_text("\n");
+  }
+  return result;
+ }
  case X86_CFREE36:return crt_free36(args[0]);
  /* The default CRT termination policy has no signal handler or WER.
   * Abort the process, including any other waiting threads. */
