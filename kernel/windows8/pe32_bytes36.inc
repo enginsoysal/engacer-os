@@ -4,7 +4,7 @@
 static uint32_t pe32_bytes36(unsigned api,const uint32_t *args){
  uint64_t dst=args[0],src=args[1],size=args[2];
  unsigned compare=api==X86_COMPARE36,fill=api==X86_FILL36;
- unsigned reverse=api==X86_MOVE36&&dst>src&&dst-src<size;
+ unsigned reverse=api==X86_MEMMOVE36&&dst>src&&dst-src<size;
  if(!size)return compare?0:args[0];
  if(!user_access142(dst,size,compare?1:2)||(!fill&&!user_access142(src,size,1)))goto fault;
  uint8_t bytes[256],left[256];
