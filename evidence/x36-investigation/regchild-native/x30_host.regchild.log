@@ -1,0 +1,36 @@
+kernel/windows8/process.c 035eba88e9c14d50d9b84cff443f36c70dbe6bd19f12a1b78d74d1bc33af59e3
+kernel/windows8/registry143.inc bca787b535c7ed09896038c25ba9c41e86870957e0260b57323002021bc10e6b
+include/engine/sha256.h f0782b06f745be9a3d0bf8d160c1f13a0b5dd1b28719a1e889e9fe47e9f826eb
+include/engine/winproduct147.h 1edfd69c16fef3f34b5146518a3ee6d6077b0081599ccde3cc69d1206d47c24c
+include/engine/windows8.h 1dfdba6cab968a029fe1a559f3a2971452c39dc25a3a39648e85aa635e3404f6
+runtime/sha256.c 7cce2f4473eec1f08084732604c1e170b56de3cfa255e343bb22e3cfad82f432
+kernel/windows8/unicode143.inc 7e53b8018d924aa80cfa9a75d28da68aa6a3ccf4fb27138b8e06be7109a082f5
+kernel/windows8/unicode-table143.inc d3c4ff60ac7ea152682746efc92deb4d00216547dd580abec9ca534c03271171
+kernel/windows8/path-core143.inc 4a4f9894ec60747e02203f0f08d7c16d8c38b9b8dc5015a09365e4f199dad3d2
+kernel/windows8/path143.inc 1414e44180d6627b9cf243057a264c97cdee504d3dd5a12014e5cf3eca79c673
+kernel/windows8/protected143.inc e053283827e187c1a6d5ab50864b4f2029ffd909fa22454b143348cf760d4fbb
+production 0 matched None
+detected 1 conflicting flags 'if(flags==0x300u)return -87;'
+detected 2 amd64 default 'compat_x86?2:1'
+detected 3 amd64 explicit 'flags==0x200u?2'
+detected 4 opposite create 'registry_machine147=requested;'
+detected 5 opposite create64 'registry_machine147=requested;'
+detected 6 unchanged parent 'if(equal8(owner,"/Machine/64"))registry_machine147=1;'
+detected 7 value override 'operation!=1&&operation!=2&&operation!=10'
+detected 8 HKCU direct flag 'if(requested)return -50;'
+detected 9 HKCU relative flag 'if(!registry_machine147||(operation!=1'
+detected 10 opposite open 'registry_machine147=requested;'
+detected 11 access ceiling '(access&~cap->access)'
+detected 12 parent create grant '(create&&!(cap->access&4))'
+detected 13 read only 'if(!(cap->access&(operation==4?1u:2u)))return -5;'
+detected 14 storage failure 'memory_source8,value))error=1117;'
+detected 15 closed '&&cap->live&&cap->generation'
+detected 16 other app 'path_append143(out,"/.Engacer/Registry/",256);'
+detected 17 capability owner 'return object&&equal8(object->app_owner,W8_NAMED_OWNER);'
+detected 18 x86 default 'compat_x86?2:1'
+detected 19 x86 explicit 'registry_machine147=requested?requested:'
+detected 20 reader write grant '((operation==1)&&(request.access&~0x20019u))'
+detected 21 reader create 'operation==2||operation==3||operation==6'
+detected 22 relative delete 'operation!=1&&operation!=2&&operation!=10'
+detected 23 deleted handle 'object->deleted=1;'
+Compiled production registry requests, machine view choice, owner paths, identity checks and value records. Simulated V6 volume, pages, user memory and generation store. No guest boot, hardware or disk I/O. Profile and setup redirection excluded.

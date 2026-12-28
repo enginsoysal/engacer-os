@@ -1,0 +1,11 @@
+{
+  "rcqprobe": {
+    "product": "{F0D77505-C185-4548-8599-712D07F19104}",
+    "arch": "x64;1033",
+    "files": {
+      "rcqprobe.exe": "70bbf20871ad7a02b73a630a57d8d48ae23c3762a08cae8908dc833e54e544f5"
+    },
+    "sha256": "7a411f1b609faa4c5dcf08f25d15ff68bee3069ba520effe4986dadd37572bd3"
+  },
+  "challenge": "62236f6392c4b0ab52206a0b3c7b38a638a3a0c5fd1869e6bcf1049cdd4a3c2f"
+}

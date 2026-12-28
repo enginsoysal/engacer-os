@@ -1,0 +1,12 @@
+{
+  "rcqprobe": {
+    "product": "{A9E78C4B-582B-4A07-9E96-1AE0B6E08B8D}",
+    "arch": "Intel;1033",
+    "files": {
+      "rcqprobe.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "34484b711e8d0cc2998897c8f1d47b3fbc8babd439f6c4e8882ae3b624c6fc29"
+  },
+  "challenge": "62236f6392c4b0ab52206a0b3c7b38a638a3a0c5fd1869e6bcf1049cdd4a3c2f"
+}

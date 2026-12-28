@@ -1,0 +1,11 @@
+{
+  "rcqprobe": {
+    "product": "{DDF13473-A95A-4798-BC1B-960327FA75EF}",
+    "arch": "Intel;1033",
+    "files": {
+      "rcqprobe.exe": "fb8dd13da8d9fe703051f645d579f23f4b1ec4a2ab07c5da9aaea17fd841fa5c"
+    },
+    "sha256": "42d9c3d3d19ffd95f3b5ca88c2a2fbac15b6448a03c268e0507af1eb2f22eaf9"
+  },
+  "challenge": "62236f6392c4b0ab52206a0b3c7b38a638a3a0c5fd1869e6bcf1049cdd4a3c2f"
+}
