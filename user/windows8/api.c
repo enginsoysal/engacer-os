@@ -998,8 +998,7 @@ static int MS f_UnlockFileEx(HANDLE h,unsigned reserved,unsigned low,unsigned hi
 static int MS f_LockFile(HANDLE h,unsigned offset,unsigned offset_high,unsigned low,unsigned high){overlapped143 request={.offset=offset,.offset_high=offset_high};return f_LockFileEx(h,3,0,low,high,&request);}
 static int MS f_UnlockFile(HANDLE h,unsigned offset,unsigned offset_high,unsigned low,unsigned high){overlapped143 request={.offset=offset,.offset_high=offset_high};return f_UnlockFileEx(h,0,low,high,&request);}
 static int MS f_GetFileInformationByHandle(HANDLE h,void*out){
- if(!out){last8(87);return 0;}w8_file_info info;if(file_api143(h,8,(uint64_t)&info,0)<0)return 0;
- memset(out,0,52);uint8_t*b=out;*(uint32_t*)b=info.attributes;memcpy(b+4,info.time,24);*(uint32_t*)(b+28)=0x454e474e;*(uint32_t*)(b+32)=(uint32_t)(info.size>>32);*(uint32_t*)(b+36)=(uint32_t)info.size;*(uint32_t*)(b+40)=1;*(uint32_t*)(b+44)=(uint32_t)(info.identity>>32);*(uint32_t*)(b+48)=(uint32_t)info.identity;return 1;
+ return file_api143(h,W8_FILE_HANDLE_INFO36,(uintptr_t)out,0)>=0;
 }
 static int MS f_GetFileTime(HANDLE h,FILETIME *creation,FILETIME *access,FILETIME *write){
  uint64_t times[3];

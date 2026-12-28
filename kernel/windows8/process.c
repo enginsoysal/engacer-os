@@ -2303,6 +2303,23 @@ static int64_t directory_next36(const char *path,uint64_t cursor,w8_file_info *i
  }
  return 0;
 }
+/* BY_HANDLE_FILE_INFORMATION has the same 52-byte ABI on both targets.
+ * V6 has no volume serial. The index is meaningful for the live entry
+ * only and may be reused after deletion. V6 has no hard links. */
+static int64_t file_handle_info36(file_object143 *object,uint64_t out){
+ if(!out)return -87;
+ uint32_t data[13]={0};
+ if(!user_access142(out,sizeof(data),2))return -998;
+ const v6_entry *entry=find8(object->path);
+ if(!entry)return -2;
+ uint64_t index=(uint64_t)(entry-m6_volume()->entries)+1;
+ data[0]=object->metadata.attributes;
+ memcpy(data+1,object->metadata.times,24);
+ data[8]=(uint32_t)(object->size>>32);data[9]=(uint32_t)object->size;
+ data[10]=1;
+ data[11]=(uint32_t)(index>>32);data[12]=(uint32_t)index;
+ return user8(out,data,sizeof(data),1)?-998:0;
+}
 #include "processor_info36.inc"
 /* Both ABIs reach this operation only after path resolution. Recheck
  * the write grant and the directory contents at mutation time. */
@@ -2576,6 +2593,7 @@ static int64_t dispatch8(trap_frame*f){
    case 5:return -(int64_t)file_end36(grant);
    case 6:return !(grant->access&2)?-5:-(int64_t)file_flush143(object);
    case 7:return -(int64_t)close8((unsigned)slot,1);
+   case W8_FILE_HANDLE_INFO36:return file_handle_info36(object,c);
    case W8_FILE_GET_TIMES:
     if(d||e)return -87;
     /* FILE_READ_ATTRIBUTES is part of the generic read grant. */
