@@ -1,0 +1,11 @@
+{
+  "throwprobe": {
+    "product": "{BB337DC9-A5B3-4CE5-87B2-EF3C51211D10}",
+    "arch": "x64;1033",
+    "files": {
+      "throwprobe.exe": "cab26f2b9a588ce297fad0c12c92ef72de8d3be602aee4fd82dbf4758dcf6f7c"
+    },
+    "sha256": "0459f29cc91d8b52cfb1f79fd195dce7bd7d453596e31c1d0e1ffab882f7fa8a"
+  },
+  "challenge": "e7637886d31ec304efd47ce87425573e0d4aa02aed1531c41e13b10390221506"
+}

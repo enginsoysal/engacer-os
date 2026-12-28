@@ -1,0 +1,32 @@
+kernel/windows8/pe32_exception1410.inc 8e67bc609c2b16653eebdef48afd36950d376260400951d95a2d17b68d6efb50
+kernel/windows8/pe32_apis1410.inc fd6f1039ec60bedf255a6d1c9b1b18930cfb8ecdec10e07affd2988362cd0174
+kernel/windows8/pe32_calls1410.inc a7d2261ea8e6b4bda922554aa72affeb8a1bdeac5f0965b97d4b77b2d5768569
+kernel/windows8/exception142.inc 0f51892f3dc99d50ff246beed2eadca2bdd6390557c89eb7073e53d47204aee7
+include/engine/process.h e77a0cd59a9804e0b283f71a5289dba447aec4a2f5f34d1769643dbcf2f991f3
+include/engine/winexception32_1410.h 12faa410f114bf49b8b8b95090d3b6e42b2da293d4fc56db40850f8ea4ca1069
+production 0 matched None
+detected 1 throw '0x19930520u,args[0],args[1]'
+detected 2 throw 'frame->rsp+=12'
+detected 3 missing metadata '!user_access142(args[1],16,1)'
+detected 4 no catch 'if(!args[0]&&!args[1])'
+detected 5 caller 'frame->rsp+=20'
+detected 6 software record 'record.count*4'
+detected 7 software disposition '(pending>>32)>1||'
+detected 8 unhandled 'frame->vector==0?0xc0000094u'
+detected 9 delivery 'case 0:return 0xc0000094u'
+detected 10 segments '.fs=0x43'
+detected 11 callback '8192-20'
+detected 12 capture '.edi=(uint32_t)frame->rdi'
+detected 13 nested '||space->compat_exception[current142]||'
+detected 14 resume 'frame->rip=saved.eip'
+detected 15 registers 'return saved.eax;'
+detected 16 flags 'saved.eflags&0x8d5u'
+detected 17 refusal 'saved.fs!=0x43||'
+detected 18 refusal 'saved.esp<thread->committed_stack_low'
+detected 19 refusal 'saved.esp>=thread->top'
+detected 20 refusal '!user_access142(saved.esp,1,2)'
+detected 21 refusal 'disposition!=UINT32_MAX'
+detected 22 refusal '!pe32_executable1410(saved.eip)||'
+detected 23 resume 'const thread142 *thread=threads142+current142;\n win_context'
+Checked no filter, divide status, callback stack and record, nested refusal, modified resume, 18 refusals and missing frame.
+Traps, process state, callback, mappings, exit and log sink simulated. No guest executed.

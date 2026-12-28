@@ -1,0 +1,11 @@
+{
+  "throwprobe": {
+    "product": "{A44569F6-8D7B-47C7-8EBC-D9A6B180C0FA}",
+    "arch": "Intel;1033",
+    "files": {
+      "throwprobe.exe": "dabc170bab37332fcb3c1c828aec52f7d03ab93b8fb179b2256aa186c48e6375"
+    },
+    "sha256": "276d4653f7f64f15e2763f58138b60f744196b7921858947f2eb631e3b913dc9"
+  },
+  "challenge": "e7637886d31ec304efd47ce87425573e0d4aa02aed1531c41e13b10390221506"
+}

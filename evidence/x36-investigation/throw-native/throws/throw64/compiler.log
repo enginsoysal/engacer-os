@@ -1,0 +1,16 @@
+         U ??_7type_info@@6B@
+         U _CxxThrowException
+
+send.obj:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000000000000 <send>:
+       0: 48 83 ec 28                  	subq	$0x28, %rsp
+       4: 89 4c 24 24                  	movl	%ecx, 0x24(%rsp)
+       8: 48 8d 15 00 00 00 00         	leaq	(%rip), %rdx            # 0xf <send+0xf>
+		000000000000000b:  IMAGE_REL_AMD64_REL32	_TI1I
+       f: 48 8d 4c 24 24               	leaq	0x24(%rsp), %rcx
+      14: e8 00 00 00 00               	callq	0x19 <send+0x19>
+		0000000000000015:  IMAGE_REL_AMD64_REL32	_CxxThrowException
+      19: cc                           	int3

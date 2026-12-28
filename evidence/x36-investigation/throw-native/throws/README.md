@@ -1,0 +1,7 @@
+# X36.11 C++ throw dispatch on PE32 and PE32+
+
+Clang compiles an actual throw of an unsigned integer in send.cpp. compiler.log in each ABI directory records the compiler-produced call and COFF relocation to _CxxThrowException as well as the ThrowInfo reference. The freestanding executable supplies a minimal type_info class with a virtual destructor in type.cpp to provide the required vtable. Separate compilation keeps the integer throw in an independent translation unit. No external CRT is linked. A forwarding function with the expected calling convention in probe.c records the object and ThrowInfo passed by the compiler and forwards them unchanged to the real msvcrt.dll export resolved through GetProcAddress. The PE does not build an exception packet or call RaiseException itself.
+
+The first run installs a top-level filter. It saves the actual code, flags, argument count, argument values, object contents and ThrowInfo fields, then requests continuation. The exception must remain noncontinuable. The second run records its inputs immediately before forwarding without a filter. Both jobs must end with 0xe06d7363. No catch, destruction or general unwinding support is claimed. Run python verify.py from this directory. The CPU trace can repeat identical entry addresses. Process IDs, exits and the two files establish separate runs.
+
+Run summarize.py ../dev36 --save after a new local trial to prepare filtered CPU records. Full register state stays local. These are development ESP tests without a new ISO.

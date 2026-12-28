@@ -1,0 +1,14 @@
+         U ??_7type_info@@6B@
+         U __CxxThrowException@8
+
+send.obj:	file format coff-i386
+
+Disassembly of section .text:
+
+00000000 <_send>:
+       0: 8d 44 24 04                  	leal	0x4(%esp), %eax
+       4: 68 00 00 00 00               	pushl	$0x0
+			00000005:  IMAGE_REL_I386_DIR32	__TI1I
+       9: 50                           	pushl	%eax
+       a: e8 00 00 00 00               	calll	0xf <_send+0xf>
+			0000000b:  IMAGE_REL_I386_REL32	__CxxThrowException@8

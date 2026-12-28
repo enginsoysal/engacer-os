@@ -43,6 +43,7 @@ static struct {unsigned process_id;} input8;
 static void serial_text(const char *text){(void)text;}
 static void serial_hex(uint64_t u){(void)u;}
 static int user_access142(uint64_t a,unsigned n,unsigned access){
+ if(access==1)return (a==0x5000ff80&&n==1)||(a==0x41000110&&n==16);
  return n==1&&access==2&&a>=0x4fff0000&&a<0x60000000&&a!=0x50004000;
 }
 static unsigned terminated,exit_code,mapped,no_map,deny_read,deny_write;
@@ -156,12 +157,28 @@ int main(void){
   respond(&f,UINT32_MAX);
   CHECK(flags?(terminated&&exit_code==0x81234567):(!terminated&&f.rip==0x410000aa),"software disposition");
  }
+ space.compat_exception[1]=0;terminated=0;exit_code=0;f=initial;
+ pe32_throw36(&f,(uint32_t[]){0x5000ff80,0x41000110});
+ CHECK(!terminated&&get(8)==0xe06d7363&&get(12)==1&&get(24)==3&&get(28)==0x19930520&&
+       get(32)==0x5000ff80&&get(36)==0x41000110&&get(c+196)==0x5000ff1c,"throw");
+ put(12,0);respond(&f,UINT32_MAX);
+ CHECK(terminated&&exit_code==0xe06d7363,"throw refused continuation");
+ space.compat_exception[1]=0;terminated=0;exit_code=0;f=initial;
+ pe32_throw36(&f,(uint32_t[]){0x5000ff80,0});
+ CHECK(terminated&&exit_code==0xc0000005,"missing metadata");
+ terminated=0;exit_code=0;f=initial;
+ pe32_throw36(&f,(uint32_t[]){0,0});
+ CHECK(terminated&&exit_code==0xc0000026,"no catch");
  CHECK(pe32_set_filter1410(0)==0x41000020&&!space.compat_filter&&!other.compat_filter,"remove");
  puts("matched");return 0;
 }
 """
 
 mutants=[
+ ("throw","0x19930520u,args[0],args[1]","0x19930520u,args[1],args[0]"),
+ ("throw","frame->rsp+=12","frame->rsp+=8"),
+ ("missing metadata","!user_access142(args[1],16,1)","0"),
+ ("no catch","if(!args[0]&&!args[1])","if(0)"),
  ("caller","frame->rsp+=20","frame->rsp+=16"),
  ("software record","record.count*4","record.count*2"),
  ("software disposition","(pending>>32)>1||",""),
