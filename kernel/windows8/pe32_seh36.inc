@@ -4,7 +4,7 @@
  * Each scope is {enclosing level, filter or NULL, handler}. The compiler
  * expects EBP = registration + 16 in filter, finally and except funclets.
  * The first gate ends dispatch when a handler takes over its own stack. */
-extern const unsigned char seh36_begin[],seh36_end[],seh36_handler[],seh36_signal_return[],crt36_callback_return[];
+extern const unsigned char crt36_eh_prolog[],seh36_begin[],seh36_end[],seh36_handler[],seh36_signal_return[],crt36_callback_return[];
 extern const unsigned char crt36_init[],crt36_init_e[];
 /* Private data immediately before the two command-line pointers holds
  * the math handler. Per-thread errno follows the 64 dynamic TLS slots. */
@@ -56,6 +56,17 @@ __asm__(
  " xor %eax,%eax\n"
  " ret $4\n"
  ".balign 16\n"
+ /* Compiler entry with EAX = handler. The caller unwinds this record
+  * in its own epilogue. Link only after all four words are complete. */
+ "crt36_eh_prolog:\n"
+ " push $-1\n"
+ " push %eax\n"
+ " pushl %fs:0\n"
+ " mov 12(%esp),%eax\n"
+ " mov %ebp,12(%esp)\n"
+ " lea 12(%esp),%ebp\n"
+ " mov %esp,%fs:0\n"
+ " jmp *%eax\n"
  "seh36_handler:\n"
  " cld\n"
  " push %ebp\n"
