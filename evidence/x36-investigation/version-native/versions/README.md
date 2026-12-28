@@ -1,0 +1,7 @@
+# X36.11 version profile on PE32 and PE32+
+
+Two separately compiled freestanding callers resolve GetVersion, GetVersionExA and GetVersionExW, then reject a missing name. Each MSI is installed on its own clean installed-disk clone. Two processes per guest write distinct reports. Run python verify.py from this directory. The test replays V6 bytes, recorded guest output, actual caller entry samples, guest exit status and deliberate corruptions. The CPU trace can repeat identical entry addresses. Process IDs, exits and the two files establish separate runs.
+
+A 128-byte random input produces different guard bytes for each output. The verifier compares every byte of the 148 and 156 byte A records and the 276 and 284 byte W records to the declared compatibility profile. The profile reports 6.1 build 7601, NT platform, no service string, zero service pack and suite values, and workstation product type in extended records. This is a declared application compatibility value. It does not imply Windows is present or that every API of that system exists. A and W each receive NULL, a size below base and a size above extended. The calls must fail with 87 and leave all supplied bytes intact. The verifier also checks untouched guards around valid buffers.
+
+Run summarize.py ../dev36 --save after a new local trial to prepare filtered CPU records. Full register state stays local. These are development ESP tests without a new ISO.

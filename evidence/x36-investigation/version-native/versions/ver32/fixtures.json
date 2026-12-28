@@ -1,0 +1,11 @@
+{
+  "verprobe": {
+    "product": "{5ADF23C5-8DC1-4E39-A147-8CC964BB5C0D}",
+    "arch": "Intel;1033",
+    "files": {
+      "verprobe.exe": "5417a956ff99306a3ac6f18c2aaa3ccb6f9d37e70011b623cfe1179674a29327"
+    },
+    "sha256": "7e13dfd8d91fd7c7e7e6038aff4df78e61afe5d4cd4b201b2524fca6d2db34f9"
+  },
+  "challenge": "efb02c769a3d2cbb152a4e95dd4cedfbde818f6a2d6298557eef495fcc6e2c5a"
+}

@@ -1,0 +1,11 @@
+{
+  "verprobe": {
+    "product": "{89FF99BC-3A5E-432D-B6AF-D3E1327E68E7}",
+    "arch": "x64;1033",
+    "files": {
+      "verprobe.exe": "4ecde48d416c7b919b55ba44d36b2aefeed5589fc2a9ca2d231a6d97fd8aab14"
+    },
+    "sha256": "c90f65b81eedfbe6aee2646dc2883f54442105dfff94b1a1f2e1b34d71dee11d"
+  },
+  "challenge": "efb02c769a3d2cbb152a4e95dd4cedfbde818f6a2d6298557eef495fcc6e2c5a"
+}

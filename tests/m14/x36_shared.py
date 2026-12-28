@@ -34,6 +34,14 @@ checks=r'''
 #define CHECK(x,id) do{if(!(x)){puts(id);return 1;}}while(0)
 #define call(id,x,y,z) pe32_shared36(id,(uint32_t[]){x,y,z})
 int main(void){
+ for(unsigned wide=0;wide<2;++wide)for(unsigned extended=0;extended<2;++extended){
+  unsigned base=wide?276:148,bytes=base+extended*8;
+  uint32_t profile[72];memset(profile,0xa5,sizeof(profile));profile[0]=bytes;
+  version_profile148(profile,bytes,base+8);
+  CHECK(profile[0]==bytes&&profile[1]==6&&profile[2]==1&&profile[3]==7601&&profile[4]==2,"version fields");
+  for(unsigned k=20;k<bytes;k++)CHECK(((uint8_t*)profile)[k]==(extended&&k==bytes-2),"version payload");
+  CHECK(profile[bytes/4]==0xa5a5a5a5,"version boundary");
+ }
  CHECK(call(X86_SCALE36,-7,3,2)==(uint32_t)-11&&call(X86_SCALE36,7,3,-2)==(uint32_t)-11,"round");
  CHECK(call(X86_SCALE36,2,INT32_MAX,1)==UINT32_MAX&&call(X86_SCALE36,8,1,0)==UINT32_MAX,"overflow");
  CHECK(call(X86_VERSION36,0,0,0)==((7601u<<16)|0x0106),"profile");
@@ -120,6 +128,9 @@ int main(void){
 }
 '''
 mutants=[
+ ('version fields','fields[3]=windows_build148','fields[3]=0'),
+ ('version payload','[extended_size-2]=windows_product148','[extended_size-2]=0'),
+ ('version boundary','i=4;i<bytes;++i','i=4;i<=bytes;++i'),
  ('cp flag','replaced|=changed;', 'replaced&=changed;'),
  ('mb data','0xd800+(value>>10)','0xd801+(value>>10)'),
  ('replace','*scalar=0xfffd','*scalar=0xfffc'),
