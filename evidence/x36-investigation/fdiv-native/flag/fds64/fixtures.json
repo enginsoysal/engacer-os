@@ -1,0 +1,11 @@
+{
+  "fdvprobe": {
+    "product": "{BF762C5E-5601-4976-B479-25BC6CA08D25}",
+    "arch": "x64;1033",
+    "files": {
+      "fdvprobe.exe": "19d05a57c6d1f86cac7779653eee9ced8b36158bde782f2090a9ebaa76afd5c1"
+    },
+    "sha256": "5c65ca22af79beb45a99b5f770e5970336abec29d00d872b1ed4f81f702b0bdf"
+  },
+  "challenge": "e7b6abb0bdf359f4331e7ec45ce72f3a3863d7e1ca24b2920ed0a323dd956cad"
+}

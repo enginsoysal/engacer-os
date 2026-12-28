@@ -1,0 +1,25 @@
+[
+  {
+    "folder": "SysWOW64",
+    "module": "msvcrt.dll",
+    "version": "7.0.26100.9711 (WinBuild.160101.0800)",
+    "machine": "0x14c",
+    "sha256": "ee42755429a48f9101d014bfb0e6b9a8c639d28eebe954db928476d38271fc63",
+    "total": 1440,
+    "adjust_fdiv": [
+      [
+        "272",
+        "0xBEB4C"
+      ]
+    ]
+  },
+  {
+    "folder": "System32",
+    "module": "msvcrt.dll",
+    "version": "7.0.26100.9711 (WinBuild.160101.0800)",
+    "machine": "0x8664",
+    "sha256": "fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093",
+    "total": 1330,
+    "adjust_fdiv": []
+  }
+]

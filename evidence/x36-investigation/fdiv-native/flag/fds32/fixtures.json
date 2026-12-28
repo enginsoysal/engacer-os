@@ -1,0 +1,11 @@
+{
+  "fdvprobe": {
+    "product": "{D8A5B1A8-A54A-4E22-8E4E-11EDB62B698F}",
+    "arch": "Intel;1033",
+    "files": {
+      "fdvprobe.exe": "3c35044fda8a59c072c4aba838a324f02abbd610ff69a517a743015e3d5072fa"
+    },
+    "sha256": "2e6fd4019ba9e8d329a3fe508b95c83048099edb47aec9dd92a4c6d00e296773"
+  },
+  "challenge": "e7b6abb0bdf359f4331e7ec45ce72f3a3863d7e1ca24b2920ed0a323dd956cad"
+}
