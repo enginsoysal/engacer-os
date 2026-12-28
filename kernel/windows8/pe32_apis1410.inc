@@ -26,6 +26,7 @@ enum {
  X86_SCALE36,X86_VERSION36,X86_FILESIZE36,X86_LENA36,X86_LENW36,X86_SYSW36,X86_WINW36,X86_SYSWINW36,X86_SYSA36,X86_WINA36,X86_SYSWINA36,
  X86_MKDIR36,X86_RMDIR36,X86_DELETE36,X86_GETATTR36,X86_SETATTR36,X86_MOVE36,X86_MOVEEX36,X86_SELF36,
  X86_MB36,X86_WC36,X86_STRCPY36,X86_STRCAT36,X86_STRCMP36,X86_CMPTIME36,X86_GETTIME36,X86_SETTIME36,
+ X86_CS_INIT36,X86_CS_SPIN36,X86_CS_EX36,X86_CS_ENTER36,X86_CS_TRY36,X86_CS_LEAVE36,X86_CS_DELETE36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -69,6 +70,9 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"lstrcatW",2,0},
  {"lstrcmpW",2,0},
  {"CompareFileTime",2,0},{"GetFileTime",4,0},{"SetFileTime",4,0},
+ {"InitializeCriticalSection",1,0},{"InitializeCriticalSectionAndSpinCount",2,0},
+ {"InitializeCriticalSectionEx",3,0},{"EnterCriticalSection",1,0},
+ {"TryEnterCriticalSection",1,0},{"LeaveCriticalSection",1,0},{"DeleteCriticalSection",1,0},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

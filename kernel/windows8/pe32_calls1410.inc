@@ -118,6 +118,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_paths36.inc"
 #include "pe32_text36.inc"
 #include "pe32_filetime36.inc"
+#include "pe32_critical36.inc"
 static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->cs!=0x3b||!app_context_current1410(spaces142[active_space142])){
   finish8(0xc0000005u);return 0;
@@ -159,6 +160,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
+ if(api>=X86_CS_INIT36&&api<=X86_CS_DELETE36)return pe32_critical36(frame,api,args);
  if(api==X86_TEMP32)return pe32_temp32(args);
  if(api==X86_DIRECTORY27)return pe32_directory27(args);
  if(api==X86_EXIT_CODE27||((api==X86_WAIT24||api==X86_CLOSE_HANDLE1410||api==X86_STATUS24)&&

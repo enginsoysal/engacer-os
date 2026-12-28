@@ -241,6 +241,15 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
    char symbol[160];
    if(string8(a[1],symbol,sizeof(symbol)))return pe32_error1410(998,0);
    uint32_t address=pe32_find_api1410(builtin_names36[k],symbol);
+   if(!address){
+    unsigned n=0;
+    while(symbol[n]&&n<80&&((symbol[n]>='A'&&symbol[n]<='Z')||
+          (symbol[n]>='a'&&symbol[n]<='z')||(symbol[n]>='0'&&symbol[n]<='9')||symbol[n]=='_'))++n;
+    if(n&&!symbol[n]){
+     serial_text("PE32_MISSING_EXPORT library=");serial_text(builtin_names36[k]);
+     serial_text(" symbol=");serial_text(symbol);serial_text("\n");
+    }
+   }
    return address?address:pe32_error1410(127,0);
   }
   while(i<DLL_COUNT25&&l->modules[i].base!=a[0])++i;
