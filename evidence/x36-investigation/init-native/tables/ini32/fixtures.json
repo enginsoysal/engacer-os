@@ -1,0 +1,11 @@
+{
+  "iniprobe": {
+    "product": "{B69B07DF-4E77-43CE-82DF-968A73C06B6A}",
+    "arch": "Intel;1033",
+    "files": {
+      "iniprobe.exe": "e11ad2a452e29a2eca7a472a8c3bdc621ddf569f6f856efef496d7b2c3ee8684"
+    },
+    "sha256": "ecd597e707b3db1c4b9913cec3bcc3aeeedca2584537c0f8036d227e0cdb7655"
+  },
+  "challenge": "4bde8f6ad42e4761aba7c8e56c33a0400c981a79b9756bca1a7f747551523a48"
+}

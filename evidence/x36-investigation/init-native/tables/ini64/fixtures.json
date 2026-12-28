@@ -1,0 +1,11 @@
+{
+  "iniprobe": {
+    "product": "{A4AAC801-8D8A-4A2A-870B-BDE183BD58C1}",
+    "arch": "x64;1033",
+    "files": {
+      "iniprobe.exe": "577b6e5cda085f109bcd77c2056678886ea7eb688a8baf3a67201841ec49f476"
+    },
+    "sha256": "246db3c9391bd0803a87333b761c6a0b55c9a4e45cac9e7579aaea73470dd5c9"
+  },
+  "challenge": "4bde8f6ad42e4761aba7c8e56c33a0400c981a79b9756bca1a7f747551523a48"
+}

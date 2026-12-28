@@ -1,0 +1,5 @@
+# CRT table initialization on i386 and x86-64
+
+On two installed development QEMU disks the test installs freestanding probes then starts two processes per ABI. Each dynamically resolves _initterm and _initterm_e. Callback IDs and bytes derived from a random input record the invocation order. Subranges are half-open with trap callbacks outside them, interior NULL slots, empty ranges and a NULL-only range. Both functions receive nested tables. The last _initterm_e table must stop before two further callbacks on a nonzero result and return that exact 32-bit value, with its sign bit set for the second launch.
+
+Use python -B verify.py for replay against V6 snapshots, CPU entry samples and negative controls. Use Windows Python 3.12 with msilib and the repository build dependencies for fresh runs. Rebuild with fixtures.py and rebuild.py for ini32 and ini64. watch.py expects ../init36build.log, ../dev36, the donor snapshot and repository tools. There is no ISO. The donor disk and full CPU logs are excluded.
