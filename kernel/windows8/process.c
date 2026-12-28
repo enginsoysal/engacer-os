@@ -2320,6 +2320,15 @@ static int64_t file_handle_info36(file_object143 *object,uint64_t out){
  data[11]=(uint32_t)(index>>32);data[12]=(uint32_t)index;
  return user8(out,data,sizeof(data),1)?-998:0;
 }
+/* Yield through the scheduler even for Sleep(0). A finite delay uses
+ * the same tick source as choose_thread142 and the deadline scan. */
+static void sleep_thread36(trap_frame *frame,unsigned delay,unsigned park,uint64_t address){
+ thread142 *t=threads142+current142;
+ t->state=delay?(park?T142_PARK:T142_SLEEP):T142_READY;
+ t->address=park?address:0;
+ t->deadline=delay==UINT32_MAX?UINT64_MAX:m3_clock_ticks()*W8_CLOCK_QUANTUM_MS+delay;
+ context8=*frame;context8.rax=0;w8_active=0;w8_escape();
+}
 #include "processor_info36.inc"
 /* Both ABIs reach this operation only after path resolution. Recheck
  * the write grant and the directory contents at mutation time. */
@@ -2939,9 +2948,7 @@ static int64_t dispatch8(trap_frame*f){
   if(!park&&(b>1||c||d||e))return -87;
   t->alertable=!park&&b;
   if(t->alertable&&user_apc_ready1413(t)){t->alertable=0;return 192;}
-  t->state=delay?(park?T142_PARK:T142_SLEEP):T142_READY;
-  t->address=park?a:0;t->deadline=delay==UINT32_MAX?UINT64_MAX:m3_clock_ticks()*10+delay;
-  context8=*f;context8.rax=0;w8_active=0;w8_escape();break;
+  sleep_thread36(f,(unsigned)delay,park,a);break;
  }
  case W8_SYS_WAKE:{unsigned woke=0;for(unsigned i=0;i<THREADS142&&woke<b;++i)if(threads142[i].state==T142_PARK&&threads142[i].address==a){threads142[i].state=T142_READY;threads142[i].frame.rax=0;++woke;}return woke;}
  case W8_SYS_EXIT:finish8((unsigned)a);break;
