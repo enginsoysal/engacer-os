@@ -1,0 +1,11 @@
+{
+  "msgprobe": {
+    "product": "{3139E3F6-A5A4-455C-AC04-3EAE972841E1}",
+    "arch": "x64;1033",
+    "files": {
+      "msgprobe.exe": "6b9abcbb1b6488082684c6cdad508a408f76c7786f127962c3b12ed2be652dca"
+    },
+    "sha256": "53b328885811a42eb751d85d366a5cc44e73dc29e0165cf760ba762fc648d557"
+  },
+  "challenge": "a3b8eaba3f639fe0bee32e6e6ada7a6aa98d5ed38bf7931b74c5febca892e972"
+}
