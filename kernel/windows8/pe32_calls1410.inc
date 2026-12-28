@@ -180,6 +180,31 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_LOCAL_FREE36)return local_free36(args[0]);
  if(api==X86_FORMAT_W36||api==X86_FORMAT_A36)return pe32_message36(args,api==X86_FORMAT_W36);
  if(api==X86_MODULE_W36||api==X86_MODULE_A36)return pe32_module_handle36(args[0],api==X86_MODULE_W36);
+ if(api==X86_DEFAULT_DIRS36){
+  uint32_t flags=args[0];
+  if(!flags||(flags&~0x1e00u))return pe32_error1410(87,0);
+  spaces142[active_space142]->search_flags36=(flags&0x1000)?0xe00:flags;
+  return 1;
+ }
+ if(api==X86_DLL_DIR36){
+  private_space142 *space=spaces142[active_space142];
+  uint16_t first=0;
+  if(args[0]&&user8(args[0],&first,2,0))return pe32_error1410(998,0);
+  if(!first){
+   if(space->search_dir36)space->search_dir36[0]=0;
+   return 1;
+  }
+  w8_path_result143 path;
+  int64_t status=path_user_resolve1410(args[0],0,&path,0);
+  if(status)return pe32_error1410((unsigned)-status,0);
+  if(!input8.product_root[0]||!prefix8(path.native,input8.product_root))return pe32_error1410(5,0);
+  const v6_entry *entry=find8(path.native);
+  if(!entry||entry->kind!=2)return pe32_error1410(3,0);
+  if(!space->search_dir36)space->search_dir36=(char*)(uintptr_t)allocate8();
+  if(!space->search_dir36)return pe32_error1410(8,0);
+  copy8(space->search_dir36,path.native,256);
+  return 1;
+ }
  if(api==X86_FIRST_STREAM36||api==X86_NEXT_STREAM36)return pe32_find36(api,args);
  if(api>=X86_FIND_A36&&api<=X86_FIND_CLOSE36)return pe32_find36(api,args);
  if(api==X86_EOF36){

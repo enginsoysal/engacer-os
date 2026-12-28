@@ -2293,6 +2293,14 @@ static unsigned system_candidate141(const char *name,char *path,unsigned *missin
  return result==0;
 }
 static struct {uint64_t cookie;char path[256];} dll_directories1411[8];
+static char search_dir36[256];
+unsigned pe8_set_directory36(const char *path){
+ if(path&&*path&&!dependency_path_owned141(path))return 0;
+ lock_enter142(&loader_lock142);
+ copy8(search_dir36,path?path:"",sizeof(search_dir36));
+ lock_leave142(&loader_lock142);
+ return 1;
+}
 static uint64_t dll_directory_sequence1411;
 uint64_t pe8_add_directory1411(const char *path){
  if(!dependency_path_owned141(path))return 0;
@@ -2399,6 +2407,8 @@ static uint64_t dependency141(int owner,const char*name){
   unsigned located=(!flags||(flags&0x100u))&&candidate_in_module_directory141((unsigned)owner,name,path);
   if(!located&&(!flags||(flags&0x200u)))located=candidate_in_module_directory141(0,name,path);
 #ifdef ENGINE_M14
+  if(!located&&(!flags||(flags&0x400u))&&search_dir36[0])
+   located=candidate141(search_dir36,name,path);
   if(!located&&(flags&0x400u))
    for(unsigned i=0;i<8&&!located;++i)
     if(dll_directories1411[i].cookie)located=candidate141(dll_directories1411[i].path,name,path);
@@ -2840,6 +2850,8 @@ static uint64_t pe8_named_impl142(const char*name,unsigned*error,unsigned flags)
  char folder[256],path[256];if(!modules141[0].state)return 0;copy8(folder,modules141[0].path,256);char*end=folder+len8(folder);while(end>folder&&end[-1]!='/')--end;if(end<=folder)return 0;end[-1]=0;
  if((!flags||(flags&0x200u))&&candidate141(folder,name,path))return load141_with_search(path,1,error,flags);
 #ifdef ENGINE_M14
+ if((!flags||(flags&0x400u))&&search_dir36[0]&&candidate141(search_dir36,name,path))
+  return load141_with_search(path,1,error,flags);
  if(flags&0x400u){
   for(unsigned i=0;i<8;++i)
    if(dll_directories1411[i].cookie&&candidate141(dll_directories1411[i].path,name,path))

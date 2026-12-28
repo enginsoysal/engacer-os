@@ -2410,6 +2410,15 @@ static int MS f_RemoveDllDirectory(HANDLE cookie){
  if(!removed)last8(87);
  return removed;
 }
+static int MS f_SetDllDirectoryW(const WCHAR *name){
+ if(!name||!*name)return pe8_set_directory36(0);
+ char path[256];
+ w8_file_info info;
+ if(!nativepath8(name,path)){last8(87);return 0;}
+ if(stat8(path,&info)||info.kind!=2){last8(3);return 0;}
+ if(!pe8_set_directory36(path)){last8(5);return 0;}
+ return 1;
+}
 static int MS f_SetDefaultDllDirectories(unsigned flags){
  if(!flags||(flags&~0x1e00u)){last8(87);return 0;}
  if(flags&0x1000u)flags|=0xe00u;
@@ -3037,7 +3046,7 @@ static const api8 api8_table[]={
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),API8(RtlPcToFileHeader,30),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),
  API8(GetNumaHighestNodeNumber,1),
- API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),
+ API8(AddDllDirectory,1),API8(RemoveDllDirectory,1),API8(SetDefaultDllDirectories,1),API8(SetDllDirectoryW,1),
  API8(PdhOpenQuery,38),API8(PdhOpenQueryW,38),API8(PdhOpenQueryA,38),
  API8(PdhCloseQuery,38),API8(PdhAddCounterW,38),API8(PdhAddEnglishCounterW,38),
  API8(PdhCollectQueryData,38),API8(PdhCollectQueryDataWithTime,38),

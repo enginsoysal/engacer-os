@@ -62,7 +62,9 @@ static void unmap25(module25 *m){
 }
 static unsigned module_path29(const char *name,unsigned qualified,char path[256]){
  if(!input8.product_root[0]||!prefix8(input8.source,input8.product_root))return 5;
- if(!qualified){
+ private_space142 *space=spaces142[active_space142];
+ unsigned search=space->search_flags36?space->search_flags36:0xe00;
+ if(!qualified&&(search&0x200)){
   /* A bare import prefers its own executable directory. Only an absent
    * sibling permits a second lookup in the private system view. */
   unsigned len=length8(input8.source);
@@ -79,6 +81,18 @@ static unsigned module_path29(const char *name,unsigned qualified,char path[256]
   if(!prefix8(path,input8.product_root)||!path8(path,0))return 5;
   if(find8(path))return 0;
  }
+ if(!qualified&&(search&0x400)&&space->search_dir36&&space->search_dir36[0]){
+  char tail[256]="\\";
+  if(path_append143(tail,name,sizeof(tail)))return 126;
+  v6_volume *v=m6_volume();
+  if(!v)return 1117;
+  path_context143 ctx={input8.user_root,input8.product_root,input8.windows_root,v->entries,V6_ENTRIES};
+  unsigned err=path_resolve143(&ctx,space->search_dir36,tail,0,path);
+  if(err)return err;
+  if(!prefix8(path,input8.product_root)||!path8(path,0))return 5;
+  if(find8(path))return 0;
+ }
+ if(!qualified&&!(search&0x800))return 126;
  char system[288]="C:\\Windows\\System32\\";
  if(!qualified&&path_append143(system,name,sizeof(system)))return 126;
  w8_path_result143 resolved;
