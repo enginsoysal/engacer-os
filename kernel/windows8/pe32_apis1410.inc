@@ -5,6 +5,19 @@
 #define PE32_TEB1410 UINT32_C(0x5fe00000)
 #define PE32_STACK_BYTES1410 UINT32_C(0x10000)
 #define COMMAND_A26 UINT32_C(0x5fc00000)
+#define PE32_FDIV36 (COMMAND_A26+4076u)
+
+/* i386 CRT data, private to each image. Measure the Pentium division
+ * residual in extended precision without changing the caller's FP state. */
+static uint32_t pe32_fdiv36(void){
+ _Alignas(16) uint8_t saved[512];
+ const int32_t n=4195835,d=3145727;
+ int32_t residual;
+ __asm__ volatile("fxsave64 %0; fninit; fildl %2; fidivl %3; fimull %3; "
+                  "fisubl %2; fistpl %1; fxrstor64 %0"
+                  :"=&m"(saved),"=m"(residual):"m"(n),"m"(d):"memory");
+ return residual!=0;
+}
 #define ARGS_PAGE36 UINT32_C(0x5fa00000)
 #define PE32_CRT_COMMAND36 (COMMAND_A26+4096u-8u)
 #define PE32_COMMAND1410 (PE32_TEB1410+0x400u)
@@ -126,6 +139,7 @@ static unsigned pe32_name_equal1410(const char *a,const char *b){
 #include "pe32_seh36.inc"
 static uint32_t pe32_find_api1410(const char *library,const char *name){
  unsigned registry=pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
+ if(registry==2&&equal8(name,"_adjust_fdiv"))return PE32_FDIV36;
  if(registry==2&&equal8(name,"__initenv"))return ARGS_PAGE36;
  if(registry==2&&equal8(name,"_acmdln"))return PE32_CRT_COMMAND36;
  if(registry==2&&equal8(name,"_wcmdln"))return PE32_CRT_COMMAND36+4;
@@ -265,7 +279,9 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  /* Initialise writable CRT data exports before any user entry point.
   * The pointers and both argument buffers are private to this process. */
  uint32_t slots[2]={COMMAND_A26,PE32_COMMAND1410};
- if(length>=4096-sizeof(slots)||map8(COMMAND_A26,4096,3)||
+ uint32_t adjust=pe32_fdiv36();
+ if(length>=PE32_FDIV36-COMMAND_A26||map8(COMMAND_A26,4096,3)||
+    user8(PE32_FDIV36,&adjust,sizeof(adjust),1)||
     user8(COMMAND_A26,input8.startup_command,length+1,1)||
     user8(PE32_CRT_COMMAND36,slots,sizeof(slots),1))return 1;
  if(user8(PE32_COMMAND1410,command,(used+1)*sizeof(*command),1))return 1;
