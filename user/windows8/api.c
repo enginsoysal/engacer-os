@@ -2553,6 +2553,11 @@ static int MS f_LookupPrivilegeValueW(const WCHAR*system,const WCHAR*name,void*l
  memcpy(luid,&id,8);return 1;
 }
 #ifdef ENGINE_M14
+/* USB sessions occupy the entire 01 prefix. Token handles stay local to
+ * this runtime and never enter the USB file dispatch path. */
+#define TOKEN_TAG36 UINT64_C(0x1754000000000000)
+_Static_assert((TOKEN_TAG36>>62)!=1,"Profile tokens must not enter USB dispatch");
+_Static_assert(TOKEN_TAG36!=W8_THREAD_DUP_TAG1411,"Token and thread handles must differ");
 static lock142 token_lock1411;
 static struct {HANDLE handle;unsigned access,type,level;} tokens1411[32];
 static unsigned token_generation1411;
@@ -2560,7 +2565,7 @@ static unsigned token_create1411(unsigned access,unsigned type,unsigned level,HA
  unsigned i=0;
  while(i<32&&tokens1411[i].handle)++i;
  if(i==32||token_generation1411==UINT32_MAX)return 8;
- *out=UINT64_C(0x5754000000000000)|((uint64_t)++token_generation1411<<5)|i;
+ *out=TOKEN_TAG36|((uint64_t)++token_generation1411<<5)|i;
  tokens1411[i].handle=*out;
  tokens1411[i].access=access;
  tokens1411[i].type=type;
@@ -2568,7 +2573,7 @@ static unsigned token_create1411(unsigned access,unsigned type,unsigned level,HA
  return 0;
 }
 static int token_close1411(HANDLE handle){
- if((handle>>48)!=0x5754)return 0;
+ if((handle&UINT64_C(0xffff000000000000))!=TOKEN_TAG36)return 0;
  unsigned i=handle&31;
  lock_enter142(&token_lock1411);
  int valid=tokens1411[i].handle==handle;
