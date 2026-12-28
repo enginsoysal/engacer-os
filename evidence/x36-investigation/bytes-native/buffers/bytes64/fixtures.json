@@ -1,0 +1,11 @@
+{
+  "bytesprobe": {
+    "product": "{D5553E55-D1D6-448B-9D4A-03FBC8897B88}",
+    "arch": "x64;1033",
+    "files": {
+      "bytesprobe.exe": "385649e62f647ecc0e7ab65e2bce94ce96b8cc2f3e4df6d0f468adfc3be1e020"
+    },
+    "sha256": "748ffe8aae4d0f99211c7626bea4ff119f72ae20123a8dba7b8110bd860ba3f0"
+  },
+  "challenge": "74e432d090a289a5b2b805afe9cad269f60cced134965c85f89d8ca16a3349ff"
+}

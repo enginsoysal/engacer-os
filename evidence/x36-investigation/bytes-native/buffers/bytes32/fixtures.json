@@ -1,0 +1,11 @@
+{
+  "bytesprobe": {
+    "product": "{6AA38803-5F5A-43D6-AC6B-1EBA9B4FAAB0}",
+    "arch": "Intel;1033",
+    "files": {
+      "bytesprobe.exe": "9194df0abc0b28c32c35e735ab61e4317a940fa80dc0840b1bafd716de936c0b"
+    },
+    "sha256": "8af588364e8a23abdc39312d6d08ce89e11bd7ff3e2dba3cad0534fb5940147c"
+  },
+  "challenge": "74e432d090a289a5b2b805afe9cad269f60cced134965c85f89d8ca16a3349ff"
+}
