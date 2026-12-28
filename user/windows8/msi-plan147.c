@@ -275,7 +275,7 @@ unsigned msia_review_wrapper36(msia_plan147 *plan){
  print8(" argument-bytes=");print_unsigned147(len8(step.arguments));print8("\n");
  unsigned wx=0;
  if(!offer_exe18(plan,&step,&wx))return 13;
- copy8(job8->message,wx?"The native x86 loader cannot run this helper. It requests writable executable code. Staging only copies it.":
+ copy8(job8->message,wx?"This helper requests mixed permissions. Code pages become read-only on first execution.":
         "Stage only copies the helper. Starting it requires a separate choice.",sizeof(job8->message));
  print8(job8->message);
  return 50;

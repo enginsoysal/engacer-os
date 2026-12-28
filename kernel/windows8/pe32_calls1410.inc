@@ -146,6 +146,10 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  unsigned count=pe32_kernel1410[api].arguments;
  if(frame->rsp>UINT32_MAX-4||count>sizeof(args)/sizeof(*args)||
     (count&&user8(frame->rsp+4,args,count*sizeof(*args),0)))return pe32_error1410(998,0);
+ if(spaces142[active_space142]->seal_mask36){
+  serial_text("PE32_CALL36 pid=");serial_hex(input8.process_id);
+  serial_text(" api=");serial_text(pe32_kernel1410[api].name);serial_text("\n");
+ }
  if(api==X86_PIPE28||api==X86_GET_FLAGS28||api==X86_SET_FLAGS28||
     ((api==X86_READ1410||api==X86_WRITE1410||api==X86_CLOSE_HANDLE1410)&&
      (args[0]>>30)==3))return pe32_pipe28(frame,api,args);

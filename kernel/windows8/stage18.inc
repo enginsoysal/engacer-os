@@ -132,9 +132,9 @@ unsigned w8_stage_state18(unsigned job,const char *path){
  if(!job||job!=stage18.job||!equal8(path,stage18.source))return 0;
  return stage18.file[0]?2:stage18.ready==2&&root_info142->job_id147==job&&!w8_pending();
 }
-/* A review can suppress Run. A clear flag does not grant execution.
+/* The review flag explains the sealed-page policy. It grants no rights.
  * The native loader still validates the staged bytes independently. */
-unsigned w8_stage_blocked36(unsigned job,const char *path){
+unsigned w8_stage_mixed36(unsigned job,const char *path){
  return w8_stage_state18(job,path)==2&&stage18.action.writable_code;
 }
 typedef struct {stage_page18 *page;uint64_t at;} cursor18;

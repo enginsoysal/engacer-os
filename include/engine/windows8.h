@@ -109,7 +109,7 @@ typedef struct {
 } w8_offer18;
 unsigned w8_stage_state18(unsigned,const char*);
 unsigned w8_stage18(unsigned,const char*,const char*);
-unsigned w8_stage_blocked36(unsigned,const char*);
+unsigned w8_stage_mixed36(unsigned,const char*);
 unsigned w8_execute36(unsigned,const char*,const char*);
 unsigned w8_drop18(unsigned);
 void w8_recover18(void);

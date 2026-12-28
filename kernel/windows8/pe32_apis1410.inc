@@ -172,9 +172,9 @@ static unsigned pe32_install_thunks1410(void){
  *pte=(*pte&UINT64_C(0x000ffffffffff000))|5;
  return 0;
 }
-static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_t *stack){
+static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_t *stack,unsigned reviewed){
  win_pe32_image1410 image;
- if(!pe32_parse_file1410(source,&image)||
+ if(!(reviewed?pe32_reviewed36(source,&image):pe32_parse_file1410(source,&image))||
     image.directories[9].bytes||image.directories[14].bytes)return 1;
  const uint32_t base=pe32_base36(&image);
  spaces142[active_space142]->compat_image36=base;
@@ -188,8 +188,9 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  unsigned used36=0;
  for(unsigned i=0;i<image.sections;++i){
   const win_pe32_section1410 *s=image.section+i;
-  if((s->flags&0xa0000000u)!=0x80000000u)continue;
+  if(!(s->flags&0x80000000u))continue;
   uint32_t start=base+s->rva;
+  if(reviewed&&(s->flags&0x20000000u))space36->seal_mask36|=UINT32_C(1)<<used36;
   space36->compat_data36[used36].start=start;
   space36->compat_data36[used36++].end=start+((s->size+4095u)&~4095u);
  }

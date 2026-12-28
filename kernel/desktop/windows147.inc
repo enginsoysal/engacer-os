@@ -468,7 +468,7 @@ static void draw_windows8(desktop_window*w,application*app,uint64_t token){
   }
   if(app->msi147.selected)button(token,x+174,actions,170,installed?(legacy?"Remove app":"Choose installer..."):"Review installer",installed?(legacy?REMOVE8:CHOOSE_MSI147):PREVIEW8,!legacy);
   button(token,x+358,actions,130,"Licenses",LICENSE8,0);button(token,x+736,actions,140,app->entered?"Hide details":"Details",DETAILS_MSI147,0);
-  if(!installed&&app->msi147.selected&&!w8_pending()&&w8_stage_state18(app->msi147.job,app->path)==2&&!w8_stage_blocked36(app->msi147.job,app->path))
+  if(!installed&&app->msi147.selected&&!w8_pending()&&w8_stage_state18(app->msi147.job,app->path)==2)
    button(token,x+502,actions,220,"Run staged installer",EXECUTE36,1);
   else if(installed&&!legacy&&!component&&app->msi147.ready)button(token,x+502,actions,220,"Open app executable",RUN_PRODUCT1410,1);
   else if(installed||(!entry(selected_root147(app))&&!completion))button(token,x+502,actions,220,"Check a Windows file",INSPECT141,0);
@@ -610,8 +610,8 @@ static unsigned action_windows8(desktop_window*w,application*app,uint64_t token,
   }
   notice(app,status==V6_FULL?"Insufficient space for temporary storage.":status==V6_IO?"Storage error 1117. Check the stage before retrying.":status?
    "Permission expired or source changed. Review again.":command==DROP18?
-   "Temporary helper removed.":w8_stage_blocked36(job,app->path)?
-   "Copy verified. This helper needs writable executable code and cannot run natively.":"Temporary helper verified. Nothing executed or installed.");
+   "Temporary helper removed.":w8_stage_mixed36(job,app->path)?
+   "Copy verified. Run seals each code page on first use. Later writes will fail.":"Temporary helper verified. Nothing executed or installed.");
   invalidate(w->bounds);return 1;
  }
  if(command==12300){memset(&app->maintenance_target1412,0,sizeof(app->maintenance_target1412));if(!exe_front_select148(app))notice(app,"This EXE record needs inspection. No operation started.");invalidate(w->bounds);return 1;}

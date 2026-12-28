@@ -105,7 +105,7 @@ typedef struct {
  unsigned event_generation24,events24[32];
  uint16_t *compat_regions22;
  struct crt_slab36 *crt36[32];
- uint32_t compat_image36,compat_size36;
+ uint32_t compat_image36,compat_size36,seal_mask36;
  struct {uint32_t start,end;} compat_data36[32];
  unsigned install_authority147,exe_context148,image_pin148,exe_child_error148;
  char app_id1410[39];
@@ -1357,6 +1357,11 @@ static unsigned pe32_trace20(void){
 #include "pe32_thread21.inc"
 #endif
 static unsigned start_space142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned slot,unsigned object,const w8_process_request*request,const private_space142*parent,unsigned compat_x86,const char *alias){
+ /* Mode 2 is assigned only by start_setup_args36 for a staged, verified
+  * i386 root. It must not propagate into ordinary children or services. */
+ unsigned reviewed36=compat_x86==2;
+ if(reviewed36&&(parent||request||slot||command!=W8_RUN||!alias))return V6_INVALID;
+ compat_x86=!!compat_x86;
  if(parent){root=parent->input.product_root;user=parent->input.user_root;}
  if(slot>=SPACES142||spaces142[slot]||generation142>=0x3fffffu||command<1||command>W8_UPDATE1410||!source||!user||length8(source)>255||length8(user)>223||!prefix8(user,"/Users"))return V6_INVALID;
  active_space142=slot;if(allocate_space142(slot))goto failure;spaces142[slot]->object=object;memset(&info8,0,sizeof(info8));info8.peak_pages=metadata_pages142[slot];created_root8=0;memset(&input8,0,sizeof(input8));info8.state=1;info8.command=command;input8.magic=W8_MAGIC;input8.command=command;
@@ -1417,7 +1422,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
    if(*arguments)line[n++]=' ';
    copy8(line+n,arguments,sizeof(input8.startup_command)-n);
   }
-  if(pe32_start1410(source,&start_ip,&start_sp))goto failure;
+  if(pe32_start1410(source,&start_ip,&start_sp,reviewed36))goto failure;
   if(!parent){serial_text("PE32_APP path=");serial_text(source);serial_text(" pid=");serial_hex(input8.process_id);serial_text("\n");}
   teb_address=PE32_TEB1410;stack_top=PE32_STACK1410;
   stack_low=PE32_STACK1410-PE32_STACK_BYTES1410;code_selector=0x3b;
@@ -2936,6 +2941,7 @@ static int64_t dispatch8(trap_frame*f){
 }
 #ifdef ENGINE_M14
 #include "pe32_calls1410.inc"
+#include "pe32_seal36.inc"
 #endif
 trap_frame *w8_trap(trap_frame*f){
  if(!w8_active)return f;
@@ -2955,6 +2961,9 @@ trap_frame *w8_trap(trap_frame*f){
  }
 #endif
  if(f->vector==14){uint64_t address;__asm__ volatile("movq %%cr2,%0":"=r"(address));
+#ifdef ENGINE_M14
+  if(f->cs==0x3b&&pe32_seal36(f,address))return f;
+#endif
   if(!(f->error&1)&&user_range8(address,1)&&!commit141(address,(f->error&2)!=0,(f->error&16)!=0))return f;
   thread142 *thread=threads142+current142;
   if(!(f->error&17)&&address>=thread->low&&address<thread->top){

@@ -11,6 +11,12 @@ static inline unsigned pe32_parse_file1410(const char *source,win_pe32_image1410
         !v6_verify(m6_volume(),source)&&
         win_pe32_parse1410(pe32_file_read1410,(void*)source,(uint32_t)file->size,image);
 }
+static inline unsigned pe32_reviewed36(const char *source,win_pe32_image1410 *image){
+ const v6_entry *file=find8(source);
+ return file&&file->kind==1&&file->size<=UINT32_MAX&&
+        !v6_verify(m6_volume(),source)&&
+        win_pe32_layout36(pe32_file_read1410,(void*)source,(uint32_t)file->size,image,0,0,1);
+}
 static unsigned pe32_copy1410(const char *source,uint32_t from,uint32_t to,unsigned bytes){
  while(bytes){
   unsigned chunk=bytes>sizeof(io8)?sizeof(io8):bytes;
@@ -70,8 +76,10 @@ static inline unsigned pe32_protect1410(uint32_t base,const win_pe32_image1410 *
  }
  for(unsigned i=0;i<image->sections;++i){
   const win_pe32_section1410 *section=image->section+i;
-  uint64_t flags=section->flags&0x20000000u?0:
-                 section->flags&0x80000000u?NX|2:NX;
+  /* A mixed section starts writable, never executable. Instruction
+   * fetch on a reviewed image page may seal it permanently. */
+  uint64_t flags=section->flags&0x80000000u?NX|2:
+                 section->flags&0x20000000u?0:NX;
   for(uint32_t page=0;page<section->size;page+=4096){
    uint64_t *entry=pte8(base+section->rva+page,0);
    *entry=(*entry&UINT64_C(0x000ffffffffff000))|5|flags;

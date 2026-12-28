@@ -20,7 +20,7 @@ static uint32_t pe32_protect36(const uint32_t *args){
  }else{
   for(unsigned i=0;i<32&&space->compat_data36[i].start;++i){
    if(first>=space->compat_data36[i].start&&end<=space->compat_data36[i].end){
-    if(mode==0x20)return pe32_error1410(5,0);
+    if((space->seal_mask36&(UINT32_C(1)<<i))||mode==0x20)return pe32_error1410(5,0);
     owned=1;break;
    }
   }

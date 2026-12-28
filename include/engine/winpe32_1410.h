@@ -38,9 +38,9 @@ static inline unsigned win_pe32_mapped1410(const win_pe32_image1410 *image,uint3
  * A mixed section still fails admission. Finish checking the remaining
  * ranges first so a malformed file cannot be reported as merely mixed. */
 typedef struct {unsigned sections,mixed,bytes;} win_pe32_review36;
-static inline unsigned win_pe32_check36(win_pe32_read1410 read,void *context,
+static inline unsigned win_pe32_layout36(win_pe32_read1410 read,void *context,
                                          uint32_t length,win_pe32_image1410 *image,unsigned dll,
-                                         win_pe32_review36 *review){
+                                         win_pe32_review36 *review,unsigned seal_pages){
  unsigned mixed=0;
  if(review)memset(review,0,sizeof(*review));
  uint8_t dos[64],coff[24],optional[224];
@@ -116,11 +116,18 @@ static inline unsigned win_pe32_check36(win_pe32_read1410 read,void *context,
   image->directories[i]=(win_pe32_directory1410){rva,bytes};
  }
  if(review)*review=(win_pe32_review36){sections,mixed,image->bytes};
- if(mixed){
+ if(mixed&&(!seal_pages||dll)){
   memset(image,0,sizeof(*image));
   return 0;
  }
  return 1;
+}
+/* Ordinary EXEs, DLLs and read-only review retain strict admission.
+ * Only the kernel's reviewed EXE path supplies the seal-pages policy. */
+static inline unsigned win_pe32_check36(win_pe32_read1410 read,void *context,
+                                         uint32_t length,win_pe32_image1410 *image,unsigned dll,
+                                         win_pe32_review36 *review){
+ return win_pe32_layout36(read,context,length,image,dll,review,0);
 }
 static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
                                          uint32_t length,win_pe32_image1410 *image,unsigned dll){

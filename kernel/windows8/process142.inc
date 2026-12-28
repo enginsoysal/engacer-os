@@ -852,13 +852,21 @@ static unsigned setup_image31(const char *source,unsigned *i386){
  win_pe32_image1410 image;
  return pe32_parse_file1410(source,&image)?0:193;
 }
+static unsigned staged_image36(const char *source,unsigned *i386){
+ unsigned status=child_image142(source);
+ *i386=status==216;
+ if(!*i386)return status;
+ win_pe32_image1410 image;
+ return pe32_reviewed36(source,&image)?0:193;
+}
 static unsigned start_setup_args36(const char *source,const uint8_t digest[32],
                                const uint8_t identity_digest[32],const w8_install_target1412 *ticket,unsigned standalone,const char *arguments){
  if(!w8_install_target_current1412(W8_INSTALL,ticket->root,ticket->user,ticket))return V6_NOTFOUND;
  if(w8_pending())return V6_BUSY;
  const v6_entry *image=find8(source);
  unsigned i386;
- if(!image||image->kind!=1||!image->size||(!arguments&&image->size>64u*1024u*1024u)||setup_image31(source,&i386))
+ if(!image||image->kind!=1||!image->size||(!arguments&&image->size>64u*1024u*1024u)||
+    (arguments?staged_image36(source,&i386):setup_image31(source,&i386)))
   return V6_INVALID;
  uint8_t actual[32];
  if(hash_file8(source,image->size,actual)||memcmp(actual,digest,32))return V6_NOTFOUND;
@@ -873,7 +881,7 @@ static unsigned start_setup_args36(const char *source,const uint8_t digest[32],
     header.install_generation!=ticket->generation)return V6_INVALID;
  if(arguments&&length8(arguments)>=sizeof(input8.arguments))return V6_INVALID;
  unsigned status=launch142(W8_RUN,source,ticket->root,ticket->user,arguments?arguments:"",
-                           0,arguments&&i386?header.alias:0,i386);
+                           0,arguments&&i386?header.alias:0,arguments&&i386?2u:i386);
  if(status)return status;
  /* Scope the persisted staging area to the reviewed bytes and the app's
   * owning profile and installation generation. */
@@ -980,7 +988,7 @@ unsigned w8_start_standalone_setup1412(const char *source,const uint8_t digest[3
  * user-mode syscall grants an MSI executable installer authority. */
 unsigned w8_execute36(unsigned job,const char *path,const char *user){
  if(!job||!path||!user||w8_pending()||root_info142->job_id147!=job||
-    w8_stage_state18(job,path)!=2||stage18.action.writable_code||!equal8(stage18.user,user))return V6_INVALID;
+    w8_stage_state18(job,path)!=2||!equal8(stage18.user,user))return V6_INVALID;
  uint8_t seal[32],digest[32],package[32];
  uint64_t gen=0;
  seal_action36(seal);
@@ -992,7 +1000,7 @@ unsigned w8_execute36(unsigned job,const char *path,const char *user){
  if(hash_file8(path,msi->size,package)||hash_file8(stage18.file,exe->size,digest))return V6_IO;
  if(memcmp(package,stage18.package,32)||memcmp(digest,stage18.payload,32))return V6_NOTFOUND;
  unsigned i386;
- if(setup_image31(stage18.file,&i386))return V6_INVALID;
+ if(staged_image36(stage18.file,&i386)||(stage18.action.writable_code&&!i386))return V6_INVALID;
  /* launch142 drops the old review. Keep owned copies across that boundary. */
  char root[256],marker[256],directory[256],source[256],arguments[sizeof(input8.arguments)];
  copy8(root,stage18.root,sizeof(root));copy8(marker,root,sizeof(marker));
