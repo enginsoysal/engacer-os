@@ -34,8 +34,15 @@ static inline unsigned win_pe32_mapped1410(const win_pe32_image1410 *image,uint3
  }
  return 0;
 }
-static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
-                                         uint32_t length,win_pe32_image1410 *image,unsigned dll){
+/* A review describes a fully checked layout, never a permission grant.
+ * A mixed section still fails admission. Finish checking the remaining
+ * ranges first so a malformed file cannot be reported as merely mixed. */
+typedef struct {unsigned sections,mixed,bytes;} win_pe32_review36;
+static inline unsigned win_pe32_check36(win_pe32_read1410 read,void *context,
+                                         uint32_t length,win_pe32_image1410 *image,unsigned dll,
+                                         win_pe32_review36 *review){
+ unsigned mixed=0;
+ if(review)memset(review,0,sizeof(*review));
  uint8_t dos[64],coff[24],optional[224];
  if(length<sizeof(dos)||
     read(context,0,dos,sizeof(dos))||memcmp(dos,"MZ",2))return 0;
@@ -72,8 +79,8 @@ static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *contex
   if(target->bytes>target->size)target->size=target->bytes;
   target->flags=win_pe32_u321410(table+36);
   if(!target->size||(target->rva&4095)||target->rva<previous||
-     !win_pe32_range1410(target->rva,target->size,image->bytes)||
-     (target->flags&0xa0000000u)==0xa0000000u)return 0;
+     !win_pe32_range1410(target->rva,target->size,image->bytes))return 0;
+  if((target->flags&0xa0000000u)==0xa0000000u)++mixed;
   if(target->bytes){
    if(target->raw<image->headers||(target->raw&(file_alignment-1))||
       !win_pe32_range1410(target->raw,target->bytes,length))return 0;
@@ -97,7 +104,16 @@ static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *contex
   if(i==13&&bytes&&(bytes<32u||bytes%32u))return 0;
   image->directories[i]=(win_pe32_directory1410){rva,bytes};
  }
+ if(review)*review=(win_pe32_review36){sections,mixed,image->bytes};
+ if(mixed){
+  memset(image,0,sizeof(*image));
+  return 0;
+ }
  return 1;
+}
+static inline unsigned win_pe32_parse_kind25(win_pe32_read1410 read,void *context,
+                                         uint32_t length,win_pe32_image1410 *image,unsigned dll){
+ return win_pe32_check36(read,context,length,image,dll,0);
 }
 static inline unsigned win_pe32_parse1410(win_pe32_read1410 read,void *context,
                                          uint32_t length,win_pe32_image1410 *image){

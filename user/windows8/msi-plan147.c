@@ -1,5 +1,6 @@
 /* Actual MSI database-derived properties and ordered action admission. */
 #include "msi-plan147.h"
+#include <engine/winpe32_1410.h>
 #include "msi_db.h"
 #include "msi-condition147.h"
 #include <engine/sha256.h>
@@ -161,24 +162,26 @@ static void print_unsigned147(unsigned n){
 
 /* Read-only plan. No executable or privilege request is admitted here.
    Never write the actual argument strings to the guest log. */
-/* Explain a loader rejection from the actual PE section flags. This
- * diagnostic grants no execution rights and does not change the stream. */
-static unsigned writable_code36(msi8_stream_reader *r){
- uint8_t dos[64],pe[26],section[40];
- if(r->bytes<sizeof(dos)||!msi8_read_stream(r,0,dos,sizeof(dos))||
-    exe_word147(dos)!=0x5a4d)return 0;
- uint64_t off=exe_dword147(dos+60);
- if(off<64||off+sizeof(pe)>r->bytes||!msi8_read_stream(r,off,pe,sizeof(pe))||
-    exe_dword147(pe)!=0x4550||exe_word147(pe+4)!=0x14c||
-    exe_word147(pe+24)!=0x10b||exe_word147(pe+20)<96)return 0;
- unsigned n=exe_word147(pe+6);
- off+=24+exe_word147(pe+20);
- if(n>32||off+n*sizeof(section)>r->bytes)return 0;
- for(unsigned i=0;i<n;++i,off+=sizeof(section)){
-  if(!msi8_read_stream(r,off,section,sizeof(section)))return 0;
-  if((exe_dword147(section+36)&0xa0000000u)==0xa0000000u)return 1;
+static unsigned review_read36(void *ctx,unsigned offset,void *data,unsigned bytes){
+ return !msi8_read_stream((msi8_stream_reader*)ctx,offset,data,bytes);
+}
+static unsigned review_layout36(msi8_stream_reader *r,unsigned *wx){
+ *wx=0;
+ const char *kind=exe_header147(r);
+ if(equal8(kind,"x64 EXE"))return 1;
+ if(!equal8(kind,"x86 EXE")||r->bytes>UINT32_MAX)return 0;
+ win_pe32_image1410 image;
+ win_pe32_review36 review;
+ unsigned accepted=win_pe32_check36(review_read36,r,(uint32_t)r->bytes,&image,0,&review);
+ if(!accepted&&!review.mixed){
+  print8("PE32 layout invalid or unsupported\n");
+  return 0;
  }
- return 0;
+ print8("PE32 layout sections=");print_unsigned147(review.sections);
+ print8(" mixed=");print_unsigned147(review.mixed);
+ print8(" image-bytes=");print_unsigned147(review.bytes);print8("\n");
+ *wx=!!review.mixed;
+ return 1;
 }
 static unsigned offer_exe18(msia_plan147 *plan,const exe_step147 *step,unsigned *wx){
  const char *source=step->action->source;
@@ -186,7 +189,7 @@ static unsigned offer_exe18(msia_plan147 *plan,const exe_step147 *step,unsigned 
  append8(name,source,sizeof(name));
  msi8_stream_reader r;
  if(!msi8_open_stream(name,&r))return 0;
- *wx=writable_code36(&r);
+ if(!review_layout36(&r,wx))return 0;
  w8_offer18 o={0};
  copy8(o.code,plan->code,sizeof(o.code));
  memcpy(o.package,plan->source_sha256,32);
