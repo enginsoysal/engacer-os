@@ -1,0 +1,11 @@
+{
+  "rtiprobe": {
+    "product": "{5047BB99-73E0-43E5-A9D9-DFA209908C6C}",
+    "arch": "x64;1033",
+    "files": {
+      "rtiprobe.exe": "ef38a6c29299f4400475e3fa1a1f3eda57eaf4835e3b529eee53c96911f2602c"
+    },
+    "sha256": "ae71b4b962c28a85be29c04e6a3c688ae61771d6cea9061c9d7ce943465e91c9"
+  },
+  "challenge": "42f5f08ae93e464c299eb2e08fc3806edd6639ca3e226a165f458df967ede979"
+}

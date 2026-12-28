@@ -1,0 +1,11 @@
+{
+  "rtiprobe": {
+    "product": "{BE52E43C-9F60-4D54-B40C-F871A254D841}",
+    "arch": "Intel;1033",
+    "files": {
+      "rtiprobe.exe": "db83653f270018e367427579018b83a7a4935429be38828174fcc374902bac3c"
+    },
+    "sha256": "692cd9d21b9161fa9a86dc32f235c717cc2c81a4a43b98983bfd4db957405021"
+  },
+  "challenge": "42f5f08ae93e464c299eb2e08fc3806edd6639ca3e226a165f458df967ede979"
+}
