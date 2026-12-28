@@ -52,6 +52,10 @@ static int64_t path_ansi26(unsigned arg,w8_path_result143 *out){
  if(arg!=9)return -1113;
  strcpy(out->native,"/root/dir");return 0;
 }
+static int64_t path_ansi_mode36(unsigned arg,w8_path_result143 *out,unsigned flags){
+ if(arg!=10||flags!=4)return -1113;
+ strcpy(out->native,"/root/new");return 0;
+}
 static unsigned file_move143(const char *from,const char *to,unsigned replace){
  if(strcmp(from,"/root/dir")||strcmp(to,"/root/new"))return 87;
  return replace?0:183;
@@ -89,6 +93,11 @@ int main(void){
  C(!CALL(X86_MOVE36,2,0)&&last==183&&CALL(X86_MOVEEX36,2,1),"replace");
  C(!CALL(X86_MOVEEX36,2,2)&&last==50,"move flags");
  C(!CALL(X86_MOVEEX36,3,1)&&last==5,"destination");
+ C(!pe32_path_op36(X86_MOVE_A36,(uint32_t[]){9,10})&&last==183,"move no replace");
+ C(pe32_path_op36(X86_MOVEEX_A36,(uint32_t[]){9,10,1})==1,"move replace");
+ C(!pe32_path_op36(X86_MOVEEX_A36,(uint32_t[]){9,11,1})&&last==1113,"move invalid");
+ C(!pe32_path_op36(X86_MOVE_A36,(uint32_t[]){9,0})&&last==87,"move null");
+ C(!pe32_path_op36(X86_RMDIR_A36,(uint32_t[]){9})&&last==145&&!removed,"nonempty narrow");
  v.entries[2].kind=0;fail=1;
  C(!CALL(X86_RMDIR36,0,0)&&last==1117&&!removed,"delete failure");
  fail=0;
@@ -99,7 +108,10 @@ int main(void){
 '''
 mutations=[
  ('narrow get','path_ansi26(args[0],&source)','path_ansi26(1,&source)'),
- ('narrow set','?X86_GETATTR36:X86_SETATTR36','?X86_GETATTR36:X86_GETATTR36'),
+ ('narrow set','case X86_SETATTR_A36:api=X86_SETATTR36','case X86_SETATTR_A36:api=X86_GETATTR36'),
+ ('move no replace','path_ansi_mode36(args[1],&destination,4)','path_ansi_mode36(args[1],&destination,0)'),
+ ('move invalid','path_ansi_mode36(args[1],&destination,4)','path_ansi_mode36(10,&destination,4)'),
+ ('nonempty narrow','case X86_RMDIR_A36:api=X86_RMDIR36','case X86_RMDIR_A36:api=X86_DELETE36'),
  ('narrow null','if(narrow&&!args[0])','if(0)'),
  ('narrow I/O','error=file_attributes143(path,args[1]);','file_attributes143(path,args[1]);'),
  ('grant','if(!path8(path,1))return -5;',''),

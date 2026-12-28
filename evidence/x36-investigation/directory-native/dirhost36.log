@@ -1,0 +1,15 @@
+0 original matched
+1 detected narrow get
+2 detected narrow set
+3 detected move no replace
+4 detected move invalid
+5 detected nonempty narrow
+6 detected narrow null
+7 detected narrow I/O
+8 detected grant
+9 detected create failure
+10 detected child
+11 detected replace
+12 detected wrong kind
+13 detected destination
+14 detected delete failure

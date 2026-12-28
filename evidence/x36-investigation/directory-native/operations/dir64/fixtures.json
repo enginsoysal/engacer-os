@@ -1,0 +1,11 @@
+{
+  "dirprobe": {
+    "product": "{1A490E68-20BF-4BD7-B68C-064050250E07}",
+    "arch": "x64;1033",
+    "files": {
+      "dirprobe.exe": "d6d5b13035f8a2be1b03c41fc3c275df3c08001a29af9c3c4e2f64856e0e8848"
+    },
+    "sha256": "ffce3969d07df49dfb350900ab42d94fdb00f4730a563caf23cfb8a2fa3160d6"
+  },
+  "challenge": "b834d3382ca28fb2fb0687f63993be3cad4596f47df6184da6698d405fca5b35"
+}

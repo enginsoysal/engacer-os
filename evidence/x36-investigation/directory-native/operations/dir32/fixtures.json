@@ -1,0 +1,11 @@
+{
+  "dirprobe": {
+    "product": "{B00EB4EB-D726-4931-BD3B-96A1C90A0624}",
+    "arch": "Intel;1033",
+    "files": {
+      "dirprobe.exe": "3e30b471d68907bd562bae9dd84e74641ac2eec044a38fb56a987ed856489888"
+    },
+    "sha256": "4115be62861dab43776b98d04042eed070db09620d06d63e9c179825e49aca84"
+  },
+  "challenge": "b834d3382ca28fb2fb0687f63993be3cad4596f47df6184da6698d405fca5b35"
+}
