@@ -1,0 +1,11 @@
+{
+  "eofprobe": {
+    "product": "{E58076C4-56B4-429D-9C6D-45B41DE06A5E}",
+    "arch": "Intel;1033",
+    "files": {
+      "eofprobe.exe": "2fabfaaf00e1f13be9137c0deb40cf29b4ea7847112685989b335cba630aa543"
+    },
+    "sha256": "0da123de9611cbe8d07b1862e820dc6e4dba42ccd69290399c0e09a3346351b7"
+  },
+  "challenge": "abd4cd84f1cbb22b826b3f4312fa58c561dd42fce9ff5d5295d645b4ee108fe9"
+}

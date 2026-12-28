@@ -1,0 +1,11 @@
+{
+  "eofprobe": {
+    "product": "{AE7C5F00-2040-4570-B80D-0560931A2557}",
+    "arch": "x64;1033",
+    "files": {
+      "eofprobe.exe": "7d6103c2c299c4d10e11d2a23a29930e34107fa7bcbb68eff935094dd7e98926"
+    },
+    "sha256": "e81dc15f4d8ecde135ce1c21dbfa9dc3ab25ef3109b949adb0e36d73fafd58ff"
+  },
+  "challenge": "abd4cd84f1cbb22b826b3f4312fa58c561dd42fce9ff5d5295d645b4ee108fe9"
+}
