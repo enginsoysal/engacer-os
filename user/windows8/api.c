@@ -2167,16 +2167,44 @@ static unsigned dll_leaf_suffix8(const char *name,char out[256]){
 }
 static HANDLE MS f_GetModuleHandleA(const char*name){
  if(!name)return pe8_main();
- char suffixed[256];
- if(dll_leaf_suffix8(name,suffixed))name=suffixed;
- uint64_t real=pe8_module(name);
- if(real)return real;
- unsigned id=provider8(name);
- if(id)return 0x70000000+id*0x10000;
+ char normalized[512];
+ if(len8(name)>=sizeof(normalized)){last8(206);return 0;}
+ copy8(normalized,name,sizeof(normalized));
+ char *leaf=normalized;
+ unsigned dot=0;
+ for(char *p=normalized;*p;++p){
+  if(*p=='/')*p='\\';
+  if(*p=='\\'){leaf=p+1;dot=0;}
+  if(*p=='.')dot=1;
+ }
+ if(!*leaf){last8(126);return 0;}
+ if(!dot){
+  if(len8(normalized)+sizeof(".dll")>sizeof(normalized)){last8(206);return 0;}
+  append8(normalized,".dll",sizeof(normalized));
+ }
+ name=normalized;
+ uint64_t real=pe8_module(leaf);
+ if(real){
+  if(leaf==name)return real;
+  const char *path=pe8_path(real);
+  if(path){
+   char full[512];winpath8(path,full,sizeof(full));
+   if(!case8(full,name))return real;
+  }
+ }
+ unsigned id=provider8(leaf);
+ if(id){
+  if(leaf!=name){
+   char system[512]="C:\\Windows\\System32\\";
+   append8(system,provider_names145[id],sizeof(system));
+   if(case8(name,system)){last8(126);return 0;}
+  }
+  return 0x70000000+id*0x10000;
+ }
  last8(126);
  return 0;
 }
-static HANDLE MS f_GetModuleHandleW(const WCHAR*name){if(!name)return pe8_main();char text[256];if(utf16_to8(name,text,256)<0){last8(206);return 0;}return f_GetModuleHandleA(text);}
+static HANDLE MS f_GetModuleHandleW(const WCHAR*name){if(!name)return pe8_main();char text[512];if(utf16_to8(name,text,512)<0){last8(206);return 0;}return f_GetModuleHandleA(text);}
 static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
  *out=0;

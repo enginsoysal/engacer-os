@@ -21,7 +21,7 @@ typedef struct {
  module25 modules[DLL_COUNT25];
  unsigned order[DLL_COUNT25],count;
  unsigned busy,owner,loading,root,error,callback,expected;
- uint32_t builtin_refs36[BUILTIN_COUNT36];
+ uint32_t builtin_refs36[BUILTIN_COUNT36],builtin_borrowed36;
  trap_frame caller;
 } loader25;
 _Static_assert(sizeof(loader25)<=4096,"DLL metadata must fit in an owned page");
@@ -234,7 +234,8 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
   if(!l||!a[0])return pe32_error1410(126,0);
   for(unsigned k=0;k<BUILTIN_COUNT36;++k){
    if(a[0]!=builtin_handle36(k))continue;
-   if(!l->builtin_refs36[k])return pe32_error1410(126,0);
+   if(!l->builtin_refs36[k]&&(api==X86_FREE25||!(l->builtin_borrowed36&(1u<<k))))
+    return pe32_error1410(126,0);
    if(api==X86_FREE25){--l->builtin_refs36[k];return 1;}
    if(api!=X86_PROC25)return pe32_error1410(6,0);
    if(a[1]<=65535)return pe32_error1410(50,0);
