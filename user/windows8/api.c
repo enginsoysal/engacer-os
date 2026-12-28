@@ -12,7 +12,8 @@ static void wgl_thread_exit1413(void);
 #endif
 static WCHAR command8[1200],cwd8[512];
 static lock142 cwd_lock143;
-static char command_utf8[1200],argv_text8[1200],*argv8[64],**env8;
+#include <engine/winargv36.h>
+static char command_utf8[1200],argv_text8[1200],*argv8[601],**env8;
 static char *command_pointer144=command_utf8;
 static WCHAR *command_wide36=command8;
 static void *guard_lookup144(unsigned,const char*,unsigned);
@@ -3502,7 +3503,10 @@ void init_win8(void){
  if(sys8(W8_SYS_EXCEPTION_REGISTER,(uint64_t)(uintptr_t)exception_entry142,0,0,0,0))fail8("Native exception dispatcher registration failed.");
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");
  char cwd[256];if(job8->startup_directory[0])copy8(cwd,job8->startup_directory,256);else{copy8(cwd,job8->user_root,256);append8(cwd,"/Documents",256);}winpath8(cwd,win,sizeof(win));if(utf8_to16(win,cwd8,512)<0)fail8("Windows working directory is too long.");
- unsigned at=0,out=0;while(command_utf8[at]&&argc8<63){while(command_utf8[at]==' '||command_utf8[at]=='\t')++at;if(!command_utf8[at])break;argv8[argc8++]=argv_text8+out;unsigned quoted=0;while(command_utf8[at]){char c=command_utf8[at++];if(c=='\"'){quoted^=1;continue;}if(!quoted&&(c==' '||c=='\t'))break;if(out+1>=sizeof(argv_text8))fail8("Windows arguments exceed their bound.");argv_text8[out++]=c;}argv_text8[out++]=0;}argv8[argc8]=0;
+ unsigned short offsets36[600];
+ argc8=split_argv36(command_utf8,argv_text8,offsets36);
+ for(unsigned i=0;i<argc8;++i)argv8[i]=argv_text8+offsets36[i];
+ argv8[argc8]=0;
  for(unsigned i=0;i<3;++i){iob8[i].file=i;iob8[i].flags=i?2:1;crt_std_handles8[i]=f_GetStdHandle(-10-(int)i);}
 #ifdef ENGINE_M14
  crt_initialize_standard1413();

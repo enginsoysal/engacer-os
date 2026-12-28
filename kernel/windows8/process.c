@@ -1363,6 +1363,7 @@ static unsigned pe32_trace20(void){
 }
 #include "pe32_1410.inc"
 #include "pe32_apis1410.inc"
+#include "pe32_args36.inc"
 #include "pe32_thread21.inc"
 #endif
 static unsigned start_space142(unsigned command,const char*source,const char*root,const char*user,const char*arguments,unsigned slot,unsigned object,const w8_process_request*request,const private_space142*parent,unsigned compat_x86,const char *alias){
@@ -1431,7 +1432,7 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
    if(*arguments)line[n++]=' ';
    copy8(line+n,arguments,sizeof(input8.startup_command)-n);
   }
-  if(pe32_start1410(source,&start_ip,&start_sp,reviewed36))goto failure;
+  if(pe32_start1410(source,&start_ip,&start_sp,reviewed36)||args_init36())goto failure;
   if(!parent){serial_text("PE32_APP path=");serial_text(source);serial_text(" pid=");serial_hex(input8.process_id);serial_text("\n");}
   teb_address=PE32_TEB1410;stack_top=PE32_STACK1410;
   stack_low=PE32_STACK1410-PE32_STACK_BYTES1410;code_selector=0x3b;

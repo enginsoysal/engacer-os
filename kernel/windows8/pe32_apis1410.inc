@@ -5,6 +5,7 @@
 #define PE32_TEB1410 UINT32_C(0x5fe00000)
 #define PE32_STACK_BYTES1410 UINT32_C(0x10000)
 #define COMMAND_A26 UINT32_C(0x5fc00000)
+#define ARGS_PAGE36 UINT32_C(0x5fa00000)
 #define PE32_CRT_COMMAND36 (COMMAND_A26+4096u-8u)
 #define PE32_COMMAND1410 (PE32_TEB1410+0x400u)
 #define PE32_EXCEPTION_RETURN1410 UINT32_C(0x40000fe0)
@@ -41,7 +42,7 @@ enum {
  X86_STRLEN36,X86_CRT_STRCMP36,X86_STRNCMP36,X86_STRCHR36,X86_STRRCHR36,X86_STRSTR36,
  X86_CRT_WCSLEN36,X86_CRT_WCSCMP36,X86_CRT_WCSSTR36,X86_CRT_BEGIN36,X86_CRT_END36,
  X86_CRT_STRCPY36,X86_CRT_STRNCPY36,X86_CRT_STRCAT36,X86_CRT_WCSCPY36,X86_CRT_WCSNCPY36,X86_CRT_WCSCAT36,
- X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,X86_TYPE_DTOR36,X86_SIGNAL36,X86_XCPT36,X86_ONEXIT36,X86_CEXIT36,X86_NORMAL_EXIT36,
+ X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,X86_TYPE_DTOR36,X86_SIGNAL36,X86_XCPT36,X86_ONEXIT36,X86_CEXIT36,X86_NORMAL_EXIT36,X86_MAINARGS36,X86_ENV_PTR36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -107,7 +108,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"wcslen",1,2},{"wcscmp",2,2},{"wcsstr",2,2},
  {"_beginthreadex",6,2},{"_endthreadex",1,2},
  {"strcpy",2,2},{"strncpy",3,2},{"strcat",2,2},{"wcscpy",2,2},{"wcsncpy",3,2},{"wcscat",2,2},
- {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},{"??1type_info@@UAE@XZ",0,2},{"signal",2,2},{"_XcptFilter",2,2},{"_onexit",1,2},{"_cexit",0,2},{"exit",1,2},
+ {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},{"??1type_info@@UAE@XZ",0,2},{"signal",2,2},{"_XcptFilter",2,2},{"_onexit",1,2},{"_cexit",0,2},{"exit",1,2},{"__getmainargs",5,2},{"__p___initenv",0,2},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -125,6 +126,7 @@ static unsigned pe32_name_equal1410(const char *a,const char *b){
 #include "pe32_seh36.inc"
 static uint32_t pe32_find_api1410(const char *library,const char *name){
  unsigned registry=pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
+ if(registry==2&&equal8(name,"__initenv"))return ARGS_PAGE36;
  if(registry==2&&equal8(name,"_acmdln"))return PE32_CRT_COMMAND36;
  if(registry==2&&equal8(name,"_wcmdln"))return PE32_CRT_COMMAND36+4;
  if(registry==2&&equal8(name,"_except_handler3"))

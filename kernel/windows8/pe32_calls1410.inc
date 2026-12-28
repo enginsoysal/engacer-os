@@ -305,6 +305,15 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(api==X86_NORMAL_EXIT36)finish8(args[0]);
   return 0;
  }
+ if(api==X86_ENV_PTR36)return ARGS_PAGE36;
+ if(api==X86_MAINARGS36){
+  if(args[3])return pe32_error1410(50,UINT32_MAX);
+  uint32_t argc,argv=ARGS_PAGE36+8,env=ARGS_PAGE36+4096;
+  if(!user_access142(args[0],4,2)||!user_access142(args[1],4,2)||!user_access142(args[2],4,2)||
+     user8(ARGS_PAGE36+4,&argc,4,0)||user8(args[0],&argc,4,1)||
+     user8(args[1],&argv,4,1)||user8(args[2],&env,4,1))return pe32_error1410(998,UINT32_MAX);
+  return 0;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

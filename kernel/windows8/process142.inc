@@ -685,7 +685,13 @@ static int64_t launch_process27(w8_process_request request,w8_process_result *ou
  spaces142[target]->input.error_mode148=(request.flags&0x04000000u)?0:request.error_mode148;
  active_space142=target;error=!compat_x86&&user8(W8_MAILBOX,&input8,sizeof(input8),1)?998:0;active_space142=caller;if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
 #endif
- error=environment_copy143(&request,caller,target);if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
+ error=environment_copy143(&request,caller,target);
+#ifdef ENGINE_M14
+ if(!error&&compat_x86&&request.environment_bytes){
+  active_space142=target;error=args_environment36();active_space142=caller;
+ }
+#endif
+ if(error){active_space142=target;info8.status=error;info8.state=3;end_space142(target,error);active_space142=caller;return -(int64_t)error;}
  w8_process_result result={0};
  result.process=new_process_handle142((unsigned)object,1);result.thread=new_process_handle142((unsigned)object,2);
  if(!result.process||!result.thread){if(result.process)close_process_handle142(result.process);if(result.thread)close_process_handle142(result.thread);active_space142=target;info8.status=8;info8.state=3;end_space142(target,8);active_space142=caller;return -8;}
