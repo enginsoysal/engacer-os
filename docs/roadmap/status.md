@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. The latest measured helpers both stop at `msvcrt.dll!_adjust_fdiv`. The installation jobs return code 2 and neither product is registered. X35 remains the public download.
+**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. The latest measured helpers both stop at `msvcrt.dll!_purecall`. The installation jobs return code 2 and neither product is registered. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. The lookup count includes the failed request. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -53,8 +53,14 @@ Each row links to tested development code. The string-copy report includes a rep
 | [Startup arguments and environment](https://github.com/enginsoysal/engacer-os/tree/d90db1a2acfacdc47143e2fe5d2d2259e90d4026/evidence/x36-investigation/args-native) | 97 | msvcrt.dll!_initterm |
 | [Initializer tables](https://github.com/enginsoysal/engacer-os/tree/772b433a05c73b2811b8702448bad5b22f6ef0df/evidence/x36-investigation/init-native) | 98 | msvcrt.dll!__setusermatherr |
 | [Math error callbacks](https://github.com/enginsoysal/engacer-os/tree/78134776782dc5ee8cac2af6f2313a72ff2f38e9/evidence/x36-investigation/math-native) | 99 | msvcrt.dll!_adjust_fdiv |
+| [i386 FDIV data and loader stack repeat](https://github.com/enginsoysal/engacer-os/tree/400523ae4b8126a2087f7970d8b23ea7965bac7e/evidence/x36-investigation/fdiv-native) | 100 | msvcrt.dll!__p__commode |
+| [CRT mode data and accessors](https://github.com/enginsoysal/engacer-os/tree/06f1d54505a319b7704673de7c323ceeedbc6ac2/evidence/x36-investigation/mode-native) | 102 | msvcrt.dll!__set_app_type |
+| [CRT diagnostics and modal interaction](https://github.com/enginsoysal/engacer-os/tree/f876cbaabe0fda06be9909f0e83014656ca1b580/evidence/x36-investigation/atype-native) | 103 | msvcrt.dll!_controlfp |
+| [Floating-point control](https://github.com/enginsoysal/engacer-os/tree/c288536e2d82a4a8c566e690bce4657a69797826/evidence/x36-investigation/control-native) | 105 | msvcrt.dll!_EH_prolog |
+| [i386 exception frame setup](https://github.com/enginsoysal/engacer-os/tree/1b31ec1d4182aebee065ccb5226cd107ad4dea35/evidence/x36-investigation/prolog-native) | 106 | msvcrt.dll!__CxxFrameHandler |
+| [C++ EH3 catch dispatch and cleanup](https://github.com/enginsoysal/engacer-os/tree/f02b0bfeab24e080759556cfd8818ec15eab9c62/evidence/x36-investigation/cpp-native) | 107 | msvcrt.dll!_purecall |
 
-Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, a 64 MiB ceiling for the Windows file resize operation, one Windows scheduling context, 1 MiB per committed RAM section and top-level i386 C++ throw delivery without catch matching or destructor unwinding. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
+Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, a 64 MiB ceiling for the Windows file resize operation, one Windows scheduling context, 1 MiB per committed RAM section and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
 **X36.10 · Native startup confirmed for two original installer helpers.** Independent QEMU CPU traces show the original Firefox and Thunderbird helpers running in 32-bit user mode. Reviewed installation helpers can fill a code page before first execution. Once executed, that page is read-only. Both helpers loaded a module, then failed to find a function. Neither product installed. No storage error 1117 appeared in four developer boots. X35 remains the download. [CPU evidence and limitations](https://github.com/enginsoysal/engacer-os/tree/b146722b5d32b21280eb245a0c18d3a74ee7fa01/evidence/x36-investigation/native-seal)
 
