@@ -1,0 +1,11 @@
+{
+  "sgnprobe": {
+    "product": "{A8C5CA02-9829-4AF4-8891-F6FAD27779EB}",
+    "arch": "Intel;1033",
+    "files": {
+      "sgnprobe.exe": "a8c6e413b3e6b1e865edef274c63c5c8032eee3ac9e7a0942fcba02f6497650d"
+    },
+    "sha256": "f126c2361bce43cde444edce9d11061d9c990f13989216c1a9c28702613e04eb"
+  },
+  "challenge": "11738f6357e65096438c5af95fb4bbd5ddb604348033df7b97c43e48feb2b32f"
+}

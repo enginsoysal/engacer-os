@@ -1,0 +1,11 @@
+{
+  "sgnprobe": {
+    "product": "{4564F92F-721E-4186-9DAF-0F913E14CA9B}",
+    "arch": "x64;1033",
+    "files": {
+      "sgnprobe.exe": "cba6c8bffecb61f56e1b4bc4f6dab88df041fc1ab17851c79ca188ee3f9c8a76"
+    },
+    "sha256": "ff218483e71e9c11b860b2348c6551aa716e997aec620a228a2646860d907f4c"
+  },
+  "challenge": "11738f6357e65096438c5af95fb4bbd5ddb604348033df7b97c43e48feb2b32f"
+}

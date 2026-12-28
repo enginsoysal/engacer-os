@@ -1,0 +1,7 @@
+# Software exception filtering on i386 and x86-64
+
+Both freestanding MSI probes start twice from independent installed QEMU disk clones with the development ESP and matching runtime in native.json. There is no ISO. Each PE installs a real top-level Windows filter, raises eight continuable software exceptions with per-run challenge arguments, and records the result of _XcptFilter in that filter. The outer filter deliberately returns -1 to permit the complete test sequence even when _XcptFilter requests further search. This tests software-raised exceptions, not delivery of hardware faults.
+
+The cases cover an unknown exception, default access violation, ignored illegal instruction, illegal instruction callback, floating divide by zero callback with subtype 0x83, access violation callback after another thread installs its own ignore disposition and default access violation after reset, followed by float stack check with subtype 0x8a. Callbacks reinstall default to sample the previous disposition before returning. signal(99,0) must fail.
+
+Run python -B verify.py for replay. It checks V6 reports and fresh process results, actual pre-call and post-call data, thread identifiers, terminal process records, entrypoint samples and synthetic negative cases. Rebuild using fixtures.py and rebuild.py for sgn32 or sgn64 with Windows Python 3.12 and the repository build dependencies. watch.py expects the original donor, a separate local ../dev36 development directory and ../sigfix36build.log. Full CPU logs and system images are excluded.

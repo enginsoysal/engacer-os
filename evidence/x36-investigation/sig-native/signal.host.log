@@ -1,0 +1,6 @@
+winsignal36.h be26933f924e106bb329f172cf3e9743dc629558cd070100e437ac68c644b2cf
+matched 13 cases  0
+detected 0x8a 10
+detected 0x83 6
+detected return 11 1
+Host classification only. No callbacks or guest execution.
