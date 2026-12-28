@@ -12,7 +12,12 @@ static unsigned MS f_GetTempPath2W(unsigned capacity,WCHAR *out){
 #endif
 static unsigned MS f_GetTempPathA(unsigned capacity,char*out){
  if((capacity&&!out)||capacity>INT32_MAX){last8(87);return 0;}WCHAR path[261];unsigned length=f_GetTempPathW(261,path);if(!length||length>=261)return 0;
- int bytes=f_WideCharToMultiByte(65001,0,path,-1,0,0,0,0);if(bytes<=0)return 0;if(capacity>=(unsigned)bytes)f_WideCharToMultiByte(65001,0,path,-1,out,(int)capacity,0,0);return capacity>=(unsigned)bytes?(unsigned)bytes-1:(unsigned)bytes;
+ int bytes=f_WideCharToMultiByte(65001,0,path,-1,0,0,0,0);
+ if(bytes<=0)return 0;
+ if(capacity<(unsigned)bytes)return (unsigned)bytes;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(unsigned)bytes,2,0,0)){last8(998);return 0;}
+ int written=f_WideCharToMultiByte(65001,0,path,-1,out,bytes,0,0);
+ return written>0?(unsigned)written-1:0;
 }
 static lock142 temporary_lock143;static unsigned temporary_sequence143;
 static unsigned MS f_GetTempFileNameW(const WCHAR*directory,const WCHAR*prefix,unsigned unique,WCHAR*out){

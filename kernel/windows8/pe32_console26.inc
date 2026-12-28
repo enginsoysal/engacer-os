@@ -26,7 +26,7 @@ static unsigned pe32_env_lookup32(const char *key,unsigned n,unsigned *start,uns
 }
 /* Use the process environment when supplied, otherwise the profile's
  * virtual Temp path. Opening the returned path applies app ownership. */
-static uint32_t pe32_temp32(const uint32_t *args){
+static uint32_t pe32_temp32(const uint32_t *args,unsigned narrow){
  if(args[0]&&!args[1])return pe32_error1410(87,0);
  const char *names[]={"TMP","TEMP","USERPROFILE"};
  char path[2048]={0};
@@ -53,6 +53,17 @@ static uint32_t pe32_temp32(const uint32_t *args){
  if(!n||resolved.windows[n])return pe32_error1410(206,0);
  if(resolved.windows[n-1]!='\\')resolved.windows[n++]='\\';
  if(n>260)return pe32_error1410(206,0);
+ if(narrow){
+  unsigned pos=0,bytes=0;
+  while(pos<n){
+   uint32_t cp;
+   if(!decode_utf16_143(resolved.windows,n,&pos,&cp)||
+      !encode_utf8_143(cp,path,sizeof(path)-1,&bytes))return pe32_error1410(1113,0);
+  }
+  path[bytes]=0;
+  if(args[0]<=bytes)return bytes+1;
+  return user8(args[1],path,bytes+1,1)?pe32_error1410(998,0):bytes;
+ }
  if(args[0]<=n)return n+1;
  resolved.windows[n]=0;
  return user8(args[1],resolved.windows,2*(n+1),1)?pe32_error1410(998,0):n;

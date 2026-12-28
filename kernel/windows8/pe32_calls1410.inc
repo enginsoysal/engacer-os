@@ -169,7 +169,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
  if(api>=X86_CS_INIT36&&api<=X86_CS_DELETE36)return pe32_critical36(frame,api,args);
- if(api==X86_TEMP32)return pe32_temp32(args);
+ if(api==X86_TEMP32||api==X86_TEMP_A36)return pe32_temp32(args,api==X86_TEMP_A36);
  if(api==X86_SETDIR_W36||api==X86_SETDIR_A36)return pe32_setdir36(args[0],api==X86_SETDIR_W36);
  if(api==X86_GETDIR_A36)return pe32_getdira36(args);
  if(api==X86_DIRECTORY27)return pe32_directory27(args);

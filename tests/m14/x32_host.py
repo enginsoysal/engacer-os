@@ -104,6 +104,11 @@ static unsigned temp(unsigned capacity,unsigned out){
  trap_frame frame={.cs=0x3b,.rax=PE32_GATE_FIRST1410+X86_TEMP32,.rip=PE32_THUNKS1410+16*X86_TEMP32+7,.rsp=124};
  return dispatch_pe321410(&frame);
 }
+static unsigned narrow_temp(unsigned cap,unsigned out){
+ uint32_t a[]={cap,out};memcpy(ram+128,a,sizeof(a));fault=ERR=0;
+ trap_frame frame={.cs=0x3b,.rax=PE32_GATE_FIRST1410+X86_TEMP_A36,.rip=PE32_THUNKS1410+16*X86_TEMP_A36+7,.rsp=124};
+ return dispatch_pe321410(&frame);
+}
 static unsigned expect(const void*s,unsigned bytes){
  memset(ram+512,0x55,1024);
  return temp(bytes/2,512)==bytes/2-1&&!memcmp(ram+512,s,bytes)&&ram[512+bytes]==0x55&&!fault;
@@ -127,6 +132,11 @@ int main(void){
  CHECK(!temp(256,sizeof(ram)-2)&&ERR==998,"inaccessible output");
  ENV("USERPROFILE=C:\\Owner\0Temp=C:\\Other\0tmpx=C:\\NotThis\0tMp=C:\\Caf\u00e9\\\0");
  CHECK(EXPECT("C:\\Caf\u00e9\\"),"TMP priority");
+ const char utf8[]="C:\\Caf\xc3\xa9\\";
+ memset(ram+512,0x55,64);
+ CHECK(narrow_temp(0,0)==sizeof(utf8),"narrow bytes");
+ CHECK(narrow_temp(sizeof(utf8)-1,512)==sizeof(utf8)&&ram[512]==0x55,"narrow short");
+ CHECK(narrow_temp(sizeof(utf8),512)==sizeof(utf8)-1&&!memcmp(ram+512,utf8,sizeof(utf8))&&ram[512+sizeof(utf8)]==0x55,"narrow written");
  ENV("TMP=\0TEMP=C:\\Folder\\Sub\\..\\A\0USERPROFILE=C:\\Owner\0");
  CHECK(EXPECT("C:\\Folder\\A\\"),"TEMP normalization");
  ENV("USERPROFILE=C:\\Owner\0");
@@ -165,11 +175,14 @@ mutations=[
  ("stale identity","generation==space->app_generation1410","1"),
  ("missing owner","space->named_owner1410[0]&&",""),
  ("wrong app","root,sizeof(root),space->app_id1410","root,sizeof(root),A"),
- ("default","if(api==X86_TEMP32)return pe32_temp32(args);","if(api==X86_TEMP32)return pe32_error1410(50,0);"),
+ ("default","if(api==X86_TEMP32||api==X86_TEMP_A36)return pe32_temp32(args,api==X86_TEMP_A36);","if(api==X86_TEMP32)return pe32_error1410(50,0);"),
  ("size query","if(args[0]<=n)return n+1;","if(args[0]<=n)return n;"),
  ("short buffer","if(args[0]<=n)return n+1;","if(args[0]<n)return n+1;"),
  ("null buffer","if(args[0]&&!args[1])","if(0)"),
  ("inaccessible output","2*(n+1),1)?pe32_error1410(998,0):n","2*(n+1),1)?n:n"),
+ ("narrow bytes","if(args[0]<=bytes)return bytes+1;","if(args[0]<=bytes)return bytes;"),
+ ("narrow short","if(args[0]<=bytes)return bytes+1;","if(args[0]<bytes)return bytes+1;"),
+ ("narrow written","user8(args[1],path,bytes+1,1)","user8(args[1],path,bytes,1)"),
  ("TMP priority",'"TMP","TEMP"','"TEMP","TMP"'),
  ("TEMP normalization","(!error&&size==1)","0"),
  ("profile fallback",'"USERPROFILE"','"USR"'),
