@@ -1,0 +1,11 @@
+{
+  "affprobe": {
+    "product": "{777DCFF6-19B0-43A2-85BF-E719026204C7}",
+    "arch": "Intel;1033",
+    "files": {
+      "affprobe.exe": "ff0253e1d0080b10bc693eb78ed4ff7b96c14facc65e3a6690bf57629e83cc4a"
+    },
+    "sha256": "33f9a7abd983721d84f6213afa1323d322ac670d84a9bd102521cf04392a878a"
+  },
+  "challenge": "d31165c398f5e6995b2ae7eb84a8c3cddbf37e58fa7419c018340dc1fce82138"
+}

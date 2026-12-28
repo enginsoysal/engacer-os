@@ -1,0 +1,11 @@
+{
+  "affprobe": {
+    "product": "{69E78751-AF29-487A-AA03-FF5ADC004F3A}",
+    "arch": "x64;1033",
+    "files": {
+      "affprobe.exe": "b4301bfed1efac02fc6b89632c20cccf15b11a81ea54491e79e6e5af17dd5552"
+    },
+    "sha256": "41c88d2efbcab7302cfb5d5578b84fd3e52033057bf979ea369c002b2e1d29cf"
+  },
+  "challenge": "d31165c398f5e6995b2ae7eb84a8c3cddbf37e58fa7419c018340dc1fce82138"
+}
