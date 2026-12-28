@@ -305,6 +305,8 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(api==X86_NORMAL_EXIT36)finish8(args[0]);
   return 0;
  }
+ if(api==X86_COMMODE36)return PE32_COMMODE36;
+ if(api==X86_FMODE36)return PE32_FMODE36;
  if(api==X86_ENV_PTR36)return ARGS_PAGE36;
  if(api==X86_MAINARGS36){
   if(args[3])return pe32_error1410(50,UINT32_MAX);

@@ -5,6 +5,11 @@
 #define PE32_TEB1410 UINT32_C(0x5fe00000)
 #define PE32_STACK_BYTES1410 UINT32_C(0x10000)
 #define COMMAND_A26 UINT32_C(0x5fc00000)
+/* The command page is private. Keep the two 32-bit CRT globals
+ * outside the command text and use the same addresses for direct imports
+ * and the i386 pointer accessors. */
+#define PE32_COMMODE36 (COMMAND_A26+4068u)
+#define PE32_FMODE36 (COMMAND_A26+4072u)
 #define PE32_FDIV36 (COMMAND_A26+4076u)
 
 /* i386 CRT data, private to each image. Measure the Pentium division
@@ -55,7 +60,7 @@ enum {
  X86_STRLEN36,X86_CRT_STRCMP36,X86_STRNCMP36,X86_STRCHR36,X86_STRRCHR36,X86_STRSTR36,
  X86_CRT_WCSLEN36,X86_CRT_WCSCMP36,X86_CRT_WCSSTR36,X86_CRT_BEGIN36,X86_CRT_END36,
  X86_CRT_STRCPY36,X86_CRT_STRNCPY36,X86_CRT_STRCAT36,X86_CRT_WCSCPY36,X86_CRT_WCSNCPY36,X86_CRT_WCSCAT36,
- X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,X86_TYPE_DTOR36,X86_SIGNAL36,X86_XCPT36,X86_ONEXIT36,X86_CEXIT36,X86_NORMAL_EXIT36,X86_MAINARGS36,X86_ENV_PTR36,
+ X86_CRT_TERMINATE36,X86_CRT_ABORT36,X86_CRT_EXIT36,X86_TYPE_DTOR36,X86_SIGNAL36,X86_XCPT36,X86_ONEXIT36,X86_CEXIT36,X86_NORMAL_EXIT36,X86_MAINARGS36,X86_ENV_PTR36,X86_COMMODE36,X86_FMODE36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -121,7 +126,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"wcslen",1,2},{"wcscmp",2,2},{"wcsstr",2,2},
  {"_beginthreadex",6,2},{"_endthreadex",1,2},
  {"strcpy",2,2},{"strncpy",3,2},{"strcat",2,2},{"wcscpy",2,2},{"wcsncpy",3,2},{"wcscat",2,2},
- {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},{"??1type_info@@UAE@XZ",0,2},{"signal",2,2},{"_XcptFilter",2,2},{"_onexit",1,2},{"_cexit",0,2},{"exit",1,2},{"__getmainargs",5,2},{"__p___initenv",0,2},
+ {"?terminate@@YAXXZ",0,2},{"abort",0,2},{"_exit",1,2},{"??1type_info@@UAE@XZ",0,2},{"signal",2,2},{"_XcptFilter",2,2},{"_onexit",1,2},{"_cexit",0,2},{"exit",1,2},{"__getmainargs",5,2},{"__p___initenv",0,2},{"__p__commode",0,2},{"__p__fmode",0,2},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -140,6 +145,8 @@ static unsigned pe32_name_equal1410(const char *a,const char *b){
 static uint32_t pe32_find_api1410(const char *library,const char *name){
  unsigned registry=pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
  if(registry==2&&equal8(name,"_adjust_fdiv"))return PE32_FDIV36;
+ if(registry==2&&equal8(name,"_commode"))return PE32_COMMODE36;
+ if(registry==2&&equal8(name,"_fmode"))return PE32_FMODE36;
  if(registry==2&&equal8(name,"__initenv"))return ARGS_PAGE36;
  if(registry==2&&equal8(name,"_acmdln"))return PE32_CRT_COMMAND36;
  if(registry==2&&equal8(name,"_wcmdln"))return PE32_CRT_COMMAND36+4;
@@ -257,7 +264,9 @@ static __attribute__((noinline)) unsigned pe32_command36(void){
   * The pointers and both argument buffers are private to this process. */
  uint32_t slots[2]={COMMAND_A26,PE32_COMMAND1410};
  uint32_t adjust=pe32_fdiv36();
- if(length>=PE32_FDIV36-COMMAND_A26||map8(COMMAND_A26,4096,3)||
+ uint32_t modes[2]={0,0};
+ if(length>=PE32_COMMODE36-COMMAND_A26||map8(COMMAND_A26,4096,3)||
+    user8(PE32_COMMODE36,modes,sizeof(modes),1)||
     user8(PE32_FDIV36,&adjust,sizeof(adjust),1)||
     user8(COMMAND_A26,input8.startup_command,length+1,1)||
     user8(PE32_CRT_COMMAND36,slots,sizeof(slots),1))return 1;
