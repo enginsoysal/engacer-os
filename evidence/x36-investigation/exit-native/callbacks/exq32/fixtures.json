@@ -1,0 +1,11 @@
+{
+  "exqprobe": {
+    "product": "{475C916D-92ED-485B-A649-DC63A7F97A86}",
+    "arch": "Intel;1033",
+    "files": {
+      "exqprobe.exe": "f58ddeb328e1f68dbce01c06964ce43b4df0abde711f9d29e53619871fb05b76"
+    },
+    "sha256": "d31d100c5dad69fdd76f994c0917a5b9c5eb09406824fd1992a8a5b6e93cfec0"
+  },
+  "challenge": "dcbe19b55190ff28c04f20c20a411e3e1517895215f239775349cd5bf04e59e5"
+}
