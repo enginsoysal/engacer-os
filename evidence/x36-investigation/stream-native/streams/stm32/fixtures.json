@@ -1,0 +1,11 @@
+{
+  "stmprobe": {
+    "product": "{11D81838-6EDE-472B-B12E-6AA354D3E0CE}",
+    "arch": "Intel;1033",
+    "files": {
+      "stmprobe.exe": "592b0dea634d28223fb99c94efdbde8834cbaddde2ba8797369dae195e751aaa"
+    },
+    "sha256": "262e4a60de9d9de7769b9c3847aa4b7b6d5b6c1deb89298f1c7cf6f5d4211f93"
+  },
+  "challenge": "36e80df27ba7d463ec772f6876fde1cf968e66f2cd1466b7934ee0faa83d5e05"
+}

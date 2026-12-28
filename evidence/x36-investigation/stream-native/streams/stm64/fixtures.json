@@ -1,0 +1,11 @@
+{
+  "stmprobe": {
+    "product": "{63E91A34-0B2A-4C93-8A6B-C078A985FBDE}",
+    "arch": "x64;1033",
+    "files": {
+      "stmprobe.exe": "265a8e0de9325dca48b6a0c163e4a6f59c3b0adbea988537b6d5174f8d67bb0b"
+    },
+    "sha256": "d229162afef6b4a7379c40f33687fde456e740c1db59e154eb7b2e0f755a29c5"
+  },
+  "challenge": "36e80df27ba7d463ec772f6876fde1cf968e66f2cd1466b7934ee0faa83d5e05"
+}
