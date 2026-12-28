@@ -1,0 +1,11 @@
+{
+  "tkqprobe": {
+    "product": "{5A1FCB3F-EB9B-46D1-AF6D-80895ECF9286}",
+    "arch": "x64;1033",
+    "files": {
+      "tkqprobe.exe": "35f81b2ecb98b311a8cf44df6c28d69ee02cfa206df5bb413c88973a78042131"
+    },
+    "sha256": "58b581774939dc90fb17cb33feba6a9c5a31bd8123c6397b3c47a4a323a7fd4b"
+  },
+  "challenge": "ff1b2f1383970c4bf4d865e3208753b27cde1a2b1c3710d947e701a8cb824f6d"
+}

@@ -1,0 +1,10 @@
+production 0 
+detected 1 return i+2
+detected 2 return 0;
+detected 3 !(access&32)
+detected 4 previous&&!(access&8)
+detected 5 capacity<4
+detected 6 0:1300
+detected 7 disable||!count
+detected 8 disable||!count
+35 Windows local privilege IDs and 105 case variants. Shared empty-profile logic only. No host privileges changed.

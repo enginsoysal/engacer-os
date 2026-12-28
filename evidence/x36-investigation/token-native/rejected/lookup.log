@@ -1,0 +1,5 @@
+SeShutdownPrivilege 1 19 0
+SeDebugPrivilege 1 20 0
+SeTimeZonePrivilege 1 34 0
+SeCreateGlobalPrivilege 1 30 0
+ExamplePrivilegeMissing 0 0 1313

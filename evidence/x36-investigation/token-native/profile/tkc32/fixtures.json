@@ -1,0 +1,11 @@
+{
+  "tkqprobe": {
+    "product": "{3D212241-5D7F-4580-B34C-1AB8CD65FF40}",
+    "arch": "Intel;1033",
+    "files": {
+      "tkqprobe.exe": "a26833050463427d081a168ccb2f9173ce58c9a3abe45ec582841f71454783d7"
+    },
+    "sha256": "e2e483d14df5bef55fc898a821083aabe1d3d79aa30619f52012e4d19ec562af"
+  },
+  "challenge": "ff1b2f1383970c4bf4d865e3208753b27cde1a2b1c3710d947e701a8cb824f6d"
+}
