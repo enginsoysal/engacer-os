@@ -3255,7 +3255,7 @@ static const api8 api8_table[]={
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
 #ifdef ENGINE_M14
- API8(SHBrowseForFolderW,10),
+ API8(SHBrowseForFolderW,10),API8(ShellExecuteExW,10),
 #endif
  API8(SHGetKnownFolderPath,10),API8(SHGetFolderPathW,10),API8(SHFileOperationW,10),
  API8(CreateToolhelp32Snapshot,1),API8(Process32FirstW,1),API8(Process32NextW,1),

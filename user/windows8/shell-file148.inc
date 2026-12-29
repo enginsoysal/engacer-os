@@ -3,6 +3,11 @@
 typedef struct {HANDLE window;unsigned operation,pad;const WCHAR*from,*to;uint16_t flags,pad2;int aborted;void*mappings;const WCHAR*title;} shell_fileop148;
 _Static_assert(sizeof(shell_fileop148)==56,"AMD64 SHFILEOPSTRUCTW");
 #ifdef ENGINE_M14
+static int MS f_ShellExecuteExW(void*info){
+ int64_t error=(int64_t)sys8(W8_SYS_FILE_OP143,0,20,(uintptr_t)info,0,0);
+ if(error){last8((unsigned)(error<0?-error:error));return 0;}
+ return 1;
+}
 static int MS f_SHFileOperationW(shell_fileop148*operation){
  int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,19,(uintptr_t)operation,0,0);
  return (int)(status<0?-status:status);

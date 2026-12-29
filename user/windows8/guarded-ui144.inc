@@ -12,7 +12,9 @@ static NORETURN void MS ui_guard144_69(void){fail8("Not implemented: user32.dll!
 static NORETURN void MS ui_guard144_89(void){fail8("Not implemented: advapi32.dll!RegDeleteKeyExW");}
 static NORETURN void MS ui_guard144_91(void){fail8("Not implemented: shell32.dll!ExtractIconExW");}
 static NORETURN void MS ui_guard144_92(void){fail8("Not implemented: shell32.dll!SHGetDesktopFolder");}
+#ifndef ENGINE_M14
 static NORETURN void MS ui_guard144_98(void){fail8("Not implemented: shell32.dll!ShellExecuteExW");}
+#endif
 static NORETURN void MS ui_guard144_99(void){fail8("Not implemented: shell32.dll!ShellExecuteW");}
 #ifndef ENGINE_M14
 static NORETURN void MS ui_guard144_101(void){fail8("Not implemented: shell32.dll!SHBrowseForFolderW");}
@@ -84,7 +86,9 @@ static const guard_export144 guards144[]={
 {5,0,"RegDeleteKeyExW",ui_guard144_89},
 {10,0,"ExtractIconExW",ui_guard144_91},
 {10,0,"SHGetDesktopFolder",ui_guard144_92},
+#ifndef ENGINE_M14
 {10,0,"ShellExecuteExW",ui_guard144_98},
+#endif
 {10,0,"ShellExecuteW",ui_guard144_99},
 #ifndef ENGINE_M14
 {10,0,"SHBrowseForFolderW",ui_guard144_101},

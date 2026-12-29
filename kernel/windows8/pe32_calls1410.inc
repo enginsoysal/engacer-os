@@ -433,6 +433,10 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return error?pe32_error1410(error,0):1;
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
+ if(api==X86_EXECUTE36){
+  unsigned error=shell_execute36(args[0],1);
+  return error?pe32_error1410(error,0):1;
+ }
  if(api==X86_BROWSE36){
   if(frame->rsp<1024)return pe32_error1410(998,0);
   uint32_t scratch=(uint32_t)frame->rsp-1024;

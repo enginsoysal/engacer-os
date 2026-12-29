@@ -2381,6 +2381,7 @@ static int64_t directory_change36(const char *path,unsigned b){
 }
 #ifdef ENGINE_M14
 #include "shell_operation36.inc"
+#include "execute36.inc"
 #endif
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
@@ -2604,6 +2605,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_FILE_OP143:{
 #ifdef ENGINE_M14
   if(!a&&b==19)return shell_operation36(c,0);
+  if(!a&&b==20)return shell_execute36(c,0);
 #endif
   if(!a&&b>=10&&b<=18&&b!=12&&b!=13){char target[256];if(string8(c,path,256))return -998;
   if(b==18){
