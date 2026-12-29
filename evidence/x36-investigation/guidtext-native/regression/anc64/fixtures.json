@@ -1,0 +1,11 @@
+{
+  "ancqa": {
+    "product": "{027DC344-C6BA-4F64-BCFE-58E5B07F8AA5}",
+    "arch": "x64;1033",
+    "files": {
+      "ancqa.exe": "9c15b211f21458eec4a0831a962840177005a371f187d11bda528e8db405c878"
+    },
+    "sha256": "13468da1697a9b56db409792172f53f487ee49b13a05b32201efc158080e5b2a"
+  },
+  "challenge": "4bd187a98bf3ccda7384973a57be0041615dfc3e5ba28b220c9578f2bdb6cf51"
+}

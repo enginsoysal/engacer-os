@@ -1,0 +1,12 @@
+{
+  "gdtqa": {
+    "product": "{F527B4C8-B8C2-495D-A1F7-7E30396DFA1B}",
+    "arch": "Intel;1033",
+    "files": {
+      "gdtqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "3f5e4361aebd04285fc8d2f34d9eee98f49e02184a19d0cd20801ba64b2aece6"
+    },
+    "sha256": "390b4babb8814c800e6caa1689001f79c5e9a1e73a3d26f822b51fce640307d9"
+  },
+  "challenge": "1e281a59151514774fdbb0c47b0aa99f1d074881631cf44e47cf78c73203e72d"
+}

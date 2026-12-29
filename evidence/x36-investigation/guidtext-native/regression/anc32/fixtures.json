@@ -1,0 +1,11 @@
+{
+  "ancqa": {
+    "product": "{C2EBC07C-BA50-4941-912F-717C1CE0D1C9}",
+    "arch": "Intel;1033",
+    "files": {
+      "ancqa.exe": "4fe275398b9fb51f7e43afd9feaa3b493c08475a364dfce269b5a9b3989b2e10"
+    },
+    "sha256": "d94012a8a48c9818bb05bc66d69f17f3afa6360186e83a8aa19bbaf1517a2a86"
+  },
+  "challenge": "4bd187a98bf3ccda7384973a57be0041615dfc3e5ba28b220c9578f2bdb6cf51"
+}

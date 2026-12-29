@@ -1,0 +1,11 @@
+{
+  "gdtqa": {
+    "product": "{1DFA479F-9090-4DAE-8A37-5C07ED37E994}",
+    "arch": "x64;1033",
+    "files": {
+      "gdtqa.exe": "0536a5c8951ed87333245a0dd16b5e9d47cf3b697116457149df27f78d7213c5"
+    },
+    "sha256": "891960abacc58e22eaf1d5389b92524ec218253115748b55c15c89b74383f110"
+  },
+  "challenge": "1e281a59151514774fdbb0c47b0aa99f1d074881631cf44e47cf78c73203e72d"
+}

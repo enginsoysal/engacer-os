@@ -1,0 +1,44 @@
+Origin: /Applications/Windows/{543AE178-D61B-433E-8095-8EC7447EBD2B}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/nsy0002.TMP/System.dll
+SHA-256: b711c4f17690421c9dc8ddb9ed5a9ddc539b3a28f11e19c851e25dcfc7701c04
+Bytes: 22976
+LLVM (http://llvm.org/):
+llvm-readobj --coff-imports System.dll
+
+File: System.dll
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x40FC
+  ImportAddressTableRVA: 0x4000
+  Symbol: GetModuleHandleW (386)
+  Symbol: GlobalFree (511)
+  Symbol: GlobalSize (519)
+  Symbol: lstrcpynW (970)
+  Symbol: lstrcpyW (967)
+  Symbol: GetProcAddress (416)
+  Symbol: WideCharToMultiByte (916)
+  Symbol: VirtualFree (899)
+  Symbol: FreeLibrary (248)
+  Symbol: lstrlenW (973)
+  Symbol: LoadLibraryW (597)
+  Symbol: GlobalAlloc (504)
+  Symbol: MultiByteToWideChar (629)
+  Symbol: VirtualAlloc (897)
+  Symbol: VirtualProtect (902)
+  Symbol: GetLastError (369)
+}
+Import {
+  Name: USER32.dll
+  ImportLookupTableRVA: 0x4140
+  ImportAddressTableRVA: 0x4044
+  Symbol: wsprintfW (728)
+}
+Import {
+  Name: ole32.dll
+  ImportLookupTableRVA: 0x4148
+  ImportAddressTableRVA: 0x404C
+  Symbol: StringFromGUID2 (309)
+  Symbol: CLSIDFromString (8)
+}
