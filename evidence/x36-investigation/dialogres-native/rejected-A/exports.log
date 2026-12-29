@@ -1,0 +1,4 @@
+ {"user32.dll","MessageBoxW",0x401022fau},
+ {"user32.dll","GetDlgItemTextW",0x40102c18u},
+ {"user32.dll","SetDlgItemTextW",0x40102c42u},
+ {"user32.dll","GetDlgItem",0x40102c6bu},

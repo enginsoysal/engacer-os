@@ -1,0 +1,11 @@
+{
+  "sysqa": {
+    "product": "{79C8A844-B547-4263-99DB-F447783D9CF8}",
+    "arch": "x64;1033",
+    "files": {
+      "sysqa.exe": "41c54ffb50fa5f7e640ed9cf9796fbf4c456e5f668f1498f212055b84f640bb9"
+    },
+    "sha256": "c639eee8a17ae25e04d163c5a5af8a51d9c225f87cef62e7f173a903bd4e8134"
+  },
+  "challenge": "d1593fcdb3a5e91291d407747752de696c9e34546746127f684db4e531f29df8"
+}

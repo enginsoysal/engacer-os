@@ -1,0 +1,3 @@
+ {"user32.dll","EnableWindow",0x40100ea1u},
+ {"user32.dll","SetWindowTextW",0x40100f58u},
+ {"user32.dll","PostMessageW",0x40101f49u},

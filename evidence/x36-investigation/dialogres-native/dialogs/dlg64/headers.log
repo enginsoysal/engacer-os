@@ -1,0 +1,176 @@
+
+File: TMP\dlgqa.exe
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_AMD64 (0x8664)
+  SectionCount: 4
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 240
+  Characteristics [ (0x23)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LARGE_ADDRESS_AWARE (0x20)
+    IMAGE_FILE_RELOCS_STRIPPED (0x1)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x20B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 0
+  SizeOfCode: 3072
+  SizeOfInitializedData: 2560
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x12D0
+  BaseOfCode: 0x1000
+  ImageBase: 0x140000000
+  SectionAlignment: 4096
+  FileAlignment: 512
+  MajorOperatingSystemVersion: 6
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 6
+  MinorSubsystemVersion: 0
+  SizeOfImage: 20480
+  SizeOfHeaders: 1024
+  CheckSum: 0x0
+  Subsystem: IMAGE_SUBSYSTEM_WINDOWS_CUI (0x3)
+  Characteristics [ (0x8120)
+    IMAGE_DLL_CHARACTERISTICS_HIGH_ENTROPY_VA (0x20)
+    IMAGE_DLL_CHARACTERISTICS_NX_COMPAT (0x100)
+    IMAGE_DLL_CHARACTERISTICS_TERMINAL_SERVER_AWARE (0x8000)
+  ]
+  SizeOfStackReserve: 1048576
+  SizeOfStackCommit: 4096
+  SizeOfHeapReserve: 1048576
+  SizeOfHeapCommit: 4096
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x222C
+    ExportTableSize: 0x47
+    ImportTableRVA: 0x2274
+    ImportTableSize: 0x3C
+    ResourceTableRVA: 0x4000
+    ResourceTableSize: 0x108
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x0
+    CertificateTableSize: 0x0
+    BaseRelocationTableRVA: 0x0
+    BaseRelocationTableSize: 0x0
+    DebugRVA: 0x0
+    DebugSize: 0x0
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x2328
+    IATSize: 0x78
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 120
+  FileSizeInPages: 1
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 4
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 64
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 120
+}
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x22B0
+  ImportAddressTableRVA: 0x2328
+  Symbol: CloseHandle (0)
+  Symbol: CreateFileW (0)
+  Symbol: ExitProcess (0)
+  Symbol: GetCurrentProcessId (0)
+  Symbol: GetLastError (0)
+  Symbol: GetProcAddress (0)
+  Symbol: GetStdHandle (0)
+  Symbol: LoadLibraryA (0)
+  Symbol: ReadFile (0)
+  Symbol: SetLastError (0)
+  Symbol: Sleep (0)
+  Symbol: WriteFile (0)
+}
+Import {
+  Name: COMCTL32.dll
+  ImportLookupTableRVA: 0x2318
+  ImportAddressTableRVA: 0x2390
+  Symbol:  (17)
+}
+Export {
+  Ordinal: 1
+  Name: on_message
+  RVA: 0x1000
+}
+Resources [
+  Total Number of Resources: 1
+  Base Table Address: 0x1800
+  
+  Number of String Entries: 0
+  Number of ID Entries: 1
+  Type: DIALOG (ID 5) [
+    Table Offset: 0x18
+    Number of String Entries: 0
+    Number of ID Entries: 1
+    Name: (ID 217) [
+      Table Offset: 0x30
+      Number of String Entries: 0
+      Number of ID Entries: 1
+      Language: (ID 1033) [
+        Entry Offset: 0x48
+        Time/Date Stamp: 1970-01-01 00:00:00 (0x0)
+        Major Version: 0
+        Minor Version: 0
+        Characteristics: 0
+        Data [
+          DataRVA: 0x4060
+          DataSize: 162
+          Codepage: 0
+          Reserved: 0
+          Data (
+            0000: 8000C890 00000000 03007000 4600C800  |..........p.F...|
+            0010: 70000000 00004E00 61007400 69007600  |p.....N.a.t.i.v.|
+            0020: 65002000 72006500 73006F00 75007200  |e. .r.e.s.o.u.r.|
+            0030: 63006500 00000000 00000250 00000000  |c.e........P....|
+            0040: 0C000A00 A5001200 6700FFFF 82005300  |........g.....S.|
+            0050: 65006500 64000000 00000000 01000150  |e.e.d..........P|
+            0060: 00000000 10004600 42001500 0100FFFF  |......F.B.......|
+            0070: 80004F00 4B000000 00000000 00000150  |..O.K..........P|
+            0080: 00000000 6A004600 42001500 0200FFFF  |....j.F.B.......|
+            0090: 80004300 61006E00 63006500 6C000000  |..C.a.n.c.e.l...|
+            00A0: 0000                                 |..|
+          )
+        ]
+      ]
+    ]
+  ]
+]

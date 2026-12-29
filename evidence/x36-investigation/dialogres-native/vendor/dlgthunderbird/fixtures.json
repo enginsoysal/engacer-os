@@ -1,0 +1,12 @@
+{
+  "dlgqa": {
+    "product": "{48F31EB8-4619-4FD5-8705-DD4FE139C68A}",
+    "arch": "Intel;1033",
+    "files": {
+      "dlgqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "f1466587ef4d8c2853028b4a1cfb01d7ba456e62cd716fc2c68199f9130e1f63"
+  },
+  "challenge": "2cffb14e97634df3783d009c209d259021c08c5c48513c688fd9d6c382159814"
+}
