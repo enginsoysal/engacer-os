@@ -1,0 +1,11 @@
+{
+  "linksqa": {
+    "product": "{2E172319-8708-423C-9A61-62C47A8E0584}",
+    "arch": "x64;1033",
+    "files": {
+      "linksqa.exe": "d3539ed449d77093f6b7181decfcb958ee5759d142c4bf65cbaf69c3935acbd2"
+    },
+    "sha256": "b8c402d184595e6da5eacd7c01079ab084e54e981b251be18b4461c66de83253"
+  },
+  "challenge": "b619b83cf1dd8c3f699aae07fffd5b76d360088d0dd4c3f66707ada9553c79be"
+}

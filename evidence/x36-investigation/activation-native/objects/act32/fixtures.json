@@ -1,0 +1,11 @@
+{
+  "linksqa": {
+    "product": "{D1F4F024-751B-4B94-906F-86D0AB8F7C24}",
+    "arch": "Intel;1033",
+    "files": {
+      "linksqa.exe": "3e4e9b3ef1d6077c35d27e5fad14c5c1dd84501a1fdd8ebbbd498bc3f57dfec2"
+    },
+    "sha256": "17d37cbc8c7d46f0c03f95b980c90415007db723b4870f3551b34ecfb28894f9"
+  },
+  "challenge": "b619b83cf1dd8c3f699aae07fffd5b76d360088d0dd4c3f66707ada9553c79be"
+}
