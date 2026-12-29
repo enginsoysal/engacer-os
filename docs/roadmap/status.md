@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both isolated setup.exe children stop before entry at USER32.dll!LoadCursorW. Each lacks 34 of 165 static bindings. The initial AMD64 build terminated on a private message after restoring the old window procedure. Independent retests confirmed callback execution, restoration and visible progress on both architectures. No storage error 1117 observed in twelve boots. X35 remains the public download.
+**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both isolated setup.exe children stop before entry at USER32.dll!SetWindowPos. Each lacks 32 of 165 static bindings. Independent i386 and AMD64 QEMU checks confirmed six stock cursor shapes, hiding and restoration with moving and stationary pointers. No storage error 1117 observed in six boots. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -97,6 +97,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [Global memory objects](https://github.com/enginsoysal/engacer-os/tree/154cf6b4bc60252eca01f7e47fab80210970d503/evidence/x36-investigation/globalmem-native) | n/a | USER32.dll!OpenClipboard |
 | [Desktop clipboard transfer](https://github.com/enginsoysal/engacer-os/tree/defaaa5c27fce1654a25bbc8ae345cc0c2d2f058/evidence/x36-investigation/clip-native) | n/a | USER32.dll!CallWindowProcW |
 | [Restoring native window procedures](https://github.com/enginsoysal/engacer-os/tree/8650ac34d0cc64754e6189f5dc1868154f09e1af/evidence/x36-investigation/proc-native) | n/a | USER32.dll!LoadCursorW |
+| [Visible system cursors](https://github.com/enginsoysal/engacer-os/tree/efcd1c2207946cfa6b8b0385fa88e291aa132d4f/evidence/x36-investigation/cursor-native) | n/a | USER32.dll!SetWindowPos |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
