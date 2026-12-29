@@ -1,0 +1,119 @@
+[
+  {
+    "connected": true,
+    "targets": {
+      "1073741847": "GetLastError",
+      "1073742823": "CreateDirectoryW",
+      "1074798861": "MessageBoxIndirectW"
+    },
+    "globals": {
+      "spaces142": 7954432,
+      "active_space142": 7980080
+    }
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 127
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 2
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 0
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users",
+    "space": 1,
+    "slot": 0,
+    "last": 5
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 5
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner",
+    "space": 1,
+    "slot": 0,
+    "last": 5
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 5
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 1,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "MessageBoxIndirectW",
+    "pc": "0x4010210d",
+    "size": 40,
+    "text": "Error! Can't initialize plug-ins directory. Please try again later.",
+    "title": " Setup",
+    "style": "0x10"
+  },
+  {
+    "debug_error": "ValueError(['T02thread:01;', '0x215f5b', '0xffff800000004760', 608])"
+  }
+]

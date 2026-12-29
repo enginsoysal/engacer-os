@@ -1,0 +1,11 @@
+{
+  "uipqa": {
+    "product": "{ED0AC62A-BEE8-46DC-A402-3150290723EA}",
+    "arch": "x64;1033",
+    "files": {
+      "uipqa.exe": "0c66efb1ce0d08621f67e7a0a96066183da8ca123604969d9b1a87ee06d661e8"
+    },
+    "sha256": "1d117e9dad52e28e554dff40fd50bd411f27615795e154c8e47bbd533994db0e"
+  },
+  "challenge": "1a367490e9666c1dbc72b29d3e3c8be2956321c462a7220a0005fb5e7e0fd7ca"
+}

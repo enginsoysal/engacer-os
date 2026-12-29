@@ -1,0 +1,11 @@
+{
+  "iniqa": {
+    "product": "{253D205D-B21D-4D8F-A722-386313F3F3EF}",
+    "arch": "Intel;1033",
+    "files": {
+      "iniqa.exe": "75303605a0c149fb9835fdf402043c79c110d6955fd8fce7e01fbd67bb091cda"
+    },
+    "sha256": "c4b5faf55a753b3792694a5f87f56a001fdb5a2f017adf51b83eb5d65d04d0ee"
+  },
+  "challenge": "b984afe5ea04486939254df26e86df0c3a3a001141570aa07a61cbb4ba38ed21"
+}

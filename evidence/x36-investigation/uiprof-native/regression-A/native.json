@@ -1,0 +1,24 @@
+{
+  "source": "3ad7414a560a2d5affe70e26e94bba7a95a45809",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/uiprof-native/exports.log",
+    "evidence/x36-investigation/uiprof-native/frontier.py",
+    "evidence/x36-investigation/uiprof-native/layout.log",
+    "evidence/x36-investigation/uiprof-native/roles.log",
+    "evidence/x36-investigation/uiprof-native/roles.py"
+  ],
+  "build": "4a29b2764a653b0fb79b24a29c5f5146",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "487c1056a7c9ef4afc0c5e658f16d9ef0717e792c43bbfc84f3abbf2d24114d2",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "5c42a9b9d2a347cf3289198265f01a88b74e0e90830bcd0d27ee6709365e80b1",
+    "INIT.BIN": "356203c471b8683f2eccd18b39fe35c1662959e26bcb0bcb69af668079708f25",
+    "KERNEL.ELF": "b6f8a87ae8c8a8c3f9acebea0a5955dceae40de9d5744e9f3b383069b866731a",
+    "kernel.map": "f28aec702fbdd4a33994309ee03064803a7940fe7949d2f390470713b7933249"
+  },
+  "esp_trimmed": "cbd66ef00de9e6abe5dd231c6950c5b05fa9f96cbd3ddba5415d39538dbb2806",
+  "build_confirmation": "Development ESP b'4a29b2764a653b0fb79b24a29c5f5146' 10240 b3e90509d8441b6c89b4933817dea41eaab3aa48a226d6275f7c0f342d5f9c05"
+}

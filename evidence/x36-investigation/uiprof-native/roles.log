@@ -1,0 +1,6 @@
+262144 cases production passed
+262144 cases rejected return 0;
+262144 cases rejected return 1;
+262144 cases rejected return (groups&2)!=0;
+262144 cases rejected return (groups&8)!=0;
+262144 cases rejected return (groups|bit)!=0;

@@ -1,0 +1,12 @@
+{
+  "uipqa": {
+    "product": "{44496D87-ACFE-469D-980C-EEC05A7881E4}",
+    "arch": "Intel;1033",
+    "files": {
+      "uipqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "73c2eff14f2402a1fec6287f6f71aa8eb90cee5043209f07a2c85cec4233aba4"
+  },
+  "challenge": "1a367490e9666c1dbc72b29d3e3c8be2956321c462a7220a0005fb5e7e0fd7ca"
+}
