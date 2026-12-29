@@ -1,0 +1,23 @@
+{
+  "source": "ff7c457ee13c8ae4f12a9635a8bdb5ed78ac8d5e",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/globalmem-native/README.md",
+    "evidence/x36-investigation/globalmem-native/exports.log",
+    "evidence/x36-investigation/globalmem-native/frontier.py",
+    "evidence/x36-investigation/globalmem-native/layout.log"
+  ],
+  "build": "f945bbbdff7085b9713e9a8eb160e85c",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "77ad5c7fe79a757251dc188d0a2dff49062fe3610d665d0cded13495dc988a5e",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "b00848cc08e7166fa506d4bac716d7301c3f0f961ded416e95a63bf535c48579",
+    "INIT.BIN": "16ef6152b197c15e691548709d67f45c74eb2b31907b1906ae3ffb8cb2f2d025",
+    "KERNEL.ELF": "667a558196d099ca73e48d0fb0dce0eb1dd3a7f6bfc56d6b93bc8d9f1d8081ed",
+    "kernel.map": "cbbf25f622600e3e414cc78fab7f15044101f9b8098e01a9e26d012436cf9952"
+  },
+  "esp_trimmed": "c390404773d89f6386d5cef361826c929134de084c9de90dc00da534145dae2d",
+  "build_confirmation": "Development ESP b'f945bbbdff7085b9713e9a8eb160e85c' 10240 6bdecc18a5fce815861b58904fd9abaa1178d8b7d994070981af3897ef9317a3"
+}

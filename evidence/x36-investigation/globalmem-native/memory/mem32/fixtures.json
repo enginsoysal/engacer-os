@@ -1,0 +1,11 @@
+{
+  "globalqa": {
+    "product": "{1A4FB2B8-F80B-4017-8B8B-911F261B95CD}",
+    "arch": "Intel;1033",
+    "files": {
+      "globalqa.exe": "ffc237068389c204234c5e757f1ca8bb641210729ca1b367c6ce4e9bed35b467"
+    },
+    "sha256": "6d82b61dd119f27b52664a43fcc8073deca47ece729a1b900cabae9023361ef8"
+  },
+  "challenge": "58ad8f866d8dc1fb2eb1917d8c2838de39f8c2b0e1b6bea744c5c91e5655a61c"
+}

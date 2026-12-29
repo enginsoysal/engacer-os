@@ -1,0 +1,11 @@
+{
+  "globalqa": {
+    "product": "{5B5432CE-0CA3-4784-958A-2B2C54B1FCEA}",
+    "arch": "x64;1033",
+    "files": {
+      "globalqa.exe": "e786889b5620bdd1ff527f5bf233db5a443a55631757eba7bfebf49ce70094d3"
+    },
+    "sha256": "c1d3a5e2cb3ca5ea7ce92296f8b23a1b6254e62d37ec9a719b0dae46de85e656"
+  },
+  "challenge": "58ad8f866d8dc1fb2eb1917d8c2838de39f8c2b0e1b6bea744c5c91e5655a61c"
+}

@@ -1,0 +1,11 @@
+{
+  "popupqa": {
+    "product": "{EE31C3C3-67CE-43C4-829A-AD859927C1DA}",
+    "arch": "x64;1033",
+    "files": {
+      "popupqa.exe": "1547148b356db72ca680da55298a65b744557bf0df790b9e89491c442a5ea135"
+    },
+    "sha256": "135cab55203a331a4ecb74a8a9dc695b9ee057e7e0e1c9b2dc2a7aec09ef2747"
+  },
+  "challenge": "4bd5cf71570fae62736d175b0d2c0cf5e1d6de9c8cf625d9ea209819261c6eaa"
+}
