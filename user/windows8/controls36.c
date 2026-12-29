@@ -29,6 +29,7 @@ typedef struct {
  int (WINAPI *regquery)(unsigned,const u16 *,unsigned,unsigned *,void *,unsigned *);
  int (WINAPI *regclose)(unsigned);
  unsigned (WINAPI *image_size)(unsigned);
+ unsigned (WINAPI *pid)(void);
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
@@ -139,6 +140,18 @@ static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
 }
 typedef int (WINAPI *proc36)(unsigned,unsigned,u32,u32);
 #include "class36.inc"
+#include "window-name36.h"
+static int WINAPI f_GetClassNameW(unsigned id,u16 *out,int cap){
+ if(!out||cap<=0)return fail(87);
+ window36 *w=lookup(id);if(!w)return fail(1400);
+ const u16 *name=w->dialog?u"#32770":w->cls?w->cls->name:names36[w->kind];
+ return copy_class_name36(name,out,cap);
+}
+static unsigned WINAPI f_GetWindowThreadProcessId(unsigned id,unsigned *pid){
+ window36 *w=lookup(id);if(!w)return fail(1400);
+ if(pid)*pid=bridge.pid();
+ return w->thread;
+}
 #include "proc36.inc"
 #include "pos36.inc"
 static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
@@ -322,5 +335,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  create_font36,select_object36,current_object36,
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
- f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW};
+ f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId};
 

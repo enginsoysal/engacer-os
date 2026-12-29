@@ -2854,6 +2854,26 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #endif
 #include "images144.inc"
 #include "ui144.inc"
+#ifdef ENGINE_M14
+#include "window-name36.h"
+static int MS f_GetClassNameW(HANDLE window,WCHAR *out,int cap){
+ if(!out||cap<=0){last8(87);return 0;}
+ lock_enter142(&ui_lock144);
+ ui_window_runtime144 *w=ui_window_lookup144(window);
+ if(!w){lock_leave142(&ui_lock144);last8(1400);return 0;}
+ int n=copy_class_name36(w->description.class_name,out,cap);
+ lock_leave142(&ui_lock144);return n;
+}
+static unsigned MS f_GetWindowThreadProcessId(HANDLE window,unsigned *pid){
+ lock_enter142(&ui_lock144);
+ ui_window_runtime144 *w=ui_window_lookup144(window);
+ unsigned tid=w?w->thread:0;
+ lock_leave142(&ui_lock144);
+ if(!tid){last8(1400);return 0;}
+ if(pid)*pid=f_GetCurrentProcessId();
+ return tid;
+}
+#endif
 #include "cls64.inc"
 #include "window-api144.inc"
 #include "keys145.inc"
@@ -3311,6 +3331,9 @@ static const api8 api8_table[]={
  API8(LoadIconW,4),API8(LoadBitmapW,4),API8(LoadImageW,4),API8(DestroyIcon,4),API8(DeleteObject,8),API8(ImageList_Create,6),API8(ImageList_Destroy,6),API8(ImageList_GetImageCount,6),API8(ImageList_ReplaceIcon,6),API8(ImageList_AddMasked,6),
  API8(FindResourceW,1),API8(FindResourceExW,1),API8(LoadResource,1),API8(LockResource,1),API8(SizeofResource,1),API8(FreeResource,1),API8(LoadStringW,4),
  API8(GetClassLongPtrW,4),API8(SetClassLongPtrW,4),API8(GetClassLongW,4),API8(SetClassLongW,4),
+#ifdef ENGINE_M14
+ API8(GetClassNameW,4),API8(GetWindowThreadProcessId,4),
+#endif
  API8(RegisterClassW,4),API8(GetClassInfoW,4),API8(RegisterClassExW,4),API8(GetClassInfoExW,4),API8(UnregisterClassW,4),API8(CallWindowProcW,4),API8(SendMessageW,4),API8(SendMessageTimeoutW,4),API8(FindWindowExW,4),API8(CreateWindowExW,4),API8(DestroyWindow,4),API8(PostMessageW,4),API8(PostQuitMessage,4),API8(GetMessagePos,4),API8(PeekMessageW,4),API8(GetMessageW,4),API8(DispatchMessageW,4),API8(TranslateMessage,4),API8(DefWindowProcW,4),API8(SetWindowTextW,4),API8(GetWindowTextW,4),API8(GetWindowTextLengthW,4),API8(GetWindowLongPtrW,4),API8(SetWindowLongPtrW,4),API8(ShowWindow,4),API8(GetParent,4),API8(IsWindow,4),API8(IsWindowVisible,4),
  API8(AddVectoredExceptionHandler,1),API8(AddVectoredContinueHandler,1),API8(RemoveVectoredExceptionHandler,1),API8(RemoveVectoredContinueHandler,1),API8(SetUnhandledExceptionFilter,1),API8(UnhandledExceptionFilter,1),
  API8(exit,2),API8(_exit,2),API8(_cexit,2),API8(_c_exit,2),API8(_onexit,2),API8(__dllonexit,2),API8(_initterm,2),API8(_initterm_e,2),API8(__set_app_type,2),API8(__setusermatherr,2),API8(__getmainargs,2),API8(__p___initenv,2),
