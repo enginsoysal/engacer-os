@@ -4,9 +4,13 @@
 #include <engine/ui/font-metrics148.h>
 #include <engine/ui/font-raster148.h>
 #include <engine/ui/image148.h>
-/* The top-level title frame occupies 40 pixels including its bottom rule. */
+/* Top-level geometry mirrors foreign_draw144: 1px sides, 40px header, 1px bottom. */
+static inline int wui_client_width36(int width,uint32_t style,int framed){
+ int w=width-((framed||(style&0x00800000u))?2:0);
+ return w>0&&!(style&0x20000000u)?w:0;
+}
 static inline int wui_client_height36(int height,uint32_t style,int framed,int menu){
- int h=height-((style&0x00800000u)?2:0)-(framed?39+menu:0);
+ int h=height-(framed?41+menu:((style&0x00800000u)?2:0));
  return h>0&&!(style&0x20000000u)?h:0;
 }
 #define WUI_WINDOWS144 128u

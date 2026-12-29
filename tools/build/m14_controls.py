@@ -16,7 +16,9 @@ def prepare(directory,tools):
     base=0x40002000
     names=('InitCommonControls','InitCommonControlsEx','GetClassInfoW','CreateWindowExW','SendMessageW','DestroyWindow',
            'GetDC','ReleaseDC','CreateBitmap','DeleteObject','ImageList_Create','ImageList_Destroy',
-           'ImageList_GetImageCount','ImageList_GetIconSize','ImageList_AddMasked','ImageList_Draw')
+           'ImageList_GetImageCount','ImageList_GetIconSize','ImageList_AddMasked','ImageList_Draw',
+           'GetClientRect','GetWindowRect','ClientToScreen','ScreenToClient','IsWindow','IsWindowVisible',
+           'IsWindowEnabled','EnableWindow','SetWindowTextW','GetWindowTextW','GetWindowTextLengthW')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')

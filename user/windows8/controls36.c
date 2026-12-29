@@ -42,6 +42,7 @@ static window36 *lookup(unsigned id){
  window36 *w=&windows[id%WUI_WINDOWS144];
  return id&&w->id==id?w:0;
 }
+#include "window36.inc"
 static int paint(window36 *w){
  wui_draw144 d={.kind=3};
  if(!bridge.call(WUI_DRAW144,w->native,&d))return 0;
@@ -72,6 +73,9 @@ static int WINAPI message(unsigned id,unsigned msg,u32 wp,u32 lp){
   if(lp){((int*)lp)[0]=low;((int*)lp)[1]=high;}
   return wp?low:high;
  case 0x408:return old;
+ case 0xc:return set_text(id,(const u16*)lp);
+ case 0xd:return get_text(id,(u16*)lp,(int)wp);
+ case 0xe:return text_length(id);
  case 0xf:paint(w);return 0;
  default:return fail(50);
  }
@@ -106,7 +110,7 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  if(!bridge.call(WUI_CREATE144,0,&request))return 0;
  window36 *w=&windows[i];
  height=wui_client_height36(height,style,1,0);
- if(style&0x00800000)width=width>2?width-2:0;
+ width=wui_client_width36(width,style,1);
  *w=(window36){request.handle,++sequence*WUI_WINDOWS144+i,width,height,style,0,100,0};
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
@@ -117,5 +121,6 @@ void *memset(void *dst,int c,unsigned n){
 }
 #include "images36.inc"
 const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
- get_dc,release_dc,create_bitmap,delete_bitmap,create_list,destroy_list,list_count,list_size,add_masked,draw_list};
+ get_dc,release_dc,create_bitmap,delete_bitmap,create_list,destroy_list,list_count,list_size,add_masked,draw_list,
+ client_rect,window_rect,to_screen,to_client,is_window,visible,enabled,enable,set_text,get_text,text_length};
 
