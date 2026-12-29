@@ -1,3 +1,12 @@
+#ifndef __i386__
+static int search_regular36(const WCHAR *name){
+ w8_file_info info;
+ return file_path_api143(15,name,&info,0)&&info.kind==1;
+}
+static int search_output36(void *out,unsigned bytes){
+ return !sys8(W8_SYS_ACCESS,(uintptr_t)out,bytes,2,0,0);
+}
+#endif
 static int search_path_candidate1411(const WCHAR *directory,unsigned units,const WCHAR *leaf,
                                      WCHAR *out){
  WCHAR path[512];
@@ -7,8 +16,7 @@ static int search_path_candidate1411(const WCHAR *directory,unsigned units,const
  if(units&&path[units-1]!='\\'&&path[units-1]!='/')path[units++]='\\';
  memcpy(path+units,leaf,(length+1)*sizeof(*path));
  unsigned size=f_GetFullPathNameW(path,512,out,0);
- w8_file_info info;
- return size&&size<512&&file_path_api143(15,out,&info,0)&&info.kind==1;
+ return size&&size<512&&search_regular36(out);
 }
 static int search_path_list1411(const WCHAR *directories,const WCHAR *leaf,WCHAR *out){
  for(const WCHAR *start=directories;;){
@@ -22,7 +30,7 @@ static int search_path_list1411(const WCHAR *directories,const WCHAR *leaf,WCHAR
 static unsigned MS f_SearchPathW(const WCHAR *directories,const WCHAR *filename,
                                  const WCHAR *extension,unsigned capacity,WCHAR *out,WCHAR **part){
  if(!filename||!*filename||(capacity&&!out)||
-    (part&&sys8(W8_SYS_ACCESS,(uintptr_t)part,sizeof(*part),2,0,0))){
+    (part&&!search_output36(part,sizeof(*part)))){
   last8(87);return 0;
  }
  WCHAR leaf[512],result[512],directory[512];
@@ -56,7 +64,7 @@ static unsigned MS f_SearchPathW(const WCHAR *directories,const WCHAR *filename,
  if(!found){last8(2);return 0;}
  unsigned length=wlen8(result);
  if(capacity<=length)return length+1;
- if(sys8(W8_SYS_ACCESS,(uintptr_t)out,(length+1)*sizeof(*out),2,0,0)){last8(998);return 0;}
+ if(!search_output36(out,(length+1)*sizeof(*out))){last8(998);return 0;}
  memcpy(out,result,(length+1)*sizeof(*out));
  if(part){unsigned start=length;while(start&&out[start-1]!='\\')--start;*part=out+start;}
  return length;
