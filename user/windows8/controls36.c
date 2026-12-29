@@ -160,6 +160,7 @@ void *memset(void *dst,int c,unsigned n){
 #include "paint36.inc"
 #include "text36.inc"
 #include "children36.inc"
+#include "menutree36.inc"
 #include <engine/metrics36.h>
 static int WINAPI system_metric36(int index){
  wui_metrics144 m;int value;
@@ -191,5 +192,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  post,peek,dispatch,post_quit,get_msg,message_pos,
  f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW,indirect_box36,box36,
  item_text36,item_set36,item36,item_check36,item_state36,send_item36,
- system_metric36,parameters36,caps36};
+ system_metric36,parameters36,caps36,
+ popup36,is_menu36,append36,menu_count36,menu_id36,menu_enable36,destroy_menu36};
 

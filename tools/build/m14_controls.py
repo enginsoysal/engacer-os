@@ -25,7 +25,8 @@ def prepare(directory,tools):
            'PostMessageW','PeekMessageW','DispatchMessageW','PostQuitMessage','GetMessageW','GetMessagePos',
            'wsprintfA','wsprintfW','CharNextA','CharNextW','CharPrevW','MessageBoxIndirectW','MessageBoxW',
            'GetDlgItemTextW','SetDlgItemTextW','GetDlgItem','CheckDlgButton','IsDlgButtonChecked','SendDlgItemMessageW',
-           'GetSystemMetrics','SystemParametersInfoW','GetDeviceCaps')
+           'GetSystemMetrics','SystemParametersInfoW','GetDeviceCaps',
+           'CreatePopupMenu','IsMenu','AppendMenuW','GetMenuItemCount','GetMenuItemID','EnableMenuItem','DestroyMenu')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')
