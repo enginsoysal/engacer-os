@@ -1,0 +1,22 @@
+{
+  "source": "770f546fa54f15930a1ee16c104a776282dd4772",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/msgbox-native/exports.log",
+    "evidence/x36-investigation/msgbox-native/frontier.py",
+    "evidence/x36-investigation/msgbox-native/layout.log"
+  ],
+  "build": "6cb4e1b075c6e6e7a82f90600e0bf7eb",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "d989d1dec63e3dd66a8cc4b8d60272330c42fe5f7ec21baf6c998ce8db56bbbb",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "f3bf0e9990308570188d30a572b8f0d7fecac3cc4ba237025e3106b7b45fb944",
+    "INIT.BIN": "2ba8eb689c75ba023a9675186fc66a1e7bc1e791a537aefc1883657d6679163c",
+    "KERNEL.ELF": "428f35c29d1baba5f8c5d3414f9950ab30afbd0ae74c621b71de30df02c4184d",
+    "kernel.map": "30093624eadba93c75b2f130d637979d3215a429d4e279b9ff83d53ac66a0c17"
+  },
+  "esp_trimmed": "fbef6bad225a286acccfdb1b3a7946041b40ed16db1d55d794e7a114570c089a",
+  "build_confirmation": "Development ESP b'6cb4e1b075c6e6e7a82f90600e0bf7eb' 10240 885cfee1a105870dd5e5af7b50e265a70cd8de95356d4243a51f9c488fdeaf77"
+}
