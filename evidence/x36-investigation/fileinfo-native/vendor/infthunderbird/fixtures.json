@@ -1,0 +1,12 @@
+{
+  "getpath": {
+    "product": "{BAA53523-E8E7-4248-828F-5E64F3C1FD0A}",
+    "arch": "Intel;1033",
+    "files": {
+      "getpath.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "3d78e6e82880f174687197e70e067dbe26de108f68577bf7703b69867e988cbc"
+  },
+  "challenge": "f32e06eb785b6f7f14aff47bc3ac32ecfc6f222fdf2d2b596f86b1ae105ce049"
+}

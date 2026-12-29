@@ -1,0 +1,11 @@
+{
+  "getpath": {
+    "product": "{4C81092F-97F9-4B97-8971-E90539BC4893}",
+    "arch": "x64;1033",
+    "files": {
+      "getpath.exe": "25490a01149cd7dcdf87779f3a9eef170dbab2bdd9edd4d7c0e380b6efc6d107"
+    },
+    "sha256": "d1b8354608bd98b2165b5e8a96fc01a883a63be93a12fd37120a38ea340bdb8d"
+  },
+  "challenge": "f32e06eb785b6f7f14aff47bc3ac32ecfc6f222fdf2d2b596f86b1ae105ce049"
+}
