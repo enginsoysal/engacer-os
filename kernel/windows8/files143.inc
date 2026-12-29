@@ -30,7 +30,7 @@ static unsigned file_denied36(const char *path,unsigned bits){
 }
 static void file_refresh_waits143(void);
 static unsigned file_overlap143(uint64_t a,uint64_t an,uint64_t b,uint64_t bn){return an&&bn&&a<b+bn&&b<a+an;}
-static unsigned file_io_lock143(file_object143*object,unsigned owner,uint64_t offset,unsigned bytes,unsigned write){
+static unsigned file_io_lock143(file_object143*object,unsigned owner,uint64_t offset,uint64_t bytes,unsigned write){
  for(unsigned i=0;i<16;++i){file_lock143*lock=object->locks+i;if(lock->live&&file_overlap143(offset,bytes,lock->offset,lock->length)&&((lock->exclusive&&lock->owner!=owner)||(write&&!lock->exclusive)))return 33;}return 0;
 }
 static void file_account143(int delta){if(delta>0)file_resident143+=(unsigned)delta;else file_resident143-=(unsigned)-delta;group_peak142();}
@@ -527,9 +527,8 @@ static int64_t file_copy148(unsigned destination,uint64_t source){
  if(file_denied36(in->path,V6_DENY_READ)||file_denied36(out->path,V6_DENY_WRITE))return -5;
  if(in->object==out->object)return -32;
  file_object143*from=file_objects143[in->object],*to=file_objects143[out->object];
- if(from->size>64*1024*1024)return -223;
- unsigned error=file_io_lock143(from,in->generation,0,(unsigned)from->size,0);
- if(!error)error=file_io_lock143(to,out->generation,0,(unsigned)from->size,1);if(error)return -(int64_t)error;
+ unsigned error=file_io_lock143(from,in->generation,0,from->size,0);
+ if(!error)error=file_io_lock143(to,out->generation,0,from->size,1);if(error)return -(int64_t)error;
  const v6_entry*previous=find8(to->path);
  if((previous&&!to->existed)||(!previous&&to->existed)||(previous&&(previous->kind!=1||previous->crc!=to->crc)))return -1117;
  unsigned status=v6_put(m6_volume(),to->path,from->size,file_source143,from);

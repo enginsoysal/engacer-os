@@ -136,3 +136,49 @@ static uint32_t pe32_file_info36(const uint32_t*a){
  if(user8(a[2],&result,sizeof(result),1))return pe32_error1410(998,0);
  return 1;
 }
+
+/* OPEN_ALWAYS preserves the target until the shared V6 copy commits. */
+static uint32_t pe32_copyfile36(const uint32_t *args){
+ w8_path_result143 source,dest;
+ int64_t rc=path_user_resolve1410(args[1],0,&dest,4);
+ if(rc>=0)rc=path_user_resolve1410(args[0],0,&source,0);
+ if(rc<0)return pe32_error1410((unsigned)-rc,0);
+ if(!path8(dest.native,1))return pe32_error1410(5,0);
+ int64_t input=file_open143(source.native,9,1,3,128,0);
+ if(input<0)return pe32_error1410((unsigned)-input,0);
+ file_object143 *from=file_objects143[files8[input].object];
+ const v6_entry *previous=find8(dest.native);
+ unsigned error=0;
+ if(previous){
+  w8_file_info target;
+  error=information8(previous,&target);
+  if(!error){
+   if(args[2])error=80;
+   else if(target.kind!=1||(target.attributes&3))error=5;
+   else if(previous==find8(source.native))error=32;
+  }
+ }
+ if(!error){
+  int64_t output=file_open143(dest.native,18,0,args[2]?1:4,128,0);
+  if(output<0)error=(unsigned)-output;
+  else{
+   file_object143 *to=file_objects143[files8[output].object];
+   rc=file_copy148(output,file_token143(input));
+   if(rc<0)error=(unsigned)-rc;
+   else{
+    w8_file_info completed={0};
+    completed.attributes=from->metadata.attributes;
+    completed.time[0]=to->metadata.times[0];
+    completed.time[1]=now8();
+    completed.time[2]=from->metadata.times[2];
+    error=file_set_metadata143(to,&completed);
+   }
+   unsigned closed=close8(output,1);
+   if(!error)error=closed;
+   if(error&&!previous&&file_delete143(dest.native))error=1117;
+  }
+ }
+ unsigned closed=close8(input,1);
+ if(!error)error=closed;
+ return error?pe32_error1410(error,0):1;
+}

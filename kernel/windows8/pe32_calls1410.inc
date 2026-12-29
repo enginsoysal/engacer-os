@@ -477,6 +477,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   if(args[0]&~0x8007u)return pe32_error1410(87,0);
   return __atomic_exchange_n(&input8.error_mode148,args[0]&~4u,__ATOMIC_ACQ_REL);
  }
+ if(api==X86_COPYFILE36)return pe32_copyfile36(args);
  if(api==X86_DISKFREE36)return pe32_diskfree36(args);
  if(api==X86_FULLPATH36)return pe32_full_path36(args);
  if(api==X86_UI36){
