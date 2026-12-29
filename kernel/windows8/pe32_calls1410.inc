@@ -470,6 +470,12 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
  if(api==X86_UI36){
+  if(args[0]==WUI_CURSOR144){
+   if(args[2]||args[3])return pe32_error1410(87,0);
+   int64_t previous=ui_syscall144(WUI_CURSOR144,args[1],0,0,0,frame);
+   if(previous<0)return pe32_error1410((unsigned)-previous,0);
+   return (uint32_t)previous;
+  }
   if(args[0]==WUI_CLIPBOARD146){
    struct {uint64_t pointer,argument;int64_t result;} r;
    if(args[2]||user8(args[3],&r,sizeof(r),0))return pe32_error1410(998,0);

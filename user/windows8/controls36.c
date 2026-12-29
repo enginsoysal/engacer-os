@@ -160,6 +160,16 @@ void *memset(void *dst,int c,unsigned n){
  for(unsigned i=0;i<n;i++)((unsigned char*)dst)[i]=(unsigned char)c;
  return dst;
 }
+static unsigned WINAPI load_cursor36(unsigned module,const u16 *name){
+ unsigned id=(unsigned)name;
+ if(module||!wui_stock_cursor36(id))return fail(50);
+ return 0x43000000u|id;
+}
+static unsigned WINAPI set_cursor36(unsigned cursor){
+ if(cursor&&(cursor&0xffff0000u)!=0x43000000u)return fail(6);
+ int previous=bridge.call(WUI_CURSOR144,cursor&65535,0);
+ return previous?0x43000000u|(unsigned)previous:0;
+}
 #include "images36.inc"
 #include "paint36.inc"
 #include "text36.inc"
@@ -204,5 +214,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  open_clip36,f_CloseClipboard,f_EmptyClipboard,f_SetClipboardData,f_GetClipboardData,
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
- call_proc36,default_proc36,get_long36,set_long36};
+ call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36};
 

@@ -13,6 +13,10 @@ static inline int wui_client_height36(int height,uint32_t style,int framed,int m
  int h=height-(framed?41+menu:((style&0x00800000u)?2:0));
  return h>0&&!(style&0x20000000u)?h:0;
 }
+/* Stock forms rendered by foreign_cursor_kind144. */
+static inline int wui_stock_cursor36(unsigned id){
+ return id==32512||id==32513||id==32642||id==32643||id==32644||id==32645;
+}
 #define WUI_WINDOWS144 128u
 #define WUI_DEPTH146 32u
 #define WUI_NATIVE_ROOTS144 8u

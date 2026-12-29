@@ -338,7 +338,7 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
   return -50;
 #endif
  }
- if(op==WUI_CURSOR144){if(pointer||argument||handle>65535)return -87;unsigned id=(unsigned)handle;if(id&&id!=32512&&id!=32513&&id!=32642&&id!=32643&&id!=32644&&id!=32645)return -50;unsigned old=ui_cursors144[active_space142];ui_cursors144[active_space142]=id;return old;}
+ if(op==WUI_CURSOR144){if(pointer||argument||handle>65535)return -87;unsigned id=(unsigned)handle;if(id&&!wui_stock_cursor36(id))return -50;unsigned old=ui_cursors144[active_space142];ui_cursors144[active_space142]=id;return old;}
 
  if(op==WUI_CREATE144||op==WUI_UPDATE144){
   if(argument)return -87;wui_description144 d;if(user8(pointer,&d,sizeof(d),0))return -998;
