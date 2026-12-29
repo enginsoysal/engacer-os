@@ -186,10 +186,12 @@ static unsigned INICALL f_GetPrivateProfileStringW(const iw36 *section,const iw3
   else if(line.kind!=2||!active)continue;
   if(list){
    if((!section)!=(line.kind==1))continue;
-   if(n==cap-1){if(n)out[--n]=0;break;}
+   /* Truncation needs two distinct NULs. The common epilogue writes
+    * the lower one after adjusting the count. */
+   if(n==cap-1){if(n){out[n]=0;--n;}break;}
    unsigned jlimit=line.count>=cap-n-1;
    for(unsigned j=0;j<=line.count&&n<cap-1;j++)out[n++]=j<line.count?b.p[line.at+j]:0;
-   if(jlimit){if(n)out[--n]=0;break;}
+   if(jlimit){if(n){out[n]=0;--n;}break;}
   }else if(line.kind==2&&ini_equal36(b.p+line.at,line.count,key)){
    value=b.p+line.value;count=line.length;break;
   }
