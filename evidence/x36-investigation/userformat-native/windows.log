@@ -1,0 +1,7 @@
+   Creating library native.lib and object native.exp
+   Creating library altered.lib and object altered.exp
+mutated False cases 2048 different 0
+difference b'%012X' 17632909180158455328 12 b'0000E811AE20' 12 b'    E811AE20'
+difference %012X 17632909180158455328 12 0000E811AE20 12     E811AE20
+difference b'%012X' 1703423562457616063 12 b'000076510EBF' 12 b'    76510EBF'
+mutated True cases 2048 different 198

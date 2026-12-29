@@ -1,0 +1,11 @@
+{
+  "formatqa": {
+    "product": "{AC4C3B69-054E-4182-9CA2-FCF2A8320271}",
+    "arch": "Intel;1033",
+    "files": {
+      "formatqa.exe": "bad24ebdbee413f73059ffb90516ac14e094a415817e61fabe49d40652c60572"
+    },
+    "sha256": "8fcf80ab7997d808774442156b67f55554b8b6cbc503c5c297fae4a70907f560"
+  },
+  "challenge": "c8d3c541eca3dec37fd6f824b994f41953d0d274974a037513e968f3d2f15b32"
+}

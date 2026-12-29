@@ -1,0 +1,11 @@
+{
+  "formatqa": {
+    "product": "{33E3B811-DAF4-4B66-9826-C55763B353D5}",
+    "arch": "x64;1033",
+    "files": {
+      "formatqa.exe": "4651cf28f5722b4290d9cca86179ad26cd2e5e6bd496cbaf6adff47370f4e3d6"
+    },
+    "sha256": "a772fff11a0097521c2c1e32fa02822be45c85b220250cea4c1d2b3c3568d33e"
+  },
+  "challenge": "c8d3c541eca3dec37fd6f824b994f41953d0d274974a037513e968f3d2f15b32"
+}
