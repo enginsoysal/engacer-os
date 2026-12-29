@@ -50,3 +50,31 @@ static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
  }
  return error?pe32_error1410(error,failure):1;
 }
+
+#include <engine/winfilelabel36.h>
+static uint32_t pe32_file_info36(const uint32_t*a){
+ struct {uint32_t icon,index,attributes;uint16_t name[260],type[80];} result={0};
+ _Static_assert(sizeof(result)==692,"i386 SHFILEINFOW");
+ if(!a[0]||!a[2]||a[3]<sizeof(result))return pe32_error1410(87,0);
+ unsigned flags=a[4];
+ if((flags&~0x610u)||!(flags&0x600u))return pe32_error1410(50,0);
+ if(!user_access142(a[2],sizeof(result),2))return pe32_error1410(998,0);
+ uint16_t path[1024];
+ unsigned i=0;
+ for(;i<1024;++i){
+  if(user8((uint64_t)a[0]+2*i,path+i,2,0))return pe32_error1410(998,0);
+  if(!path[i])break;
+ }
+ if(i==1024)return pe32_error1410(206,0);
+ unsigned attributes=a[1];
+ if(!(flags&0x10)){
+  attributes=pe32_path_op36(X86_GETATTR36,a);
+  if(attributes==UINT32_MAX)return 0;
+ }
+ unsigned folder=!!(attributes&0x10);
+ result.index=folder;
+ unsigned error=shell_label36(path,folder,flags,result.name,result.type);
+ if(error)return pe32_error1410(error,0);
+ if(user8(a[2],&result,sizeof(result),1))return pe32_error1410(998,0);
+ return 1;
+}

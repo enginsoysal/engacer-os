@@ -1,4 +1,5 @@
 /* Own generic system icons, not application-owned resources or a shell namespace. */
+#include <engine/winfilelabel36.h>
 static HANDLE shell_lists144[2];
 static HANDLE shell_icon144(unsigned size,unsigned folder){lock_enter142(&image_lock144);image_object144*icon=image_new144(1,size,size);if(!icon){lock_leave142(&image_lock144);return 0;}size_t bytes=(size_t)size*size*4;icon->pixels=image_memory144(bytes);if(!icon->pixels){image_destroy144(icon);lock_leave142(&image_lock144);return 0;}
  for(unsigned y=0;y<size;++y)for(unsigned x=0;x<size;++x){unsigned xx=x*16/size,yy=y*16/size;uint32_t pixel=0;if(folder){if(xx>=1&&xx<=14&&yy>=5&&yy<=13)pixel=0xffe8b853;if(xx>=2&&xx<=7&&yy>=3&&yy<=5)pixel=0xffd7a345;if(xx>=1&&xx<=14&&yy==6)pixel=0xfff8d88e;}else{if(xx>=3&&xx<=12&&yy>=1&&yy<=14)pixel=0xffdbe4ec;if(xx>=4&&xx<=11&&yy>=2&&yy<=13)pixel=0xfffafcfe;if(xx>=5&&xx<=10&&(yy==7||yy==9||yy==11))pixel=0xff708594;if(xx>=9&&yy<=4&&xx+yy>12)pixel=0xffb6c8d7;}icon->pixels[y*size+x]=pixel;}
@@ -8,7 +9,7 @@ static HANDLE shell_list144(unsigned small){unsigned slot=small?0:1,size=small?1
 typedef struct {HANDLE icon;int index;unsigned attributes;WCHAR name[260],type[80];} shell_fileinfo144;
 _Static_assert(sizeof(shell_fileinfo144)==696,"Win64 SHFILEINFOW layout");
 static uint64_t MS f_SHGetFileInfoW(const WCHAR*path,unsigned attributes,void*output,unsigned bytes,unsigned flags){if(!path||!output||bytes<sizeof(shell_fileinfo144)){last8(87);return 0;}shell_fileinfo144*out=output;memset(out,0,sizeof(*out));out->index=-1;if(flags&~0x4713u){last8(50);return 0;}if(!(flags&0x10)){attributes=f_GetFileAttributesW(path);if(attributes==UINT32_MAX)return 0;}unsigned folder=(attributes&0x10)!=0;out->index=(int)folder;
- if(flags&0x200){const WCHAR*base=path;for(const WCHAR*p=path;*p;++p)if(*p=='/'||*p=='\\')base=p+1;widecopy8(out->name,base,260);}if(flags&0x400)widecopy8(out->type,folder?u"File folder":u"File",80);
+ if(flags&0x600){unsigned error=shell_label36(path,folder,flags,out->name,out->type);if(error){last8(error);return 0;}}
  if(flags&0x100){out->icon=shell_icon144(flags&1?16:32,folder);if(!out->icon)return 0;}if(flags&0x4000){HANDLE list=shell_list144(flags&1);if(!list){if(out->icon)f_DestroyIcon(out->icon);out->icon=0;return 0;}return list;}return 1;
 }
 /* Initial own stock view-toolbar artwork; item 8 is the parent-folder action. */
