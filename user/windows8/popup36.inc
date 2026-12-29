@@ -24,6 +24,10 @@ static int draw_menu36(unsigned id,menu36 *menu,unsigned top,int selected,unsign
  }
  release_dc(id,dc);return ok;
 }
+static int WINAPI foreground36(unsigned id){
+ window36 *w=lookup(id);if(!w)return fail(1400);
+ return bridge.call(WUI_FOREGROUND148,w->native,0);
+}
 static unsigned WINAPI track36(unsigned handle,unsigned flags,int x,int y,int reserved,unsigned owner,const void *exclude){
  if(reserved)return fail(87);
  if(exclude||flags&~0x182u)return fail(50);
@@ -37,6 +41,11 @@ static unsigned WINAPI track36(unsigned handle,unsigned flags,int x,int y,int re
  int width=area[2]<300?area[2]:300,height=(int)rows*24+4;
  x=pt[0]<0?0:pt[0]>area[2]-width?area[2]-width:pt[0];
  y=pt[1]<0?0:pt[1]>area[3]-height?area[3]-height:pt[1];
+ /* Focus on the overlay alone is insufficient if a sibling root
+  * still owns the foreground on the native desktop. */
+ window36 *top_window=lookup(owner);
+ while(top_window&&top_window->parent)top_window=lookup(top_window->parent);
+ if(!top_window||!foreground36(top_window->id))return 0;
  unsigned id=create(8,u"static",0,0x50800000,x,y,width,height,owner,0,0,0);
  if(!id)return 0;
  uint64_t previous=0,capture=0,native=lookup(id)->native;

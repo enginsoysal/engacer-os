@@ -260,5 +260,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
  call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36,
- register36,unregister36,class_value36,change_class36,system_menu36};
+ register36,unregister36,class_value36,change_class36,system_menu36,foreground36};
 

@@ -44,6 +44,9 @@ static unsigned popup_open36(HANDLE owner,HANDLE menu,unsigned position,int left
  int width=client.right<300?client.right:300;if(left>client.right-width)left=client.right-width;if(left<0)left=0;
  int count=f_GetMenuItemCount(menu);if(count<=0)goto done;if(rows>(unsigned)count)rows=(unsigned)count;
  int bottom=client.bottom-((int)rows*24+4);if(top>bottom)top=bottom;if(top<0)top=0;
+ ui_window_runtime144 *root=ui_window_lookup144(owner);
+ while(root&&root->description.parent)root=ui_window_lookup144(root->description.parent);
+ if(!root||!f_SetForegroundWindow(root->handle))goto done;
  t.window=f_CreateWindowExW(8,u"Engacer.Menu145",u"",0x40800000,left,top,width,(int)rows*24+4,owner,0,0,0);if(!t.window)goto done;
  f_SetWindowLongPtrW(t.window,-21,(int64_t)(uintptr_t)&t);f_ShowWindow(t.window,5);f_InvalidateRect(t.window,0,0);f_UpdateWindow(t.window);f_SetFocus(t.window);f_SetCapture(t.window);
  while(!t.finished&&f_IsWindow(t.window)&&f_IsWindow(owner)){ui_msg144 message;int got=f_GetMessageW(&message,0,0,0);if(got<=0){if(!got)f_PostQuitMessage((int)message.wp);break;}f_TranslateMessage(&message);f_DispatchMessageW(&message);}
