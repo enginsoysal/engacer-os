@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both original setup.exe children stop before entry at USER32.dll!DrawTextW. Each lacks 71 of 165 static import bindings. Independent i386 and AMD64 QEMU tests measured partial painting and verified window geometry. No storage error 1117 was observed in six boots. X35 remains the public download.
+**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both original setup.exe children stop before entry at USER32.dll!DispatchMessageW. Each lacks 67 of 165 static import bindings. Independent i386 and AMD64 QEMU tests measured matching text pixels, clipping and partial painting. No storage error 1117 was observed in six boots. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
