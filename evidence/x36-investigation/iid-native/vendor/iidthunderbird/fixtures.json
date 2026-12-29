@@ -1,0 +1,12 @@
+{
+  "readguid": {
+    "product": "{94CDFFD2-1B55-4985-B722-690023B7C561}",
+    "arch": "Intel;1033",
+    "files": {
+      "readguid.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "58e84a35d24094b23e5b1a27dd88aedabd19a9c87c4881c209890fba947f5536"
+  },
+  "challenge": "0b9ff4dccfe5ec86e9c8b77db77b8721afd3218525df94bd312b33a7b4723642"
+}

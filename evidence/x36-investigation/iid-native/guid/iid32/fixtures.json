@@ -1,0 +1,11 @@
+{
+  "readguid": {
+    "product": "{88AB7B23-F806-4B2B-997C-ADD104154CB9}",
+    "arch": "Intel;1033",
+    "files": {
+      "readguid.exe": "baae0db8e79ed0d2594f62d01c9d24f0da86769fc5730b2bad8870f3474d91ae"
+    },
+    "sha256": "aef60c69c1940eaf7aef86ef9938c882e65592b27cace8bfe0061e0d0bc81d02"
+  },
+  "challenge": "0b9ff4dccfe5ec86e9c8b77db77b8721afd3218525df94bd312b33a7b4723642"
+}

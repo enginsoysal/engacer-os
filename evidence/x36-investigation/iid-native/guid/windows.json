@@ -1,0 +1,174 @@
+{
+  "os": [
+    10,
+    0,
+    26300
+  ],
+  "pointer_bits": 64,
+  "calls": [
+    [
+      {
+        "input": "{C36e2876-3C7C-060d-bB25-4168756f3083}",
+        "hr": 0,
+        "output": "76286ec37c3c0d06bb254168756f3083"
+      },
+      {
+        "input": "{03C87eFd-a54D-0144-bB20-8878A52aBe20}",
+        "hr": 0,
+        "output": "fd7ec8034da54401bb208878a52abe20"
+      },
+      {
+        "input": "{6a28Ff15-f572-DcF5-18d1-07F2211c8d67}",
+        "hr": 0,
+        "output": "15ff286a72f5f5dc18d107f2211c8d67"
+      },
+      {
+        "input": "{5444921e-a138-A21a-0A88-92D74fF21672}",
+        "hr": 0,
+        "output": "1e92445438a11aa20a8892d74ff21672"
+      },
+      {
+        "input": "{6e867885-a1aA-482e-94eB-A5C934E723F6}",
+        "hr": 0,
+        "output": "8578866eaaa12e4894eba5c934e723f6"
+      },
+      {
+        "input": "{E2E99a14-8947-1dFb-076E-50Cb25EeF3Ae}",
+        "hr": 0,
+        "output": "149ae9e24789fb1d076e50cb25eef3ae"
+      },
+      {
+        "input": "{Ea017959-2636-1940-5E77-4e6030F17cE8}",
+        "hr": 0,
+        "output": "597901ea362640195e774e6030f17ce8"
+      },
+      {
+        "input": "{60CeF76b-9D3A-8069-0589-4e1e76D289E7}",
+        "hr": 0,
+        "output": "6bf7ce603a9d698005894e1e76d289e7"
+      },
+      {
+        "input": null,
+        "hr": 0,
+        "output": "00000000000000000000000000000000"
+      },
+      {
+        "input": "",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "C36e2876-3C7C-060d-bB25-4168756f3083",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "{C36e2876-3C7C-060d-bB25-4168756f3083",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "{C36e2876-3C7C-060d-bB25-4168756f3083}a",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "{Cz6e2876-3C7C-060d-bB25-4168756f3083}",
+        "hr": 2147746292,
+        "output": null
+      },
+      {
+        "input": "{C36e2876_3C7C-060d-bB25-4168756f3083}",
+        "hr": 2147746292,
+        "output": null
+      },
+      {
+        "input": "{C36e2876-3C7C-0\u00e90d-bB25-4168756f3083}",
+        "hr": 2147746292,
+        "output": null
+      }
+    ],
+    [
+      {
+        "input": "{c36E2876-3c7c-060D-Bb25-4168756F3083}",
+        "hr": 0,
+        "output": "76286ec37c3c0d06bb254168756f3083"
+      },
+      {
+        "input": "{03c87EfD-A54d-0144-Bb20-8878a52AbE20}",
+        "hr": 0,
+        "output": "fd7ec8034da54401bb208878a52abe20"
+      },
+      {
+        "input": "{6A28fF15-F572-dCf5-18D1-07f2211C8D67}",
+        "hr": 0,
+        "output": "15ff286a72f5f5dc18d107f2211c8d67"
+      },
+      {
+        "input": "{5444921E-A138-a21A-0a88-92d74Ff21672}",
+        "hr": 0,
+        "output": "1e92445438a11aa20a8892d74ff21672"
+      },
+      {
+        "input": "{6E867885-A1Aa-482E-94Eb-a5c934e723f6}",
+        "hr": 0,
+        "output": "8578866eaaa12e4894eba5c934e723f6"
+      },
+      {
+        "input": "{e2e99A14-8947-1DfB-076e-50cB25eEf3aE}",
+        "hr": 0,
+        "output": "149ae9e24789fb1d076e50cb25eef3ae"
+      },
+      {
+        "input": "{eA017959-2636-1940-5e77-4E6030f17Ce8}",
+        "hr": 0,
+        "output": "597901ea362640195e774e6030f17ce8"
+      },
+      {
+        "input": "{60cEf76B-9d3a-8069-0589-4E1E76d289e7}",
+        "hr": 0,
+        "output": "6bf7ce603a9d698005894e1e76d289e7"
+      },
+      {
+        "input": null,
+        "hr": 0,
+        "output": "00000000000000000000000000000000"
+      },
+      {
+        "input": "",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "c36E2876-3c7c-060D-Bb25-4168756F3083",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "{c36E2876-3c7c-060D-Bb25-4168756F3083",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "{c36E2876-3c7c-060D-Bb25-4168756F3083}a",
+        "hr": 2147942487,
+        "output": null
+      },
+      {
+        "input": "{cz6E2876-3c7c-060D-Bb25-4168756F3083}",
+        "hr": 2147746292,
+        "output": null
+      },
+      {
+        "input": "{c36E2876_3c7c-060D-Bb25-4168756F3083}",
+        "hr": 2147746292,
+        "output": null
+      },
+      {
+        "input": "{c36E2876-3c7c-0\u00e90D-Bb25-4168756F3083}",
+        "hr": 2147746292,
+        "output": null
+      }
+    ]
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "readguid": {
+    "product": "{1FA3FCE0-D948-4FA1-820C-FF5527B0CBFF}",
+    "arch": "x64;1033",
+    "files": {
+      "readguid.exe": "399980141b6c533348a05f5c5c4c6ada156fc30c2b2fb60b189938b025a5a8d0"
+    },
+    "sha256": "6bd255f728a8138f79296bc349f90e1d91ceb4dbb724cd24628b4ae3c1c3e417"
+  },
+  "challenge": "0b9ff4dccfe5ec86e9c8b77db77b8721afd3218525df94bd312b33a7b4723642"
+}
