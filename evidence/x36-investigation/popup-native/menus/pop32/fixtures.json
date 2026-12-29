@@ -1,0 +1,11 @@
+{
+  "popupqa": {
+    "product": "{2813AE31-9131-45FF-89C4-3E8A87A6E505}",
+    "arch": "Intel;1033",
+    "files": {
+      "popupqa.exe": "2b58bb1b5ec0a723bd132a103010854ff57e2c9d10f0571fe744d32e337e1cd6"
+    },
+    "sha256": "ffc5ca1067cb4e42f9eccdd2f9cb008947029acfb3b33e7de62b1a4fb5ac0226"
+  },
+  "challenge": "4bd5cf71570fae62736d175b0d2c0cf5e1d6de9c8cf625d9ea209819261c6eaa"
+}

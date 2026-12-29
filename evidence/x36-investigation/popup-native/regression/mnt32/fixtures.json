@@ -1,0 +1,11 @@
+{
+  "menutreeqa": {
+    "product": "{91953763-60B9-45AB-93EE-21D7A962FC89}",
+    "arch": "Intel;1033",
+    "files": {
+      "menutreeqa.exe": "3669f7872fdfd809244b18a261f85ac06f8567b363b10aa02f37a8ecdc1be849"
+    },
+    "sha256": "32c56e8bdde1d036b09abfb169289c889e16db8cea264eb86b5b44069864ee52"
+  },
+  "challenge": "26d4302c023bcbaaedbb7d3732bd0284b6d8cb49b2574efb2752b207607cb327"
+}

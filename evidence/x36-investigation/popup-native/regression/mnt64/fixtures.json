@@ -1,0 +1,11 @@
+{
+  "menutreeqa": {
+    "product": "{1A647B93-5E52-4A02-9F7C-A9B7C9C812B6}",
+    "arch": "x64;1033",
+    "files": {
+      "menutreeqa.exe": "ed18c1fb82af0c3a2701bb4017059efdc8362d67876e2c8f183b3a0fdc56cb88"
+    },
+    "sha256": "ef9c0dfb97d9ad9487f8ec609f3e524909788bd87aab0ecfe2f88785accb9944"
+  },
+  "challenge": "26d4302c023bcbaaedbb7d3732bd0284b6d8cb49b2574efb2752b207607cb327"
+}
