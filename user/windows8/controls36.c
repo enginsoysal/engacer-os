@@ -13,11 +13,15 @@ typedef struct {
  int (WINAPI *release)(void*,u32,u32);
  unsigned (WINAPI *tid)(void);
  unsigned (WINAPI *ticks)(void);
+ unsigned image,size;
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
 static const u16 progress[]=u"msctls_progress32";
 static unsigned classes;
+typedef struct {uint64_t previous;unsigned modal,ended,initialized,automatic,callback;int result;} dialog36;
+static int WINAPI dialog_proc36(unsigned,unsigned,u32,u32);
+static void global_release36(void*);
 typedef struct {
  uint64_t native;
  unsigned id,width,height,style;
@@ -31,6 +35,8 @@ typedef struct {
  unsigned char *extra;
  unsigned extra_size,destroying,created,system_menu,restore_max;
  wui_rect144 normal;
+ dialog36 *dialog;
+ unsigned owner;
 } window36;
 static window36 windows[WUI_WINDOWS144];
 static unsigned sequence;
@@ -62,7 +68,7 @@ static int paint(window36 *w);
 #include "window36.inc"
 static int child_paint36(window36 *w);
 static int paint(window36 *w){
- if(w->cls){w->invalid=1;return 1;}
+ if(w->cls||w->dialog){w->invalid=1;return 1;}
  if(w->kind!=PROGRESS36)return child_paint36(w);
  wui_draw144 d={.kind=3};
  if(!bridge.call(WUI_DRAW144,w->native,&d))return 0;
@@ -135,6 +141,7 @@ static void retire36(window36 *w){
  if(w->system_menu&&is_menu36(w->system_menu))destroy_menu36(w->system_menu);
  unsigned id=w->id;w->id=0;
  if(w->cls)w->cls->windows--;
+ if(w->dialog){w->dialog->ended=1;if(w->dialog->automatic)global_release36(w->dialog);}
  if(w->extra)bridge.release(w->extra,0,0x8000);
  for(unsigned i=0;i<WUI_WINDOWS144;i++)
   if(windows[i].id&&windows[i].parent==id)retire36(&windows[i]);
@@ -143,24 +150,24 @@ static int WINAPI destroy(unsigned id){
  window36 *w=lookup(id);if(!w)return fail(1400);
  if(w->thread!=bridge.tid()||w->destroying)return fail(5);
  w->destroying=1;
- if(w->cls&&w->created)message(id,2,0,0);
+ if((w->cls&&w->created)||w->dialog)message(id,2,0,0);
  for(unsigned i=0;i<WUI_WINDOWS144;i++){
   window36 *child=windows+i;
-  if(child->id&&child->parent==id&&!child->destroying)destroy(child->id);
+  if(child->id&&(child->parent==id||child->owner==id)&&!child->destroying)destroy(child->id);
  }
- if(w->cls)message(id,0x82,0,0);
+ if(w->cls||w->dialog)message(id,0x82,0,0);
  if(!bridge.call(WUI_DESTROY144,w->native,0)){w->destroying=0;return 0;}
  retire36(w);return 1;
 }
-static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsigned style,
- int x,int y,int width,int height,unsigned parent,unsigned menu,unsigned instance,void *param){
- class36 *cls=find_class36(name);
- unsigned kind=cls?0:match(name);if(!kind&&!cls)return fail(1407);
- const u16 *class_name=cls?cls->name:names36[kind];
+static unsigned create_inner36(unsigned ex,const u16 *name,const u16 *title,unsigned style,
+ int x,int y,int width,int height,unsigned parent,unsigned menu,unsigned instance,void *param,dialog36 *dialog){
+ class36 *cls=dialog?0:find_class36(name);
+ unsigned kind=cls||dialog?0:match(name);if(!kind&&!cls&&!dialog)return fail(1407);
+ const u16 *class_name=dialog?u"#32770":cls?cls->name:names36[kind];
  window36 *owner=lookup(parent);
  if(owner&&owner->destroying)return fail(1400);
  if(style&0x40000000){if(!owner)return fail(1400);}
- else if(menu||parent)return fail(50);
+ else if(menu||(parent&&!dialog))return fail(50);
  if(kind==BUTTON36&&(style&15)>1&&!check_style36(style&15))return fail(50);
  if(kind==STATIC36&&(style&31)>2)return fail(50);
  unsigned i=0;while(i<WUI_WINDOWS144&&windows[i].id)i++;
@@ -169,7 +176,8 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  wui_description144 *d=&request.desc;
  d->style=style;d->exstyle=ex;d->visible=!!(style&0x10000000);d->enabled=!(style&0x08000000);
  d->bounds=(wui_rect144){x,y,width,height};
- d->parent=owner?owner->native:0;
+ if(dialog){d->owner=owner?owner->native:0;parent=0;}
+ else d->parent=owner?owner->native:0;
  for(unsigned k=0;class_name[k];k++)d->class_name[k]=class_name[k];
  if(title)for(unsigned k=0;k<127&&title[k];k++)d->title[k]=title[k];
  if(!bridge.call(WUI_CREATE144,0,&request))return 0;
@@ -180,6 +188,9 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  *w=(window36){.native=request.handle,.id=++sequence*WUI_WINDOWS144+i,.width=width,.height=height,
   .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind,.thread=bridge.tid()};
  w->normal=(wui_rect144){x,y,original_width,original_height};
+ if(dialog){
+  w->dialog=dialog;w->owner=owner?owner->id:0;w->proc=(u32)dialog_proc36;
+ }
  if(cls){
   unsigned id=w->id;
   w->cls=cls;cls->windows++;w->proc=(u32)cls->def.proc;
@@ -200,6 +211,10 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  }
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
+}
+static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsigned style,
+ int x,int y,int width,int height,unsigned parent,unsigned menu,unsigned instance,void *param){
+ return create_inner36(ex,name,title,style,x,y,width,height,parent,menu,instance,param,0);
 }
 void *memset(void *dst,int c,unsigned n){
  for(unsigned i=0;i<n;i++)((unsigned char*)dst)[i]=(unsigned char)c;
@@ -243,6 +258,7 @@ static int WINAPI caps36(unsigned dc,int index){
 #include "queue36.inc"
 #include "popup36.inc"
 #include "global36.inc"
+#include "dialog36.inc"
 #include "userformat36.inc"
 #include "msgbox36.inc"
 const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
@@ -260,5 +276,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
  call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36,
- register36,unregister36,class_value36,change_class36,system_menu36,foreground36};
+ register36,unregister36,class_value36,change_class36,system_menu36,foreground36,
+ end_dialog36,modeless36,modal36};
 

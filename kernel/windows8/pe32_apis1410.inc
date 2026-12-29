@@ -294,7 +294,8 @@ static unsigned pe32_install_thunks1410(void){
  uint32_t code=CONTROLS_BASE36,state=CONTROLS_STATE36;
  uint32_t bridge[]={PE32_THUNKS1410+16*X86_UI36,PE32_THUNKS1410+16*X86_SET_ERROR1410,
                      PE32_THUNKS1410+16*X86_ALLOC22,PE32_THUNKS1410+16*X86_FREE22,
-                     PE32_THUNKS1410+16*X86_TID24,PE32_THUNKS1410+16*X86_TICKS24};
+                     PE32_THUNKS1410+16*X86_TID24,PE32_THUNKS1410+16*X86_TICKS24,
+  spaces142[active_space142]->compat_image36,spaces142[active_space142]->compat_size36};
  unsigned bytes=(sizeof(controls_image36)+4095u)&~4095u;
  if(map8(code,bytes,3)||map8(state,CONTROLS_DATA36,3)||
     user8(state,bridge,sizeof(bridge),1)||user8(code,(void*)controls_image36,sizeof(controls_image36),1))return 1;
