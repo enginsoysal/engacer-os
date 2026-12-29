@@ -6,7 +6,7 @@ typedef struct image36 {
  unsigned id,type,width,height,count,capacity,grow,owner;
  u32 *pixels;
  wui_rect144 clip;
- unsigned painting,color;
+ unsigned painting,color,foreground,background,mode;
 } image36;
 static image36 *objects;
 static unsigned object_id;
@@ -36,6 +36,7 @@ static unsigned WINAPI get_dc(unsigned id){
  int client[4];if(!client_rect(id,client))return 0;
  image36 *dc=make_image(DC36,0,0);
  if(!dc)return 0;
+ dc->background=0xffffff;dc->mode=2;
  dc->clip=(wui_rect144){0,0,client[2],client[3]};
  dc->owner=id;return dc->id;
 }

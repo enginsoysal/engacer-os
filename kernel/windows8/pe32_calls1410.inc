@@ -471,11 +471,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
  if(api==X86_UI36){
   if(args[0]!=WUI_CREATE144&&args[0]!=WUI_DRAW144&&args[0]!=WUI_DESTROY144&&
-     args[0]!=WUI_QUERY144&&args[0]!=WUI_UPDATE144)
+     args[0]!=WUI_QUERY144&&args[0]!=WUI_UPDATE144&&args[0]!=WUI_MEASURE144)
    return pe32_error1410(50,0);
   uint64_t handle=args[1]|((uint64_t)args[2]<<32);
   int64_t result=ui_syscall144(args[0],handle,args[3],0,0,frame);
   if(result<0)return pe32_error1410((unsigned)-result,0);
+  if(args[0]==WUI_MEASURE144)
+   return user8(args[3],&result,sizeof(result),1)?pe32_error1410(998,0):1;
   if(args[0]==WUI_CREATE144){
    if(user8(args[3],&result,sizeof(result),1)){
     ui_syscall144(WUI_DESTROY144,result,0,0,0,frame);
