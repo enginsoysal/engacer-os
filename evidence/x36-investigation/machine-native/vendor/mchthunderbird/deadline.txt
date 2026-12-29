@@ -1,0 +1,7 @@
+    if time.monotonic()>limit:raise TimeoutError(g.log()[-250:])
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: 0
+PE32_DLL_UNMAP base=0x0000000052000000
+PE32_DLL_MAP path=/Applications/Windows/{1FD1336A-A6E1-423A-89BB-FE5BFFB5A0B9}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/nss0002.TMP/UAC.dll base=0x0000000052000000
+PE32_DLL_UNMAP base=0x0000000052000000
+

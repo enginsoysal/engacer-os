@@ -1,0 +1,12 @@
+{
+  "mchqa": {
+    "product": "{549D1EC0-9096-46F7-957D-7125B3CCBF54}",
+    "arch": "x64;1033",
+    "files": {
+      "mchqa.exe": "2c4d5c95ca00d9860e2cb00f69b807ecd30baf1561e1fe118736e693a34fa2c1",
+      "child.exe": "24bbb3911b31c29bf776766fbec9768b7938be6886e7a36490f9660c2d25c882"
+    },
+    "sha256": "f8bb6c0bba673fccd8304eef667f09e25e7f195000efdd4bc09d4bf1a9f59c7a"
+  },
+  "challenge": "8e278f5daa231438d25154885c1addab09b3dea45a666a97dfd243e756bc1d28"
+}
