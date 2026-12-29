@@ -53,7 +53,12 @@ static __attribute__((noinline)) void foreign_sync144(void){
   for(unsigned j=0;j<DESKTOP_WINDOWS;++j)if(model.windows[j].live&&apps[j].foreign144==v.handle){native=j;break;}
   if(native==DESKTOP_WINDOWS){if(!v.description.visible)continue;wui_rect144 r=v.description.bounds;uint64_t token=desktop_open(&model,WINDOWS8,(desktop_rect){r.x,r.y,r.width,r.height});if(!token)continue;native=(unsigned)(uint32_t)token-1;memset(apps+native,0,sizeof(application));apps[native].foreign144=v.handle;task_damage();}
   desktop_window*w=model.windows+native;application*a=apps+native;uint64_t token=desktop_token(&model,native);wui_rect144 r=v.description.bounds;
-  if(a->foreign_revision144!=v.revision){window_state11*state=window_state_for11(token);wui_rect144 normal;if(state&&w8_ui_normal144(v.handle,&normal)){state->normal=(desktop_rect){normal.x,normal.y,normal.width,normal.height};state->mode=((v.description.style&0x01000000u)||((v.description.style&0x20000000u)&&w8_ui_restore_max144(v.handle)))?1u:0u;}desktop_rect old=w->bounds;desktop_place_client(&model,token,(desktop_rect){r.x,r.y,r.width,r.height});desktop_minimize(&model,token,!v.description.visible||(v.description.style&0x20000000)!=0);copy(a->path,v.caption,sizeof(a->path));a->foreign_revision144=v.revision;invalidate(old);invalidate(w->bounds);task_damage();}
+  if(a->foreign_revision144!=v.revision){window_state11*state=window_state_for11(token);wui_rect144 normal;if(state&&w8_ui_normal144(v.handle,&normal)){state->normal=(desktop_rect){normal.x,normal.y,normal.width,normal.height};state->mode=((v.description.style&0x01000000u)||((v.description.style&0x20000000u)&&w8_ui_restore_max144(v.handle)))?1u:0u;}desktop_rect old=w->bounds;desktop_place_client(&model,token,(desktop_rect){r.x,r.y,r.width,r.height});
+   /* Restoring a minimized window activates it. A caption, layout or
+    * paint revision of a visible background window must not do that. */
+   unsigned minimized=!v.description.visible||(v.description.style&0x20000000)!=0;
+   if(w->minimized!=minimized)desktop_minimize(&model,token,minimized);
+   copy(a->path,v.caption,sizeof(a->path));a->foreign_revision144=v.revision;invalidate(old);invalidate(w->bounds);task_damage();}
   else if(w->bounds.x!=r.x||w->bounds.y!=r.y||w->bounds.width!=r.width||w->bounds.height!=r.height||w->minimized!=((v.description.style&0x20000000)!=0)){
    desktop_rect b=w->bounds;w8_ui_place144(v.handle,(wui_rect144){b.x,b.y,b.width,b.height},1u|(w->minimized?2u:0u)|(window_state_for11(token)->mode==1?4u:0u));
    if(b.x!=r.x||b.y!=r.y)w8_ui_input144(v.handle,3,0,((uint32_t)b.x&65535)|((uint64_t)((uint32_t)b.y&65535)<<16));
