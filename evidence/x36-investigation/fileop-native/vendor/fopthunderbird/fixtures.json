@@ -1,0 +1,12 @@
+{
+  "opprobe": {
+    "product": "{673D5452-86B0-42C7-B289-43F9262E6010}",
+    "arch": "Intel;1033",
+    "files": {
+      "opprobe.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "443c327261fe74eb6baa0d6ef84e26a84eddc5df8b4ef6fe566bb32a3d6a0643"
+  },
+  "challenge": "6b91bf0aa7c24a173f7a88bfa0bbf5a6485a8f3f754361e30caafa2279d2fc65"
+}

@@ -1,0 +1,5 @@
+# Windows shell silent FO_DELETE
+
+Independent guest payloads run in separate x86 and x64 development disk clones. A fresh subfolder in Documents is populated by the first process. Both processes exercise missing input, wildcard after valid input, relative path after valid input, and a V6 write-protected file. The second process submits one file plus a directory tree in a double-NUL-terminated list using silent flags 0x614. It attempts to reopen removed paths and checks unrelated bytes. A separate reader checks catalog generations, both controls, random file bytes, the protected file mask and every expected path before and after the operation. CPU samples confirm caller entry. Neither interactive prompts nor other shell operations are covered.
+
+Run python -B verify.py for replay. To independently check layouts against Windows SDK 10.0.22621.0, use clang --target=i686-pc-windows-msvc -fsyntax-only sdk.c and repeat for x86_64-pc-windows-msvc. Probe PE rebuild uses Windows Python 3.12 AMD64 and rebuild.py fop32 or fop64. Fresh fixture MSIs have new identifiers. Vendor child import tests are separate. No release ISO.

@@ -1,0 +1,11 @@
+{
+  "opprobe": {
+    "product": "{B8D691B5-9A34-44D8-BA2F-0F21AC73ADA3}",
+    "arch": "x64;1033",
+    "files": {
+      "opprobe.exe": "bb23cb94501b791183246a9eba11c2ea93e6c7a3ddb1697ecfb35c53ae407035"
+    },
+    "sha256": "a5a4444c27307aeb7dc336a5b3a5a6e3b216b3c46101a60cb1ec046905b52f32"
+  },
+  "challenge": "6b91bf0aa7c24a173f7a88bfa0bbf5a6485a8f3f754361e30caafa2279d2fc65"
+}
