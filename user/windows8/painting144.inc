@@ -1,5 +1,6 @@
+#include <engine/paint36.h>
 /* Native display-list DCs. Every retained primitive crosses checked copied IPC. */
-typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;unsigned thread,menu_surface,window_surface,pixel_format1413;uint32_t foreground,background;int background_mode;win_rect144 clip;
+typedef struct native_dc144 {struct native_dc144*next;HANDLE handle,window,font;unsigned thread,painting,menu_surface,window_surface,pixel_format1413;uint32_t foreground,background;int background_mode;win_rect144 clip;
 #ifdef ENGINE_M14
  image_object144 *bitmap;
  unsigned memory;
@@ -129,23 +130,27 @@ static int MS f_EnumDisplayMonitors(HANDLE dc,const win_rect144 *clip,monitor_ca
 }
 #endif
 static int MS f_GetDeviceCaps(HANDLE dc,int index){if(!dc_lookup144(dc))return 0;wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;switch(index){case 2:case 14:case 36:return 1;case 8:return(int)metrics.width;case 10:return(int)metrics.height;case 12:return 32;case 24:return -1;case 88:case 90:return 96;default:last8(50);return 0;}}
-static int MS f_InvalidateRect(HANDLE h,const win_rect144*in,int erase){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){last8(w?50:1400);return 0;}win_rect144 client;if(!f_GetClientRect(h,&client))return 0;win_rect144 r=in?*in:client;if(r.left<0)r.left=0;if(r.top<0)r.top=0;if(r.right>client.right)r.right=client.right;if(r.bottom>client.bottom)r.bottom=client.bottom;if(r.left>=r.right||r.top>=r.bottom)return 1;if(w->invalid){if(r.left>w->damage.x)r.left=w->damage.x;if(r.top>w->damage.y)r.top=w->damage.y;if(r.right<w->damage.x+w->damage.width)r.right=w->damage.x+w->damage.width;if(r.bottom<w->damage.y+w->damage.height)r.bottom=w->damage.y+w->damage.height;}w->damage=(wui_rect144){r.left,r.top,r.right-r.left,r.bottom-r.top};w->invalid=1;w->paint_seen148=0;w->erase|=erase!=0;return 1;}
+static int MS f_InvalidateRect(HANDLE h,const win_rect144*in,int erase){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){last8(w?50:1400);return 0;}win_rect144 client;if(!f_GetClientRect(h,&client))return 0;win_rect144 r=in?*in:client;if(!extend_damage36(&w->damage,w->invalid,client.right,client.bottom,r.left,r.top,r.right,r.bottom))return 1;w->invalid=1;w->paint_seen148=0;w->erase|=erase!=0;return 1;}
 static int MS f_ValidateRect(HANDLE h,const win_rect144*r){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){last8(w?50:1400);return 0;}if(r&&w->invalid&&(r->left>w->damage.x||r->top>w->damage.y||r->right<w->damage.x+w->damage.width||r->bottom<w->damage.y+w->damage.height)){last8(50);return 0;}w->invalid=w->erase=0;return 1;}
 static int MS f_GetUpdateRect(HANDLE h,win_rect144*out,int erase){(void)erase;ui_window_runtime144*w=ui_window_lookup144(h);if(!w){last8(1400);return 0;}if(out)*out=w->invalid?(win_rect144){w->damage.x,w->damage.y,w->damage.x+w->damage.width,w->damage.y+w->damage.height}:(win_rect144){0,0,0,0};return w->invalid!=0;}
 static int paint_peek144(ui_msg144*out,HANDLE window,unsigned first,unsigned last,unsigned remove){(void)remove;if(window==UINT64_MAX||((first||last)&&(0xf<first||0xf>last)))return 0;for(ui_window_runtime144*w=ui_runtime_windows144;w;w=w->next){if(!w->invalid||w->thread!=tid142()||!w->description.visible)continue;HANDLE parent=w->handle;unsigned depth=0;while(window&&parent!=window&&parent&&depth++<WUI_WINDOWS144){ui_window_runtime144*p=ui_window_lookup144(parent);parent=p?p->description.parent:0;}if(window&&parent!=window)continue;w->paint_seen148=1;*out=(ui_msg144){.window=w->handle,.message=0xf};return 1;}return 0;}
 static int MS f_UpdateWindow(HANDLE h){ui_window_runtime144*w=ui_window_lookup144(h);if(!w){last8(1400);return 0;}if(w->invalid)f_SendMessageW(h,0xf,0,0);return 1;}
 typedef struct {HANDLE dc;int erase;win_rect144 rect;int restore,increment;uint8_t reserved[32];unsigned pad;} native_paint144;
 _Static_assert(sizeof(native_paint144)==72,"Win64 PAINTSTRUCT layout");
-static HANDLE MS f_BeginPaint(HANDLE h,native_paint144*out){if(!out){last8(87);return 0;}ui_window_runtime144*w=ui_window_lookup144(h);if(!w){last8(1400);return 0;}HANDLE dc=f_GetDC(h);if(!dc)return 0;memset(out,0,sizeof(*out));out->dc=dc;out->erase=(int)w->erase;f_GetClientRect(h,&out->rect);native_dc144*d=dc_lookup144(dc);wui_draw144 clear={.kind=3};if(!draw_call144(d,&clear)){f_ReleaseDC(h,dc);return 0;}f_ValidateRect(h,0);return dc;}
-static int MS f_EndPaint(HANDLE h,const native_paint144*paint){if(!paint){last8(87);return 0;}return f_ReleaseDC(h,paint->dc);}
+static HANDLE MS f_BeginPaint(HANDLE h,native_paint144*out){if(!out){last8(87);return 0;}ui_window_runtime144*w=ui_window_lookup144(h);if(!w){last8(1400);return 0;}HANDLE dc=f_GetDC(h);if(!dc)return 0;memset(out,0,sizeof(*out));out->dc=dc;out->erase=(int)w->erase;f_GetUpdateRect(h,&out->rect,0);
+ native_dc144*d=dc_lookup144(dc);d->painting=1;
+ unsigned full=out->rect.left==0&&out->rect.top==0&&out->rect.right==d->clip.right&&out->rect.bottom==d->clip.bottom;
+ d->clip=out->rect;
+ wui_draw144 clear={.kind=3};if(full&&!draw_call144(d,&clear)){f_ReleaseDC(h,dc);return 0;}f_ValidateRect(h,0);return dc;}
+static int MS f_EndPaint(HANDLE h,const native_paint144*paint){if(!paint){last8(87);return 0;}native_dc144*d=dc_lookup144(paint->dc);if(!d||!d->painting||d->window!=h){last8(6);return 0;}return f_ReleaseDC(h,paint->dc);}
 static uint32_t MS f_SetTextColor(HANDLE dc,uint32_t color){native_dc144*d=dc_lookup144(dc);if(!d)return UINT32_MAX;uint32_t old=d->foreground;d->foreground=color&0xffffff;return old;}
 static uint32_t MS f_SetBkColor(HANDLE dc,uint32_t color){native_dc144*d=dc_lookup144(dc);if(!d)return UINT32_MAX;uint32_t old=d->background;d->background=color&0xffffff;return old;}
 static int MS f_SetBkMode(HANDLE dc,int mode){native_dc144*d=dc_lookup144(dc);if(!d||mode<1||mode>2){last8(87);return 0;}int old=d->background_mode;d->background_mode=mode;return old;}
-static unsigned MS f_GetSysColor(int index){switch(index){case 5:case 14:return 0xffffff;case 8:case 18:return 0;case 15:return 0xf0f0f0;case 13:return 0xc77800;case 16:return 0xa0a0a0;default:last8(50);return 0;}}
+static unsigned MS f_GetSysColor(int index){uint32_t color;if(system_color36(index,&color))return color;last8(50);return 0;}
 static HANDLE MS f_GetSysColorBrush(int index){if(index<0||index>30){last8(87);return 0;}return(HANDLE)(unsigned)index+1;}
 static int MS f_FillRect(HANDLE dc,const win_rect144*r,HANDLE brush){native_dc144*d=dc_lookup144(dc);if(!d||!r||!brush){last8(87);return 0;}
  uint32_t color;
- if(brush<=31)color=f_GetSysColor((int)brush-1);
+ if(brush<=31){if(!system_color36((int)brush-1,&color)){last8(50);return 0;}}
  else{
   lock_enter142(&image_lock144);
   image_object144 *solid=image_find144(brush,4);

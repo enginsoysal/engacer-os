@@ -1,10 +1,12 @@
 /* Per-process drawing resources. No shared or privileged pixel pointers. */
 #include <engine/image-mask36.h>
-enum { DC36=1,BITMAP36,LIST36 };
+enum { DC36=1,BITMAP36,LIST36,BRUSH36 };
 typedef struct image36 {
  struct image36 *next;
  unsigned id,type,width,height,count,capacity,grow,owner;
  u32 *pixels;
+ wui_rect144 clip;
+ unsigned painting,color;
 } image36;
 static image36 *objects;
 static unsigned object_id;
@@ -31,9 +33,10 @@ static int drop_image(image36 *p){
  *link=next;return 1;
 }
 static unsigned WINAPI get_dc(unsigned id){
- if(!lookup(id))return fail(1400);
+ int client[4];if(!client_rect(id,client))return 0;
  image36 *dc=make_image(DC36,0,0);
  if(!dc)return 0;
+ dc->clip=(wui_rect144){0,0,client[2],client[3]};
  dc->owner=id;return dc->id;
 }
 static int WINAPI release_dc(unsigned id,unsigned dc){
@@ -50,7 +53,8 @@ static unsigned WINAPI create_bitmap(int width,int height,unsigned planes,unsign
  if(bits)for(int i=0;i<width*height;i++)p->pixels[i]=bits[i];
  return p->id;
 }
-static int WINAPI delete_bitmap(unsigned id){return drop_image(find_image(id,BITMAP36));}
+static int WINAPI delete_bitmap(unsigned id){for(image36 *p=objects;p;p=p->next)if(p->id==id&&(p->type==BRUSH36||p->type==BITMAP36))return drop_image(p);
+ return fail(6);}
 static int reserve_list(image36 *p,unsigned count){
  if(count<=p->capacity)return 1;
  unsigned per=p->width*p->height;
@@ -106,7 +110,7 @@ static int WINAPI draw_list(unsigned id,int index,unsigned dc,int x,int y,unsign
   unsigned cols=p->width-left,rows=p->height-top;
   if(cols>16)cols=16;
   if(rows>8)rows=8;
-  wui_draw144 draw={.kind=4,.bounds={x+(int)left,y+(int)top,cols,rows},.clip={0,0,w->width,w->height}};
+  wui_draw144 draw={.kind=4,.bounds={x+(int)left,y+(int)top,cols,rows},.clip=d->clip};
   for(unsigned r=0;r<rows;r++)for(unsigned c=0;c<cols;c++)
    draw.pixels[r*cols+c]=src[(top+r)*p->width+left+c];
   if(!bridge.call(WUI_DRAW144,w->native,&draw))return 0;

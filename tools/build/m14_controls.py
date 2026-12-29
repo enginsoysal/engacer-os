@@ -18,7 +18,9 @@ def prepare(directory,tools):
            'GetDC','ReleaseDC','CreateBitmap','DeleteObject','ImageList_Create','ImageList_Destroy',
            'ImageList_GetImageCount','ImageList_GetIconSize','ImageList_AddMasked','ImageList_Draw',
            'GetClientRect','GetWindowRect','ClientToScreen','ScreenToClient','IsWindow','IsWindowVisible',
-           'IsWindowEnabled','EnableWindow','SetWindowTextW','GetWindowTextW','GetWindowTextLengthW')
+           'IsWindowEnabled','EnableWindow','SetWindowTextW','GetWindowTextW','GetWindowTextLengthW',
+           'BeginPaint','EndPaint','InvalidateRect','ValidateRect','GetUpdateRect','FillRect','GetSysColor',
+           'CreateSolidBrush','CreateBrushIndirect')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')
@@ -28,6 +30,6 @@ def prepare(directory,tools):
     lines+=['};','static const struct {const char *library,*name;uint32_t address;} controls_exports36[]={']
     for name,address in zip(names,offsets):
         library=('comctl32' if name.startswith(('InitCommonControls','ImageList_')) else
-                 'gdi32' if name in ('CreateBitmap','DeleteObject') else 'user32')
+                 'gdi32' if name in ('CreateBitmap','DeleteObject','CreateSolidBrush','CreateBrushIndirect') else 'user32')
         lines.append(' {"%s.dll","%s",%#xu},'%(library,name,address))
     (directory/'controls36.h').write_bytes(('\n'.join(lines+['};',''])).encode('ascii'))

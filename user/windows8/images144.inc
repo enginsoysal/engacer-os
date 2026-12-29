@@ -60,6 +60,11 @@ static HANDLE MS f_CreateSolidBrush(uint32_t color){
  lock_leave142(&image_lock144);
  return result;
 }
+static HANDLE MS f_CreateBrushIndirect(const unsigned *brush){
+ if(!brush){last8(87);return 0;}
+ if(brush[0]){last8(50);return 0;}
+ return f_CreateSolidBrush(brush[1]);
+}
 static int MS f_DeleteObject(HANDLE handle){
 #ifdef ENGINE_M14
  if(font_handle148(handle))return font_delete148(handle);

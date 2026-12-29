@@ -3064,7 +3064,7 @@ static int MS f_lstrcmpW(const WCHAR *left,const WCHAR *right){
  return win_compare36(*left,*right);
 }
 static const api8 api8_table[]={
- API8(CreateSolidBrush,8),API8(lstrcmpW,1),
+ API8(CreateSolidBrush,8),API8(CreateBrushIndirect,8),API8(lstrcmpW,1),
 #ifdef ENGINE_M14
  API8(DoDragDrop,9),
 #endif

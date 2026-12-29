@@ -19,6 +19,8 @@ typedef struct {
  uint64_t native;
  unsigned id,width,height,style;
  int low,high,pos;
+ wui_rect144 damage;
+ unsigned invalid,erase;
 } window36;
 static window36 windows[WUI_WINDOWS144];
 static unsigned sequence;
@@ -76,7 +78,7 @@ static int WINAPI message(unsigned id,unsigned msg,u32 wp,u32 lp){
  case 0xc:return set_text(id,(const u16*)lp);
  case 0xd:return get_text(id,(u16*)lp,(int)wp);
  case 0xe:return text_length(id);
- case 0xf:paint(w);return 0;
+ case 0xf:if(paint(w))w->invalid=w->erase=0;return 0;
  default:return fail(50);
  }
  if(!paint(w)){w->pos=old;w->low=low;w->high=high;return 0;}
@@ -111,7 +113,7 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  window36 *w=&windows[i];
  height=wui_client_height36(height,style,1,0);
  width=wui_client_width36(width,style,1);
- *w=(window36){request.handle,++sequence*WUI_WINDOWS144+i,width,height,style,0,100,0};
+ *w=(window36){request.handle,++sequence*WUI_WINDOWS144+i,width,height,style,0,100,0,{0},0,0};
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
 }
@@ -120,7 +122,9 @@ void *memset(void *dst,int c,unsigned n){
  return dst;
 }
 #include "images36.inc"
+#include "paint36.inc"
 const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
  get_dc,release_dc,create_bitmap,delete_bitmap,create_list,destroy_list,list_count,list_size,add_masked,draw_list,
- client_rect,window_rect,to_screen,to_client,is_window,visible,enabled,enable,set_text,get_text,text_length};
+ client_rect,window_rect,to_screen,to_client,is_window,visible,enabled,enable,set_text,get_text,text_length,
+ begin_paint,end_paint,invalidate,validate,update_rect,fill_rect,sys_color,solid_brush,indirect_brush};
 
