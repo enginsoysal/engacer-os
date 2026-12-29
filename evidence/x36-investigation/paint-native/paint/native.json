@@ -1,0 +1,23 @@
+{
+  "source": "a47d7ac026336039a7e43f1b4f5bfde9267f11a2",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/paint-native/damage36.log",
+    "evidence/x36-investigation/paint-native/damage36.py",
+    "evidence/x36-investigation/paint-native/exports.log",
+    "evidence/x36-investigation/paint-native/frontier.py"
+  ],
+  "build": "78951842ba0194be654a8ae37fb90562",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "eeab54fee39fc8496ac1ed359b8178278e9916c3105d1b5f8959d5377b4982a2",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "9549f09b2075f50f6d4aac123e30b4cd550a5852dfd7d4536d0167a51728f537",
+    "INIT.BIN": "7d49fae17497be8701b3a385c8ac0697b10ccb827b7dc65fcdf825ddd43d6b0b",
+    "KERNEL.ELF": "5162f3017385de2ebe593c618f2b082c8c0e67442e9cf2cb98bae3af6322e1f6",
+    "kernel.map": "48c31da236a4d6a77c029ba46c78f7e55d697f35329a075d180ffb221c5dbdc7"
+  },
+  "esp_trimmed": "e317ff8a3286c6b01ed967b0797c7a8fd71bf6529192e5246aed7fe09874cecc",
+  "build_confirmation": "Development ESP b'78951842ba0194be654a8ae37fb90562' 10240 8fccdce068508659bc74a4f9cc348bbf3b2e7c2e488af4d30402a9df6192dfa0"
+}

@@ -1,0 +1,12 @@
+{
+  "paintqa": {
+    "product": "{4890FF34-72B8-4915-88C5-3DB2DF360FC2}",
+    "arch": "Intel;1033",
+    "files": {
+      "paintqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "98fb76bcb3d31beee6d298f85afdb2a96d52820707fc809792b15d240787fcc2"
+  },
+  "challenge": "51d8259de72d3290467fea3619d444881340847f93cc6e760b21b9d83456cc5b"
+}

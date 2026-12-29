@@ -1,0 +1,11 @@
+{
+  "rectqa": {
+    "product": "{BB33325B-D6C2-4D8B-A704-3266CA55AD9D}",
+    "arch": "x64;1033",
+    "files": {
+      "rectqa.exe": "cc2fa9d27b0ae8555774b3bbb579ed76ae7373241cd7d38c5c09d18b4d510e7e"
+    },
+    "sha256": "976bc7655f1a8304a53a75301b6c155dda5b250d3a77a1c854896d43fb5708a2"
+  },
+  "challenge": "ef6970fa0a7c77f539187ba4e4abf351011985f91a6a9ded0ea8768ad357df72"
+}
