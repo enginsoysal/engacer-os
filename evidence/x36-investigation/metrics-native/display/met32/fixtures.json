@@ -1,0 +1,11 @@
+{
+  "metricsqa": {
+    "product": "{FC8522BD-D3E2-4205-A327-D7A26F91962B}",
+    "arch": "Intel;1033",
+    "files": {
+      "metricsqa.exe": "fcaf5c024872844e9452ed2eea54b795527084ec7242b67faacb9393d956d58b"
+    },
+    "sha256": "f7b1f86e2267da503975b5dd762c12f7e43c959aee2f39700784d58a7c00a8ed"
+  },
+  "challenge": "6ae2b7e68bdd57accaf552cd877e1444844d64339715935c075a71859d3f8cee"
+}

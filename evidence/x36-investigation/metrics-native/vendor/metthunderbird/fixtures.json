@@ -1,0 +1,12 @@
+{
+  "metricsqa": {
+    "product": "{D0E7E2AC-1C34-4B6C-AB2B-42C28DEE8AC1}",
+    "arch": "Intel;1033",
+    "files": {
+      "metricsqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "16d8a574820277da65ec99abb8be60df44fc2b5f06bff6a67dd1e1dbd4527454"
+  },
+  "challenge": "6ae2b7e68bdd57accaf552cd877e1444844d64339715935c075a71859d3f8cee"
+}
