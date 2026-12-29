@@ -19,11 +19,15 @@ static inline int extend_damage36(wui_rect144 *d,int valid,int width,int height,
  if(r>width)r=width;
  if(b>height)b=height;
  if(l>=r||t>=b)return 0;
- if(valid){
+ /* The previous damage may belong to a larger client. Clip it before
+  * taking the union, otherwise BeginPaint replays out-of-date extents. */
+ if(valid&&d->x<width&&d->y<height){
   if(l>d->x)l=d->x;
   if(t>d->y)t=d->y;
   if(r<d->x+d->width)r=d->x+d->width;
   if(b<d->y+d->height)b=d->y+d->height;
+  if(r>width)r=width;
+  if(b>height)b=height;
  }
  *d=(wui_rect144){l,t,r-l,b-t};
  return 1;
