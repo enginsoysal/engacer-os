@@ -1,0 +1,12 @@
+{
+  "pthqa": {
+    "product": "{8097C7A9-A64E-4CAD-9150-B34CC40EE344}",
+    "arch": "Intel;1033",
+    "files": {
+      "pthqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "8d7a5932b8aa8bd65dfa49c70104b5db17254aad70ef35e24b24533b1e162d7d"
+  },
+  "challenge": "a0b7a00ca818771d00395fc4d505f7c686029a13aa7b4be44e6fbe3f0ce5dc79"
+}

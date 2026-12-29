@@ -1,0 +1,11 @@
+{
+  "pthqa": {
+    "product": "{CBBE1C0C-C8C2-4DD1-B941-4161704F4B7A}",
+    "arch": "x64;1033",
+    "files": {
+      "pthqa.exe": "9d0a82b0e72ed1230673c5003b5cefd9f8678e9f1d48d7bb095211f921456e40"
+    },
+    "sha256": "f781e7774481b95605fd2f92fcdaef041381afdd386e4aed4c3e2cdce7ded7d8"
+  },
+  "challenge": "a0b7a00ca818771d00395fc4d505f7c686029a13aa7b4be44e6fbe3f0ce5dc79"
+}
