@@ -151,6 +151,11 @@ static void files_pump11(void){file_job11*j=&file_job_state11;if(!j->active)retu
   if(e->kind!=n->kind||e->first!=n->first||e->size!=n->size||e->crc!=n->crc||file_path_hash11(e->path)!=n->path_hash||!file_within11(e->path,r->source)){file_job_finish11(V6_INVALID,0);return;}
   copy(j->source,e->path,256);copy(j->target,r->target,256);append(j->target,e->path+length(r->source),256);j->source_first=e->first;j->source_size=e->size;j->source_crc=e->crc;j->offset=j->verified=0;j->staged[0]=0;
   if(e->kind==2){status=v6_mkdir(v,j->target);if(status){file_job_finish11(status,0);return;}++j->folders;++j->node;file_job_progress11();return;}
+#ifdef ENGINE_M14
+  unsigned denied=0;
+  status=v6_get_denied36(v,e->path,&denied);
+  if(status||(denied&V6_DENY_READ)){file_job_finish11(status?status:V6_ACCESS,0);return;}
+#endif
   if(r->replace){char stage[256],number[24];copy(stage,"/System/FileTransfers/",256);append(stage,owner.user,256);status=file_make_directories11(stage);decimal(number,v->generation);if(!status)status=file_join11(j->staged,stage,number);if(status){file_job_finish11(status,0);return;}}
   const char*target=j->staged[0]?j->staged:j->target;
   if(!e->size){status=v6_put(v,target,0,0,0);if(!status&&j->staged[0])status=v6_rename(v,j->staged,j->target,1);if(status){file_job_finish11(status,0);return;}++j->files;++j->node;file_job_progress11();return;}

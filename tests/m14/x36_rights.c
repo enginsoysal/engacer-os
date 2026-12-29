@@ -5,9 +5,10 @@
 #define N (V6_DATA_START+24)
 static unsigned char disk[N][V6_PAGE];
 static v6_volume volume;
-static unsigned stop, writes, reads;
+static unsigned stop, writes, reads, unreadable=N;
 static unsigned fetch(void *c,uint64_t i,void *b,unsigned n){
  (void)c;if(i>=N||n!=V6_PAGE)return 1;
+ if(i==unreadable)return 1;
  ++reads;memcpy(b,disk[i],n);return 0;
 }
 static unsigned store(void *c,uint64_t i,void *b,unsigned n){
@@ -35,6 +36,9 @@ int main(void){
  CHECK(v6_set_denied36(v,"/y",4)==V6_INVALID);
  CHECK(v6_set_denied36(v,"/absent",1)==V6_NOTFOUND);
  CHECK(!v6_set_denied36(v,"/a/x",2));
+ unreadable=841*v->active;
+ reset();CHECK(v6_mount(v)==V6_IO&&!v->mounted);
+ unreadable=N;reset();CHECK(!v6_mount(v));
  unsigned before=writes;
  CHECK(v6_put(v,"/a/x",4,source,"bad!")==V6_ACCESS);
  CHECK(v6_remove_tree11(v,"/a")==V6_ACCESS);

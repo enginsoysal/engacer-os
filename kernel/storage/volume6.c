@@ -184,6 +184,11 @@ unsigned v6_mount(v6_volume*v){
  v->mounted=0;v->readonly=1;v->previous_valid=0;
  if(!v->read||!v->write||!v->flush||v->blocks<V6_DATA_START+1)return V6_INVALID;
  uint64_t a=0,b=0;unsigned sa=read_bank(v,0,v->entries,&a),sb=read_bank(v,1,v->previous,&b);
+#ifdef ENGINE_M14
+ /* An unreadable bank may hold a later permission change. A torn write
+  * with a failed checksum is different from a transport read failure. */
+ if(sa==V6_IO||sb==V6_IO)return V6_IO;
+#endif
  if(sa&&sb)return sa==V6_IO||sb==V6_IO?V6_IO:V6_INVALID;
  if(!sa&&!sb&&a==b)return V6_INVALID;
  if(sa||(!sb&&b>a)){copy(v->pending,v->entries,TABLE_BYTES);copy(v->entries,v->previous,TABLE_BYTES);copy(v->previous,v->pending,TABLE_BYTES);v->active=1;v->generation=b;v->previous_valid=!sa;}
