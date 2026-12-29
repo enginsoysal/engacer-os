@@ -1,0 +1,12 @@
+{
+  "brprobe": {
+    "product": "{B0B60EBC-9190-4513-8821-100F0538E1E5}",
+    "arch": "Intel;1033",
+    "files": {
+      "brprobe.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "2d7750f347d31abca122cc501147398cfd45e1651e2e7eee7d48ec4734aaa20b"
+  },
+  "challenge": "0100dffeb6fce227221a680626c071e08fc13465d3f81135425b31fb660e203f"
+}

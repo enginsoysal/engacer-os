@@ -1,0 +1,11 @@
+{
+  "brprobe": {
+    "product": "{E74BD98F-6294-4185-86F9-BAB9DA75A61F}",
+    "arch": "x64;1033",
+    "files": {
+      "brprobe.exe": "257b9da7ccc29f4cabf83917e8b4905121b75fbece5556ec8f77a72199b37516"
+    },
+    "sha256": "e225f37722acb5eed3141ff86062a88bd72b3dfccb1584e7d010a6a3b4fb2e4c"
+  },
+  "challenge": "0100dffeb6fce227221a680626c071e08fc13465d3f81135425b31fb660e203f"
+}
