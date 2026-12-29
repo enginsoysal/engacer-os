@@ -65,7 +65,7 @@ enum {
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
  X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,X86_FILEOP36,X86_BROWSE36,X86_EXECUTE36,X86_FILEINFO36,
- X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,X86_FULLPATH36,X86_DISKFREE36,
+ X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,X86_FULLPATH36,X86_DISKFREE36,X86_GETMODE36,X86_SETMODE36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -163,8 +163,9 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"IShellLinkW::Resolve",3,255},
  {"IShellLinkW::SetPath",2,255},
  {"IIDFromString",2,5},{"UI bridge",4,255},{"GetFullPathNameW",4,0},{"GetDiskFreeSpaceW",5,0},
+ {"GetErrorMode",0,0},{"SetErrorMode",1,0},
 };
-_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_DISKFREE36+1,"method slots");
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_SETMODE36+1,"method slots");
 _Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])<=0xfb,"reserved return thunks");
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

@@ -77,8 +77,10 @@ static uint32_t pe32_spawn27(const uint32_t *a,unsigned narrow){
  if(user8(a[9],result,sizeof(result),1)||user8(a[8],startup,sizeof(startup),0))
   return pe32_error1410(998,0);
  if(startup[0]!=sizeof(startup))return pe32_error1410(87,0);
- if(a[2]||a[3]||a[5]||a[6]||(startup[11]&~0x100u))return pe32_error1410(50,0);
+ if(a[2]||a[3]||(a[5]&~0x04000000u)||a[6]||(startup[11]&~0x100u))return pe32_error1410(50,0);
  w8_process_request request={0};
+ request.flags=a[5];
+ request.error_mode148=(a[5]&0x04000000u)?0:__atomic_load_n(&input8.error_mode148,__ATOMIC_ACQUIRE);
  request.inherit147=!!a[4];
  request.startup_flags147=startup[11];
  if(startup[11])for(unsigned i=0;i<3;++i){

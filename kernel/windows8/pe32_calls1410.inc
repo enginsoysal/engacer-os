@@ -469,6 +469,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return error?pe32_error1410(error,0):1;
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
+ /* Process state is shared by the process threads, copied at child
+  * creation and discarded together with the private address space. */
+ if(api==X86_GETMODE36)return __atomic_load_n(&input8.error_mode148,__ATOMIC_ACQUIRE);
+ if(api==X86_SETMODE36){
+  if(args[0]&~0x8007u)return pe32_error1410(87,0);
+  return __atomic_exchange_n(&input8.error_mode148,args[0]&~4u,__ATOMIC_ACQ_REL);
+ }
  if(api==X86_DISKFREE36)return pe32_diskfree36(args);
  if(api==X86_FULLPATH36)return pe32_full_path36(args);
  if(api==X86_UI36){
