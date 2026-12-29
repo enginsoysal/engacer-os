@@ -2529,10 +2529,15 @@ static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){
 #include "argv148.inc"
 #include "long-path148.inc"
 #include "sid148.inc"
+static int MS f_IsUserAnAdmin(void){
+ const uint32_t sid[]={0x201u,0x05000000u,32,544};
+ int member=0;
+ return f_CheckTokenMembership(0,sid,&member)&&member;
+}
 #include "muldiv148.inc"
 /* Native desktop and setup currently ship one UI language: US English. */
-static uint16_t MS f_GetUserDefaultUILanguage(void){return 0x0409;}
-static uint16_t MS f_GetSystemDefaultUILanguage(void){return 0x0409;}
+static uint16_t MS f_GetUserDefaultUILanguage(void){return windows_ui_language36;}
+static uint16_t MS f_GetSystemDefaultUILanguage(void){return windows_ui_language36;}
 #endif
 static int MS f_IsDebuggerPresent(void){return 0;}
 #include <engine/profile36.h>
@@ -3113,7 +3118,7 @@ static const api8 api8_table[]={
  API8(GetFileAttributesExW,1),
  API8(GetUserDefaultUILanguage,1),API8(GetSystemDefaultUILanguage,1),
  API8(AllocateAndInitializeSid,5),API8(FreeSid,5),API8(IsValidSid,5),API8(GetLengthSid,5),API8(EqualSid,5),
- API8(CheckTokenMembership,5),
+ API8(CheckTokenMembership,5),API8(IsUserAnAdmin,10),
  API8(GetDesktopWindow,4),
  API8(GetSystemMetrics,4),API8(GetDeviceCaps,8),
  API8(CreateFontIndirectW,8),API8(CreateFontW,8),API8(GetStockObject,8),API8(GetObjectW,8),API8(SelectObject,8),API8(GetCurrentObject,8),API8(GetTextMetricsW,8),API8(GetTextFaceW,8),
@@ -3656,6 +3661,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  switch(ordinal){case 2:return f_SysAllocString;case 4:return f_SysAllocStringLen;case 6:return f_SysFreeString;case 7:return f_SysStringLen;case 9:return f_VariantClear;case 10:return f_VariantCopy;case 149:return f_SysStringByteLen;case 150:return f_SysAllocStringByteLen;}if(name){if(equal8(name,"SysAllocString"))return f_SysAllocString;if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;if(equal8(name,"SysFreeString"))return f_SysFreeString;if(equal8(name,"SysStringLen"))return f_SysStringLen;if(equal8(name,"SysStringByteLen"))return f_SysStringByteLen;if(equal8(name,"SysAllocStringByteLen"))return f_SysAllocStringByteLen;if(equal8(name,"VariantClear"))return f_VariantClear;if(equal8(name,"VariantCopy"))return f_VariantCopy;}return guard_lookup145(provider,name,ordinal);}
  if(provider==6&&!name&&ordinal==17)return f_InitCommonControls;
 #ifdef ENGINE_M14
+ if(provider==10&&!name&&ordinal==680)return f_IsUserAnAdmin;
  if(provider==6&&!name){switch(ordinal){case 344:return f_TaskDialog;case 410:return f_SetWindowSubclass;case 411:return f_GetWindowSubclass;case 412:return f_RemoveWindowSubclass;case 413:return f_DefSubclassProc;}}
 #endif
  if(provider){if(name)for(unsigned i=0;i<sizeof(api8_table)/sizeof(api8_table[0]);++i)if(api8_table[i].provider==provider&&equal8(api8_table[i].name,name))return api8_table[i].address;void*guard=guard_lookup144(provider,name,ordinal);return guard?guard:guard_lookup145(provider,name,ordinal);}void*address=pe8_import(dll,name,ordinal);if(!address&&!case8(dll,"msi.dll"))return guard_lookup145(0,name,ordinal);return address;

@@ -5,7 +5,9 @@
 /* The Windows compatibility profile exposed to foreign applications and drivers. */
 enum {
  windows_major148=6,windows_minor148=1,windows_build148=7601,
- windows_platform148=2,windows_product148=1
+ windows_platform148=2,windows_product148=1,
+ /* English (US) is currently the only packaged desktop UI language. */
+ windows_ui_language36=(1u<<10)|9u
 };
 
 static inline void version_profile148(void *data,unsigned bytes,unsigned extended_size){

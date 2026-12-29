@@ -138,6 +138,11 @@ typedef struct {uint16_t title[128];char queue[1024];} w8_print_metadata1413;
 #define W8_SECURITY_AUTHENTICATED148 1u
 #define W8_SECURITY_USERS148 2u
 #define W8_SECURITY_INTERACTIVE148 4u
+#define W8_SECURITY_ADMINISTRATORS36 8u
+static inline unsigned w8_builtin_member36(unsigned groups,unsigned rid){
+ unsigned bit=rid==544?W8_SECURITY_ADMINISTRATORS36:rid==545?W8_SECURITY_USERS148:0;
+ return (groups&bit)!=0;
+}
 #define W8_PROFILE_SID_BYTES1411 28u
 #define W8_WAIT_PROCESS32 UINT64_C(0x100000000) /* Internal wait list only. */
 #define W8_PROCESS_TAG UINT64_C(0x80000000)

@@ -1769,6 +1769,13 @@ static unsigned information8(const v6_entry*entry,w8_file_info*out){
  const char*name=entry->path;for(unsigned i=0;entry->path[i];++i)if(entry->path[i]=='/')name=entry->path+i+1;copy8(out->name,name,256);return 0;
 }
 #ifdef ENGINE_M14
+/* The current compatibility identity is an interactive standard account.
+ * An installed application never inherits an administrative group. */
+static int64_t profile_groups36(void){
+ const v6_entry *owner=find8(input8.user_root);
+ if(!owner||owner->kind!=2)return -1008;
+ return W8_SECURITY_AUTHENTICATED148|W8_SECURITY_USERS148|W8_SECURITY_INTERACTIVE148;
+}
 static void profile_sid1411(uint8_t sid[W8_PROFILE_SID_BYTES1411]){
  static const uint8_t header[]={1,5,0,0,0,0,0,5,21,0,0,0};
  uint8_t digest[32];
@@ -2794,14 +2801,14 @@ static int64_t dispatch8(trap_frame*f){
 #endif
   if(a>1||d||e||(!a&&(b||c))||(a&&c!=W8_PROFILE_SID_BYTES1411))return -87;
 #ifdef ENGINE_M14
-  const v6_entry*owner=find8(input8.user_root);if(!owner||owner->kind!=2)return -1008;
+  int64_t groups=profile_groups36();if(groups<0)return groups;
   if(a==1){
    /* Serialize the same profile identity across processes and boots. */
    uint8_t sid[W8_PROFILE_SID_BYTES1411];
    profile_sid1411(sid);
    return user8(b,sid,sizeof(sid),1)?-998:0;
   }
-  return W8_SECURITY_AUTHENTICATED148|W8_SECURITY_USERS148|W8_SECURITY_INTERACTIVE148;
+  return groups;
 #else
   return -50;
 #endif
