@@ -42,7 +42,7 @@ def prepare(directory,tools):
            'lstrcpyA','lstrcpynW','lstrcmpiA','lstrcmpiW','GetTempFileNameW',
            'SetEnvironmentVariableW','GetEnvironmentVariableW','ExpandEnvironmentStringsW',
            'GetShortPathNameW','SearchPathW',
-           'WritePrivateProfileStringW','GetPrivateProfileStringW','StringFromGUID2','CLSIDFromString','IsProcessorFeaturePresent','GetPrivateProfileIntW')
+           'WritePrivateProfileStringW','GetPrivateProfileStringW','StringFromGUID2','CLSIDFromString','IsProcessorFeaturePresent','GetPrivateProfileIntW','LoadStringW')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')

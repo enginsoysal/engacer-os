@@ -476,6 +476,15 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  /* Process state is shared by the process threads, copied at child
   * creation and discarded together with the private address space. */
  if(api==X86_UILANG36)return windows_ui_language36;
+ if(api==X86_IMAGE_SIZE36){
+  /* Read the loader's extent, never an address or size supplied by a DLL header. */
+  loader25 *loader=spaces142[active_space142]->dll25;
+  if(loader&&args[0])for(unsigned i=0;i<DLL_COUNT25;++i){
+   const module25 *m=&loader->modules[i];
+   if(m->base==args[0]&&m->path[0])return m->image.bytes;
+  }
+  return 0;
+ }
  if(api==X86_OPEN_PROCESS36){
   int64_t h=open_process148(args[2],args[0],args[1]!=0);
   return h<0?pe32_error1410((unsigned)-h,0):PROCESS_TAG27|((unsigned)h&(PROCESS_TAG27-1));
