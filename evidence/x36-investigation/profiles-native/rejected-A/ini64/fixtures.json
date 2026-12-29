@@ -1,0 +1,11 @@
+{
+  "iniqa": {
+    "product": "{F4309FFF-7368-4444-8ADA-E2DD1C8F76C3}",
+    "arch": "x64;1033",
+    "files": {
+      "iniqa.exe": "503c5a789d6bfff46f1e73152a874ba3c48bea7627a6099e9d5c20f4a7bb0f3c"
+    },
+    "sha256": "8667e9a2de815bc02400f0b85994bc18d82baf0fc7bf024ee6d452ceaf4958f2"
+  },
+  "challenge": "b984afe5ea04486939254df26e86df0c3a3a001141570aa07a61cbb4ba38ed21"
+}

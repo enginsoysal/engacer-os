@@ -1,0 +1,13 @@
+{
+  "ldxqa": {
+    "product": "{43D3035A-7148-45AF-A846-243AF2FC69C9}",
+    "arch": "x64;1033",
+    "files": {
+      "ldxqa.exe": "b1284d21db8ee3b53807ca1e197973a0e478fae9182da3030f73264759551f10",
+      "tree.dll": "e14d856a213250992c346835bfb7f57e5f7ea760711ae24c0677a8720c71fb17",
+      "leaf.dll": "fb569a38c5783352f9555f6c987da98f15c9edac03732d0517c4bb51fa0103bf"
+    },
+    "sha256": "a495d99cdaba2a6993d397a80ecb5cf6ca3ed8177d0e0d7fc5816463ea78e66b"
+  },
+  "challenge": "ddcf850537eeeb7bebe1eb89930117034f17fab50330d8d3e6f5b6c577f8fefc"
+}

@@ -1,0 +1,13 @@
+{
+  "ldxqa": {
+    "product": "{C7198663-96E9-4335-98DF-0E556052F610}",
+    "arch": "Intel;1033",
+    "files": {
+      "ldxqa.exe": "6f25edc68435c61eeff66f147b5404fd593c0b1c95c9a54cb5309608d51371da",
+      "tree.dll": "c97d40313674f49b767b1e4ae49d9f10e8ba07fde59247289726c25df88f302a",
+      "leaf.dll": "30a9e452ff8422be3156e4475774ab315ebf92ba1ca1540ade09d0492ebb044d"
+    },
+    "sha256": "803200940714705404730f157b15276986c6f8136d542133311f491257c7fad4"
+  },
+  "challenge": "ddcf850537eeeb7bebe1eb89930117034f17fab50330d8d3e6f5b6c577f8fefc"
+}

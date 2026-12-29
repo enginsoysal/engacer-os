@@ -1,0 +1,10 @@
+# X36.11 · File-backed INI operations and supplier entry
+
+* Rejected A, source 6021291be85cb11c38a040cf477a85f118809a9e, development ESP SHA-256 7288d0cc8d539b574b8a2eb762eaa27fc52dddc49b3708b912848a3653adb111. [Four original reports](rejected-A) expose the same missing second terminator at two truncated enumeration boundaries. Replay with python -B rejected.py. The independent Python decoder excludes its own implicit DEFAULT entry. The report failure predates decoding of the disk contents.
+* Corrected B, source dadf7d7942011aec99da1a313d3b472fd58f53c2, development ESP SHA-256 0384f68eee06c2a2f2b3334187600eee3e9fe296e967455491613ad3ff81ec67. [Same probes](profiles) on AMD64 and i386 verify UTF-8 ACP and existing UTF-16LE BOM files across two processes, sections, keys, truncation, updates, invalid writes, deletion and V6 snapshots. Rejected 3,196 altered reports and eight modified disk profiles with fresh hashes. Concurrent editors, profile-to-registry mappings and interrupted replacement are outside this result. [Loader regression A](regression-A) and [B](regression) exercise native DLL dependencies.
+* [Original suppliers A](vendor-A) and [B](vendor) use disposable installations of a QA parent beside each unmodified supplier child. Each child has [all 165 static bindings](frontier.log). Both builds reached the PE entry in CPL3 at 0x4034c5 twice for each supplier. The parent starts at 0x401000. A bounded parent wait sometimes timed out. The serial exit record independently reports code 2 for every child. Neither Firefox nor Thunderbird is installed by this test. No release ISO.
+* Both children request kernel32.dll!GetUserDefaultUILanguage and shell32.dll ordinal 680 dynamically. Both requests are unresolved on B. Their contribution to exit 2 has not been established. The host export directories for i386 and AMD64 identify the latter as IsUserAnAdmin.
+
+Run python -B verify.py in each accepted kit and python -B frontier.py here.
+
+Twelve independent QEMU boots across A and B. No storage error 1117 observed.

@@ -1,0 +1,12 @@
+{
+  "iniqa": {
+    "product": "{4BFC5196-AFE8-425B-BEBB-D8518FCF74CD}",
+    "arch": "Intel;1033",
+    "files": {
+      "iniqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "2bc5d3ed038d983c84bb2be0de7853cb9da1a7c74395ea34e4ef33595ed5be0a"
+  },
+  "challenge": "b984afe5ea04486939254df26e86df0c3a3a001141570aa07a61cbb4ba38ed21"
+}
