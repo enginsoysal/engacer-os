@@ -3061,6 +3061,7 @@ typedef struct {const char*name;void*address;unsigned provider;} api8;
 #define API8(name,provider) {#name,(void*)(uintptr_t)&f_##name,provider}
 /* Case-sensitive UTF-16 ordering. Locale-specific collation remains
  * outside this runtime's invariant string subset. */
+#include "lstrings36.inc"
 static int MS f_lstrcmpW(const WCHAR *left,const WCHAR *right){
  if(!left||!right){last8(87);return left?1:right?-1:0;}
  while(*left&&*left==*right){++left;++right;}
@@ -3068,6 +3069,7 @@ static int MS f_lstrcmpW(const WCHAR *left,const WCHAR *right){
 }
 static const api8 api8_table[]={
  API8(CreateSolidBrush,8),API8(CreateBrushIndirect,8),API8(lstrcmpW,1),
+ API8(lstrcpyA,1),API8(lstrcpynW,1),API8(lstrcmpiA,1),API8(lstrcmpiW,1),
 #ifdef ENGINE_M14
  API8(DoDragDrop,9),
 #endif
