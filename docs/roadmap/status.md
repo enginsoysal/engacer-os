@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** The default 6.1 and optional 10.0 ABI profiles were compared with byte-identical test programs on both architectures. Both setup programs now request missing process architecture queries on 10.0. All child installers exit 2. No 1117 observed. X35 remains the public download.
+**X36.11 · Native API development.** Both cross-architecture directions ran twice. Both original setup programs detect the guest architecture. UAC.dll load returned 127 and INI writes continued until the 360-second cutoff. Neither completed. No 1117 observed. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -121,6 +121,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [CPU feature detection](https://github.com/enginsoysal/engacer-os/tree/fe1707a4245e729737c97426e5c1f87fd66b6468/evidence/x36-investigation/cpufeatures-native) | n/a | Two CPU models, child exit 2 |
 | [Private temporary DLL reuse](https://github.com/enginsoysal/engacer-os/tree/2ed6155ce33341d89ca464850349a91a7947b262/evidence/x36-investigation/modtemp-native) | n/a | Absolute lookup restored, child exit 2 |
 | [Two guest ABI profiles](https://github.com/enginsoysal/engacer-os/tree/a5ea5d21115d5bd86e68d77d62d5ca8bf64e0a56/evidence/x36-investigation/api61-native) | n/a | Architecture queries missing, child exit 2 |
+| [Architecture of referenced processes](https://github.com/enginsoysal/engacer-os/tree/c8806ded6ada275e2b70783dde94e92bb30be992/evidence/x36-investigation/machine-native) | n/a | Two setup timeouts, DLL error 127 |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
