@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both isolated setup.exe children stop before entry at KERNEL32.dll!GetShortPathNameW. Each lacks five of 165 static bindings. Both ABIs copied 67,121,209 bytes across the old CopyFileW cutoff with identical hashes on separate extents. No storage error 1117 observed. X35 remains the public download.
+**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both isolated setup.exe children stop before entry at KERNEL32.dll!LoadLibraryExW. Each lacks three of 165 static bindings. Both ABIs verified Unicode file names, search order, file contents and the large copy regression. No storage error 1117 observed. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -112,6 +112,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [Process error mode](https://github.com/enginsoysal/engacer-os/tree/58cd941c3caebb99c99428dfd5d718aa87827f60/evidence/x36-investigation/errmode-native) | n/a | KERNEL32.dll!SetEnvironmentVariableW |
 | [Process environment](https://github.com/enginsoysal/engacer-os/tree/1c19be1959022e1bb0695aa8b403a3c435cbdc2d/evidence/x36-investigation/envvars-native) | n/a | KERNEL32.dll!CopyFileW |
 | [CopyFileW on V6](https://github.com/enginsoysal/engacer-os/tree/ccbc3bf17e2b1ba1715ec9699e6076106d9b84e5/evidence/x36-investigation/copyfile-native) | n/a | KERNEL32.dll!GetShortPathNameW |
+| [File names and search order](https://github.com/enginsoysal/engacer-os/tree/24d466a1ef7777e1278c8b3d083a83f3c71d7776/evidence/x36-investigation/pathlookup-native) | n/a | KERNEL32.dll!LoadLibraryExW |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
