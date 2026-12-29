@@ -1,0 +1,25 @@
+{
+  "source": "66824788b3f70630f1afab1b0e1b8d948b70ddb5",
+  "auxiliary_diff": [
+    "tests/m14/x29_host.py",
+    "evidence/x36-investigation/loadex-native/exports.log",
+    "evidence/x36-investigation/loadex-native/frontier.py",
+    "evidence/x36-investigation/loadex-native/layout.log",
+    "evidence/x36-investigation/loadex-native/x25.log",
+    "evidence/x36-investigation/loadex-native/x29.log"
+  ],
+  "build": "b3941c9f21bf18028531694050b408e7",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "71c2102eb046a2fddbf5a5605bd20c27594b3a4ef1d19c49ff184e8d5b490633",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "d5dac69578dd29d12828ea39c7a31cba6eee9c33280b95b99fa6604697d60940",
+    "INIT.BIN": "eb7de604ab5a3e591f8afb23af0df5023d4a0945f906de1fcc7b65e20f0f7424",
+    "KERNEL.ELF": "508a1d9f81c16fedfd30088dc40ccf6dda8b3ecd4e646540d36073c4613d8745",
+    "kernel.map": "88fd39ccf58a4cba193234905b00e7b177f3fd98b0166f19f3ddbb005c74f61c"
+  },
+  "esp_trimmed": "c3b2791869a715f0c449d27c594d89be5a492c0f8e4933eb7a1cc5320256f032",
+  "build_confirmation": "Development ESP b'b3941c9f21bf18028531694050b408e7' 10240 b96d242cb1ec4c7441e5f3a568723be76c6446f5c47c0a528c4feffbb7c207e6"
+}

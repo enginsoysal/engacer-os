@@ -1,0 +1,6 @@
+# Real long names and path search
+
+The x86 and AMD64 probes create two independent directories with a common Unicode filename containing spaces and different seeded 32-byte contents. The returned paths are used to reopen the files. A second process reverses the search list, repeats the lookups and deletes both trees. The replay compares the exact UTF-16 paths, file part offsets, buffer guards, errors and file contents to an independent oracle. It checks V6 catalog names and bytes after the first launch, then cleanup.
+
+Sixteen operations per launch include size queries, short buffers, in-place calls, a supplied suffix and a suffix already present, an absolute filename outside the supplied search directory, skipped missing directory, non-existent names, invalid suffix and a guessed 8.3 alias. A no-alias filesystem is expected to return the actual long spelling of an existing name. No generated short alias or general Windows search-order support is claimed. Verify using python -B verify.py.
+The initial replay failed its own length assertion. initial-layout.py omits the 32 unused trailing words in the PE report. verify.py requires every one to be zero and mutates each. Guest evidence was unchanged.
