@@ -18,6 +18,46 @@ static uint32_t pe32_full_path36(const uint32_t *args){
  }
  return n;
 }
+static unsigned pe32_volume_path36(uint32_t name){
+ if(!name)return 0;
+ uint16_t first;
+ if(user8(name,&first,2,0))return 998;
+ if(!first)return 3;
+ w8_path_result143 path;
+ int64_t rc=path_user_resolve1410(name,0,&path,3);
+ if(rc<0)return rc==-15?3:(unsigned)-rc;
+ const uint16_t *root=path.windows;
+ if(root[0]=='C'&&root[1]==':'&&root[2]=='\\'&&!root[3])return 0;
+ rc=path_user_resolve1410(name,0,&path,0);
+ if(rc<0)return (unsigned)-rc;
+ if(!path8(path.native,0))return 5;
+ const v6_entry *entry=find8(path.native);
+ if(!entry){
+  unsigned end=length8(path.native);
+  while(end&&path.native[end-1]!='/')--end;
+  if(end<=1)return 3;
+  path.native[end-1]=0;
+  const v6_entry *parent=find8(path.native);
+  return parent&&parent->kind==2?2:3;
+ }
+ w8_file_info info;
+ unsigned error=information8(entry,&info);
+ if(error)return error;
+ return info.kind==2?0:267;
+}
+static uint32_t pe32_diskfree36(const uint32_t *args){
+ unsigned error=pe32_volume_path36(args[0]);
+ if(error)return pe32_error1410(error,0);
+ for(unsigned i=1;i<=4;i++)if(args[i]&&!user_access142(args[i],4,2))return pe32_error1410(998,0);
+ const v6_volume *v=m6_volume();
+ if(!v)return pe32_error1410(21,0);
+ uint64_t capacity=v6_capacity(v),used=v6_used(v);
+ if(used>capacity)return pe32_error1410(1117,0);
+ /* Same 512-byte logical sectors as the AMD64 interface. */
+ uint32_t values[]={V6_PAGE/512,512,(uint32_t)((capacity-used)/V6_PAGE),(uint32_t)(capacity/V6_PAGE)};
+ for(unsigned i=0;i<4;i++)if(args[i+1]&&user8(args[i+1],values+i,4,1))return pe32_error1410(998,0);
+ return 1;
+}
 static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
  unsigned narrow=1;
  switch(api){
