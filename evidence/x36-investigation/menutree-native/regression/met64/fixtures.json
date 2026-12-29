@@ -1,0 +1,11 @@
+{
+  "metricsqa": {
+    "product": "{F09D89F2-DD0C-4E19-BFE0-B48F131ADFCE}",
+    "arch": "x64;1033",
+    "files": {
+      "metricsqa.exe": "88874eaaafdf5604761d39d93b5e47c355e1f35b7cc5773538fa706d4433be70"
+    },
+    "sha256": "19ef0ab54fa881bbfaf77c97eb1fdd10a037bf8828a3554329c12c8f7a84b6db"
+  },
+  "challenge": "6ae2b7e68bdd57accaf552cd877e1444844d64339715935c075a71859d3f8cee"
+}

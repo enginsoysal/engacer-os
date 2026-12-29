@@ -1,0 +1,5 @@
+# Independent screen and work area checks
+
+The same two Windows executables are launched twice per installed development guest. OVMF selects the requested resolution. QMP captures determine the actual framebuffer dimensions. Starting at the bottom, the checker finds the highest contiguous row with a majority of the same background color as the bottom right pixel. It also checks the top row spans the full width. Each run must agree with the captures after exit and with the desktop, virtual-screen and device resolution queries. The verifier derives the measured taskbar height independently.
+
+The caller tests an unknown metric, a bad device index, an unknown SPI action, nonzero flags, a null output and a released DC. It checks untouched memory and guards around valid and invalid work area outputs. Re-run verify.py with Python and Pillow. Use ENGACER_QA_BASE for the installed guest base when repeating the developer boots. The second profile uses the same source, inputs and runtime, with a different QEMU screen.

@@ -1,0 +1,12 @@
+{
+  "menutreeqa": {
+    "product": "{3DD4BF65-A57D-4DAC-8853-FA9962C08507}",
+    "arch": "Intel;1033",
+    "files": {
+      "menutreeqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "71a8dc4571ebe3788011a48d88b5cdf241dd3d40b7937dae7ded203f8e7cffe6"
+  },
+  "challenge": "26d4302c023bcbaaedbb7d3732bd0284b6d8cb49b2574efb2752b207607cb327"
+}
