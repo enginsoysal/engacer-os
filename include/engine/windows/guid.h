@@ -23,4 +23,13 @@ static inline int win_guid_parse(const uint16_t *text,size_t units,uint8_t guid[
  return *text=='}';
 }
 
+/* Parse into a temporary so malformed inputs cannot expose partial data.
+ * IIDFromString differentiates a length error from incorrect syntax. */
+static inline uint32_t win_iid36(const uint16_t *text,size_t units,uint8_t out[16]){
+ uint8_t bytes[16]={0};
+ if(text&&units!=38)return 0x80070057u;
+ if(text&&!win_guid_parse(text,units,bytes))return 0x800401f4u;
+ for(unsigned i=0;i<16;++i)out[i]=bytes[i];
+ return 0;
+}
 #endif

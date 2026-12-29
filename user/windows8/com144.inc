@@ -3,6 +3,18 @@ typedef struct apartment144 {struct apartment144*next;unsigned thread,model,coun
 static apartment144*apartments144;static lock142 apartment_lock144;static unsigned thread_cleanup144[16];
 static apartment144 *apartment_find144(unsigned thread){for(apartment144*p=apartments144;p;p=p->next)if(p->thread==thread)return p;return 0;}
 #include <engine/apartment36.h>
+#ifdef ENGINE_M14
+#include <engine/windows/guid.h>
+static int MS f_IIDFromString(const WCHAR*input,void*out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,16,2,0,0))return (int)0x80070057u;
+ unsigned n=0;WCHAR text[39];
+ if(input)for(;n<39;++n){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)input+2*n,2,1,0,0))return (int)0x80070057u;
+  text[n]=input[n];if(!text[n])break;
+ }
+ return (int)win_iid36(input?text:0,n,out);
+}
+#endif
 static int apartment_initialize144(void*reserved,unsigned flags){
  unsigned thread=tid142(),model=flags&2;
  lock_enter142(&apartment_lock144);

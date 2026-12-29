@@ -170,6 +170,18 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_filetime36.inc"
 #include "pe32_critical36.inc"
 #include "activate36.inc"
+#include <engine/windows/guid.h>
+static uint32_t pe32_iid36(const uint32_t*a){
+ uint16_t text[39];unsigned n=0;uint8_t out[16];
+ if(!a[1]||!user_access142(a[1],16,2))return 0x80070057u;
+ if(a[0])for(;n<39;++n){
+  if(user8((uint64_t)a[0]+2*n,text+n,2,0))return 0x80070057u;
+  if(!text[n])break;
+ }
+ unsigned status=win_iid36(a[0]?text:0,n,out);
+ if(status)return status;
+ return user8(a[1],out,16,1)?0x80070057u:0;
+}
 #include <engine/apartment36.h>
 static uint32_t apartment_call36(unsigned api,const uint32_t*a){
  /* create24 clears the complete thread record before reusing a slot. */
@@ -457,6 +469,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return error?pe32_error1410(error,0):1;
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
+ if(api==X86_IID36)return pe32_iid36(args);
  if(api==X86_ACTIVATE36)return activate36(args);
  if(api>=X86_LINK36&&api<=X86_LINK_END36)return link_method36(api-X86_LINK36,args);
  if(api>=X86_OLE_INIT36&&api<=X86_CO_END36)return apartment_call36(api,args);
