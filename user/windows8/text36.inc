@@ -1,5 +1,32 @@
-/* i386 default font. The renderer measures the same UTF-8 bytes that it paints. */
-static int make_text(const u16 *s,int n,wui_draw144 *d){
+/* Each device context holds its selection until replacement or release. */
+#include "font-choice36.h"
+static unsigned query_font36(unsigned em,ui_font_metrics148 *metrics){
+ return bridge.call(WUI_FONT148,em,metrics);
+}
+static unsigned WINAPI create_font36(const logfont148 *input){
+ if(!input)return fail(998);
+ ui_font_metrics148 metrics;
+ unsigned error=font_choice36(*input,query_font36,&metrics);
+ if(error)return fail(error);
+ image36 *f=make_image(FONT36,0,metrics.em);
+ return f?f->id:0;
+}
+static unsigned WINAPI current_object36(unsigned dc,unsigned kind){
+ image36 *d=find_image(dc,DC36);if(!d)return 0;
+ if(kind!=6)return fail(50);
+ return d->font?d->font->id:STOCK_FONT36;
+}
+static unsigned WINAPI select_object36(unsigned dc,unsigned id){
+ image36 *d=find_image(dc,DC36);if(!d)return 0;
+ image36 *font=id==STOCK_FONT36?0:find_image(id,FONT36);
+ if(!font&&id!=STOCK_FONT36)return 0;
+ unsigned old=d->font?d->font->id:STOCK_FONT36;
+ if(d->font)d->font->count--;
+ if(font)font->count++;
+ d->font=font;
+ return old;
+}
+static int make_text(const u16 *s,int n,wui_draw144 *d,const image36 *dc){
  if(n<0||n>159||(!s&&n))return fail(87);
  unsigned at=0;
  for(int i=0;i<n;i++){
@@ -20,13 +47,14 @@ static int make_text(const u16 *s,int n,wui_draw144 *d){
    d->text[at++]=(char)(128|(c&63));
   }
  }
- d->text[at]=0;d->bounds.height=16;
+ d->text[at]=0;d->bounds.height=dc->font?dc->font->height:16;
  return 1;
 }
 static int WINAPI extent(unsigned dc,const u16 *s,int n,int *size){
- if(!size||!find_image(dc,DC36))return fail(87);
+ if(!size)return fail(87);
+ image36 *d=find_image(dc,DC36);if(!d)return 0;
  union {wui_draw144 draw;int size[2];} data={0};
- if(!make_text(s,n,&data.draw)||!bridge.call(WUI_MEASURE144,0,&data))return 0;
+ if(!make_text(s,n,&data.draw,d)||!bridge.call(WUI_MEASURE144,0,&data))return 0;
  size[0]=data.size[0];size[1]=data.size[1];return 1;
 }
 static unsigned WINAPI text_color(unsigned dc,u32 c){
@@ -45,7 +73,7 @@ static int WINAPI text_out(unsigned dc,int x,int y,const u16 *s,int n){
  image36 *d=find_image(dc,DC36);if(!d)return 0;
  window36 *w=lookup(d->owner);if(!w)return fail(1400);
  wui_draw144 cmd={.kind=2,.color=mask_color36(d->foreground,0),.bounds={x,y,0,16},.clip=d->clip};
- if(!make_text(s,n,&cmd))return 0;
+ if(!make_text(s,n,&cmd,d))return 0;
  if(d->mode==2){
   int size[2];if(!extent(dc,s,n,size))return 0;
   wui_draw144 background={.kind=1,.color=mask_color36(d->background,0),.bounds={x,y,size[0],size[1]},.clip=d->clip};

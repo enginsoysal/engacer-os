@@ -1,6 +1,6 @@
 /* Logical font objects share immutable native raster strikes; no glyph cache. */
 #include <engine/winui144.h>
-typedef struct {int32_t height,width,escapement,orientation,weight;uint8_t italic,underline,strike,charset,out_precision,clip_precision,quality,pitch;WCHAR face[32];} logfont148;
+#include "font-choice36.h"
 _Static_assert(sizeof(logfont148)==92,"Win64 LOGFONTW layout");
 typedef struct font_object148 {struct font_object148*next;HANDLE handle;logfont148 logical;ui_font_metrics148 metrics;unsigned selected;} font_object148;
 static font_object148*fonts148;static unsigned font_count148,font_sequence148;static lock142 font_lock148;
@@ -16,10 +16,10 @@ static unsigned font_info148(HANDLE h,ui_font_metrics148*out,logfont148*logical)
 static unsigned font_select148(HANDLE h,unsigned add){if(font_stock148(h))return 1;lock_enter142(&font_lock148);font_object148*f=font_find148(h);if(f){if(add)++f->selected;else if(f->selected)--f->selected;}lock_leave142(&font_lock148);if(!f)last8(6);return f!=0;}
 static HANDLE MS f_CreateFontIndirectW(const logfont148*input){
  if(!input||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)input,sizeof(*input),1,0,0)){last8(998);return 0;}logfont148 logical=*input;
- if(logical.width||logical.escapement||logical.orientation||logical.italic){last8(50);return 0;}if(logical.weight<0||logical.weight>1000){last8(87);return 0;}logical.face[31]=0;
- unsigned sizes[4]={14,16,21,28};uint64_t best=UINT64_MAX;ui_font_metrics148 chosen={0};
- int64_t desired=logical.height<0?-(int64_t)logical.height:logical.height;if(!desired)desired=16;int weight=logical.weight?logical.weight:400;
- for(unsigned i=0;i<4;++i){ui_font_metrics148 m;if(!font_query148(sizes[i],&m))return 0;int64_t distance=(logical.height>0?m.height:m.em)-desired;if(distance<0)distance=-distance;int wd=(int)m.weight-weight;if(wd<0)wd=-wd;uint64_t score=(uint64_t)distance*1024+(unsigned)wd;if(score<best){best=score;chosen=m;}}
+ logical.face[31]=0;
+ ui_font_metrics148 chosen;
+ unsigned error=font_choice36(logical,font_query148,&chosen);
+ if(error){last8(error);return 0;}
  lock_enter142(&font_lock148);if(font_count148==64||font_sequence148==UINT32_MAX){lock_leave142(&font_lock148);last8(1816);return 0;}font_object148*f=calloc8(1,sizeof(*f));if(!f){lock_leave142(&font_lock148);last8(8);return 0;}
  f->handle=FONT_PREFIX148|UINT64_C(0x100000000)|++font_sequence148;f->logical=logical;f->metrics=chosen;f->next=fonts148;fonts148=f;++font_count148;HANDLE h=f->handle;lock_leave142(&font_lock148);return h;
 }

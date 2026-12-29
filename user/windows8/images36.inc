@@ -1,6 +1,7 @@
 /* Per-process drawing resources. No shared or privileged pixel pointers. */
 #include <engine/image-mask36.h>
-enum { DC36=1,BITMAP36,LIST36,BRUSH36,ICON36 };
+enum { DC36=1,BITMAP36,LIST36,BRUSH36,ICON36,FONT36 };
+#define STOCK_FONT36 0x5000000du
 typedef struct image36 {
  struct image36 *next;
  unsigned id,type,width,height,count,capacity,grow,owner;
@@ -8,6 +9,7 @@ typedef struct image36 {
  const void *shared;
  wui_rect144 clip;
  unsigned painting,color,foreground,background,mode;
+ struct image36 *font;
 } image36;
 static image36 *objects;
 static unsigned object_id;
@@ -29,8 +31,9 @@ static int drop_image(image36 *p){
  while(*link&&*link!=p)link=&(*link)->next;
  if(!*link)return fail(6);
  if(p->pixels&&!bridge.release(p->pixels,0,0x8000))return 0;
- image36 *next=p->next;
+ image36 *next=p->next,*selected=p->font;
  if(!bridge.release(p,0,0x8000))return 0;
+ if(selected)selected->count--;
  *link=next;return 1;
 }
 static unsigned WINAPI get_dc(unsigned id){
@@ -55,8 +58,15 @@ static unsigned WINAPI create_bitmap(int width,int height,unsigned planes,unsign
  if(bits)for(int i=0;i<width*height;i++)p->pixels[i]=bits[i];
  return p->id;
 }
-static int WINAPI delete_bitmap(unsigned id){for(image36 *p=objects;p;p=p->next)if(p->id==id&&(p->type==BRUSH36||p->type==BITMAP36))return drop_image(p);
- return fail(6);}
+static int WINAPI delete_bitmap(unsigned id){
+ if(id==STOCK_FONT36)return 1;
+ for(image36 *p=objects;p;p=p->next)if(p->id==id){
+  if(p->type==FONT36&&p->count)return fail(170);
+  if(p->type==BRUSH36||p->type==BITMAP36||p->type==FONT36)return drop_image(p);
+  break;
+ }
+ return fail(6);
+}
 static int reserve_list(image36 *p,unsigned count){
  if(count<=p->capacity)return 1;
  unsigned per=p->width*p->height;

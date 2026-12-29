@@ -37,7 +37,8 @@ def prepare(directory,tools):
            'EndDialog','CreateDialogParamW','DialogBoxParamW',
            'ExitWindowsEx','SetTimer','KillTimer',
            'SendMessageTimeoutW','FindWindowExW',
-           'LoadImageW','DrawIconEx','DestroyIcon')
+           'LoadImageW','DrawIconEx','DestroyIcon',
+           'CreateFontIndirectW','SelectObject','GetCurrentObject')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')
@@ -49,7 +50,7 @@ def prepare(directory,tools):
     for name,address in zip(names,offsets):
         library=('kernel32' if name.startswith('Global') else
                  'comctl32' if name.startswith(('InitCommonControls','ImageList_')) else
-                 'gdi32' if name in ('CreateBitmap','DeleteObject','CreateSolidBrush','CreateBrushIndirect',
+                 'gdi32' if name in ('CreateFontIndirectW','SelectObject','GetCurrentObject','CreateBitmap','DeleteObject','CreateSolidBrush','CreateBrushIndirect',
                  'GetTextExtentPoint32W','TextOutW','SetTextColor','SetBkColor','SetBkMode','GetDeviceCaps') else 'user32')
         lines.append(' {"%s.dll","%s",%#xu},'%(library,name,address))
     (directory/'controls36.h').write_bytes(('\n'.join(lines+['};',''])).encode('ascii'))
