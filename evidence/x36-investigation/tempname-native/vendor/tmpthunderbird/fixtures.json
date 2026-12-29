@@ -1,0 +1,12 @@
+{
+  "tmpqa": {
+    "product": "{47C93D8B-CF4A-46CE-AD1E-F986344679EE}",
+    "arch": "Intel;1033",
+    "files": {
+      "tmpqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "ffc8025ba7fe56bf043f959399aa1a2d3bd24683f46d72537758bd2ef1e1896e"
+  },
+  "challenge": "aa32603280101c3d18f68ac2873690048b7fa1ba140ef0f85b591d0594df6403"
+}

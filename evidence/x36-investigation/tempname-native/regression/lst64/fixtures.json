@@ -1,0 +1,11 @@
+{
+  "lstqa": {
+    "product": "{EE25A776-07EE-40CE-8BC7-3D5700A51AD9}",
+    "arch": "x64;1033",
+    "files": {
+      "lstqa.exe": "7c42925fef7e7a2a877b96642248b1e9e54981da94d7be2ab5fc36491e6cac11"
+    },
+    "sha256": "a465c6b8fb0396328f22cd3ba2a65c73b62c73e4fa36b3146cd09656898ecb21"
+  },
+  "challenge": "56fb05178e3eb0c0307888c26799207c635b34d9a1bbdc24d87b6064e4eb50ee"
+}
