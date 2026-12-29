@@ -1,0 +1,11 @@
+{
+  "imageqa": {
+    "product": "{8C3D9271-682F-43FB-A535-43F520810E8B}",
+    "arch": "Intel;1033",
+    "files": {
+      "imageqa.exe": "ffa9610bbf929b89abbaba6f01882bb20cf9544673abb909a7f47e8f752604f9"
+    },
+    "sha256": "e2caf3f2bd887a4fc87089dca513be51dfbcc0dd2ba967e2e9d080080bf323d0"
+  },
+  "challenge": "56483272111765a900e5adb1e98616097952151169791db71fae3d99b55199b0"
+}

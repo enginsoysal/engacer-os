@@ -1,0 +1,11 @@
+{
+  "imageqa": {
+    "product": "{6177E085-FC06-4576-BC46-D076BEDC433C}",
+    "arch": "x64;1033",
+    "files": {
+      "imageqa.exe": "c166c59ae98bffbc0bbf518403a090444a89ac269a336edadb1368248ef32348"
+    },
+    "sha256": "b867ae7257c8ba3525268e1c9e5f7088f246b18b6f1272332a61b11f2f081634"
+  },
+  "challenge": "56483272111765a900e5adb1e98616097952151169791db71fae3d99b55199b0"
+}

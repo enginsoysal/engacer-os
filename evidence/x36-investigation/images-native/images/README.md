@@ -1,0 +1,9 @@
+# Independent image-list checks
+
+Two Windows ABI probes run twice per installed development boot. Each creates a visible 400 by 280 progress control at (140,150) with a 50% fill. The program builds a two-image 32-bit strip with an asymmetric mask color and distinct patterns derived from the archived challenge. It overwrites the source array immediately after CreateBitmap, adds both tiles at once and deletes the source bitmap before drawing. The image list and device context are released before the final screenshot interval. The second process reverses the image indexes and changes the pixel pattern.
+
+QMP records unmodified guest frames. The independent comparison checks two 16 by 16 pixel rectangles, one over the filled bar and the other over its unfilled background, against the pre-draw frame and original challenge. Masked pixels must retain the previous color. The rectangle targeted by the invalid index must remain unchanged. Other checks include invalid width and bit depth, list count and dimensions, double destruction, stale handles, altered guest reports and false CPU topology. On x86 all sixteen exported entries from the controls image are traced in CPL3. AMD64 tracing covers the caller entry point.
+
+Run python -B verify.py with Pillow to replay. Regeneration requires 64-bit Windows Python 3.12, LLVM and the repository build dependencies. Run fixtures.py img32 and fixtures.py img64 in a separate copy with challenge.bin retained. MSI IDs vary. rebuild.py with the same arguments checks the archived executable hashes. sdk.c checks layouts and flags with Clang targeting i686-pc-windows-msvc and x86_64-pc-windows-msvc using -fsyntax-only.
+
+The isolated helper reads the installed development kernel.map for UI symbols. These are development boots and do not test a release ISO or supplier installation.
