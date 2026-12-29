@@ -1,0 +1,316 @@
+{
+  "input_sha256": "62f417a5d4c021b0554eaa5bd2d4d6fd9832658dfa06caf22e9db8e5f990d72e",
+  "bytes": 56380,
+  "records": [
+    {
+      "ip": "0x401000",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400021a6",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400021b2",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400021ee",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x40002251",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x40002545",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x40002545",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400025b5",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x401000",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400021a6",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400021b2",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400021ee",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x40002251",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x40002545",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x40002545",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074ac",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400074e4",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    },
+    {
+      "ip": "0x400025b5",
+      "cs": "CS =003b 00000000 ffffffff 00cffa00 DPL=3 CS32 [-R-]",
+      "cpl": 3
+    }
+  ]
+}

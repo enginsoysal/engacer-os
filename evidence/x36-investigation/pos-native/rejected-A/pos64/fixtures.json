@@ -1,0 +1,11 @@
+{
+  "posqa": {
+    "product": "{CDBAC8D8-AECD-4111-B98C-CA3FC38931AF}",
+    "arch": "x64;1033",
+    "files": {
+      "posqa.exe": "462d1897d23255a193f9c541fd2267834939937bf8e025457faf5fd28927938f"
+    },
+    "sha256": "bfedcc6f22076fc6cc12b837508f22d8364b5f25f1401778c035bfdc1cd3032d"
+  },
+  "challenge": "5d1024aee5664624e710ee1c0159aee7fdd42b39d668bd4536c6e8a1c1de8937"
+}

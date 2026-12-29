@@ -1,0 +1,11 @@
+{
+  "posqa": {
+    "product": "{C8F3537C-2D85-45F2-97FD-D41BAEFB87ED}",
+    "arch": "Intel;1033",
+    "files": {
+      "posqa.exe": "faa06cfb4e12b7e8eaadb949a0fdb2d2a2657de036e778140449c6056206ccbe"
+    },
+    "sha256": "c05023235eb9861951f94f61c47aa0d2f09fd21cbe901ba231ca02f4becdee2c"
+  },
+  "challenge": "5d1024aee5664624e710ee1c0159aee7fdd42b39d668bd4536c6e8a1c1de8937"
+}

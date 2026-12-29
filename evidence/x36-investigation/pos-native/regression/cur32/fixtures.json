@@ -1,0 +1,11 @@
+{
+  "cursorqa": {
+    "product": "{EF4B9DF7-3232-4AB8-A023-BD5F49CD32B4}",
+    "arch": "Intel;1033",
+    "files": {
+      "cursorqa.exe": "910fac30e13562263cce75ddf0160ab8e4a658efee5baa3312c115e5a3eba67e"
+    },
+    "sha256": "196b3e9207cd0d11eee0df26fe9738787e9918834df8eb076aa7368aea2fb0af"
+  },
+  "challenge": "76968ece0d818e75be2e78c344376f470fc5cb37a34a81b275777d2c6f67bb62"
+}
