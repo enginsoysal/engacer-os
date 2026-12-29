@@ -1,0 +1,22 @@
+{
+  "source": "135c03ef812ae6c9661235ee63dc45f3a28d7491",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/cpufeatures-native/exports.log",
+    "evidence/x36-investigation/cpufeatures-native/frontier.py",
+    "evidence/x36-investigation/cpufeatures-native/layout.log"
+  ],
+  "build": "33fca16e414c3fabe5ebc857331f0717",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "873b1243ecd350c736d7702b5a30413372bf7de21ee0093efcec7cabafc7250b",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "e75993fd273b9885fa56ac3a95dcd3c36bd30f159433d95b818d0f92bff5b997",
+    "INIT.BIN": "267a4aee7465d24a716972818bf9a3fc516f38d5b8d2db43cb1396aa8b2c9c98",
+    "KERNEL.ELF": "7dcad9cd70f44917dacda12ffbd61fc792364d944e24e7928e9607831baafddc",
+    "kernel.map": "b4322e01864d08e9b0a79e522d7761d6c43205b03e5149a43fd223e9d5f2da02"
+  },
+  "esp_trimmed": "526d606155f363fd6be361d875806b33d12dcab08912089352c2df0e9e365f9d",
+  "build_confirmation": "Development ESP b'33fca16e414c3fabe5ebc857331f0717' 10240 d40beb1ccbe99b4dd1f5fd7f75bec69285c094574f821d621a5cb586a50a6a97"
+}

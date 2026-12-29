@@ -1,0 +1,19 @@
+Adapter slots used 248 first reserved slot 251 remaining 3
+pfffirefox 3f5e4361aebd04285fc8d2f34d9eee98f49e02184a19d0cd20801ba64b2aece6
+advapi32.dll: 0/13 absent 
+shell32.dll: 0/6 absent 
+ole32.dll: 0/5 absent 
+comctl32.dll: 0/4 absent 
+user32.dll: 0/64 absent 
+gdi32.dll: 0/8 absent 
+kernel32.dll: 0/65 absent 
+Total absent 0 of 165
+pffthunderbird b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3
+advapi32.dll: 0/13 absent 
+shell32.dll: 0/6 absent 
+ole32.dll: 0/5 absent 
+comctl32.dll: 0/4 absent 
+user32.dll: 0/64 absent 
+gdi32.dll: 0/8 absent 
+kernel32.dll: 0/65 absent 
+Total absent 0 of 165

@@ -1,0 +1,11 @@
+{
+  "pffqa": {
+    "product": "{675FBE9A-E46C-4258-BB0B-710B3A31F13C}",
+    "arch": "x64;1033",
+    "files": {
+      "pffqa.exe": "d3a177bc308c853891932dce99046a76102f7bd8dca1caecbd6e87f6112ba23f"
+    },
+    "sha256": "b48032dbef4017c9c4b4177b0d1af042ad3d4ab5891d7bbe93877bbc81ecdb10"
+  },
+  "challenge": "30cc2c21f9d6e06e0ba21a28640845ad312c06097e92017a433f7f560d964b27"
+}
