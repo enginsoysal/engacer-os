@@ -1,0 +1,11 @@
+{
+  "textqa": {
+    "product": "{82CB792B-C4EE-41E2-92C0-C835AEF3B0FA}",
+    "arch": "Intel;1033",
+    "files": {
+      "textqa.exe": "3ce3f23defcefc4e550d32ad24dc6e8bc0587655d099b16ecdc7ed6a385fdf4b"
+    },
+    "sha256": "5236455a1da7f43a599dacd0165f8157e4d84a356ed39317710c8d5325756ffd"
+  },
+  "challenge": "86d62a240131234ffd6c2de9663d748ab4a83b6009c8c72e127932f77ca65733"
+}

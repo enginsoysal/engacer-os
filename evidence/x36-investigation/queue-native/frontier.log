@@ -1,0 +1,19 @@
+Adapter slots used 239 first reserved slot 251 remaining 12
+quefirefox 3f5e4361aebd04285fc8d2f34d9eee98f49e02184a19d0cd20801ba64b2aece6
+advapi32.dll: 0/13 absent 
+shell32.dll: 0/6 absent 
+ole32.dll: 0/5 absent 
+comctl32.dll: 0/4 absent 
+user32.dll: 40/64 absent wsprintfA, CharNextA, CharPrevW, MessageBoxIndirectW, GetDlgItemTextW, SetDlgItemTextW, GetSystemMetrics, AppendMenuW, TrackPopupMenu, OpenClipboard, SetClipboardData, CloseClipboard, CallWindowProcW, CheckDlgButton, LoadCursorW, SetCursor, GetWindowLongW, SetWindowPos, SetClassLongW, GetSystemMenu, EnableMenuItem, EndDialog, RegisterClassW, SystemParametersInfoW, DialogBoxParamW, CharNextW, ExitWindowsEx, CreateDialogParamW, SetTimer, SetForegroundWindow, ShowWindow, wsprintfW, SendMessageTimeoutW, FindWindowExW, GetDlgItem, SetWindowLongW, LoadImageW, DefWindowProcW, EmptyClipboard, CreatePopupMenu
+gdi32.dll: 3/8 absent GetDeviceCaps, CreateFontIndirectW, SelectObject
+kernel32.dll: 20/65 absent lstrcpyA, GetTempFileNameW, lstrcmpiA, GlobalLock, GlobalUnlock, GetDiskFreeSpaceW, lstrcpynW, SetErrorMode, SetEnvironmentVariableW, CopyFileW, GetFullPathNameW, GetShortPathNameW, SearchPathW, lstrcmpiW, ExpandEnvironmentStringsW, GlobalFree, GlobalAlloc, LoadLibraryExW, WritePrivateProfileStringW, GetPrivateProfileStringW
+Total absent 63 of 165
+quethunderbird b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3
+advapi32.dll: 0/13 absent 
+shell32.dll: 0/6 absent 
+ole32.dll: 0/5 absent 
+comctl32.dll: 0/4 absent 
+user32.dll: 40/64 absent wsprintfA, CharNextA, CharPrevW, MessageBoxIndirectW, GetDlgItemTextW, SetDlgItemTextW, GetSystemMetrics, AppendMenuW, TrackPopupMenu, OpenClipboard, SetClipboardData, CloseClipboard, CallWindowProcW, CheckDlgButton, LoadCursorW, SetCursor, GetWindowLongW, SetWindowPos, SetClassLongW, GetSystemMenu, EnableMenuItem, EndDialog, RegisterClassW, SystemParametersInfoW, DialogBoxParamW, CharNextW, ExitWindowsEx, CreateDialogParamW, SetTimer, SetForegroundWindow, ShowWindow, wsprintfW, SendMessageTimeoutW, FindWindowExW, GetDlgItem, SetWindowLongW, LoadImageW, DefWindowProcW, EmptyClipboard, CreatePopupMenu
+gdi32.dll: 3/8 absent GetDeviceCaps, CreateFontIndirectW, SelectObject
+kernel32.dll: 20/65 absent lstrcpyA, GetTempFileNameW, lstrcmpiA, GlobalLock, GlobalUnlock, GetDiskFreeSpaceW, lstrcpynW, SetErrorMode, SetEnvironmentVariableW, CopyFileW, GetFullPathNameW, GetShortPathNameW, SearchPathW, lstrcmpiW, ExpandEnvironmentStringsW, GlobalFree, GlobalAlloc, LoadLibraryExW, WritePrivateProfileStringW, GetPrivateProfileStringW
+Total absent 63 of 165

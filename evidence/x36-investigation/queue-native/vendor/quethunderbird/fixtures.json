@@ -1,0 +1,12 @@
+{
+  "queueqa": {
+    "product": "{9E143770-19AC-4962-8442-E5B0EA85646E}",
+    "arch": "Intel;1033",
+    "files": {
+      "queueqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "0016729a6510e236bda82f16e5253fef7dc359018686edefcdbad81585fb657c"
+  },
+  "challenge": "767884bfecb3807ee256d827566f1bdcd71dd3c5e5859e8a9aa1a460e6c81e62"
+}

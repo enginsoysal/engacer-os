@@ -1,0 +1,11 @@
+{
+  "queueqa": {
+    "product": "{F94A5681-684F-4B54-829D-C73842D22EF4}",
+    "arch": "x64;1033",
+    "files": {
+      "queueqa.exe": "8250f71351a17e73cf81980784160801d7ee243d3927e2ca8dfb570cf4fc0da7"
+    },
+    "sha256": "d926e0b919e5f51aee7b7d2b8ed79388cc64b566ccf0d27d06df6f064c41aca1"
+  },
+  "challenge": "767884bfecb3807ee256d827566f1bdcd71dd3c5e5859e8a9aa1a460e6c81e62"
+}
