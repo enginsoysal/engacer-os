@@ -335,6 +335,10 @@ mutants=[
  ("case","equal_utf8_143(name,len,tail+first,n)==1","len==n&&!memcmp(name,tail+first,n)"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
+    import sys
+    sys.path.insert(0,str(Path("tools/build").resolve()))
+    import m14_controls
+    m14_controls.prepare(tmp,m14_controls.pinned_tools())
     d=Path(tmp)
     oracle=fixtures(d)
     for i,(wanted,old,new) in enumerate([("matched",None,None)]+mutants):

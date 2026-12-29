@@ -280,6 +280,10 @@ mutations=[
  ("unmap",'virtual_pages141-=pages;', '')
 ]
 with tempfile.TemporaryDirectory() as tmp:
+    import sys
+    sys.path.insert(0,str(Path("tools/build").resolve()))
+    import m14_controls
+    m14_controls.prepare(tmp,m14_controls.pinned_tools())
     d=Path(tmp)
     checks=fixtures(d)+checks
     for i,(wanted,old,new) in enumerate([("matched",None,None)]+mutations):

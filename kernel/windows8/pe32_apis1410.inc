@@ -65,7 +65,7 @@ enum {
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
  X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,X86_FILEOP36,X86_BROWSE36,X86_EXECUTE36,X86_FILEINFO36,
- X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,
+ X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -162,9 +162,9 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"IShellLinkW::SetRelativePath",3,255},
  {"IShellLinkW::Resolve",3,255},
  {"IShellLinkW::SetPath",2,255},
- {"IIDFromString",2,5},
+ {"IIDFromString",2,5},{"UI bridge",4,255},
 };
-_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_IID36+1,"method slots");
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_UI36+1,"method slots");
 _Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])<=0xfb,"reserved return thunks");
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -180,7 +180,9 @@ static unsigned pe32_name_equal1410(const char *a,const char *b){
  return equal_utf8_143(a,length8(a),b,length8(b))==1;
 }
 #include "pe32_seh36.inc"
+#include "controls36.h"
 static const char *pe32_ordinal36(const char *library,unsigned n){
+ if(pe32_name_equal1410(library,"comctl32.dll")&&n==17)return "InitCommonControls";
  if(!pe32_name_equal1410(library,"oleaut32.dll"))return 0;
  switch(n){
  case 2:return "SysAllocString";
@@ -196,6 +198,12 @@ static const char *pe32_ordinal36(const char *library,unsigned n){
  }
 }
 static uint32_t pe32_find_api1410(const char *library,const char *name){
+ unsigned common=pe32_name_equal1410(library,"comctl32.dll");
+ if(common||pe32_name_equal1410(library,"user32.dll")){
+  for(unsigned i=0;i<sizeof(controls_exports36)/sizeof(*controls_exports36);i++)
+   if(common==(i<2)&&equal8(name,controls_exports36[i].name))return controls_exports36[i].address;
+  return 0;
+ }
  unsigned registry=pe32_name_equal1410(library,"shell32.dll")?4:
   pe32_name_equal1410(library,"ole32.dll")?5:pe32_name_equal1410(library,"oleaut32.dll")?3:pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
  if(registry==2&&equal8(name,"_adjust_fdiv"))return PE32_FDIV36;
@@ -283,6 +291,16 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
  return pe32_bind_at25(pe32_base36(image),image,0,0);
 }
 static unsigned pe32_install_thunks1410(void){
+ /* Map immutable code and separate private NX state for each address space. */
+ uint32_t code=PE32_THUNKS1410+8192,state=PE32_THUNKS1410+0xa000;
+ uint32_t bridge[]={PE32_THUNKS1410+16*X86_UI36,PE32_THUNKS1410+16*X86_SET_ERROR1410};
+ unsigned bytes=(sizeof(controls_image36)+4095u)&~4095u;
+ if(map8(code,bytes,3)||map8(state,8192,3)||
+    user8(state,bridge,sizeof(bridge),1)||user8(code,(void*)controls_image36,sizeof(controls_image36),1))return 1;
+ for(unsigned offset=0;offset<bytes;offset+=4096){
+  uint64_t *entry=pte8(code+offset,0);
+  *entry=(*entry&UINT64_C(0x000ffffffffff000))|5;
+ }
  if(map8(PE32_THUNKS1410,4096,3))return 1;
  for(unsigned i=0;i<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);++i){
   uint8_t stub[16]={0xb8,0,0,0,0,0xcd,0x80,0xc2,0,0,0xcc,0xcc,0xcc,0xcc,0xcc,0xcc};

@@ -1,0 +1,26 @@
+"""Build the freestanding i386 user-mode controls image and its export index."""
+from pathlib import Path
+import struct
+from m1 import ROOT, command, pinned_tools
+
+def prepare(directory,tools):
+    directory=Path(directory).resolve()
+    obj=directory/'controls36.o'
+    image=directory/'controls36.bin'
+    command([tools['clang'],'--target=i386-unknown-none-elf','-Os','-std=c17','-ffreestanding',
+             '-fno-builtin','-fno-pic','-fno-pie','-mno-sse','-mstack-alignment=4',
+             '-fno-stack-protector','-fno-asynchronous-unwind-tables','-Iinclude',
+             '-Wall','-Wextra','-Werror','-c','user/windows8/controls36.c','-o',obj])
+    command([tools['ld.lld'],'-m','elf_i386','--oformat=binary','-T','user/windows8/controls36.ld',obj,'-o',image])
+    payload=image.read_bytes()
+    base=0x40002000
+    names=('InitCommonControls','InitCommonControlsEx','GetClassInfoW','CreateWindowExW','SendMessageW','DestroyWindow')
+    offsets=struct.unpack_from('<6I',payload)
+    if not all(base+24<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
+        raise ValueError('bad control exports or image size')
+    lines=['static const uint8_t controls_image36[]={']
+    for i in range(0,len(payload),24):
+        lines.append(','.join(map(str,payload[i:i+24]))+',')
+    lines+=['};','static const struct {const char *name;uint32_t address;} controls_exports36[]={']
+    lines.extend(' {"%s",%#xu},'%pair for pair in zip(names,offsets))
+    (directory/'controls36.h').write_bytes(('\n'.join(lines+['};',''])).encode('ascii'))
