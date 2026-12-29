@@ -280,6 +280,8 @@ static int WINAPI caps36(unsigned dc,int index){
 #include "envvars36.inc"
 #include "lookup36.inc"
 #include "guidtext36.inc"
+#include "processor147.h"
+static int WINAPI f_IsProcessorFeaturePresent(unsigned feature){return query_processor147(feature);}
 #include "profile36.inc"
 static int WINAPI exit_request36(unsigned flags,unsigned reason){
  return bridge.call(WUI_EXIT_REQUEST36,flags|((uint64_t)reason<<32),0);
@@ -319,5 +321,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  create_font36,select_object36,current_object36,
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
- f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString};
+ f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent};
 

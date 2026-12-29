@@ -780,7 +780,7 @@ static int MS f_TlsSetValue(unsigned i,uint64_t value){
 #endif
 #ifdef ENGINE_M14
 #include "processor147.h"
-static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d,extended;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(0x80000001u),"c"(0));extended=d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));return processor_feature147(feature,c,d,extended);}
+static int MS f_IsProcessorFeaturePresent(unsigned feature){return query_processor147(feature);}
 #include "slist147.inc"
 #else
 static int MS f_IsProcessorFeaturePresent(unsigned feature){uint32_t a,b,c,d;__asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));if(feature==6)return !!(d&(1u<<25));if(feature==10)return !!(d&(1u<<26));if(feature==13)return !!(d&(1u<<0));if(feature==17)return !!(c&(1u<<0));if(feature==23)return !!(c&(1u<<23));return 0;}

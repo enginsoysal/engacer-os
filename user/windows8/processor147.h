@@ -19,4 +19,11 @@ static inline int processor_feature147(unsigned feature,uint32_t ecx,uint32_t ed
  default:return 0; /* In particular: XSAVE, AVX and Windows fast-fail. */
  }
 }
+static inline int query_processor147(unsigned feature){
+ uint32_t a,b,c,d,extended;
+ __asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(0x80000001u),"c"(0));
+ extended=d;
+ __asm__ volatile("cpuid":"=a"(a),"=b"(b),"=c"(c),"=d"(d):"a"(1u),"c"(0));
+ return processor_feature147(feature,c,d,extended);
+}
 #endif
