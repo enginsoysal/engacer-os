@@ -1,7 +1,7 @@
 """X21 host checks, from source root with Python 3 and clang.
 Uses actual FS descriptor, dispatch hooks, PE32 start and TID initialization
 code. Simulates CPU instructions, scheduling, address spaces, ASCII command
-conversion and preceding PE load. Does NOT enter ring 3 or prove isolation.
+conversion and preceding PE load (including thunk and SEH installation). Does NOT enter ring 3 or prove isolation.
 """
 from pathlib import Path
 import tempfile, hashlib, subprocess
@@ -48,23 +48,29 @@ static uint32_t decode(uint64_t e){
  return ((e>>16)&65535u)|(((e>>32)&255)<<16)|((e>>56)<<24);
 }
 static struct {unsigned generation;uint64_t teb,low,top,committed_stack_low;} threads142[3];
-static struct space {unsigned compat_x86,compat_image36,compat_size36,seal_mask36;struct {unsigned start,end;} compat_data36[32];} space,*spaces142[]={&space};
+static struct space {unsigned compat_x86,compat_image36,compat_size36,compat_headers36,seal_mask36;struct {unsigned start,end;} compat_data36[32];} space,*spaces142[]={&space};
 typedef struct space private_space142;
 static unsigned current142,active_space142;
 static struct {unsigned process_id;char startup_command[64];} input8;
-static uint8_t stackbytes[65536],tebbytes[4096];
+static uint8_t stackbytes[65536],tebbytes[4096],pebbytes[4096],cmdbytes[4096],argbytes[8192];
 static unsigned maps,writes,failmap,failwrite;
 static uint64_t lo,hi,teb_start;
 static unsigned map8(uint64_t base,uint64_t size,unsigned flags){
  if(++maps==failmap||flags!=3)return 1;
  if(maps==1&&size<=sizeof(stackbytes)){lo=base;hi=lo+size;return 0;}
  if(maps==2&&size==4096){teb_start=base;return 0;}
+ if(maps==3&&size==4096&&base==0x5fe01000)return 0;
+ if(maps==4&&size==4096&&base==0x5fc00000)return 0;
+ if(maps==5&&size==8192&&base==0x5fa00000)return 0;
  return 1;
 }
 static unsigned user8(uint64_t va,void *src,unsigned n,unsigned write){
  if(++writes==failwrite||!write)return 1;
  if(va>=lo&&va+n<=hi)memcpy(stackbytes+(va-lo),src,n);
  else if(va>=teb_start&&va+n<=teb_start+4096)memcpy(tebbytes+(va-teb_start),src,n);
+ else if(va>=0x5fe01000&&va+n<=0x5fe02000)memcpy(pebbytes+(va-0x5fe01000),src,n);
+ else if(va>=0x5fc00000&&va+n<=0x5fc01000)memcpy(cmdbytes+(va-0x5fc00000),src,n);
+ else if(va>=0x5fa00000&&va+n<=0x5fa02000)memcpy(argbytes+(va-0x5fa00000),src,n);
  else return 1;
  return 0;
 }
@@ -74,10 +80,6 @@ static unsigned pe32_reviewed36(const char*s,win_pe32_image1410*i){(void)s;(void
 static unsigned pe32_parse_file1410(const char*s,win_pe32_image1410*i){
  memset(i,0,sizeof(*i));i->entry=0x1234;i->bytes=0x3000;i->preferred=0x400000;i->directories[5].bytes=12;return *s=='x';
 }
-#define pe32_map1410(s,i) 0
-#define pe32_install_thunks1410() 0
-#define pe32_bind_imports1410(i) 0
-#define pe32_protect1410(b,i) 0
 #define length8(s) ((unsigned)strlen(s))
 static unsigned decode_utf8_143(const char*s,unsigned length,unsigned*at,uint32_t*c){
  if(*at>=length)return 0;
@@ -118,17 +120,20 @@ int main(void){
  input8.process_id=517;
  strcpy(input8.startup_command,"demo 739");
  threads142[0].generation=87;
- CHECK(!start(0)&&writes==4&&start_ip==0x41001234,"standalone");
- for(failmap=1;failmap<=2;failmap++)CHECK(start(1)!=0,"failed mapping");
+ CHECK(!start(0)&&writes==15&&start_ip==0x41001234,"standalone");
+ for(failmap=1;failmap<=5;failmap++)CHECK(start(1)!=0,"failed mapping");
  failmap=0;
- for(failwrite=1;failwrite<=4;failwrite++)CHECK(start(1)!=0,"failed write");
+ for(failwrite=1;failwrite<=15;failwrite++)CHECK(start(1)!=0,"failed write");
  failwrite=0;
  CHECK(!start(1),"start");
- CHECK(maps==2&&writes==4&&teb_start==0x5fe00000&&hi==0x5ff00000&&lo==hi-65536,"backing");
+ CHECK(maps==5&&writes==15&&teb_start==0x5fe00000&&hi==0x5ff00000&&lo==hi-65536,"backing");
  CHECK(threads142[0].committed_stack_low==lo&&threads142[0].low==lo&&threads142[0].top==hi,"committed");
  CHECK(start_ip==0x41001234&&start_sp==hi-4&&code_selector==0x3b&&word(stackbytes+65532)==0x40000ff0,"entry");
  CHECK(word(tebbytes)==UINT32_MAX&&word(tebbytes+4)==hi&&word(tebbytes+8)==lo,"stack bounds");
  CHECK(word(tebbytes+24)==teb_start&&word(tebbytes+32)==517,"self and PID");
+ CHECK(word(tebbytes+48)==0x5fe01000&&word(pebbytes+8)==0x41000000,"PEB link");
+ CHECK(word(pebbytes+0xa4)==6&&word(pebbytes+0xa8)==1&&word(pebbytes+0xac)==7601&&word(pebbytes+0xb0)==2,"PEB version");
+ CHECK(!strcmp((char*)cmdbytes,"demo 739")&&word(argbytes+4)==2&&word(argbytes+16)==0,"arguments");
  CHECK(word(tebbytes+36)==0x40005700,"thread ID");
  for(unsigned i=0;i<9;i++)CHECK(tebbytes[1024+2*i]==input8.startup_command[i]&&!tebbytes[1025+2*i],"command");
  uint32_t v=1;
@@ -142,10 +147,17 @@ int main(void){
  puts("matched");return 0;
 }
 """
+# Take the post-load memory setup directly. Image loading, return stubs
+# and SEH mappings are tested by guest boots and are outside this model.
+start_after_load=(portion(api,"static __attribute__((noinline)) unsigned pe32_command36",
+                          " if(pe32_map1410(source,&image)")+
+                  " if("+api[api.index("map8(PE32_STACK1410-PE32_STACK_BYTES1410"):])
 source=(portion(intr,"#define CPU_GDT_SLOTS","#define USER_COMPAT_CODE32")+prefix+fs+
         portion(proc,"static uint64_t thread_token142(","\n")+"\n"+
-        portion(api,"#define PE32_THUNKS1410","enum {")+api[api.index("static inline unsigned pe32_start1410"):]+setup+trials)
+        portion(api,"#define PE32_THUNKS1410","enum {")+start_after_load+portion(read("windows8/pe32_args36.inc"),"#include","static unsigned args_environment36")+setup+trials)
 mutants=[
+ ("PEB link","teb[12]=PE32_PEB36","teb[12]=PE32_PEB36+4"),
+ ("PEB version","peb_version36(PE32_PEB36+0xa4)","peb_version36(PE32_PEB36+0xa8)"),
  ("backing","PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3","PE32_STACK1410-16384,16384,3"),
  ("committed","threads142[0].committed_stack_low=stack_low;","threads142[0].committed_stack_low=stack_top-16384;"),
  ("thread ID","teb_address+0x24","teb_address+0x28"),
