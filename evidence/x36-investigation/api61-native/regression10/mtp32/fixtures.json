@@ -1,0 +1,13 @@
+{
+  "mtpqa": {
+    "product": "{CD649D0C-5FF9-4429-AA93-0BB112AD9750}",
+    "arch": "Intel;1033",
+    "files": {
+      "mtpqa.exe": "2fb728236a474669aca023633985f16cdc8cc058032c3241da5ab4514aa18a98",
+      "tree.dll": "c97d40313674f49b767b1e4ae49d9f10e8ba07fde59247289726c25df88f302a",
+      "leaf.dll": "30a9e452ff8422be3156e4475774ab315ebf92ba1ca1540ade09d0492ebb044d"
+    },
+    "sha256": "9e92f43a5650da46a102bc90daf4ad28afef0ecbe1a3a41c2c3b1c851c72be6a"
+  },
+  "challenge": "ae6e1a5341ae731e3b6d96af9079ad48c8ace1b95b35f92b76cc7a13be1bb396"
+}

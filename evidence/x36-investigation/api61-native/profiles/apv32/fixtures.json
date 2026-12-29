@@ -1,0 +1,11 @@
+{
+  "apvqa": {
+    "product": "{C6EDD2CF-204D-4AE2-B7C9-CB0284BCD6B7}",
+    "arch": "Intel;1033",
+    "files": {
+      "apvqa.exe": "973f3a3f062c640cb893cd337e20167b0ac06b2e0d32996175a4edafc96db9a2"
+    },
+    "sha256": "6a3c57c767ef42cffd52d0ff5fa2cef103afaad45480481f3f9408585f2f6fe8"
+  },
+  "challenge": "b80ebc3e2c0dac9ba21db41fbbc9059b6aed3090f12a698a1fb5f1b0dbd098df"
+}

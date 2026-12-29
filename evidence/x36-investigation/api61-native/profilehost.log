@@ -1,0 +1,18 @@
+0 original matched
+1 rejected version fields
+2 rejected version payload
+3 rejected version boundary
+4 rejected cp flag
+5 rejected mb data
+6 rejected replace
+7 rejected strict
+8 rejected append
+9 rejected unsigned time
+10 rejected round
+11 rejected profile
+12 rejected capacity
+13 rejected guard
+14 rejected split unit
+15 rejected nonascii
+16 rejected high word
+17 rejected invalid handle
