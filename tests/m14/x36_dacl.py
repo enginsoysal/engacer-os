@@ -58,4 +58,3 @@ with tempfile.TemporaryDirectory() as d:
         run=subprocess.run([p/'trial.exe'],text=True,capture_output=True,timeout=10)
         if run.returncode!=int(i>0) or (i and 'rejected' not in run.stdout):raise RuntimeError(i,run)
         print(i,run.stdout.strip(),flush=True)
-

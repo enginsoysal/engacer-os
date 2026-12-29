@@ -6,7 +6,7 @@ src=(root/'kernel/storage/volume6.c').read_text('utf8')
 cases=[
  ('','',''),
  ('if(denied36(v,n,V6_DENY_WRITE))','if(0)','writes==before'),
- ('if(denied36(v,n,V6_DENY_READ))','if(0)','v6_read(v,"/z"'),
+ ('if(denied36(v,n,required))','if(0)','v6_read(v,"/z"'),
  ('if(denied36(v,i,V6_DENY_WRITE)&&','if(0&&','v6_remove_tree11'),
  ('if(!b->kind)set_bits36','if(0)set_bits36','v6_remove(v,"/z"'),
  ('if(mask&~3u)','if(0)','v6_set_denied36(v,"/y"'),
