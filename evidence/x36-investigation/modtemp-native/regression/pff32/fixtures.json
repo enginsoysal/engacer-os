@@ -1,0 +1,11 @@
+{
+  "pffqa": {
+    "product": "{5AF08A3B-FDBC-4EE4-88C1-83FE4368C7BD}",
+    "arch": "Intel;1033",
+    "files": {
+      "pffqa.exe": "20fa9fefb873d49c1835bcd697308b722f4a18b7cc8afa6d6260e8da54782079"
+    },
+    "sha256": "45b5fe5a7cd0805a89064e3acf6de48c6960f952784e19fd25e46b6af9babddf"
+  },
+  "challenge": "30cc2c21f9d6e06e0ba21a28640845ad312c06097e92017a433f7f560d964b27"
+}

@@ -1,0 +1,13 @@
+{
+  "mtpqa": {
+    "product": "{C242F3D4-1FBE-49A0-9FE4-025F1926ED40}",
+    "arch": "x64;1033",
+    "files": {
+      "mtpqa.exe": "06b9aad34034e5a616d95eb106353d3b1420b0914c73e9ba690c9adaff582566",
+      "tree.dll": "e14d856a213250992c346835bfb7f57e5f7ea760711ae24c0677a8720c71fb17",
+      "leaf.dll": "fb569a38c5783352f9555f6c987da98f15c9edac03732d0517c4bb51fa0103bf"
+    },
+    "sha256": "7879e29afcc942c09fc206175cfdcc721125a4d4900e6fb615ad171e7365b9de"
+  },
+  "challenge": "ae6e1a5341ae731e3b6d96af9079ad48c8ace1b95b35f92b76cc7a13be1bb396"
+}

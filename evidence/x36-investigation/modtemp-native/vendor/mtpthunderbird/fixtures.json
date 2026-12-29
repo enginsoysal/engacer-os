@@ -1,0 +1,12 @@
+{
+  "mtpqa": {
+    "product": "{CDACEF3D-E286-4E72-BA9E-77A20C9FB8AC}",
+    "arch": "Intel;1033",
+    "files": {
+      "mtpqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "570b1cf756b08fdb1ed63c4078954e2fb5b34472dbe267d91f4a572359f07e16"
+  },
+  "challenge": "ae6e1a5341ae731e3b6d96af9079ad48c8ace1b95b35f92b76cc7a13be1bb396"
+}
