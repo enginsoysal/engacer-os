@@ -169,6 +169,29 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include "pe32_text36.inc"
 #include "pe32_filetime36.inc"
 #include "pe32_critical36.inc"
+#include <engine/apartment36.h>
+static uint32_t apartment_call36(unsigned api,const uint32_t*a){
+ /* create24 clears the complete thread record before reusing a slot. */
+ thread142*t=threads142+current142;
+ if(api==X86_CO_END36||api==X86_OLE_END36){
+  if(api==X86_OLE_END36){
+   if(!t->ole_refs36)return 0;
+   --t->ole_refs36;
+  }
+  if(t->apartment_refs36&&!--t->apartment_refs36){
+   t->apartment_model36=0;t->ole_refs36=0;
+  }
+  return 0;
+ }
+ unsigned flags=api==X86_CO_INITEX36?a[1]:2;
+ unsigned status=apartment_admit36(a[0],flags,t->apartment_refs36,t->apartment_model36);
+ if(status>1)return status;
+ if(api==X86_OLE_INIT36&&t->ole_refs36==UINT32_MAX)return 0x8007000eu;
+ t->apartment_model36=flags&2;
+ ++t->apartment_refs36;
+ if(api==X86_OLE_INIT36)++t->ole_refs36;
+ return status;
+}
 static uint32_t dispatch_pe321410(trap_frame *frame){
  if(frame->cs!=0x3b||!app_context_current1410(spaces142[active_space142])){
   finish8(0xc0000005u);return 0;
@@ -433,6 +456,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return error?pe32_error1410(error,0):1;
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
+ if(api>=X86_OLE_INIT36&&api<=X86_CO_END36)return apartment_call36(api,args);
  if(api==X86_FILEINFO36)return pe32_file_info36(args);
  if(api==X86_EXECUTE36){
   unsigned error=shell_execute36(args[0],1);

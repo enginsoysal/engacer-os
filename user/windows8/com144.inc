@@ -2,7 +2,14 @@
 typedef struct apartment144 {struct apartment144*next;unsigned thread,model,count,ole,type;struct com_thread_context1411 *context;} apartment144;
 static apartment144*apartments144;static lock142 apartment_lock144;static unsigned thread_cleanup144[16];
 static apartment144 *apartment_find144(unsigned thread){for(apartment144*p=apartments144;p;p=p->next)if(p->thread==thread)return p;return 0;}
-static int apartment_initialize144(void*reserved,unsigned flags){if(reserved||(flags&~14u))return(int)0x80070057u;unsigned thread=tid142(),model=flags&2;lock_enter142(&apartment_lock144);apartment144*p=apartment_find144(thread);if(p&&p->model!=model){lock_leave142(&apartment_lock144);return(int)0x80010106u;}if(p&&p->count==4096){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}int previous=p!=0;if(!p){p=calloc8(1,sizeof(*p));if(!p){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}p->thread=thread;p->model=model;p->type=model?3:1;
+#include <engine/apartment36.h>
+static int apartment_initialize144(void*reserved,unsigned flags){
+ unsigned thread=tid142(),model=flags&2;
+ lock_enter142(&apartment_lock144);
+ apartment144*p=apartment_find144(thread);
+ unsigned previous=apartment_admit36(reserved!=0,flags,p?p->count:0,p?p->model:0);
+ if(previous>1){lock_leave142(&apartment_lock144);return (int)previous;}
+ if(!p){p=calloc8(1,sizeof(*p));if(!p){lock_leave142(&apartment_lock144);return(int)0x8007000eu;}p->thread=thread;p->model=model;p->type=model?3:1;
  if(model)for(apartment144 *active=apartments144;active;active=active->next)
   if(active->model){p->type=0;break;}
  p->next=apartments144;apartments144=p;}++p->count;lock_leave142(&apartment_lock144);return previous;}

@@ -52,6 +52,9 @@ typedef struct {
  trap_frame frame;_Alignas(16) uint8_t fx[512];
  uint64_t deadline,address,teb,low,top,committed_stack_low;
  unsigned state,generation,code,closed,exiting,exception_depth;
+#ifdef ENGINE_M14
+ unsigned apartment_refs36,apartment_model36,ole_refs36;
+#endif
  int priority;
  unsigned wake_boost,suspend_extra;
  uint64_t created_time,exit_time,scheduled_ticks,scheduled_cycles;
