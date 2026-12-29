@@ -1,4 +1,5 @@
 #include <engine/winmodule36.h>
+#include <engine/winmodtemp36.h>
 /* Translate the actual loader record. Never derive the executable from
  * argv[0], the working directory or a search for a matching leaf name. */
 static unsigned pe32_module_path36(uint32_t handle,char *out,unsigned cap){
@@ -20,7 +21,8 @@ static unsigned pe32_module_path36(uint32_t handle,char *out,unsigned cap){
   }
   if(!path)return 126;
  }
- unsigned e;
+ unsigned e=module_temp_alias36(path,input8.product_root,input8.user_root,out,cap);
+ if(e)return e==1?0:e;
  if(prefix8(path,input8.product_root)){
   path+=length8(input8.product_root);
   const char *alias=input8.windows_root;

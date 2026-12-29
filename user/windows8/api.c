@@ -2302,6 +2302,17 @@ static unsigned dll_leaf_suffix8(const char *name,char out[256]){
  memcpy(out+i,".dll",sizeof(".dll"));
  return 1;
 }
+#ifdef ENGINE_M14
+#include <engine/winmodtemp36.h>
+#endif
+static unsigned module_path_alias36(const char *path,char *out,unsigned cap){
+#ifdef ENGINE_M14
+ unsigned e=module_temp_alias36(path,job8->product_root,job8->user_root,out,cap);
+ if(e)return e==1?0:e;
+#endif
+ winpath8(path,out,cap);
+ return 0;
+}
 static HANDLE MS f_GetModuleHandleA(const char*name){
  if(!name)return pe8_main();
  char normalized[512];
@@ -2325,7 +2336,7 @@ static HANDLE MS f_GetModuleHandleA(const char*name){
   if(leaf==name)return real;
   const char *path=pe8_path(real);
   if(path){
-   char full[512];winpath8(path,full,sizeof(full));
+   char full[512];if(module_path_alias36(path,full,sizeof(full))){last8(206);return 0;}
    if(!case8(full,name))return real;
   }
  }
@@ -2503,7 +2514,7 @@ static unsigned module_name36(HANDLE module,void *out,unsigned cap,unsigned wide
  if(!out){last8(998);return 0;}
  char win[512];WCHAR units[512];
  const char *path=pe8_path(module?module:pe8_main());
- if(path)winpath8(path,win,sizeof(win));
+ if(path){if(module_path_alias36(path,win,sizeof(win))){last8(206);return 0;}}
  else if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
   copy8(win,"C:\\Windows\\System32\\",sizeof(win));
   append8(win,provider_names145[(module-0x70000000)/65536],sizeof(win));
