@@ -2,6 +2,7 @@
 #define W8_USER
 #include <engine/winui144.h>
 #include <engine/progress36.h>
+#include <engine/check36.h>
 #define WINAPI __attribute__((stdcall))
 typedef uint32_t u32;
 typedef uint16_t u16;
@@ -22,19 +23,25 @@ typedef struct {
  unsigned id,width,height,style;
  int low,high,pos;
  wui_rect144 damage;
- unsigned invalid,erase;
+ unsigned invalid,erase,parent;
+ int control;
+ unsigned char kind,checked;
 } window36;
 static window36 windows[WUI_WINDOWS144];
 static unsigned sequence;
 static int fail(unsigned error){bridge.error(error);return 0;}
-static int match(const u16 *name){
- if(!(classes&32)||(uintptr_t)name<65536)return 0;
- for(unsigned i=0;i<sizeof(progress)/2;i++){
-  unsigned c=name[i];
-  if(c>='A'&&c<='Z')c+=32;
-  if(c!=progress[i])return 0;
+enum { PROGRESS36=1, STATIC36, BUTTON36 };
+static const u16 *const names36[]={0,progress,u"static",u"button"};
+static unsigned match(const u16 *name){
+ if((uintptr_t)name<65536)return 0;
+ for(unsigned k=(classes&32)?1:2;k<=BUTTON36;k++){
+  for(unsigned i=0;;i++){
+   unsigned c=name[i];if(c>='A'&&c<='Z')c+=32;
+   if(c!=names36[k][i])break;
+   if(!c)return k;
+  }
  }
- return 1;
+ return 0;
 }
 static void WINAPI init(void){classes|=32;}
 static int WINAPI init_ex(const unsigned *p){
@@ -46,8 +53,11 @@ static window36 *lookup(unsigned id){
  window36 *w=&windows[id%WUI_WINDOWS144];
  return id&&w->id==id?w:0;
 }
+static int paint(window36 *w);
 #include "window36.inc"
+static int child_paint36(window36 *w);
 static int paint(window36 *w){
+ if(w->kind!=PROGRESS36)return child_paint36(w);
  wui_draw144 d={.kind=3};
  if(!bridge.call(WUI_DRAW144,w->native,&d))return 0;
  d.clip=(wui_rect144){0,0,w->width,w->height};
@@ -62,8 +72,20 @@ static int paint(window36 *w){
  }else d.bounds.width=progress_extent36(w->low,w->high,w->pos,w->width-4);
  return !d.bounds.width||!d.bounds.height||bridge.call(WUI_DRAW144,w->native,&d);
 }
+static int change_check36(window36 *w,unsigned value){
+ if(value>2)return fail(87);
+ if(!check_style36(w->style&15))return fail(50);
+ unsigned old=w->checked;w->checked=value;
+ if(paint(w))return 1;
+ w->checked=old;return 0;
+}
 static int WINAPI message(unsigned id,unsigned msg,u32 wp,u32 lp){
  window36 *w=lookup(id);if(!w)return fail(1400);
+ if(w->kind==BUTTON36){
+  if(msg==0xf0)return w->checked;
+  if(msg==0xf1){change_check36(w,wp);return 0;}
+ }
+ if(w->kind!=PROGRESS36&&msg>=0x400)return fail(50);
  int old=w->pos,low=w->low,high=w->high,result=old;
  switch(msg){
  case 0x401:case 0x406:
@@ -91,31 +113,42 @@ static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
  if(!out)return fail(87);
  if(!match(name))return fail(1411);
  for(unsigned i=0;i<10;i++)out[i]=0;
- out[1]=(u32)message;out[9]=(u32)progress;return 1;
+ out[1]=(u32)message;out[9]=(u32)names36[match(name)];return 1;
+}
+static void retire36(window36 *w){
+ unsigned id=w->id;w->id=0;
+ for(unsigned i=0;i<WUI_WINDOWS144;i++)
+  if(windows[i].id&&windows[i].parent==id)retire36(&windows[i]);
 }
 static int WINAPI destroy(unsigned id){
  window36 *w=lookup(id);if(!w)return fail(1400);
  if(!bridge.call(WUI_DESTROY144,w->native,0))return 0;
- w->id=0;return 1;
+ retire36(w);return 1;
 }
 static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsigned style,
  int x,int y,int width,int height,unsigned parent,unsigned menu,unsigned instance,void *param){
  (void)instance;(void)param;
- if(!match(name))return fail(1407);
- if(menu||parent||(style&0x40000000))return fail(50);
+ unsigned kind=match(name);if(!kind)return fail(1407);
+ window36 *owner=lookup(parent);
+ if(style&0x40000000){if(!owner)return fail(1400);}
+ else if(menu||parent)return fail(50);
+ if(kind==BUTTON36&&(style&15)>1&&!check_style36(style&15))return fail(50);
+ if(kind==STATIC36&&(style&31)>2)return fail(50);
  unsigned i=0;while(i<WUI_WINDOWS144&&windows[i].id)i++;
  if(i==WUI_WINDOWS144||sequence>=UINT32_MAX/WUI_WINDOWS144)return fail(1816);
  union {wui_description144 desc;uint64_t handle;} request={0};
  wui_description144 *d=&request.desc;
  d->style=style;d->exstyle=ex;d->visible=!!(style&0x10000000);d->enabled=!(style&0x08000000);
  d->bounds=(wui_rect144){x,y,width,height};
- for(unsigned k=0;k<sizeof(progress)/2;k++)d->class_name[k]=progress[k];
+ d->parent=owner?owner->native:0;
+ for(unsigned k=0;names36[kind][k];k++)d->class_name[k]=names36[kind][k];
  if(title)for(unsigned k=0;k<127&&title[k];k++)d->title[k]=title[k];
  if(!bridge.call(WUI_CREATE144,0,&request))return 0;
  window36 *w=&windows[i];
- height=wui_client_height36(height,style,1,0);
- width=wui_client_width36(width,style,1);
- *w=(window36){request.handle,++sequence*WUI_WINDOWS144+i,width,height,style,0,100,0,{0},0,0};
+ height=wui_client_height36(height,style,!parent,0);
+ width=wui_client_width36(width,style,!parent);
+ *w=(window36){.native=request.handle,.id=++sequence*WUI_WINDOWS144+i,.width=width,.height=height,
+  .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind};
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
 }
@@ -126,6 +159,7 @@ void *memset(void *dst,int c,unsigned n){
 #include "images36.inc"
 #include "paint36.inc"
 #include "text36.inc"
+#include "children36.inc"
 #include "queue36.inc"
 #include "userformat36.inc"
 #include "msgbox36.inc"
@@ -135,5 +169,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  begin_paint,end_paint,invalidate,validate,update_rect,fill_rect,sys_color,solid_brush,indirect_brush,
  draw_text,extent,text_out,text_color,bk_color,bk_mode,
  post,peek,dispatch,post_quit,get_msg,message_pos,
- f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW,indirect_box36,box36};
+ f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW,indirect_box36,box36,
+ item_text36,item_set36,item36,item_check36,item_state36,send_item36};
 

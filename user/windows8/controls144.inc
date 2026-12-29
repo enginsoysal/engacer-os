@@ -69,7 +69,7 @@ static int64_t MS control_proc144(HANDLE handle,unsigned message,uint64_t wp,int
  if(message==0x30){c->font=wp;return 0;}if(message==0x31)return(int64_t)c->font;
  if(message==0xb){c->redraw=wp!=0;return 0;}
  if(message==0x2005){unsigned old=c->unicode;c->unicode=wp!=0;return old;}if(message==0x2006)return c->unicode;
- if(c->kind==C144_BUTTON){if(message==0xf0)return c->checked;if(message==0xf1){if(wp>2){last8(87);return 0;}c->checked=(unsigned)wp;return 0;}if(message==0xf3){w->description.style=(w->description.style&~0xffffu)|((unsigned)wp&65535);ui_sync144(w);return 0;}if(message==0xf5){HANDLE parent=w->description.parent;if(parent)f_SendMessageW(parent,0x111,(uint64_t)(w->id&65535),(int64_t)handle);return 0;}}
+ if(c->kind==C144_BUTTON){if(message==0xf0)return c->checked;if(message==0xf1){if(wp>2){last8(87);return 0;}c->checked=(unsigned)wp;if(c->redraw){f_InvalidateRect(handle,0,0);control_paint144(handle,c);}return 0;}if(message==0xf3){w->description.style=(w->description.style&~0xffffu)|((unsigned)wp&65535);ui_sync144(w);return 0;}if(message==0xf5){HANDLE parent=w->description.parent;if(parent)f_SendMessageW(parent,0x111,(uint64_t)(w->id&65535),(int64_t)handle);return 0;}}
  if(c->kind==C144_EDIT){
   if(message==0xc){const WCHAR*text=(const WCHAR*)(uintptr_t)lp;if(!control_text144(&c->texts[0],text))return 0;c->selection_start=c->selection_end=0;WCHAR preview[128];widecopy8(preview,text,128);return f_DefWindowProcW(handle,message,wp,(int64_t)(uintptr_t)preview);}
   if(message==0xe)return wlen8(c->texts[0]);
