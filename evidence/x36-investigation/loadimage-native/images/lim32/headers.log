@@ -1,0 +1,351 @@
+
+File: TMP\limqa.exe
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  SectionCount: 4
+  TimeDateStamp: 1970-01-01 00:00:00 (0x0)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 224
+  Characteristics [ (0x103)
+    IMAGE_FILE_32BIT_MACHINE (0x100)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_RELOCS_STRIPPED (0x1)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x10B
+  MajorLinkerVersion: 14
+  MinorLinkerVersion: 0
+  SizeOfCode: 2560
+  SizeOfInitializedData: 4608
+  SizeOfUninitializedData: 0
+  AddressOfEntryPoint: 0x1000
+  BaseOfCode: 0x1000
+  BaseOfData: 0x0
+  ImageBase: 0x400000
+  SectionAlignment: 4096
+  FileAlignment: 512
+  MajorOperatingSystemVersion: 6
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 0
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 6
+  MinorSubsystemVersion: 0
+  SizeOfImage: 20480
+  SizeOfHeaders: 1024
+  CheckSum: 0x0
+  Subsystem: IMAGE_SUBSYSTEM_WINDOWS_CUI (0x3)
+  Characteristics [ (0x8500)
+    IMAGE_DLL_CHARACTERISTICS_NO_SEH (0x400)
+    IMAGE_DLL_CHARACTERISTICS_NX_COMPAT (0x100)
+    IMAGE_DLL_CHARACTERISTICS_TERMINAL_SERVER_AWARE (0x8000)
+  ]
+  SizeOfStackReserve: 1048576
+  SizeOfStackCommit: 4096
+  SizeOfHeapReserve: 1048576
+  SizeOfHeapCommit: 4096
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x231C
+    ImportTableSize: 0x3C
+    ResourceTableRVA: 0x4000
+    ResourceTableSize: 0x998
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0x0
+    CertificateTableSize: 0x0
+    BaseRelocationTableRVA: 0x0
+    BaseRelocationTableSize: 0x0
+    DebugRVA: 0x0
+    DebugSize: 0x0
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x2394
+    IATSize: 0x3C
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 120
+  FileSizeInPages: 1
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 4
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 0
+  InitialRelativeSS: 0
+  InitialSP: 0
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 64
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 120
+}
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x2358
+  ImportAddressTableRVA: 0x2394
+  Symbol: CloseHandle (0)
+  Symbol: CreateFileW (0)
+  Symbol: ExitProcess (0)
+  Symbol: GetCurrentProcessId (0)
+  Symbol: GetLastError (0)
+  Symbol: GetProcAddress (0)
+  Symbol: GetStdHandle (0)
+  Symbol: LoadLibraryA (0)
+  Symbol: ReadFile (0)
+  Symbol: SetLastError (0)
+  Symbol: Sleep (0)
+  Symbol: WriteFile (0)
+}
+Import {
+  Name: COMCTL32.dll
+  ImportLookupTableRVA: 0x238C
+  ImportAddressTableRVA: 0x23C8
+  Symbol:  (17)
+}
+Resources [
+  Total Number of Resources: 3
+  Base Table Address: 0x1600
+  
+  Number of String Entries: 0
+  Number of ID Entries: 3
+  Type: BITMAP (ID 2) [
+    Table Offset: 0x28
+    Number of String Entries: 0
+    Number of ID Entries: 1
+    Name: (ID 172) [
+      Table Offset: 0x70
+      Number of String Entries: 0
+      Number of ID Entries: 1
+      Language: (ID 1033) [
+        Entry Offset: 0xB8
+        Time/Date Stamp: 1970-01-01 00:00:00 (0x0)
+        Major Version: 0
+        Minor Version: 0
+        Characteristics: 0
+        Data [
+          DataRVA: 0x40F0
+          DataSize: 1064
+          Codepage: 0
+          Reserved: 0
+          Data (
+            0000: 28000000 10000000 10000000 01002000  |(............. .|
+            0010: 00000000 00040000 00000000 00000000  |................|
+            0020: 00000000 00000000 291BD300 AC842A00  |........).....*.|
+            0030: 27843200 3D843A00 31844200 291BD300  |'.2.=.:.1.B.)...|
+            0040: 5B845200 2C845A00 7E846200 36846A00  |[.R.,.Z.~.b.6.j.|
+            0050: 291BD300 2B847A00 5C848200 3D848A00  |)...+.z.\...=...|
+            0060: 5A849200 291BD300 3D7D2200 237D2A00  |Z...)...=}".#}*.|
+            0070: 291BD300 907D3A00 4E7D4200 617D4A00  |)....}:.N}B.a}J.|
+            0080: 6B7D5200 291BD300 BD7D6200 BD7D6A00  |k}R.)....}b..}j.|
+            0090: 6F7D7200 547D7A00 291BD300 3B7D8A00  |o}r.T}z.)...;}..|
+            00A0: 967D9200 477D9A00 4F762200 7A762A00  |.}..G}..Ov".zv*.|
+            00B0: 99763200 56763A00 291BD300 6D764A00  |.v2.Vv:.)...mvJ.|
+            00C0: 64765200 9A765A00 6E766200 291BD300  |dvR..vZ.nvb.)...|
+            00D0: 53767200 38767A00 2D768200 61768A00  |Svr.8vz.-v..av..|
+            00E0: 291BD300 B2769A00 4D6F2200 291BD300  |)....v..Mo".)...|
+            00F0: B86F3200 A46F3A00 5D6F4200 946F4A00  |.o2..o:.]oB..oJ.|
+            0100: 291BD300 2B6F5A00 586F6200 4C6F6A00  |)...+oZ.Xob.Loj.|
+            0110: 336F7200 291BD300 3E6F8200 716F8A00  |3or.)...>o..qo..|
+            0120: C36F9200 C16F9A00 5C682200 3D682A00  |.o...o..\h".=h*.|
+            0130: 5A683200 291BD300 62684200 57684A00  |Zh2.)...bhB.WhJ.|
+            0140: 85685200 62685A00 291BD300 B8686A00  |.hR.bhZ.)....hj.|
+            0150: B7687200 B6687A00 A6688200 291BD300  |.hr..hz..h..)...|
+            0160: C5689200 74689A00 291BD300 3B612A00  |.h..th..)...;a*.|
+            0170: 96613200 47613A00 AC614200 291BD300  |.a2.Ga:..aB.)...|
+            0180: A6615200 91615A00 57616200 25616A00  |.aR..aZ.Wab.%aj.|
+            0190: 291BD300 B3617A00 32618200 60618A00  |)....az.2a..`a..|
+            01A0: BD619200 291BD300 2D5A2200 615A2A00  |.a..)...-Z".aZ*.|
+            01B0: 291BD300 B25A3A00 385A4200 7A5A4A00  |)....Z:.8ZB.zZJ.|
+            01C0: 235A5200 291BD300 575A6200 2E5A6A00  |#ZR.)...WZb..Zj.|
+            01D0: 655A7200 345A7A00 291BD300 225A8A00  |eZr.4Zz.)..."Z..|
+            01E0: BD5A9200 7E5A9A00 3E532200 71532A00  |.Z..~Z..>S".qS*.|
+            01F0: C3533200 C1533A00 291BD300 27534A00  |.S2..S:.)...'SJ.|
+            0200: 1F535200 67535A00 50536200 291BD300  |.SR.gSZ.PSb.)...|
+            0210: 30537200 65537A00 AC538200 27538A00  |0Sr.eSz..S..'S..|
+            0220: 291BD300 31539A00 A64C2200 291BD300  |)...1S...L".)...|
+            0230: C54C3200 744C3A00 364C4200 354C4A00  |.L2.tL:.6LB.5LJ.|
+            0240: 291BD300 384C5A00 1A4C6200 814C6A00  |)...8LZ..Lb..Lj.|
+            0250: 274C7200 291BD300 234C8200 9B4C8A00  |'Lr.)...#L...L..|
+            0260: 904C9200 4E4C9A00 32452200 60452A00  |.L..NL..2E".`E*.|
+            0270: BD453200 291BD300 37454200 1B454A00  |.E2.)...7EB..EJ.|
+            0280: 74455200 37455A00 291BD300 41456A00  |tER.7EZ.)...AEj.|
+            0290: C0457200 4F457A00 7A458200 291BD300  |.Er.OEz.zE..)...|
+            02A0: 56459200 7A459A00 291BD300 223E2A00  |VE..zE..)...">*.|
+            02B0: BD3E3200 7E3E3A00 303E4200 291BD300  |.>2.~>:.0>B.)...|
+            02C0: 193E5200 593E5A00 2B3E6200 223E6A00  |.>R.Y>Z.+>b.">j.|
+            02D0: 291BD300 4D3E7A00 813E8200 B83E8A00  |)...M>z..>...>..|
+            02E0: A43E9200 291BD300 AC372200 27372A00  |.>..)....7".'7*.|
+            02F0: 291BD300 31373A00 41374200 5B374A00  |)...17:.A7B.[7J.|
+            0300: 2C375200 291BD300 36376200 63376A00  |,7R.)...67b.c7j.|
+            0310: 2B377200 5C377A00 291BD300 5A378A00  |+7r.\7z.)...Z7..|
+            0320: 56379200 62379A00 23302200 9B302A00  |V7..b7..#0"..0*.|
+            0330: 90303200 4E303A00 291BD300 6B304A00  |.02.N0:.)...k0J.|
+            0340: BE305200 BD305A00 BD306200 291BD300  |.0R..0Z..0b.)...|
+            0350: 54307200 88307A00 3B308200 96308A00  |T0r..0z.;0...0..|
+            0360: 291BD300 AC309A00 7A292200 291BD300  |)....0..z)".)...|
+            0370: 56293200 7A293A00 6D294200 64294A00  |V)2.z):.m)B.d)J.|
+            0380: 291BD300 6E295A00 BE296200 53296A00  |)...n)Z..)b.S)j.|
+            0390: 38297200 291BD300 61298200 91298A00  |8)r.)...a)...)..|
+            03A0: B2299200 38299A00 81222200 B8222A00  |.)..8)..."".."*.|
+            03B0: A4223200 291BD300 94224200 67224A00  |."2.)...."B.g"J.|
+            03C0: 2B225200 58225A00 291BD300 33226A00  |+"R.X"Z.)...3"j.|
+            03D0: 74227200 3E227A00 71228200 291BD300  |t"r.>"z.q"..)...|
+            03E0: C1229200 5E229A00 291BD300 5A1B2A00  |."..^"..)...Z.*.|
+            03F0: 561B3200 621B3A00 571B4200 291BD300  |V.2.b.:.W.B.)...|
+            0400: 621B5200 4C1B5A00 B81B6200 B71B6A00  |b.R.L.Z...b...j.|
+            0410: 291BD300 A61B7A00 B51B8200 C51B8A00  |).....z.........|
+            0420: 741B9200 291BD300                    |t...)...|
+          )
+        ]
+      ]
+    ]
+  ]
+  Type: ICON (ID 3) [
+    Table Offset: 0x40
+    Number of String Entries: 0
+    Number of ID Entries: 1
+    Name: (ID 1) [
+      Table Offset: 0x88
+      Number of String Entries: 0
+      Number of ID Entries: 1
+      Language: (ID 1033) [
+        Entry Offset: 0xC8
+        Time/Date Stamp: 1970-01-01 00:00:00 (0x0)
+        Major Version: 0
+        Minor Version: 0
+        Characteristics: 0
+        Data [
+          DataRVA: 0x4518
+          DataSize: 1128
+          Codepage: 0
+          Reserved: 0
+          Data (
+            0000: 28000000 10000000 20000000 01002000  |(....... ..... .|
+            0010: 00000000 40040000 00000000 00000000  |....@...........|
+            0020: 00000000 00000000 BD846200 9C846A00  |..........b...j.|
+            0030: 37847200 00000000 74848200 37848A00  |7.r.....t...7...|
+            0040: 36849200 41849A00 00000000 4F84AA00  |6...A.......O...|
+            0050: 7A84B200 9984BA00 5684C200 00000000  |z.......V.......|
+            0060: 6D84D200 6484DA00 00000000 7E7D6A00  |m...d.......~}j.|
+            0070: 307D7200 617D7A00 197D8200 00000000  |0}r.a}z..}......|
+            0080: 2B7D9200 227D9A00 A27DA200 4D7DAA00  |+}.."}...}..M}..|
+            0090: 00000000 B87DBA00 A47DC200 5D7DCA00  |.....}...}..]}..|
+            00A0: 947DD200 00000000 3D766200 31766A00  |.}......=vb.1vj.|
+            00B0: 00000000 5B767A00 2C768200 7E768A00  |....[vz.,v..~v..|
+            00C0: 36769200 00000000 2B76A200 5C76AA00  |6v......+v..\v..|
+            00D0: 3D76B200 5A76BA00 00000000 6276CA00  |=v..Zv......bv..|
+            00E0: 5776D200 8576DA00 906F6200 4E6F6A00  |Wv...v...ob.Noj.|
+            00F0: 616F7200 6B6F7A00 00000000 BD6F8A00  |aor.koz......o..|
+            0100: BD6F9200 6F6F9A00 546FA200 00000000  |.o..oo..To......|
+            0110: 3B6FB200 966FBA00 476FC200 AC6FCA00  |;o...o..Go...o..|
+            0120: 00000000 A66FDA00 56686200 00000000  |.....o..Vhb.....|
+            0130: 6D687200 64687A00 9A688200 6E688A00  |mhr.dhz..h..nh..|
+            0140: 00000000 53689A00 3868A200 2D68AA00  |....Sh..8h..-h..|
+            0150: 6168B200 00000000 B268C200 3868CA00  |ah.......h..8h..|
+            0160: 7A68D200 2368DA00 A4616200 5D616A00  |zh..#h...ab.]aj.|
+            0170: 94617200 00000000 2B618200 58618A00  |.ar.....+a..Xa..|
+            0180: 4C619200 33619A00 00000000 3E61AA00  |La..3a......>a..|
+            0190: 7161B200 C361BA00 C161C200 00000000  |qa...a...a......|
+            01A0: 2761D200 1F61DA00 00000000 625A6A00  |'a...a......bZj.|
+            01B0: 575A7200 855A7A00 625A8200 00000000  |WZr..Zz.bZ......|
+            01C0: B85A9200 B75A9A00 B65AA200 A65AAA00  |.Z...Z...Z...Z..|
+            01D0: 00000000 C55ABA00 745AC200 365ACA00  |.....Z..tZ..6Z..|
+            01E0: 355AD200 00000000 47536200 AC536A00  |5Z......GSb..Sj.|
+            01F0: 00000000 A6537A00 91538200 57538A00  |.....Sz..S..WS..|
+            0200: 25539200 00000000 B353A200 3253AA00  |%S.......S..2S..|
+            0210: 6053B200 BD53BA00 00000000 3753CA00  |`S...S......7S..|
+            0220: 1B53D200 7453DA00 B24C6200 384C6A00  |.S..tS...Lb.8Lj.|
+            0230: 7A4C7200 234C7A00 00000000 574C8A00  |zLr.#Lz.....WL..|
+            0240: 2E4C9200 654C9A00 344CA200 00000000  |.L..eL..4L......|
+            0250: 224CB200 BD4CBA00 7E4CC200 304CCA00  |"L...L..~L..0L..|
+            0260: 00000000 194CDA00 C1456200 00000000  |.....L...Eb.....|
+            0270: 27457200 1F457A00 67458200 50458A00  |'Er..Ez.gE..PE..|
+            0280: 00000000 30459A00 6545A200 AC45AA00  |....0E..eE...E..|
+            0290: 2745B200 00000000 3145C200 4145CA00  |'E......1E..AE..|
+            02A0: 5B45D200 2C45DA00 743E6200 363E6A00  |[E..,E..t>b.6>j.|
+            02B0: 353E7200 00000000 383E8200 1A3E8A00  |5>r.....8>...>..|
+            02C0: 813E9200 273E9A00 00000000 233EAA00  |.>..'>......#>..|
+            02D0: 9B3EB200 903EBA00 4E3EC200 00000000  |.>...>..N>......|
+            02E0: 6B3ED200 BE3EDA00 00000000 37376A00  |k>...>......77j.|
+            02F0: 1B377200 74377A00 37378200 00000000  |.7r.t7z.77......|
+            0300: 41379200 C0379A00 4F37A200 7A37AA00  |A7...7..O7..z7..|
+            0310: 00000000 5637BA00 7A37C200 6D37CA00  |....V7..z7..m7..|
+            0320: 6437D200 00000000 7E306200 30306A00  |d7......~0b.00j.|
+            0330: 00000000 19307A00 59308200 2B308A00  |.....0z.Y0..+0..|
+            0340: 22309200 00000000 4D30A200 8130AA00  |"0......M0...0..|
+            0350: B830B200 A430BA00 00000000 9430CA00  |.0...0.......0..|
+            0360: 6730D200 2B30DA00 31296200 41296A00  |g0..+0..1)b.A)j.|
+            0370: 5B297200 2C297A00 00000000 36298A00  |[)r.,)z.....6)..|
+            0380: 63299200 2B299A00 5C29A200 00000000  |c)..+)..\)......|
+            0390: 5A29B200 5629BA00 6229C200 5729CA00  |Z)..V)..b)..W)..|
+            03A0: 00000000 6229DA00 4E226200 00000000  |....b)..N"b.....|
+            03B0: 6B227200 BE227A00 BD228200 BD228A00  |k"r.."z.."..."..|
+            03C0: 00000000 54229A00 8822A200 3B22AA00  |....T"..."..;"..|
+            03D0: 9622B200 00000000 AC22C200 3722CA00  |."......."..7"..|
+            03E0: A622D200 9122DA00 7A1B6200 6D1B6A00  |."..."..z.b.m.j.|
+            03F0: 641B7200 00000000 6E1B8200 BE1B8A00  |d.r.....n.......|
+            0400: 531B9200 381B9A00 00000000 611BAA00  |S...8.......a...|
+            0410: 911BB200 B21BBA00 381BC200 00000000  |........8.......|
+            0420: 231BD200 B01BDA00 10840000 84210000  |#............!..|
+            0430: 21080000 08420000 42100000 10840000  |!....B..B.......|
+            0440: 84210000 21080000 08420000 42100000  |.!..!....B..B...|
+            0450: 10840000 84210000 21080000 08420000  |.....!..!....B..|
+            0460: 42100000 10840000                    |B.......|
+          )
+        ]
+      ]
+    ]
+  ]
+  Type: GROUP_ICON (ID 14) [
+    Table Offset: 0x58
+    Number of String Entries: 0
+    Number of ID Entries: 1
+    Name: (ID 349) [
+      Table Offset: 0xA0
+      Number of String Entries: 0
+      Number of ID Entries: 1
+      Language: (ID 1033) [
+        Entry Offset: 0xD8
+        Time/Date Stamp: 1970-01-01 00:00:00 (0x0)
+        Major Version: 0
+        Minor Version: 0
+        Characteristics: 0
+        Data [
+          DataRVA: 0x4980
+          DataSize: 20
+          Codepage: 0
+          Reserved: 0
+          Data (
+            0000: 00000100 01001010 00000100 20006804  |............ .h.|
+            0010: 00000100                             |....|
+          )
+        ]
+      ]
+    ]
+  ]
+]

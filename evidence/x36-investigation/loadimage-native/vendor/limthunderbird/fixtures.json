@@ -1,0 +1,12 @@
+{
+  "limqa": {
+    "product": "{4A13D422-C93C-4D69-BEBB-FC77A2193301}",
+    "arch": "Intel;1033",
+    "files": {
+      "limqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "00e127f33815090d88b43aaf0f8419226e71578c0dda7aa869089c07b60460de"
+  },
+  "challenge": "604d4d99506b3b00f27c91aa27cc034cc0588b3e1a37382349b5e22e28da23cd"
+}

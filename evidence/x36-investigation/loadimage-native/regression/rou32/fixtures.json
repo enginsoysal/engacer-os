@@ -1,0 +1,11 @@
+{
+  "rouqa": {
+    "product": "{AFACC322-539C-4100-8A3B-5027D7EB4E69}",
+    "arch": "Intel;1033",
+    "files": {
+      "rouqa.exe": "13aaf8b2b486ab800e029f555360b76dae1a06e2b9cec17961095e0d37efbdac"
+    },
+    "sha256": "93fc2f2eb42ea6c5dac56f4e7d1a9d9a869986325ca2d9abdc3fd50aaa351e26"
+  },
+  "challenge": "3714642dd78b4967c90e08862e270fd7f63d4965000abf8f55af3c4accef15c4"
+}
