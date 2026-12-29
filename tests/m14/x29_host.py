@@ -69,7 +69,7 @@ source+=portion(trap,'typedef struct {','_Static_assert')
 source+=portion(api,'#define PE32_THUNKS1410','typedef struct {const char *name;')
 
 source+=r"""
-typedef struct {unsigned compat_x86,compat_error[16],seal_mask36,search_flags36;char *search_dir36;void *dll25;char *cwd36;} private_space142;
+typedef struct {unsigned compat_image36,compat_size36,compat_x86,compat_error[16],seal_mask36,search_flags36;char *search_dir36;void *dll25;char *cwd36;} private_space142;
 static private_space142 space,*spaces142[]={&space};
 static unsigned current142,active_space142; static unsigned thread_token142(unsigned i){return 0x40000100+i;} static void finish8(unsigned);
 static struct {unsigned process_id; char product_root[256],source[256],user_root[256],windows_root[256],startup_directory[256];} input8={63,"/Applications/Windows/sample","/Applications/Windows/sample/bin/tool.exe","/Users/Guest","C:\\Program Files\\Sample",""};
@@ -266,15 +266,15 @@ mutations=[
  ("document grant",'if(!(flags&2)&&!path8(result->native,0))return -5;',''),
  ("missing",'if(!file)return 126;', 'if(!file)return 0;'),
  ("document is not a private DLL",'if(!prefix8(resolved.native,input8.product_root))return 5;', ''),
- ("malformed sibling",'if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)', 'if(find8(path)&&find8(path)->size)return 0;\n }\n if(!qualified&&(search&0x400)'),
+ ("malformed sibling",'if(find8(path))return 0;\n }\n if(!qualified&&!(search&0x800)', 'if(find8(path)&&find8(path)->size)return 0;\n }\n if(!qualified&&!(search&0x800)'),
  ("storage failure",'if(v6_verify(m6_volume(),path))return 1117;', ''),
- ("malformed sibling",'if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)', 'if(0)return 0;\n }\n if(!qualified&&(search&0x400)'),
+ ("malformed sibling",'if(find8(path))return 0;\n }\n if(!qualified&&!(search&0x800)', 'if(0)return 0;\n }\n if(!qualified&&!(search&0x800)'),
  ("qualified system",'if(equal8(m->path,path)){','if(1){'),
  ("system cache",'if(equal8(m->path,path)){','if(0){'),
- ("cache respects grants",'||!path8(path,0))return 5;\n  if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)',')return 5;\n  if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)'),
+ ("cache respects grants",'||!path8(path,0))return 5;\n  if(find8(path))return 0;\n }\n if(!qualified&&!(search&0x800)',')return 5;\n  if(find8(path))return 0;\n }\n if(!qualified&&!(search&0x800)'),
  ("pending binding",'if(m->binding)return 193;', ''),
  ("ambiguous sibling",'if(matches>1)return 123;',''),
- ("fallback",'if(find8(path))return 0;\n }\n if(!qualified&&(search&0x400)','return 0;\n }\n if(!qualified&&(search&0x400)'),
+ ("fallback",'if(find8(path))return 0;\n }\n if(!qualified&&!(search&0x800)','return 0;\n }\n if(!qualified&&!(search&0x800)'),
  ("full cache",'if(equal8(m->path,path)){','if(l->count<3&&equal8(m->path,path)){'),
  ("source scope",'||!prefix8(input8.source,input8.product_root))return 5;',')return 5;'),
  ("unmap",'virtual_pages141-=pages;', '')

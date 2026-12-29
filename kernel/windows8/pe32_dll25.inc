@@ -22,6 +22,9 @@ typedef struct {
  module25 modules[DLL_COUNT25];
  unsigned order[DLL_COUNT25],count;
  unsigned busy,owner,loading,root,error,callback,expected;
+ /* Valid only while binding the current graph, before user callbacks. */
+ unsigned search36;
+ const char *root_path36;
  uint32_t builtin_refs36[BUILTIN_COUNT36],builtin_borrowed36;
  trap_frame caller;
 } loader25;
@@ -61,34 +64,30 @@ static void unmap25(module25 *m){
  account_memory1411(-(int)pages,-(int)pages);
  memset(m,0,sizeof(*m));
 }
-static unsigned module_path29(const char *name,unsigned qualified,char path[256]){
+static unsigned module_path29(loader25 *l,const char *name,unsigned qualified,char path[256]){
  if(!input8.product_root[0]||!prefix8(input8.source,input8.product_root))return 5;
  private_space142 *space=spaces142[active_space142];
- unsigned search=space->search_flags36?space->search_flags36:0xe00;
- if(!qualified&&(search&0x200)){
-  /* A bare import prefers its own executable directory. Only an absent
-   * sibling permits a second lookup in the private system view. */
-  unsigned len=length8(input8.source);
-  while(len&&input8.source[len-1]!='/')--len;
-  if(!len||len+length8(name)>=256)return 126;
+ unsigned search=l->search36?l->search36:space->search_flags36?space->search_flags36:0xe00;
+ /* Search only the directories requested for this binding operation.
+  * The first two candidates are image paths, the last is a directory. */
+ const char *roots[]={l->root_path36,input8.source,space->search_dir36};
+ for(unsigned i=0;!qualified&&i<3;i++){
+  const char *root=roots[i];
+  if(!(search&(0x100u<<i))||!root||!*root)continue;
+  unsigned n=length8(root);
+  if(i<2){
+   while(n&&root[n-1]!='/')--n;
+   if(!n)return 126;
+   --n;
+  }
+  if(n+1+length8(name)>=256)return 126;
   char directory[256],tail[256]="\\";
-  memcpy(directory,input8.source,len-1);directory[len-1]=0;
+  memcpy(directory,root,n);directory[n]=0;
   if(path_append143(tail,name,sizeof(tail)))return 126;
   v6_volume *v=m6_volume();
   if(!v)return 1117;
   path_context143 ctx={input8.user_root,input8.product_root,input8.windows_root,v->entries,V6_ENTRIES};
   unsigned err=path_resolve143(&ctx,directory,tail,0,path);
-  if(err)return err;
-  if(!prefix8(path,input8.product_root)||!path8(path,0))return 5;
-  if(find8(path))return 0;
- }
- if(!qualified&&(search&0x400)&&space->search_dir36&&space->search_dir36[0]){
-  char tail[256]="\\";
-  if(path_append143(tail,name,sizeof(tail)))return 126;
-  v6_volume *v=m6_volume();
-  if(!v)return 1117;
-  path_context143 ctx={input8.user_root,input8.product_root,input8.windows_root,v->entries,V6_ENTRIES};
-  unsigned err=path_resolve143(&ctx,space->search_dir36,tail,0,path);
   if(err)return err;
   if(!prefix8(path,input8.product_root)||!path8(path,0))return 5;
   if(find8(path))return 0;
@@ -123,7 +122,7 @@ static unsigned load25(loader25 *l,const char *name,unsigned *slot){
  /* Always resolve before consulting the cache. An explicit path must
   * never acquire a loaded DLL merely by matching its base name. */
  char path[256];
- unsigned lookup=module_path29(name,qualified,path);
+ unsigned lookup=module_path29(l,name,qualified,path);
  if(lookup)return lookup;
  unsigned free_slot=DLL_COUNT25;
  for(unsigned i=0;i<DLL_COUNT25;++i){
@@ -148,7 +147,10 @@ static unsigned load25(loader25 *l,const char *name,unsigned *slot){
  if(map8(base,im->bytes,3))return 8;
  m->base=base;m->binding=1;copy8(m->path,path,sizeof(m->path));
  serial_text("PE32_DLL_MAP path=");serial_text(path);serial_text(" base=");serial_hex(base);serial_text("\n");
+ unsigned root=!l->root_path36;
+ if(root)l->root_path36=m->path;
  unsigned error=pe32_fill25(path,im,base)?193:pe32_bind_at25(base,im,resolve_import25,m);
+ if(root)l->root_path36=0;
  if(error||pe32_protect1410(base,im)){unmap25(m);return error>1?error:193;}
  m->binding=0;l->order[l->count++]=free_slot;
  *slot=free_slot;
@@ -221,7 +223,12 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
   return advance25(l,frame);
  }
  if(l&&l->busy)return pe32_error1410(170,0);
- if(api==X86_LOAD25||api==X86_LOAD_A36){
+ if(api==X86_LOAD25||api==X86_LOAD_A36||api==X86_LOADEX36){
+  unsigned flags=api==X86_LOADEX36?a[2]:0,search=flags&0x1f00u;
+  if(api==X86_LOADEX36&&(a[1]||(flags&~0x1f08u)||((flags&8u)&&search)))
+   return pe32_error1410(50,0);
+  if(search&0x1000u)search=(search&0x100u)|0xe00u;
+  if(flags&8u)search=0xd00u;
   char name[256];
   unsigned error=0;
   if(api==X86_LOAD_A36){
@@ -231,6 +238,14 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
     if((uint8_t)name[j]>=128)return pe32_error1410(1113,0);
   }else error=path_user_string143(a[0],name,sizeof(name));
   if(error)return pe32_error1410(error,0);
+  unsigned sep=0,dot=0,n=0;
+  for(;name[n];++n){
+   if(name[n]=='/'||name[n]=='\\'||name[n]==':'){sep=1;dot=0;}
+   else if(name[n]=='.')dot=1;
+  }
+  if((search&0x100u)&&(n<3||name[1]!=':'||(name[2]!='/'&&name[2]!='\\')))
+   return pe32_error1410(87,0);
+  if(!sep&&!dot&&n&&path_append143(name,".dll",sizeof(name)))return pe32_error1410(206,0);
   if(!l){
    l=(loader25*)(uintptr_t)allocate8();
    if(!l)return pe32_error1410(8,0);
@@ -242,7 +257,9 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
    ++l->builtin_refs36[i];
    return builtin_handle36(i);
   }
-  l->loading=1;l->error=load25(l,name,&l->root);
+  l->loading=1;l->search36=search;
+  l->error=load25(l,name,&l->root);
+  l->search36=0;
   if(space->seal_mask36&&l->error){
    const char *leaf=name;
    for(const char *p=name;*p;++p)if(*p=='/'||*p=='\\')leaf=p+1;

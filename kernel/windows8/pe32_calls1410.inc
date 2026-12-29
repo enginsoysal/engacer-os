@@ -624,7 +624,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return 0;
  case X86_GET_ACP36:return WIN_ACP36;
  case X86_GET_OEM36:return WIN_OEMCP36;
- case X86_LOAD_A36:case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
+ case X86_LOADEX36:case X86_LOAD_A36:case X86_LOAD25:case X86_PROC25:case X86_FREE25:return pe32_dll25(frame,api,args);
  case X86_TICKS24:return (uint32_t)(m3_clock_ticks()*10);
  case X86_PROTECT36:{
   uint32_t ok=pe32_protect36(args);
