@@ -1,0 +1,9 @@
+# Independent Windows UI geometry, visibility and title checks
+
+Two Windows ABI probes dynamically resolve all eleven USER32 calls. Each process creates visible and hidden progress windows, checks geometry using a random disk challenge, converts a signed point in both directions, verifies empty output-pointer failures, toggles enable state including repeated calls, changes the title to a UTF-16 challenge value and restores the original title. A short-buffer check includes terminator and guard words. Both windows are destroyed separately. The test rejects successful queries against stale handles.
+
+The independent QMP comparison checks a 37% progress fill including all interior pixels and its four immediately adjacent edges. The expected client origin is (left+1,top+40), with size (width−2,height−41). The title strip must change substantially and then return byte-for-byte to its initial rendering. Full title text is verified separately through guest output. Frames are sampled via screendump and deduplicated. CPU entry samples cover the six original control exports and all eleven geometry and title exports on x86. On AMD64 the caller entry is monitored. Two processes run in each installed development boot.
+
+Replay the observations with python -B verify.py and Pillow. Creation of new fixtures requires 64-bit Windows Python 3.12, LLVM and the repository build dependencies. Run fixtures.py geo32 and fixtures.py geo64 in a separate copy with challenge.bin retained. MSI IDs vary. rebuild.py with the same arguments checks the archived executable hashes. sdk.c checks layouts against Windows SDK headers with Clang targeting i686-pc-windows-msvc and x86_64-pc-windows-msvc using -fsyntax-only.
+
+The isolated test loader uses the installed development kernel.map for UI symbols. These results cover no release ISO or supplier installation.

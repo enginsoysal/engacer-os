@@ -1,0 +1,11 @@
+{
+  "rectqa": {
+    "product": "{4A98DA6D-5EAB-405E-A925-2A9969492C51}",
+    "arch": "Intel;1033",
+    "files": {
+      "rectqa.exe": "7b34c0166fae4b08da848a99176a073bec732a400fd86ac1965c75006e3ee871"
+    },
+    "sha256": "fcaf3a7309844e7da2b90852ccdef8bfd2e663e0e56189351bb030f2cd2360ae"
+  },
+  "challenge": "ef6970fa0a7c77f539187ba4e4abf351011985f91a6a9ded0ea8768ad357df72"
+}

@@ -1,0 +1,22 @@
+{
+  "source": "74586ebd3a2e3bf07ca91d37d91e8b47242b14d9",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/geometry-native/exports.log",
+    "evidence/x36-investigation/geometry-native/frontier.py",
+    "evidence/x36-investigation/geometry-native/layout.log"
+  ],
+  "build": "642f1a6e977e5dcb47c6b35e6145e811",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "24e871beb07bfc61722f066b29a94ef698b7c459fd3c3adf98d4553eac057a99",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "f6d65aab75a2af6aed222587dd2f63a6b111a2dca9954de8498e4c80f7dd9eb7",
+    "INIT.BIN": "674424ae9ec744fa6c0c4029507c179b6bc5d8fdeb4f54046796cf9ccc90d218",
+    "KERNEL.ELF": "25bb8111d53ae6b88180b9d65d456f8031091e9fd4da5d5cacada45408d84315",
+    "kernel.map": "808d27b0cc59f9a1451fc2f8daa4df73ca2cf944a6d1ab9aa4260dcb1765b5fe"
+  },
+  "esp_trimmed": "424aaec3149abe570243457409716dbab1861f17319cd37fca5bb33ca989f88c",
+  "build_confirmation": "Development ESP b'642f1a6e977e5dcb47c6b35e6145e811' 10240 7ef7c56df5d89aa65c8b8ec1d9be77d618deebed9eabbef32df690b33647d615"
+}
