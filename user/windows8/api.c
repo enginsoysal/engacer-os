@@ -2848,6 +2848,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "gdi-memory148.inc"
 #include "font-api148.inc"
 #include "drawtext148.inc"
+#include "userformat36.inc"
 #include "gdiplus-startup148.inc"
 #include "gdiplus-bitmap148.inc"
 #include "gdiplus-graphics148.inc"
@@ -3120,7 +3121,7 @@ static const api8 api8_table[]={
 #endif
  API8(SetWindowPos,4),
  API8(MonitorFromRect,4),API8(MonitorFromPoint,4),API8(GetMonitorInfoW,4),API8(SetForegroundWindow,4),API8(GetForegroundWindow,4),API8(MsgWaitForMultipleObjects,4),API8(MapWindowPoints,4),API8(GetTickCount64,1),API8(RaiseException,1),API8(RtlUnwindEx,1),API8(CopyFileW,1),API8(FormatMessageA,1),
- API8(GetWindowDC,4),API8(DrawTextExW,4),API8(DrawTextW,4),
+ API8(GetWindowDC,4),API8(DrawTextExW,4),API8(wsprintfA,4),API8(wsprintfW,4),API8(CharNextA,4),API8(CharNextW,4),API8(CharPrevW,4),API8(DrawTextW,4),
  API8(SetWindowSubclass,6),API8(GetWindowSubclass,6),API8(RemoveWindowSubclass,6),API8(DefSubclassProc,6),
  API8(IsValidCodePage,1),API8(GetCPInfo,1),API8(IsDBCSLeadByte,1),API8(IsDBCSLeadByteEx,1),
  API8(GetSystemDirectoryW,1),API8(GetWindowsDirectoryW,1),

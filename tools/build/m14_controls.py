@@ -22,7 +22,8 @@ def prepare(directory,tools):
            'BeginPaint','EndPaint','InvalidateRect','ValidateRect','GetUpdateRect','FillRect','GetSysColor',
            'CreateSolidBrush','CreateBrushIndirect',
            'DrawTextW','GetTextExtentPoint32W','TextOutW','SetTextColor','SetBkColor','SetBkMode',
-           'PostMessageW','PeekMessageW','DispatchMessageW','PostQuitMessage','GetMessageW','GetMessagePos')
+           'PostMessageW','PeekMessageW','DispatchMessageW','PostQuitMessage','GetMessageW','GetMessagePos',
+           'wsprintfA','wsprintfW','CharNextA','CharNextW','CharPrevW')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')
