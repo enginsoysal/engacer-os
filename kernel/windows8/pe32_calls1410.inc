@@ -439,7 +439,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   int64_t bytes=browse36(args[0],scratch,1,frame);
   if(bytes<=0)return pe32_error1410((unsigned)-bytes,0);
   folder_item36 item;
-  if(bytes>sizeof(item)||user8(scratch,&item,bytes,0))return pe32_error1410(998,0);
+  if(bytes>(int64_t)sizeof(item)||user8(scratch,&item,bytes,0))return pe32_error1410(998,0);
   uint32_t pidl=slab_alloc36(bytes,2);
   if(!pidl)return pe32_error1410(8,0);
   if(user8(pidl,&item,bytes,1)){slab_release36(pidl,2);return pe32_error1410(998,0);}
