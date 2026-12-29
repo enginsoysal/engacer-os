@@ -2839,6 +2839,7 @@ static int64_t dispatch8(trap_frame*f){
    return space->disable_priority_boost;
   }
   if(b==17)return d||e?-87:process_machine36(a,c,0,0);
+  if(b==W8_PROCESS_DUPLICATE36)return e||c>UINT32_MAX||d>UINT32_MAX?-87:duplicate_process36(a,(unsigned)c,(unsigned)d);
   if(b==W8_PROCESS_MACHINE36)return e?-87:process_machine36(a,c,d,1);
   if(b==18)return c||d||e?-87:process_self_access1411(a,8);
   if(b==19)return d||e?-87:process_memory_counters1411(a,c);

@@ -227,8 +227,12 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return pe32_dll25(frame,X86_RESUME25,&result);
  }
  uint32_t api=(uint32_t)frame->rax-PE32_GATE_FIRST1410;
+ if(api>=EXT_FIRST36){
+  if(api<EXT_SELECTOR36||api>=EXT_SELECTOR36+256u){finish8(0xc000001du);return 0;}
+  api=EXT_FIRST36+api-EXT_SELECTOR36;
+ }
  if(api>=sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410)||
-    (frame->rip!=PE32_THUNKS1410+api*16u+7u&&
+    (frame->rip!=gate_address36(api)+7u&&
      (api!=X86_EXIT_THREAD24||frame->rip!=PE32_THREAD_RETURN24+10u)&&
      (api!=X86_EXIT1410||frame->rip!=PE32_EXIT_RETURN1410+10u))){
   finish8(0xc000001du);return 0;
@@ -472,6 +476,11 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  /* Process state is shared by the process threads, copied at child
   * creation and discarded together with the private address space. */
  if(api==X86_UILANG36)return windows_ui_language36;
+ if(api==X86_OPEN_PROCESS36){
+  int64_t h=open_process148(args[2],args[0],args[1]!=0);
+  return h<0?pe32_error1410((unsigned)-h,0):PROCESS_TAG27|((unsigned)h&(PROCESS_TAG27-1));
+ }
+ if(api==X86_DUP_HANDLE36)return duplicate_handle36(args);
  if(api==X86_WOW36||api==X86_MACHINE36){
   uint32_t token=args[0];
   if(token!=UINT32_MAX&&(token>>29)!=1)return pe32_error1410(6,0);

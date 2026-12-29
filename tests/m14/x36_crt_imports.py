@@ -6,17 +6,33 @@ inputs=sys.argv[2:] if inventory else sys.argv[1:]
 if not inputs:raise SystemExit('Pass original PE32 files')
 api=Path('kernel/windows8/pe32_apis1410.inc').read_text()
 def part(start,end):return api[api.index(start):api.index(end,api.index(start))]
+# Resolve the real CRT entry offsets and client exports of the native build.
+import re
+build=Path('build/m14-native')
+if not all((build/f).is_file() for f in ('kernel.map','controls36.h')):
+    raise SystemExit('Build the native kernel first for its linked CRT and client exports')
+symbols={}
+for line in (build/'kernel.map').read_text('utf8').splitlines():
+    cols=line.split()
+    if len(cols)==5 and cols[4].startswith(('crt36_','seh36_')):
+        symbols[cols[4]]=int(cols[0],16)
+resolver=part('static uint32_t pe32_find_api1410','typedef unsigned (*resolve25)')
+definitions=''.join(f'#define {k} 0x{symbols[k]:x}u\n' for k in sorted(set(re.findall(r'(?:crt36_|seh36_)\w+',resolver))))
 src=r'''
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
 #define W8_X86_BASE 0x40000000u
 #define equal8(a,b) (!strcmp((a),(b)))
 #define pe32_name_equal1410(a,b) (!_stricmp((a),(b)))
-'''+part('#define PE32_THUNKS1410','static unsigned pe32_string25')+part('static uint32_t pe32_find_api1410','typedef unsigned (*resolve25)')+r'''
+'''+definitions+(build/'controls36.h').read_text('ascii')+part('#define PE32_THUNKS1410','#include <engine/winshared36.h>')+part('#define PE32_STACK_BYTES1410','static unsigned pe32_string25')+part('static const char *pe32_ordinal36','static uint32_t pe32_find_api1410')+resolver+r'''
 int main(int argc,char **argv){
  if(argc!=3)return 1;
- unsigned addr=pe32_find_api1410(argv[1],argv[2]);
+ const char *symbol=argv[2];
+ if(*symbol=='#')symbol=pe32_ordinal36(argv[1],(unsigned)strtoul(symbol+1,NULL,10));
+ if(!symbol)return 2;
+ unsigned addr=pe32_find_api1410(argv[1],symbol);
  if(!addr)return 2;
  printf("%s %s %08x\n",argv[1],argv[2],addr);
  return 0;

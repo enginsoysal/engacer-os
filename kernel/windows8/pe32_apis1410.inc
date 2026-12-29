@@ -73,7 +73,7 @@ enum {
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
  X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,X86_FILEOP36,X86_BROWSE36,X86_EXECUTE36,X86_FILEINFO36,
- X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,X86_FULLPATH36,X86_DISKFREE36,X86_GETMODE36,X86_SETMODE36,X86_ENV_BLOCK36,X86_COPYFILE36,X86_LOADEX36,X86_UILANG36,X86_ADMIN36,X86_WOW36,X86_MACHINE36,
+ X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,X86_FULLPATH36,X86_DISKFREE36,X86_GETMODE36,X86_SETMODE36,X86_ENV_BLOCK36,X86_COPYFILE36,X86_LOADEX36,X86_UILANG36,X86_ADMIN36,X86_WOW36,X86_MACHINE36,X86_DUP_HANDLE36,X86_OPEN_PROCESS36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -174,9 +174,21 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"GetErrorMode",0,0},{"SetErrorMode",1,0},{"Environment block",2,255},{"CopyFileW",3,0},{"LoadLibraryExW",3,0},
  {"GetUserDefaultUILanguage",0,0},{"IsUserAnAdmin",0,4},
  {"IsWow64Process",2,0},{"IsWow64Process2",3,0},
+ {"DuplicateHandle",7,0},{"OpenProcess",3,0},
 };
-_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_MACHINE36+1,"method slots");
-_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])<=0xfb,"reserved return thunks");
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_OPEN_PROCESS36+1,"method slots");
+/* Preserve existing entry PCs, DLL/thread/exception returns and the
+ * adjacent SEH page. A second RX page has a separate selector range. */
+#define EXT_GATE36 (PE32_THUNKS1410+0x2000u)
+#define EXT_FIRST36 0xfbu
+#define EXT_SELECTOR36 0x200u
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])<=EXT_FIRST36+256u,"extended thunks");
+static uint32_t gate_address36(unsigned i){
+ return i<EXT_FIRST36?PE32_THUNKS1410+i*16u:EXT_GATE36+(i-EXT_FIRST36)*16u;
+}
+static uint32_t gate_selector36(unsigned i){
+ return PE32_GATE_FIRST1410+(i<EXT_FIRST36?i:EXT_SELECTOR36+i-EXT_FIRST36);
+}
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
   if(rva>=image->bytes||!win_pe32_mapped1410(image,rva,1)||
@@ -241,7 +253,7 @@ static uint32_t pe32_find_api1410(const char *library,const char *name){
     !pe32_name_equal1410(library,"kernelbase.dll"))return 0;
  for(unsigned i=0;i<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);++i)
   if(registry==pe32_kernel1410[i].library&&equal8(name,pe32_kernel1410[i].name))
-   return PE32_THUNKS1410+i*16u;
+   return gate_address36(i);
  return 0;
 }
 typedef unsigned (*resolve25)(void *,const char *,const char *,uint32_t *);
@@ -323,14 +335,14 @@ static unsigned pe32_install_thunks1410(void){
   uint64_t *entry=pte8(code+offset,0);
   *entry=(*entry&UINT64_C(0x000ffffffffff000))|5;
  }
- if(map8(PE32_THUNKS1410,4096,3))return 1;
+ if(map8(PE32_THUNKS1410,4096,3)||map8(EXT_GATE36,4096,3))return 1;
  for(unsigned i=0;i<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);++i){
   uint8_t stub[16]={0xb8,0,0,0,0,0xcd,0x80,0xc2,0,0,0xcc,0xcc,0xcc,0xcc,0xcc,0xcc};
-  uint32_t call=PE32_GATE_FIRST1410+i;
+  uint32_t call=gate_selector36(i);
   memcpy(stub+1,&call,4);/* i386 CRT callers remove their own arguments. */
   if(pe32_kernel1410[i].library==2&&i!=X86_THROW36)stub[7]=0xc3;
   else stub[8]=(uint8_t)(pe32_kernel1410[i].arguments*4);
-  if(user8(PE32_THUNKS1410+i*16u,stub,sizeof(stub),1))return 1;
+  if(user8(gate_address36(i),stub,sizeof(stub),1))return 1;
  }
  uint8_t exit_return[]={0x50,0x6a,0,0xb8,0,0,0,0,0xcd,0x80,0xcc};
  uint32_t exit_call=PE32_GATE_FIRST1410+X86_EXIT1410;
@@ -345,6 +357,8 @@ static unsigned pe32_install_thunks1410(void){
  uint32_t filter_return=PE32_EXCEPTION_RESUME1410;
  memcpy(exit_return+4,&filter_return,4);
  if(user8(PE32_EXCEPTION_RETURN1410,exit_return,sizeof(exit_return),1))return 1;
+ uint64_t *ext=pte8(EXT_GATE36,0);
+ *ext=(*ext&UINT64_C(0x000ffffffffff000))|5;
  uint64_t *pte=pte8(PE32_THUNKS1410,0);
  *pte=(*pte&UINT64_C(0x000ffffffffff000))|5;
  return 0;

@@ -1,6 +1,34 @@
 /* i386 PROCESS_INFORMATION uses four DWORDs. Keep all generation bits
  * but move the tag outside the i386 event and local thread namespaces. */
 #define PROCESS_TAG27 UINT32_C(0x20000000)
+static uint32_t duplicate_handle36(const uint32_t *a){
+ uint32_t source=a[1],out=0;
+ if(!a[3]||!user_access142(a[3],4,2))return pe32_error1410(87,0);
+ if(user8(a[3],&out,4,1))return pe32_error1410(998,0);
+ if(a[0]!=UINT32_MAX||a[2]!=UINT32_MAX)return pe32_error1410(50,0);
+ if(source!=UINT32_MAX&&(source>>30)==3){
+  if(a[6]&~2u)return pe32_error1410(50,0);
+  if(!(a[6]&2u)&&(a[4]&~0xc0000000u))return pe32_error1410(87,0);
+  pipe_cap147 *cap=pipe_find147(active_space142,WPIPE_TAG147|source);
+  if(!cap)return pe32_error1410(6,0);
+  if(cap->kind>=3)return pe32_error1410(50,0);
+  unsigned access=a[6]&2u?cap->access:((a[4]>>31)|((a[4]>>29)&2));
+  if(access&~cap->access)return pe32_error1410(5,0);
+  uint64_t token=pipe_reference147(active_space142,cap->object,cap->kind,access,!!a[5]);
+  if(!token)return pe32_error1410(8,0);
+  out=(uint32_t)token;
+  if(user8(a[3],&out,4,1)){pipe_close147(active_space142,token);return pe32_error1410(998,0);}
+  return 1;
+ }
+ if(a[5])return pe32_error1410(50,0);
+ if(source!=UINT32_MAX&&(source>>29)!=1)return pe32_error1410(6,0);
+ uint64_t h=source==UINT32_MAX?UINT64_MAX:W8_PROCESS_TAG|(source&(PROCESS_TAG27-1));
+ int64_t copy=duplicate_process36(h,a[4],a[6]);
+ if(copy<0)return pe32_error1410((unsigned)-copy,0);
+ out=PROCESS_TAG27|((uint32_t)copy&(PROCESS_TAG27-1));
+ if(user8(a[3],&out,4,1)){close_process_handle142(copy);return pe32_error1410(998,0);}
+ return 1;
+}
 static uint32_t pe32_process_handle27(trap_frame *frame,unsigned api,const uint32_t *args){
  uint32_t token=args[0];
  uint64_t handle=W8_PROCESS_TAG|(token&(PROCESS_TAG27-1));

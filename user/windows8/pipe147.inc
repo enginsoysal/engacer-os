@@ -8,6 +8,14 @@ static int MS f_CreatePipe(HANDLE*read,HANDLE*write,pipe_security147*security,un
 _Static_assert((WPIPE_TAG147>>62)!=1,"Pipe handles must not enter USB dispatch");
 _Static_assert((W8_THREAD_DUP_TAG1411>>62)!=1,"Thread handles must not enter USB dispatch");
 static int MS f_DuplicateHandle(HANDLE source_process,HANDLE source,HANDLE target_process,HANDLE*out,unsigned access,int inherit,unsigned flags){if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}*out=0;
+#ifdef ENGINE_M14
+ if(source==UINT64_MAX||(source&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG){
+  if(source_process!=UINT64_MAX||target_process!=UINT64_MAX||inherit){last8(50);return 0;}
+  int64_t h=(int64_t)sys8(W8_SYS_PROCESSES148,source,W8_PROCESS_DUPLICATE36,access,flags,0);
+  if(h<0){last8((unsigned)-h);return 0;}
+  *out=(HANDLE)h;return 1;
+ }
+#endif
  if(source_process==UINT64_MAX&&target_process==UINT64_MAX&&!pipe_handle147(source)&&flags==2&&!inherit){
   int64_t result=(int64_t)sys8(W8_SYS_THREAD_ID,source,1,0,0,0);
   if(result<0){last8((unsigned)-result);return 0;}

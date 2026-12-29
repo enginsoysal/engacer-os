@@ -26,6 +26,29 @@ static int64_t query_process_space1411(unsigned pid){
  }
  return -87;
 }
+/* Only duplicate grants within this process. Do not silently downgrade
+ * inheritance or transfer authority to another address space. */
+static int64_t duplicate_process36(uint64_t source,unsigned access,unsigned flags){
+ if(flags&~3u)return -87;
+ unsigned object=spaces142[active_space142]->object,kind=1,allowed=0x1fffffu;
+ if(source!=UINT64_MAX){
+  int slot=process_handle_slot142(source);
+  if(slot<0)return -6;
+  process_handle142 h=spaces142[active_space142]->handles[slot];
+  object=h.object;kind=h.kind;allowed=h.access;
+ }
+ if(flags&2u)access=allowed;
+ int64_t result=-5;
+ if(!(access&~allowed)){
+  uint64_t copy=new_process_handle142(object,kind);
+  if(copy){
+   spaces142[active_space142]->handles[process_handle_slot142(copy)].access=access;
+   result=(int64_t)copy;
+  }else result=-8;
+ }
+ if((flags&1u)&&source!=UINT64_MAX)close_process_handle142(source);
+ return result;
+}
 static int64_t open_process148(unsigned pid,unsigned access,unsigned inherit){
  if(!pid)return -87;if(inherit||access&~0x101418u)return -50;
  int64_t target=query_process_space1411(pid);
