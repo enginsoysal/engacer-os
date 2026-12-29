@@ -1,0 +1,11 @@
+{
+  "cpyqa": {
+    "product": "{38402641-5B88-4E1C-A8E0-DC74A4F99C8A}",
+    "arch": "Intel;1033",
+    "files": {
+      "cpyqa.exe": "88c730fb343521bd6eeec89e0bca87f445d0960877b38438bb5d8d794d32d473"
+    },
+    "sha256": "8b5004b5126920e98aa9c69731136b7f0a1addfbbf2f8111380e3845ced6bf27"
+  },
+  "challenge": "7f09fc910d138c7389b733e7eeddb03d0d1529509b1870ee26cedce5616aea77"
+}

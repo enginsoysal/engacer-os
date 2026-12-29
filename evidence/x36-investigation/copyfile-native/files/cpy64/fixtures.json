@@ -1,0 +1,11 @@
+{
+  "cpyqa": {
+    "product": "{772EB4EA-272E-4EF8-B5FE-E456EC0360E1}",
+    "arch": "x64;1033",
+    "files": {
+      "cpyqa.exe": "adcb73b22dad2f8335bd0b53e1bf71923580ea380ed1ef3ec5ca96093fc54322"
+    },
+    "sha256": "ae4aff4b512db4ca982789b6791c19c4b6eaf056a3cc7373df48bfaa30b4378e"
+  },
+  "challenge": "7f09fc910d138c7389b733e7eeddb03d0d1529509b1870ee26cedce5616aea77"
+}
