@@ -470,6 +470,16 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
  if(api==X86_UI36){
+  if(args[0]==WUI_FOCUS144||args[0]==WUI_CAPTURE144){
+   uint64_t target=args[1]|((uint64_t)args[2]<<32);
+   int64_t previous=ui_syscall144(args[0],target,0,0,0,frame);
+   if(previous<0)return pe32_error1410((unsigned)-previous,0);
+   if(args[3]&&user8(args[3],&previous,sizeof(previous),1)){
+    ui_syscall144(args[0],(uint64_t)previous,0,0,0,frame);
+    return pe32_error1410(998,0);
+   }
+   return 1;
+  }
   if(args[0]==WUI_PEEK144||args[0]==WUI_WAIT144){
    if(args[2])return pe32_error1410(87,UINT32_MAX);
    int64_t rc=ui_syscall144(args[0],0,args[3],args[1],0,frame);
