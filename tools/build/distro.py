@@ -12,6 +12,10 @@ def load(path,desktop=False,standard_apps=False,windows=False):
     path=local(path);p=json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(p,dict) or type(p.get('schema')) is not int:raise ValueError('Profile schema must be an integer in an object')
     fields={'schema','id','name','version','welcome','accent','packages','files'}
+    if 'windows_api_profile' in p:
+        if not windows or p['schema']!=3 or p['windows_api_profile'] not in ('6.1','10.0'):
+            raise ValueError('Windows API profile must be 6.1 or 10.0 on a Windows runtime distribution')
+        fields.add('windows_api_profile')
     if 'print_ca' in p:
         print_ca=p['print_ca']
         labels=r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'

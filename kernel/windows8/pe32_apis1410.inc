@@ -3,6 +3,14 @@
 #define PE32_THUNKS1410 ((uint32_t)W8_X86_BASE)
 #define PE32_STACK1410 UINT32_C(0x5ff00000)
 #define PE32_TEB1410 UINT32_C(0x5fe00000)
+#define PE32_PEB36 (PE32_TEB1410+4096u)
+#include <engine/winshared36.h>
+/* Version and platform fields of the process environment block. Build is a
+ * USHORT followed by the zero service-pack level in both guest ABIs. */
+static int peb_version36(uint64_t location){
+ uint32_t version[4]={windows_major148,windows_minor148,windows_build148,windows_platform148};
+ return user8(location,version,sizeof(version),1)!=0;
+}
 #define PE32_STACK_BYTES1410 UINT32_C(0x10000)
 #define COMMAND_A26 UINT32_C(0x5fc00000)
 /* The command page is private. Keep the two 32-bit CRT globals
@@ -375,7 +383,7 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  spaces142[active_space142]->compat_headers36=(image.headers+4095u)&~4095u;
  if(pe32_map1410(source,&image)||pe32_install_thunks1410()||install_seh36()||
     pe32_bind_imports1410(&image)||pe32_protect1410(base,&image)||
-    map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3))return 1;
+    map8(PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3)||map8(PE32_TEB1410,4096,3)||map8(PE32_PEB36,4096,3))return 1;
  /* Record data extents from the checked image, never from mutable guest headers. */
  private_space142 *space36=spaces142[active_space142];
  _Static_assert(sizeof(space36->compat_data36)/sizeof(space36->compat_data36[0])>=WIN_PE32_SECTIONS1410,"PE32 data extents");
@@ -391,7 +399,11 @@ static inline unsigned pe32_start1410(const char *source,uint64_t *entry,uint64_
  uint32_t teb[16]={0};
  teb[0]=UINT32_MAX;teb[1]=PE32_STACK1410;teb[2]=PE32_STACK1410-PE32_STACK_BYTES1410;
  teb[6]=PE32_TEB1410;teb[8]=input8.process_id;
- if(user8(PE32_TEB1410,teb,sizeof(teb),1))return 1;
+ teb[12]=PE32_PEB36;
+ uint32_t image_base36=base;
+ if(user8(PE32_TEB1410,teb,sizeof(teb),1)||
+    user8(PE32_PEB36+8,&image_base36,sizeof(image_base36),1)||
+    peb_version36(PE32_PEB36+0xa4))return 1;
  if(pe32_command36())return 1;
  uint32_t returning=PE32_EXIT_RETURN1410;
  *entry=base+image.entry;*stack=PE32_STACK1410-4;

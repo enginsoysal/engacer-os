@@ -1479,6 +1479,9 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  if(user8(parameters,parameter_header,sizeof(parameter_header),1)||
     user8(peb+0x20,&parameters,sizeof(parameters),1))goto failure;
  if(user8(W8_TEB+0x60,&peb,sizeof(peb),1)||
+#ifdef ENGINE_M14
+    peb_version36(W8_PEB+0x118)||
+#endif
     user8(W8_PEB+0xc0,&critical_timeout,sizeof(critical_timeout),1))goto failure;
  start_ip=header.entry;
  }

@@ -4,7 +4,12 @@
  * The two ABIs validate and transfer their own buffers. */
 /* The Windows compatibility profile exposed to foreign applications and drivers. */
 enum {
+ /* Guest ABI selection only. This never grants an API, capability or permission. */
+#ifdef ENGINE_WIN_API_10
+ windows_major148=10,windows_minor148=0,windows_build148=19045,
+#else
  windows_major148=6,windows_minor148=1,windows_build148=7601,
+#endif
  windows_platform148=2,windows_product148=1,
  /* English (US) is currently the only packaged desktop UI language. */
  windows_ui_language36=(1u<<10)|9u

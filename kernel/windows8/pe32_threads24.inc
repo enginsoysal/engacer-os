@@ -27,7 +27,7 @@ static uint32_t create24(const uint32_t *a){
  memset(t,0,sizeof(*t));
  t->generation=++generation142;
  uint32_t tid=(uint32_t)thread_token142(slot);
- uint32_t teb[10]={UINT32_MAX,top,low,0,0,0,top,0,input8.process_id,tid};
+ uint32_t teb[13]={UINT32_MAX,top,low,0,0,0,top,0,input8.process_id,tid,0,0,PE32_PEB36};
  uint32_t args[2]={PE32_THREAD_RETURN24,a[3]};
  t->low=t->committed_stack_low=low;t->teb=t->top=top;
  if(user8(top,teb,sizeof(teb),1)||user8(top-20,args,8,1)||(a[5]&&user8(a[5],&tid,4,1))){

@@ -116,6 +116,8 @@ def main(milestone='M2',m5_live=False,distro=None,m6=False,m6_revision="standard
         from m14_controls import prepare as prepare_controls
         prepare_controls(BUILD,tools)
         common.append('-DENGINE_M14')
+        if distro and distro.get('windows_api_profile')=='10.0':
+            common.append('-DENGINE_WIN_API_10')
     if m13:common.append('-DENGINE_M13')
     if m75 and m5_live:common.append('-DENGINE_SETUP_MEDIA75')
     if m7:
