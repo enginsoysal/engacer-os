@@ -240,13 +240,13 @@ int main(void){
  CHECK(!load25(&table,WIN "mix.dll",&found)&&found==system,"full cache");
  CHECK(load25(&table,WIN "caf\xc3\x89.dll",&found)==8,"capacity");
  char path[256];
- CHECK(!module_path29(WIN "caf\xc3\x89.dll",1,path)&&equal8(path,A WOW "/caf\xc3\xa9.dll"),"unicode path");
+ CHECK(!module_path29(&table,WIN "caf\xc3\x89.dll",1,path)&&equal8(path,A WOW "/caf\xc3\xa9.dll"),"unicode path");
  copy8(input8.source,B "/bin/tool.exe",256);
  CHECK(load25(&table,"mix.dll",&found)==5&&load25(&table,WIN "mix.dll",&found)==5,"source scope");
  copy8(input8.product_root,B,256);
  CHECK(resolves("Letter 29.txt",USER "/Letter 29.txt"),"other app document");
- CHECK(!module_path29("foreign.dll",0,path)&&equal8(path,B "/bin/foreign.dll"),"other sibling");
- CHECK(!module_path29(WIN "foreign.dll",1,path)&&equal8(path,B WOW "/foreign.dll"),"other view");
+ CHECK(!module_path29(&table,"foreign.dll",0,path)&&equal8(path,B "/bin/foreign.dll"),"other sibling");
+ CHECK(!module_path29(&table,WIN "foreign.dll",1,path)&&equal8(path,B WOW "/foreign.dll"),"other view");
  CHECK(load25(&table,"mix.dll",&found)==8,"distinct cache key");
  for(unsigned i=0;i<3;i++)unmap25(table.modules+i);
  CHECK(!virtual_pages141,"unmap");
