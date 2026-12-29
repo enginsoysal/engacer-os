@@ -1,0 +1,11 @@
+{
+  "aptcheck": {
+    "product": "{E324DBEE-C8A8-4295-9BA9-97BC32B6D9C5}",
+    "arch": "x64;1033",
+    "files": {
+      "aptcheck.exe": "8801671ffb66af4d317a02db6cbd9456aff1f81d356cb9ec3469ac08aab23c2e"
+    },
+    "sha256": "4a9fe45f1fbdf96478877513b533eab3690e6fae13202a3ba6a2a5cf27a8797e"
+  },
+  "challenge": "b5009191ac4c947d0d09972ca88e54fc98a4b00142725567b09e6ae767045a0d"
+}

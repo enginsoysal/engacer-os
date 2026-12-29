@@ -1,0 +1,7 @@
+# Independent COM/OLE lifetime checks
+
+Two fresh Windows ABI programs access the five named OLE32 functions by dynamic import. Each runs twice in one installed development boot per architecture. The verifier checks reserved pointers, invalid mode bits, valid STA flags 6, nested initializations, mode conflicts before the final release, and successful mode changes after cleanup.
+
+A main thread holds STA. A second thread holds MTA while the first checks its own apartment and verifies that the worker is still alive. Two events coordinate the overlap. After releasing MTA the first worker intentionally exits with an outstanding STA reference. The process launches 17 more workers sequentially with opposite initial modes. This exceeds the 16-slot table and checks that initialization starts fresh. This does not identify a particular recycled slot. Exit codes depend on an archived random challenge. Distinct worker and parent thread identities, active waits, status and cleanup are checked in the guest reports. CPU tracing samples caller entry only. No object activation, COM server, drag and drop, installer compatibility or release ISO is claimed.
+
+Replay the observations with python -B verify.py. Regenerating fixtures requires 64-bit Windows Python 3.12, LLVM and the repository build dependencies. Run fixtures.py ole32 and fixtures.py ole64 in a separate copy with challenge.bin retained. MSI IDs vary. rebuild.py with the same arguments checks the archived executable hashes.

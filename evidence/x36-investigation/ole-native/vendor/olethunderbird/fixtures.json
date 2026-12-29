@@ -1,0 +1,12 @@
+{
+  "aptcheck": {
+    "product": "{44B4624E-C381-445C-B0BD-FD0DE41FA635}",
+    "arch": "Intel;1033",
+    "files": {
+      "aptcheck.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "0c8e8b920a122880b8483ce26cb036475456cae346dfbbf5d66d72346cc364ea"
+  },
+  "challenge": "b5009191ac4c947d0d09972ca88e54fc98a4b00142725567b09e6ae767045a0d"
+}

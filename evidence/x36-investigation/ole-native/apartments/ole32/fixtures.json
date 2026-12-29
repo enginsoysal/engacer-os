@@ -1,0 +1,11 @@
+{
+  "aptcheck": {
+    "product": "{CEE5F0CC-F37D-4547-ADB4-DB8B16B82582}",
+    "arch": "Intel;1033",
+    "files": {
+      "aptcheck.exe": "e6a7979bd5f3b447c454140d9912f6ef60678a8c25a8072922b1270e80b066e5"
+    },
+    "sha256": "6e100c58aa8d6482cf1494849d76fe18d61e989355fd16219840a9c9a24085b3"
+  },
+  "challenge": "b5009191ac4c947d0d09972ca88e54fc98a4b00142725567b09e6ae767045a0d"
+}
