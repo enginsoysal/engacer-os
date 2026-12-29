@@ -132,13 +132,53 @@ static unsigned validate(v6_volume*v,const v6_entry*t){
  }
  return V6_OK;
 }
+#ifdef ENGINE_M14
+#define RIGHTS_BYTES36 (V6_ENTRIES/4)
+_Static_assert(V6_ENTRIES%4==0&&64+RIGHTS_BYTES36<=4092,"rights must fit the bank header");
+static unsigned rights36(const uint8_t *map,unsigned i){
+ return (map[i/4]>>(2*(i%4)))&3u;
+}
+static void set_bits36(uint8_t *map,unsigned i,unsigned mask){
+ unsigned shift=2*(i%4);
+ map[i/4]=(uint8_t)((map[i/4]&~(3u<<shift))|(mask<<shift));
+}
+static unsigned denied36(const v6_volume *v,unsigned i,unsigned mask){
+ return rights36(v->rights36[v->active],i)&mask;
+}
+unsigned v6_get_denied36(const v6_volume *v,const char *path,unsigned *mask){
+ if(!v||!v->mounted||!path||!valid_path(path)||!mask)return V6_INVALID;
+ int i=find(v->entries,path);
+ if(i<0)return V6_NOTFOUND;
+ if(v->entries[i].kind!=1)return V6_INVALID;
+ *mask=denied36(v,(unsigned)i,3);
+ return V6_OK;
+}
+#else
+#define denied36(v,i,m) 0u
+#endif
 static unsigned read_bank(v6_volume*v,unsigned bank,v6_entry*t,uint64_t*gen){
  if(v->read(v->context,bank*BANK_PAGES,v->page,V6_PAGE))return V6_IO;
  const char *magic="ENGINEV6";for(unsigned i=0;i<8;++i)if(v->page[i]!=(uint8_t)magic[i])return V6_INVALID;
- if(r32(v->page+8)!=V6_VERSION||r32(v->page+12)!=sizeof(v6_entry)||r64(v->page+16)!=v->blocks||!r64(v->page+24)||r32(v->page+32)!=V6_ENTRIES||r32(v->page+4092)!=crc(v->page,4092))return V6_INVALID;
+ unsigned version=r32(v->page+8);
+#ifdef ENGINE_M14
+ if(version==4){
+  for(unsigned i=0;i<8;i++)if(v->page[40+i]!="EGRW0001"[i])return V6_INVALID;
+  copy(v->rights36[bank],v->page+64,RIGHTS_BYTES36);
+ }else
+#endif
+ if(version!=V6_VERSION)return V6_INVALID;
+#ifdef ENGINE_M14
+ else zero(v->rights36[bank],RIGHTS_BYTES36);
+#endif
+ if(r32(v->page+12)!=sizeof(v6_entry)||r64(v->page+16)!=v->blocks||!r64(v->page+24)||r32(v->page+32)!=V6_ENTRIES||r32(v->page+4092)!=crc(v->page,4092))return V6_INVALID;
  *gen=r64(v->page+24);uint32_t expected=r32(v->page+36);unsigned offset=0;
  for(unsigned i=0;i<TABLE_PAGES;++i){if(v->read(v->context,bank*BANK_PAGES+1+i,v->page,V6_PAGE))return V6_IO;unsigned bytes=TABLE_BYTES-offset;if(bytes>V6_PAGE)bytes=V6_PAGE;copy((uint8_t*)t+offset,v->page,bytes);offset+=bytes;}
- if(crc(t,TABLE_BYTES)!=expected)return V6_INVALID;return validate(v,t);
+ if(crc(t,TABLE_BYTES)!=expected)return V6_INVALID;
+#ifdef ENGINE_M14
+ if(version==4)for(unsigned i=0;i<V6_ENTRIES;i++)
+  if(t[i].kind!=1&&rights36(v->rights36[bank],i))return V6_INVALID;
+#endif
+ return validate(v,t);
 }
 unsigned v6_mount(v6_volume*v){
  v->mounted=0;v->readonly=1;v->previous_valid=0;
@@ -156,7 +196,28 @@ void v6_set_capacity_report(void (*report)(const char*)){capacity_report=report;
 static v6_guard148 mutation_guard148;
 void v6_set_guard148(v6_guard148 guard){mutation_guard148=guard;}
 #endif
-static unsigned commit(v6_volume*v){
+static unsigned commit36(v6_volume*v,int changed,unsigned mask){
+#ifdef ENGINE_M14
+ /* Moves retain their source slot. Clearing an entry also clears its
+  * restrictions. Check removals and replacements even in batch commits. */
+ uint8_t *next=v->rights36[v->active^1];
+ copy(next,v->rights36[v->active],RIGHTS_BYTES36);
+ for(unsigned i=0;i<V6_ENTRIES;++i){
+  if(!rights36(next,i))continue;
+  const v6_entry *a=v->entries+i,*b=v->pending+i;
+  if(denied36(v,i,V6_DENY_WRITE)&&(a->kind!=b->kind||a->first!=b->first||
+     a->size!=b->size||a->crc!=b->crc||!equal(a->path,b->path)))return V6_ACCESS;
+  if(!b->kind)set_bits36(next,i,0);
+ }
+ if(changed>=0)set_bits36(next,(unsigned)changed,mask);
+ unsigned restricted=0;
+ for(unsigned i=0;i<RIGHTS_BYTES36;i++)restricted|=next[i];
+#ifdef ENGINE_M11
+ uint32_t rights_crc36=crc(next,RIGHTS_BYTES36);
+#endif
+#else
+ (void)changed;(void)mask;
+#endif
 #ifdef ENGINE_M14
  if(mutation_guard148){unsigned denied=mutation_guard148(v,0,v->pending);if(denied)return denied;}
 #endif
@@ -166,15 +227,39 @@ static unsigned commit(v6_volume*v){
  if(v->generation==UINT64_MAX)return V6_LIMIT;unsigned bank=v->active^1,offset=0;
  for(unsigned i=0;i<TABLE_PAGES;++i){zero(v->page,V6_PAGE);unsigned bytes=TABLE_BYTES-offset;if(bytes>V6_PAGE)bytes=V6_PAGE;copy(v->page,(uint8_t*)v->pending+offset,bytes);offset+=bytes;if(v->write(v->context,bank*BANK_PAGES+1+i,v->page,V6_PAGE)){v->readonly=1;return V6_IO;}}
  if(v->flush(v->context)){v->readonly=1;return V6_IO;}
- zero(v->page,V6_PAGE);copy(v->page,"ENGINEV6",8);w32(v->page+8,V6_VERSION);w32(v->page+12,sizeof(v6_entry));w64(v->page+16,v->blocks);w64(v->page+24,v->generation+1);w32(v->page+32,V6_ENTRIES);w32(v->page+36,crc(v->pending,TABLE_BYTES));w32(v->page+4092,crc(v->page,4092));
+ zero(v->page,V6_PAGE);copy(v->page,"ENGINEV6",8);w32(v->page+8,V6_VERSION);w32(v->page+12,sizeof(v6_entry));w64(v->page+16,v->blocks);w64(v->page+24,v->generation+1);w32(v->page+32,V6_ENTRIES);w32(v->page+36,crc(v->pending,TABLE_BYTES));
+#ifdef ENGINE_M14
+ if(restricted){
+  w32(v->page+8,4);
+  copy(v->page+40,"EGRW0001",8);
+  copy(v->page+64,next,RIGHTS_BYTES36);
+ }
+#endif
+ w32(v->page+4092,crc(v->page,4092));
  if(v->write(v->context,bank*BANK_PAGES,v->page,V6_PAGE)||v->flush(v->context)){v->readonly=1;return V6_IO;}
 #ifdef ENGINE_M11
  uint64_t confirmed_generation11=0;
- if(read_bank(v,bank,v->pending,&confirmed_generation11)||confirmed_generation11!=v->generation+1||crc(v->pending,TABLE_BYTES)!=requested_crc11){v->readonly=1;return V6_IO;}
+ if(read_bank(v,bank,v->pending,&confirmed_generation11)||confirmed_generation11!=v->generation+1||crc(v->pending,TABLE_BYTES)!=requested_crc11
+#ifdef ENGINE_M14
+    ||crc(next,RIGHTS_BYTES36)!=rights_crc36
+#endif
+    ){v->readonly=1;return V6_IO;}
 #endif
  copy(v->previous,v->entries,TABLE_BYTES);copy(v->entries,v->pending,TABLE_BYTES);v->previous_valid=1;v->active=bank;++v->generation;return V6_OK;
 }
+static unsigned commit(v6_volume *v){return commit36(v,-1,0);}
 #ifdef ENGINE_M14
+unsigned v6_set_denied36(v6_volume *v,const char *path,unsigned mask){
+ unsigned prior=0,status=v6_get_denied36(v,path,&prior);
+ if(status)return status;
+ if(mask&~3u)return V6_INVALID;
+ if(v->readonly)return V6_RO;
+ if(mutation_guard148&&(status=mutation_guard148(v,path,0)))return status;
+ if(prior==mask)return V6_OK;
+ int index=find(v->entries,path);
+ copy(v->pending,v->entries,TABLE_BYTES);
+ return commit36(v,index,mask);
+}
 /* Only for explicitly staged copies. The original 70-page table stays
  * readable until the independent second bank has been flushed and checked. */
 unsigned v6_import_staged(v6_volume*v){
@@ -189,6 +274,7 @@ unsigned v6_import_staged(v6_volume*v){
     !gen||gen>UINT64_MAX-2||r32(v->page+32)!=legacy_slots||
     r32(v->page+4092)!=crc(v->page,4092))return V6_INVALID;
  uint32_t expected=r32(v->page+36);
+ zero(v->rights36,sizeof(v->rights36));
  zero(v->entries,TABLE_BYTES);
  for(unsigned i=0;i<legacy_pages;i++)
   if(v->read(v->context,1+i,(uint8_t*)v->entries+i*V6_PAGE,V6_PAGE))return V6_IO;
@@ -226,6 +312,9 @@ unsigned v6_format(v6_volume*v){
  v->mounted=0;v->readonly=1;zero(v->page,V6_PAGE);
  /* Caller owns destructive confirmation. Invalidate both banks before format. */
  if(v->write(v->context,0,v->page,V6_PAGE)||v->write(v->context,BANK_PAGES,v->page,V6_PAGE)||v->flush(v->context))return V6_IO;
+#ifdef ENGINE_M14
+ zero(v->rights36,sizeof(v->rights36));
+#endif
  zero(v->entries,TABLE_BYTES);zero(v->previous,TABLE_BYTES);zero(v->pending,TABLE_BYTES);v->generation=0;v->active=1;v->previous_valid=0;
  unsigned s=commit(v);if(s)return s;v->mounted=1;v->readonly=0;return V6_OK;
 }
@@ -347,6 +436,7 @@ static unsigned no_extent(uint64_t pages,const v6_volume*v){
 }
 unsigned v6_put(v6_volume*v,const char*p,uint64_t size,v6_source source,void*ctx){
  int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind==2||(!source&&size))return V6_INVALID;
+ if(denied36(v,n,V6_DENY_WRITE))return V6_ACCESS;
  uint64_t pages=count(size);if(pages>v->blocks-V6_DATA_START)return no_extent(pages,v);uint64_t first=pages?allocate(v,pages):0;if(pages&&!first)return no_extent(pages,v);
  uint32_t sum=~0u;for(uint64_t i=0;i<pages;++i){
 #ifdef ENGINE_M74
@@ -361,9 +451,12 @@ unsigned v6_put(v6_volume*v,const char*p,uint64_t size,v6_source source,void*ctx
 }
 unsigned v6_read(v6_volume*v,const char*p,uint64_t off,void*data,unsigned cap,unsigned*bytes){
  if(!bytes||!v->mounted||!valid_path(p)||(!data&&cap))return V6_INVALID;*bytes=0;int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1||off>e->size)return V6_INVALID;
+ if(denied36(v,n,V6_DENY_READ))return V6_ACCESS;
  if(e->size-off<cap)cap=(unsigned)(e->size-off);while(*bytes<cap){uint64_t pos=off+*bytes;unsigned at=(unsigned)(pos%V6_PAGE),length=V6_PAGE-at;if(length>cap-*bytes)length=cap-*bytes;if(v->read(v->context,e->first+pos/V6_PAGE,v->page,V6_PAGE))return V6_IO;copy((uint8_t*)data+*bytes,v->page+at,length);*bytes+=length;}return V6_OK;
 }
-unsigned v6_verify(v6_volume*v,const char*p){if(!v->mounted||!valid_path(p))return V6_INVALID;int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1)return V6_INVALID;uint32_t sum=~0u;
+unsigned v6_verify(v6_volume*v,const char*p){if(!v->mounted||!valid_path(p))return V6_INVALID;int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1)return V6_INVALID;
+ if(denied36(v,n,V6_DENY_READ))return V6_ACCESS;
+ uint32_t sum=~0u;
  for(uint64_t i=0;i<count(e->size);++i){
 #ifdef ENGINE_M74
  audio74_pump();
@@ -389,6 +482,7 @@ uint64_t v6_used(const v6_volume*v){uint64_t n=0;for(unsigned i=0;i<V6_ENTRIES;+
 unsigned v6_read_scratch(v6_volume *v,const char *p,uint64_t off,void *data,unsigned cap,unsigned *bytes,void *scratch){
  if(!v||!bytes||!scratch||data==scratch||!v->mounted||!valid_path(p)||(!data&&cap))return V6_INVALID;*bytes=0;
  int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1||off>e->size)return V6_INVALID;
+ if(denied36(v,n,V6_DENY_READ))return V6_ACCESS;
  if(e->size-off<cap)cap=(unsigned)(e->size-off);
  while(*bytes<cap){uint64_t pos=off+*bytes;unsigned at=(unsigned)(pos%V6_PAGE),length=V6_PAGE-at;if(length>cap-*bytes)length=cap-*bytes;
   if(v->read(v->context,e->first+pos/V6_PAGE,scratch,V6_PAGE))return V6_IO;copy((uint8_t *)data+*bytes,(uint8_t *)scratch+at,length);*bytes+=length;

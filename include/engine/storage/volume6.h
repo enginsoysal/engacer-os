@@ -21,6 +21,9 @@
 #define V6_RO 7u
 #define V6_LIMIT 8u
 #define V6_BUSY 9u
+#define V6_ACCESS 10u
+#define V6_DENY_READ 1u
+#define V6_DENY_WRITE 2u
 typedef struct {char path[256];uint64_t first,size;uint32_t crc,kind;} v6_entry;
 typedef unsigned (*v6_transfer)(void*,uint64_t,void*,unsigned);
 typedef unsigned (*v6_flush)(void*);
@@ -30,6 +33,10 @@ typedef struct {
  unsigned active,mounted,readonly,previous_valid;
  v6_entry entries[V6_ENTRIES],previous[V6_ENTRIES],pending[V6_ENTRIES];
  union {uint8_t page[V6_PAGE];uint16_t order[V6_ENTRIES];};
+#ifdef ENGINE_M14
+ /* Indexed by physical bank, then catalog slot. No path sidecars. */
+ uint8_t rights36[2][V6_ENTRIES/4];
+#endif
 } v6_volume;
 #ifdef ENGINE_M14
 /* Optional kernel policy, outside the durable format. A path preflights a direct
@@ -41,6 +48,10 @@ void v6_set_capacity_report(void (*report)(const char*));
 unsigned v6_format(v6_volume*);
 unsigned v6_mount(v6_volume*);
 #ifdef ENGINE_M14
+/* Trusted filesystem callers only. The caller must independently verify
+ * ownership before changing an object's restrictions. */
+unsigned v6_set_denied36(v6_volume*,const char*,unsigned);
+unsigned v6_get_denied36(const v6_volume*,const char*,unsigned*);
 unsigned v6_import_staged(v6_volume*);
 #define V6_GROUP 128u
 typedef struct {char from[256],to[256];} v6_move;
