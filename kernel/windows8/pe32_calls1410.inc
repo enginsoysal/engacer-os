@@ -426,6 +426,11 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if((api>=X86_OPEN_TOKEN36&&api<=X86_ADJUST36)||
     (api==X86_CLOSE_HANDLE1410&&(args[0]>>28)==3))return pe32_profile36(api,args);
+ if(api==X86_SET_DACL36||api==X86_GET_DACL36){
+  if(args[1]!=4)return pe32_error1410(50,0);
+  unsigned error=file_security36(api==X86_SET_DACL36,args[0],args[2],args[3],args[4],1);
+  return error?pe32_error1410(error,0):1;
+ }
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

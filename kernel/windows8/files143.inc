@@ -15,6 +15,15 @@ typedef struct {char path[256];uint64_t size,backing_size,chunks,installation;un
 _Static_assert(sizeof(file_object143)<=4096,"File identity exceeds one owned page");
 static file_object143 *file_objects143[FILE_OBJECTS143];
 static unsigned file_generation143,file_dirty_pages143;
+static unsigned file_denied36(const char *path,unsigned bits){
+#ifdef ENGINE_M14
+ unsigned mask=0;
+ if(v6_get_denied36(m6_volume(),path,&mask)==V6_OK)return mask&bits;
+#else
+ (void)path;(void)bits;
+#endif
+ return 0;
+}
 static void file_refresh_waits143(void);
 static unsigned file_overlap143(uint64_t a,uint64_t an,uint64_t b,uint64_t bn){return an&&bn&&a<b+bn&&b<a+an;}
 static unsigned file_io_lock143(file_object143*object,unsigned owner,uint64_t offset,unsigned bytes,unsigned write){
@@ -81,7 +90,7 @@ static unsigned file_flush143(file_object143*object){
  if(!object->dirty)return file_flush_metadata143(object);const v6_entry*entry=find8(object->path);
  if((entry&&!object->existed)||(!entry&&object->existed)||(entry&&(entry->kind!=1||entry->crc!=object->crc)))return 1117;
  unsigned status=v6_put(m6_volume(),object->path,object->size,file_source143,object);
- if(status)return status==V6_FULL?112:1117;
+ if(status)return status==V6_ACCESS?5:status==V6_FULL?112:1117;
  entry=find8(object->path);if(!entry)return 1117;object->existed=1;object->crc=entry->crc;object->backing_size=object->size;object->dirty=0;object->staged=0;file_clear_dirty143(object);return file_flush_metadata143(object);
 }
 /* Keep shared document locks global. A replacement installation owns
@@ -122,6 +131,9 @@ static unsigned file_sharing143(unsigned object,unsigned access,unsigned share){
  return 0;
 }
 static unsigned file_resize143(file_object143*object,uint64_t size){
+#ifdef ENGINE_M14
+ if(file_denied36(object->path,V6_DENY_WRITE))return 5;
+#endif
  if(size>file_capacity36())return 223;
  if(size<object->size){
   /* A zero tail is retained in a dirty page so later growth cannot expose data. */
@@ -145,13 +157,14 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  unsigned exists=entry||value;
  if(value&&value->delete_pending)return -303;
  if(exists&&creation==1)return -80;if(!exists&&(creation==3||creation==5))return -2;
+ if(entry&&file_denied36(path,((access&(1|W8_FILE_EXECUTE1411))?1u:0u)|((access&22)?2u:0u)))return -5;
  if(entry&&entry->kind!=1)return -5;if((creation==2||creation==5)&&!(access&2))return -5;
  if(!exists){if(!path8(path,1))return -5;char parent[256];copy8(parent,path,256);unsigned n=length8(parent);while(n&&parent[n-1]!='/')--n;if(!n)return -3;parent[n-1]=0;const v6_entry*directory=find8(parent);if(!directory||directory->kind!=2)return -3;}
  if(legacy&&input8.command==W8_INSTALL&&exists&&access&2)return -80;
  if(value){unsigned error=file_sharing143(object,access,share);if(error)return -(int64_t)error;}
  unsigned slot=0;while(slot<32&&files8[slot].live)++slot;if(slot==32||file_generation143==0x7fffffu)return -4;
  unsigned allocated=0;if(!value){object=0;while(object<FILE_OBJECTS143&&file_objects143[object])++object;if(object==FILE_OBJECTS143)return -4;
-  if(entry&&v6_verify(m6_volume(),path))return -23;
+  if(entry&&!file_denied36(path,V6_DENY_READ)&&v6_verify(m6_volume(),path))return -23;
   uint64_t page=file_page143();if(!page)return -8;value=(void*)(uintptr_t)page;copy8(value->path,path,256);value->installation=file_installation35(path);
   value->size=value->backing_size=entry?entry->size:0;value->existed=entry!=0;value->crc=entry?entry->crc:0;
   unsigned error=metadata_load143(path,1,&value->metadata);if(error&&entry){file_free_page143(page);return -(int64_t)error;}
@@ -218,7 +231,7 @@ static unsigned close8(unsigned slot,unsigned commit){
  }
  if(!remaining)for(unsigned i=0;i<16;++i)if(value->locks[i].live&&value->locks[i].owner==grant->generation)memset(value->locks+i,0,sizeof(file_lock143));
  memset(grant,0,sizeof(*grant));if(--value->refs){file_refresh_waits143();return 0;}
- if(!stale&&value->delete_pending&&value->existed){if(v6_remove(m6_volume(),value->path))error=1117;else error=metadata_remove143(value->path);}
+ if(!stale&&value->delete_pending&&value->existed){unsigned removal=v6_remove(m6_volume(),value->path);if(removal)error=removal==V6_ACCESS?5:1117;else error=metadata_remove143(value->path);}
  file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);file_refresh_waits143();return stale?5:error;
 }
 static void file_release143(void){for(unsigned i=0;i<32;++i)if(files8[i].live)(void)close8(i,0);}
@@ -283,6 +296,7 @@ static int64_t file_control1413(const file8 *grant,const file_object143 *object,
 #endif
 static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&1))return -5;if(bytes>4096)return -87;
+ if(file_denied36(grant->path,V6_DENY_READ))return -5;
  file_object143*value=file_objects143[grant->object];unsigned count=0;if((*file_position143(grant))<value->size){uint64_t remaining=value->size-(*file_position143(grant));count=remaining<bytes?(unsigned)remaining:bytes;}
  unsigned error=file_io_lock143(value,grant->generation,(*file_position143(grant)),count,0);if(error)return -(int64_t)error;
  if(file_source143(value,(*file_position143(grant)),io8,count))return -30;if(count&&user8(output,io8,count,1))return -998;(*file_position143(grant))+=count;return count;
@@ -290,6 +304,7 @@ static int64_t file_read143(unsigned slot,uint64_t output,unsigned bytes){
 static int64_t file_write143(unsigned slot,uint64_t input,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;if(!(grant->access&2))return -5;
  if(bytes>4096)return -87;
+ if(file_denied36(grant->path,V6_DENY_WRITE))return -5;
  uint64_t limit=file_capacity36(),pos=*file_position143(grant);
  if(pos>limit||bytes>limit-pos)return -223;
  if(bytes&&user8(input,io8,bytes,0))return -998;if(!bytes)return 0;file_object143*value=file_objects143[grant->object];
@@ -389,7 +404,7 @@ static unsigned removable_bundle_tree1410(const char *path){
 #endif
 static unsigned file_delete143(const char*path){
 #ifdef ENGINE_M14
- if(exe_image_pinned148(path))return 5;
+ if(exe_image_pinned148(path)||file_denied36(path,V6_DENY_WRITE))return 5;
 #endif
  if(!path8(path,1))return 5;const v6_entry*entry=find8(path);if(!entry)return 2;
  unsigned object=file_object_slot143(path);
@@ -399,12 +414,12 @@ static unsigned file_delete143(const char*path){
  if(entry->kind==2){for(unsigned i=0;i<FILE_OBJECTS143;++i)if(file_objects143[i]&&prefix8(file_objects143[i]->path,path))return 32;}
 #ifdef ENGINE_M14
  if(entry->kind==2&&removable_bundle_tree1410(path)){
-  if(v6_remove_tree11(m6_volume(),path))return 1117;
+  unsigned removal=v6_remove_tree11(m6_volume(),path);if(removal)return removal==V6_ACCESS?5:1117;
   registry_bundle_removed1410(path);
   return metadata_remove143(path);
  }
 #endif
- if(v6_remove(m6_volume(),path))return 1117;return metadata_remove143(path);
+ unsigned removal=v6_remove(m6_volume(),path);if(removal)return removal==V6_ACCESS?5:1117;return metadata_remove143(path);
 }
 #ifdef ENGINE_M14
 static unsigned assembly_move_tree1411(const char *source,const char *destination){
@@ -435,7 +450,7 @@ static unsigned assembly_move_tree1411(const char *source,const char *destinatio
  }
  if(!error){
   unsigned status=v6_move_tree11(volume,source,destination,0);
-  if(status)error=status==V6_LIMIT?206:status==V6_EXISTS?183:1117;
+  if(status)error=status==V6_ACCESS?5:status==V6_LIMIT?206:status==V6_EXISTS?183:1117;
  }
  const char *active=error?source:destination;
  const char *obsolete=error?destination:source;
@@ -453,6 +468,7 @@ static unsigned assembly_move_tree1411(const char *source,const char *destinatio
 #endif
 static unsigned file_move143(const char*source,const char*destination,unsigned replace){
 #ifdef ENGINE_M14
+ if(file_denied36(source,V6_DENY_WRITE)||file_denied36(destination,V6_DENY_WRITE))return 5;
  if(exe_image_pinned148(source)||exe_image_pinned148(destination))return 32;
 #endif
  if(replace>1)return 87;if(!path8(source,1)||!path8(destination,1))return 5;
@@ -473,7 +489,7 @@ static unsigned file_move143(const char*source,const char*destination,unsigned r
  file_metadata143 metadata,old_target;unsigned error=metadata_load143(source,1,&metadata);if(error)return error;
  error=metadata_load143(destination,1,&old_target);if(error)return error;const v6_entry*target=find8(destination);if(target&&(old_target.attributes&1))return 5;
  char target_record[256];metadata_path143(destination,target_record);unsigned had_target_record=find8(target_record)!=0;copy8(metadata.path,destination,256);error=metadata_save143(&metadata);if(error)return error;
- if(v6_rename(m6_volume(),source,destination,replace)){unsigned restore=had_target_record?metadata_save143(&old_target):metadata_remove143(destination);return restore?restore:1117;}
+ unsigned moved=v6_rename(m6_volume(),source,destination,replace);if(moved){unsigned restore=had_target_record?metadata_save143(&old_target):metadata_remove143(destination);return restore?restore:moved==V6_ACCESS?5:1117;}
  if(source_slot<FILE_OBJECTS143){copy8(file_objects143[source_slot]->path,destination,256);file_objects143[source_slot]->metadata=metadata;file_objects143[source_slot]->metadata_dirty=0;}
  for(unsigned process=0;process<SPACES142;++process){if(!spaces142[process])continue;
   for(unsigned i=0;i<32;++i)if(spaces142[process]->files[i].live&&equal8(spaces142[process]->files[i].path,source))copy8(spaces142[process]->files[i].path,destination,256);
@@ -492,6 +508,7 @@ static int64_t file_copy148(unsigned destination,uint64_t source){
  int input=file_handle143(source);if(input<0||destination>=32||!files8[destination].live)return -6;
  file8*in=files8+input,*out=files8+destination;
  if(!(in->access&1)||!(out->access&2)||!path_content1410(in->path)||!path8(out->path,1))return -5;
+ if(file_denied36(in->path,V6_DENY_READ)||file_denied36(out->path,V6_DENY_WRITE))return -5;
  if(in->object==out->object)return -32;
  file_object143*from=file_objects143[in->object],*to=file_objects143[out->object];
  if(from->size>64*1024*1024)return -223;
@@ -500,7 +517,7 @@ static int64_t file_copy148(unsigned destination,uint64_t source){
  const v6_entry*previous=find8(to->path);
  if((previous&&!to->existed)||(!previous&&to->existed)||(previous&&(previous->kind!=1||previous->crc!=to->crc)))return -1117;
  unsigned status=v6_put(m6_volume(),to->path,from->size,file_source143,from);
- if(status)return status==V6_FULL?-112:status==V6_RO?-19:-1117;
+ if(status)return status==V6_ACCESS?-5:status==V6_FULL?-112:status==V6_RO?-19:-1117;
  const v6_entry*entry=find8(to->path);if(!entry)return -1117;
  file_clear_dirty143(to);to->size=from->size;to->backing_size=from->size;to->crc=entry->crc;to->existed=1;to->dirty=0;to->staged=0;file_modified143(to);
  return -(int64_t)file_flush_metadata143(to);
@@ -512,6 +529,7 @@ static int64_t file_write_large148(unsigned slot,uint64_t input,unsigned bytes){
  if(slot>=32||!files8[slot].live)return -6;file8*grant=files8+slot;
  if(!(grant->access&2)||!path8(grant->path,1))return -5;
  if(bytes>64u*1024u*1024u)return -223;
+ if(file_denied36(grant->path,V6_DENY_WRITE))return -5;
  file_object143*object=file_objects143[grant->object];if(bytes<=65536||(*file_position143(grant))||object->size)return -50;
  if(input<W8_BASE||input>=W8_LIMIT||bytes>W8_LIMIT-input)return -998;
  for(uint64_t at=input&~UINT64_C(4095);at<input+bytes;at+=4096){uint64_t*p=pte8(at,0);if(!p||!(*p&(1|RESERVED141)))return -998;}
@@ -519,7 +537,7 @@ static int64_t file_write_large148(unsigned slot,uint64_t input,unsigned bytes){
  const v6_entry*previous=find8(object->path);
  if((previous&&!object->existed)||(!previous&&object->existed)||(previous&&(previous->kind!=1||previous->crc!=object->crc)))return -1117;
  file_memory148 source={input,0};unsigned status=v6_put(m6_volume(),object->path,bytes,file_memory_source148,&source);
- if(source.error)return -(int64_t)source.error;if(status)return status==V6_FULL?-112:status==V6_RO?-19:-1117;
+ if(source.error)return -(int64_t)source.error;if(status)return status==V6_ACCESS?-5:status==V6_FULL?-112:status==V6_RO?-19:-1117;
  const v6_entry*entry=find8(object->path);if(!entry)return -1117;
  file_clear_dirty143(object);object->size=bytes;object->backing_size=bytes;object->crc=entry->crc;object->existed=1;object->dirty=0;object->staged=0;(*file_position143(grant))=bytes;file_modified143(object);
  return bytes;

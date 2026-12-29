@@ -689,6 +689,9 @@ static void output8(const char*s,unsigned n){output_record142(&info8,s,n);if(act
  if(group142[active_space142]<JOBS142)output_record142(job142(group142[active_space142]),s,n);
 }}
 #include "files143.inc"
+#ifdef ENGINE_M14
+#include "security36.inc"
+#endif
 static void snapshot8(void){w8_mailbox value;if(user8(W8_MAILBOX,&value,sizeof(value),0))return;
  info8.percent=value.percent<=100?value.percent:0;copy8(info8.product,value.product,sizeof(info8.product));copy8(info8.version,value.version,sizeof(info8.version));copy8(info8.publisher,value.publisher,sizeof(info8.publisher));copy8(info8.code,value.code,sizeof(info8.code));copy8(info8.message,value.message,sizeof(info8.message));info8.files=value.files;info8.total_bytes=value.total_bytes;
 #ifdef ENGINE_M14
@@ -2774,6 +2777,9 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_PROCESS_TERMINATE:return terminate_process142(a,(unsigned)b);
  case W8_SYS_SECURITY148:{
+#ifdef ENGINE_M14
+  if(a==2||a==3)return -(int64_t)file_security36(a==2,b,c,d,e,0);
+#endif
   if(a>1||d||e||(!a&&(b||c))||(a&&c!=W8_PROFILE_SID_BYTES1411))return -87;
 #ifdef ENGINE_M14
   const v6_entry*owner=find8(input8.user_root);if(!owner||owner->kind!=2)return -1008;

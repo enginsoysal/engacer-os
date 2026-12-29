@@ -2700,8 +2700,18 @@ static int MS f_AdjustTokenPrivileges(HANDLE token,int disable,void*new_state,un
  (void)token;(void)disable;(void)new_state;(void)size;(void)previous;(void)needed;last8(50);return 0;
 #endif
 }
-static int MS f_GetFileSecurityW(const WCHAR*file,unsigned info,void*out,unsigned length,unsigned*needed){(void)file;(void)info;(void)out;(void)length;if(needed)*needed=0;last8(50);return 0;}
-static int MS f_SetFileSecurityW(const WCHAR*file,unsigned info,const void*data){(void)file;(void)info;(void)data;last8(50);return 0;}
+static int MS f_GetFileSecurityW(const WCHAR*file,unsigned info,void*out,unsigned length,unsigned*needed){
+ if(info!=4){last8(50);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_SECURITY148,3,(uintptr_t)file,(uintptr_t)out,length,(uintptr_t)needed);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+static int MS f_SetFileSecurityW(const WCHAR*file,unsigned info,const void*data){
+ if(info!=4){last8(50);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_SECURITY148,2,(uintptr_t)file,(uintptr_t)data,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
 typedef struct {unsigned live;char key[256];} reg_handle8;
 static reg_handle8 registry_handles8[16];
 static int MS legacy_RegOpenKeyExW(HANDLE root,const WCHAR*key,unsigned options,unsigned access,HANDLE*out){
