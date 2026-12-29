@@ -129,7 +129,8 @@ static int MS f_EnumDisplayMonitors(HANDLE dc,const win_rect144 *clip,monitor_ca
  return result;
 }
 #endif
-static int MS f_GetDeviceCaps(HANDLE dc,int index){if(!dc_lookup144(dc))return 0;wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;switch(index){case 2:case 14:case 36:return 1;case 8:return(int)metrics.width;case 10:return(int)metrics.height;case 12:return 32;case 24:return -1;case 88:case 90:return 96;default:last8(50);return 0;}}
+#include <engine/metrics36.h>
+static int MS f_GetDeviceCaps(HANDLE dc,int index){if(!dc_lookup144(dc))return 0;wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;int value;if(!display_cap36(&metrics,index,&value)){last8(50);return 0;}return value;}
 static int MS f_InvalidateRect(HANDLE h,const win_rect144*in,int erase){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){last8(w?50:1400);return 0;}win_rect144 client;if(!f_GetClientRect(h,&client))return 0;win_rect144 r=in?*in:client;if(!extend_damage36(&w->damage,w->invalid,client.right,client.bottom,r.left,r.top,r.right,r.bottom))return 1;w->invalid=1;w->paint_seen148=0;w->erase|=erase!=0;return 1;}
 static int MS f_ValidateRect(HANDLE h,const win_rect144*r){ui_window_runtime144*w=ui_window_lookup144(h);if(!w||w->thread!=tid142()){last8(w?50:1400);return 0;}if(r&&w->invalid&&(r->left>w->damage.x||r->top>w->damage.y||r->right<w->damage.x+w->damage.width||r->bottom<w->damage.y+w->damage.height)){last8(50);return 0;}w->invalid=w->erase=0;return 1;}
 static int MS f_GetUpdateRect(HANDLE h,win_rect144*out,int erase){(void)erase;ui_window_runtime144*w=ui_window_lookup144(h);if(!w){last8(1400);return 0;}if(out)*out=w->invalid?(win_rect144){w->damage.x,w->damage.y,w->damage.x+w->damage.width,w->damage.y+w->damage.height}:(win_rect144){0,0,0,0};return w->invalid!=0;}

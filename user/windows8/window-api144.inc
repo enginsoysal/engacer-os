@@ -128,7 +128,8 @@ static int MS f_GetUserObjectInformationW(HANDLE object,int index,void *output,
  return 1;
 }
 #endif
-static int MS f_GetSystemMetrics(int index){wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;switch(index){case 0:case 78:return(int)metrics.width;case 1:case 79:return(int)metrics.height;case 76:case 77:case 42:return 0;case 80:case 81:return 1;default:last8(50);return 0;}}
+#include <engine/metrics36.h>
+static int MS f_GetSystemMetrics(int index){wui_metrics144 metrics;if(!window_metrics144(&metrics))return 0;int value;if(!metric36(&metrics,index,&value)){last8(50);return 0;}return value;}
 static int MS f_AdjustWindowRectEx(win_rect144*out,unsigned style,int menu,unsigned exstyle){
  if(!out||sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)out,sizeof(*out),3,0,0)){last8(87);return 0;}
  unsigned child=(style&0x40000000u)!=0;if(exstyle||(child&&menu)||(!child&&(style&0x00c00000u)!=0x00c00000u)){last8(50);return 0;}

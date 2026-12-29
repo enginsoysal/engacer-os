@@ -24,7 +24,8 @@ def prepare(directory,tools):
            'DrawTextW','GetTextExtentPoint32W','TextOutW','SetTextColor','SetBkColor','SetBkMode',
            'PostMessageW','PeekMessageW','DispatchMessageW','PostQuitMessage','GetMessageW','GetMessagePos',
            'wsprintfA','wsprintfW','CharNextA','CharNextW','CharPrevW','MessageBoxIndirectW','MessageBoxW',
-           'GetDlgItemTextW','SetDlgItemTextW','GetDlgItem','CheckDlgButton','IsDlgButtonChecked','SendDlgItemMessageW')
+           'GetDlgItemTextW','SetDlgItemTextW','GetDlgItem','CheckDlgButton','IsDlgButtonChecked','SendDlgItemMessageW',
+           'GetSystemMetrics','SystemParametersInfoW','GetDeviceCaps')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')
@@ -35,6 +36,6 @@ def prepare(directory,tools):
     for name,address in zip(names,offsets):
         library=('comctl32' if name.startswith(('InitCommonControls','ImageList_')) else
                  'gdi32' if name in ('CreateBitmap','DeleteObject','CreateSolidBrush','CreateBrushIndirect',
-                 'GetTextExtentPoint32W','TextOutW','SetTextColor','SetBkColor','SetBkMode') else 'user32')
+                 'GetTextExtentPoint32W','TextOutW','SetTextColor','SetBkColor','SetBkMode','GetDeviceCaps') else 'user32')
         lines.append(' {"%s.dll","%s",%#xu},'%(library,name,address))
     (directory/'controls36.h').write_bytes(('\n'.join(lines+['};',''])).encode('ascii'))

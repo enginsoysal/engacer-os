@@ -160,6 +160,26 @@ void *memset(void *dst,int c,unsigned n){
 #include "paint36.inc"
 #include "text36.inc"
 #include "children36.inc"
+#include <engine/metrics36.h>
+static int WINAPI system_metric36(int index){
+ wui_metrics144 m;int value;
+ if(!bridge.call(WUI_METRICS144,0,&m))return 0;
+ return metric36(&m,index,&value)?value:fail(50);
+}
+static int WINAPI parameters36(unsigned action,unsigned value,void *out,unsigned flags){
+ (void)value;
+ if(!out||flags)return fail(87);
+ if(action!=0x30)return fail(50);
+ wui_metrics144 m;if(!bridge.call(WUI_METRICS144,0,&m))return 0;
+ *(rect36*)out=(rect36){0,0,(int)m.width,(int)m.work_height};
+ return 1;
+}
+static int WINAPI caps36(unsigned dc,int index){
+ if(!find_image(dc,DC36))return 0;
+ wui_metrics144 m;int value;
+ if(!bridge.call(WUI_METRICS144,0,&m))return 0;
+ return display_cap36(&m,index,&value)?value:fail(50);
+}
 #include "queue36.inc"
 #include "userformat36.inc"
 #include "msgbox36.inc"
@@ -170,5 +190,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  draw_text,extent,text_out,text_color,bk_color,bk_mode,
  post,peek,dispatch,post_quit,get_msg,message_pos,
  f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW,indirect_box36,box36,
- item_text36,item_set36,item36,item_check36,item_state36,send_item36};
+ item_text36,item_set36,item36,item_check36,item_state36,send_item36,
+ system_metric36,parameters36,caps36};
 
