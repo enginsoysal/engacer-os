@@ -1,0 +1,11 @@
+{
+  "rouqa": {
+    "product": "{1A9560C7-3920-4DA5-AE27-85990CFF21C0}",
+    "arch": "x64;1033",
+    "files": {
+      "rouqa.exe": "a4638a3b58d42b11c1e31497602bf5af7f1aa43e688ddca956b1589806bb8150"
+    },
+    "sha256": "c053c223406b36d4e17837ddb85e3fb50eb31a4ef19eed40492dcdd71beddc5a"
+  },
+  "challenge": "3714642dd78b4967c90e08862e270fd7f63d4965000abf8f55af3c4accef15c4"
+}
