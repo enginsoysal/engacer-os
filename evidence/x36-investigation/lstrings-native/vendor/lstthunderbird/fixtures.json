@@ -1,0 +1,12 @@
+{
+  "lstqa": {
+    "product": "{4B78F636-C061-4B92-9E48-F6EE5ACF8FE5}",
+    "arch": "Intel;1033",
+    "files": {
+      "lstqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "2fe37d5a61f9c530bc8918aa2d2b24b32d2cfda9b6bf1be89c7ca5a2135821df"
+  },
+  "challenge": "56fb05178e3eb0c0307888c26799207c635b34d9a1bbdc24d87b6064e4eb50ee"
+}
