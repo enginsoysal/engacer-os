@@ -41,7 +41,8 @@ def prepare(directory,tools):
            'CreateFontIndirectW','SelectObject','GetCurrentObject',
            'lstrcpyA','lstrcpynW','lstrcmpiA','lstrcmpiW','GetTempFileNameW',
            'SetEnvironmentVariableW','GetEnvironmentVariableW','ExpandEnvironmentStringsW',
-           'GetShortPathNameW','SearchPathW')
+           'GetShortPathNameW','SearchPathW',
+           'WritePrivateProfileStringW','GetPrivateProfileStringW')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')
@@ -51,7 +52,7 @@ def prepare(directory,tools):
         lines.append(','.join(map(str,payload[i:i+24]))+',')
     lines+=['};','static const struct {const char *library,*name;uint32_t address;} controls_exports36[]={']
     for name,address in zip(names,offsets):
-        library=('kernel32' if name.startswith(('Global','lstr','GetTempFileNameW','SetEnvironment','GetEnvironment','ExpandEnvironment','GetShortPathNameW','SearchPathW')) else
+        library=('kernel32' if name.startswith(('Global','lstr','GetTempFileNameW','SetEnvironment','GetEnvironment','ExpandEnvironment','GetShortPathNameW','SearchPathW','WritePrivateProfile','GetPrivateProfile')) else
                  'comctl32' if name.startswith(('InitCommonControls','ImageList_')) else
                  'gdi32' if name in ('CreateFontIndirectW','SelectObject','GetCurrentObject','CreateBitmap','DeleteObject','CreateSolidBrush','CreateBrushIndirect',
                  'GetTextExtentPoint32W','TextOutW','SetTextColor','SetBkColor','SetBkMode','GetDeviceCaps') else 'user32')
