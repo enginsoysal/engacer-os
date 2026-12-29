@@ -1,0 +1,19 @@
+Adapter slots used 239 first reserved slot 251 remaining 12
+ctlfirefox 3f5e4361aebd04285fc8d2f34d9eee98f49e02184a19d0cd20801ba64b2aece6
+advapi32.dll: 0/13 absent 
+shell32.dll: 0/6 absent 
+ole32.dll: 0/5 absent 
+comctl32.dll: 3/4 absent ImageList_Create, ImageList_Destroy, ImageList_AddMasked
+user32.dll: 60/64 absent GetClientRect, EndPaint, DrawTextW, IsWindowEnabled, DispatchMessageW, wsprintfA, CharNextA, CharPrevW, MessageBoxIndirectW, GetDlgItemTextW, SetDlgItemTextW, GetSystemMetrics, FillRect, AppendMenuW, TrackPopupMenu, OpenClipboard, SetClipboardData, CloseClipboard, IsWindowVisible, CallWindowProcW, GetMessagePos, CheckDlgButton, LoadCursorW, SetCursor, GetWindowLongW, GetSysColor, SetWindowPos, PeekMessageW, SetClassLongW, GetSystemMenu, EnableMenuItem, GetWindowRect, ScreenToClient, EndDialog, RegisterClassW, SystemParametersInfoW, DialogBoxParamW, CharNextW, ExitWindowsEx, CreateDialogParamW, SetTimer, SetWindowTextW, PostQuitMessage, SetForegroundWindow, ShowWindow, wsprintfW, SendMessageTimeoutW, FindWindowExW, IsWindow, GetDlgItem, SetWindowLongW, LoadImageW, GetDC, ReleaseDC, EnableWindow, InvalidateRect, DefWindowProcW, BeginPaint, EmptyClipboard, CreatePopupMenu
+gdi32.dll: 8/8 absent SetBkMode, SetBkColor, GetDeviceCaps, CreateFontIndirectW, CreateBrushIndirect, DeleteObject, SetTextColor, SelectObject
+kernel32.dll: 20/65 absent lstrcpyA, GetTempFileNameW, lstrcmpiA, GlobalLock, GlobalUnlock, GetDiskFreeSpaceW, lstrcpynW, SetErrorMode, SetEnvironmentVariableW, CopyFileW, GetFullPathNameW, GetShortPathNameW, SearchPathW, lstrcmpiW, ExpandEnvironmentStringsW, GlobalFree, GlobalAlloc, LoadLibraryExW, WritePrivateProfileStringW, GetPrivateProfileStringW
+Total absent 91 of 165
+ctlthunderbird b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3
+advapi32.dll: 0/13 absent 
+shell32.dll: 0/6 absent 
+ole32.dll: 0/5 absent 
+comctl32.dll: 3/4 absent ImageList_Create, ImageList_Destroy, ImageList_AddMasked
+user32.dll: 60/64 absent GetClientRect, EndPaint, DrawTextW, IsWindowEnabled, DispatchMessageW, wsprintfA, CharNextA, CharPrevW, MessageBoxIndirectW, GetDlgItemTextW, SetDlgItemTextW, GetSystemMetrics, FillRect, AppendMenuW, TrackPopupMenu, OpenClipboard, SetClipboardData, CloseClipboard, IsWindowVisible, CallWindowProcW, GetMessagePos, CheckDlgButton, LoadCursorW, SetCursor, GetWindowLongW, GetSysColor, SetWindowPos, PeekMessageW, SetClassLongW, GetSystemMenu, EnableMenuItem, GetWindowRect, ScreenToClient, EndDialog, RegisterClassW, SystemParametersInfoW, DialogBoxParamW, CharNextW, ExitWindowsEx, CreateDialogParamW, SetTimer, SetWindowTextW, PostQuitMessage, SetForegroundWindow, ShowWindow, wsprintfW, SendMessageTimeoutW, FindWindowExW, IsWindow, GetDlgItem, SetWindowLongW, LoadImageW, GetDC, ReleaseDC, EnableWindow, InvalidateRect, DefWindowProcW, BeginPaint, EmptyClipboard, CreatePopupMenu
+gdi32.dll: 8/8 absent SetBkMode, SetBkColor, GetDeviceCaps, CreateFontIndirectW, CreateBrushIndirect, DeleteObject, SetTextColor, SelectObject
+kernel32.dll: 20/65 absent lstrcpyA, GetTempFileNameW, lstrcmpiA, GlobalLock, GlobalUnlock, GetDiskFreeSpaceW, lstrcpynW, SetErrorMode, SetEnvironmentVariableW, CopyFileW, GetFullPathNameW, GetShortPathNameW, SearchPathW, lstrcmpiW, ExpandEnvironmentStringsW, GlobalFree, GlobalAlloc, LoadLibraryExW, WritePrivateProfileStringW, GetPrivateProfileStringW
+Total absent 91 of 165

@@ -1,0 +1,12 @@
+{
+  "progressqa": {
+    "product": "{2C8D816B-F568-4F13-8009-25DD15DF667D}",
+    "arch": "Intel;1033",
+    "files": {
+      "progressqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "c41e2e9f68b4e6eb86d91e2d335e7fe9a2937ca98d1a3a60c69f0f80bdd25d8b"
+  },
+  "challenge": "e0872663734890ec8499f3e09c9fb865c66fcdd3c7cf0fcdbf7f096d6159977a"
+}

@@ -1,0 +1,28 @@
+{
+  "source": "1b63e6d1ce95ccaaf9f7dedab3ff326c0a0e9bf8",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/controls-native/frontier.py",
+    "evidence/x36-investigation/controls-native/math36.log",
+    "evidence/x36-investigation/controls-native/math36.py",
+    "evidence/x36-investigation/controls-native/place36.c",
+    "evidence/x36-investigation/controls-native/placement36.log",
+    "evidence/x36-investigation/controls-native/placement36.py",
+    "evidence/x36-investigation/controls-native/x25.controls.log",
+    "evidence/x36-investigation/controls-native/x26.controls.log",
+    "evidence/x36-investigation/controls-native/x29.controls.log"
+  ],
+  "build": "f6745cb63ea47271a4789b67ad5a339b",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "7d36bff4522862e5c2b62feb1d356966dd70bdb6df5721bb8181250e0a3cb684",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "fd23fd98fd3fbbe7b53162d7ba2a9ff2b19f904bfe0caa15a3e2ce07cdb06ba7",
+    "INIT.BIN": "88f4d1710a9cd7b58d3a0590c7875963389a9eb95794cc86fa9f24d63736d132",
+    "KERNEL.ELF": "f06f4fdd2a47fa57359c0231dbe85021f207645061c62fc7370384b81f0f3d45",
+    "kernel.map": "9706a128ad08b03b8c432760c500124eb032cc2d4b615099cd1606309e2790f4"
+  },
+  "esp_trimmed": "6bc6959e82c25a11affed9a02b66403e437716a5e409b2479d5037e3b7a57c4f",
+  "build_confirmation": "Development ESP b'f6745cb63ea47271a4789b67ad5a339b' 10240 699af02fb5bfaa1f27bfcd0b118f8a72f1c728ac5eeecb0b43c7ede8b7a978fa"
+}

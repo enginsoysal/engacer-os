@@ -1,0 +1,11 @@
+{
+  "progressqa": {
+    "product": "{77C9C8D8-BBD4-483B-9D24-63D95A89391C}",
+    "arch": "x64;1033",
+    "files": {
+      "progressqa.exe": "a3790a1114e411452d9e0f23dc0a2b7987617b6ea6cbf96e9d0271e8562ddddb"
+    },
+    "sha256": "e328a7b76567c3d96d0364537e8bc16c331d793c5906bcccc79790d1edf217d7"
+  },
+  "challenge": "e0872663734890ec8499f3e09c9fb865c66fcdd3c7cf0fcdbf7f096d6159977a"
+}
