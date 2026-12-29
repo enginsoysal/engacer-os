@@ -43,6 +43,7 @@ static window36 *lookup(unsigned id){
 static int paint(window36 *w){
  wui_draw144 d={.kind=3};
  if(!bridge.call(WUI_DRAW144,w->native,&d))return 0;
+ d.clip=(wui_rect144){0,0,w->width,w->height};
  d.kind=1;d.color=0xe0e7eb;d.bounds=(wui_rect144){0,0,w->width,w->height};
  if(!bridge.call(WUI_DRAW144,w->native,&d))return 0;
  if(w->width<=4||w->height<=4)return 1;
