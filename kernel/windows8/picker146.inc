@@ -123,7 +123,14 @@ static int64_t picker_result146(void){
  if(!error&&r->ofn.file_title&&r->ofn.title_capacity)error=user8(r->ofn.file_title,path+offset,(title_units+1)*2,1);
  if(!error)error=user8(r->address,&r->ofn,r->ofn.size,1);picker_free146();return error?-0xffff:1;
 }
+#ifdef ENGINE_M14
+#include "browse36.inc"
+#endif
 static int64_t picker_call146(uint64_t operation,uint64_t pointer,uint64_t argument,trap_frame*f){
+#ifdef ENGINE_M14
+ if(operation==WPICK_BROWSE36)return browse36(pointer,argument,0,f);
+ if(picker_request&&picker_request->view.folder)return -170;
+#endif
  if(operation==WPICK_OPEN146||operation==WPICK_SAVE146)return picker_begin146(pointer,argument,operation==WPICK_SAVE146);
  if(pointer||!picker_caller146(argument))return -0xffff;
  if(operation==WPICK_RESULT146)return picker_result146();

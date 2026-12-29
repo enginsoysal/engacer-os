@@ -70,7 +70,7 @@ static void picker_begin12(uint64_t token,unsigned purpose){
 }
 static unsigned picker_match12(const v6_entry*e){
 #ifdef ENGINE_M14
- if(picker_foreign12()){if(!w8_picker_allowed146(picker_foreign_generation146,e->path,0))return 0;return e->kind==2||(e->kind==1&&w8_picker_matches146(picker_foreign_generation146,file_basename11(e->path),picker12.filter));}
+ if(picker_foreign12()){if(!w8_picker_allowed146(picker_foreign_generation146,e->path,0))return 0;return e->kind==2||(picker12.purpose!=P12_FOREIGN_FOLDER36&&e->kind==1&&w8_picker_matches146(picker_foreign_generation146,file_basename11(e->path),picker12.filter));}
 #endif
 #ifdef ENGINE_M14
  if(picker12.purpose==P12_WINDOWS_RUN1410){
@@ -324,8 +324,8 @@ static unsigned picker_draw12(void){
  int controls_y=y+height-164;picker_button12(x+24,controls_y,64,"Prev",P12_PREVIOUS,picker12.offset>0,0,14);picker_button12(x+96,controls_y,64,"Next",P12_NEXT,picker12.offset+picker12.rows<picker12.count,0,15);
  picker_button12(x+168,controls_y,108,"New folder",P12_NEW_FOLDER,picker_writable12(picker12.path)&&!picker_busy12(),0,13);
  if(picker_saving12()||picker_arguments26()){text(x+24,y+height-116,picker_arguments26()?"Args":"Name",UI12_SECONDARY,ink());desktop_rect field={x+84,y+height-122,width-108,36};file_text_field11(field,picker12.name,picker12.name_cursor,picker12.name_anchor,d->focus==2,0);file_control11(d->owner,field,P12_NAME);}
- if(picker12.purpose!=P12_ZIP_FOLDER)picker_button12(x+width-228,controls_y,204,picker_foreign12()?picker_foreign_filter146("All files"):picker12.filter?"All files":picker12.purpose==P12_WINDOWS_MSI147?"MSI, MSP and EXE":picker12.purpose==P12_WINDOWS_RUN1410?"Executables":picker12.purpose==P12_WINDOWS_INSPECT?"Windows files":picker12.purpose==P12_IMAGE_OPEN?"BMP images":picker12.purpose==P12_ZIP_OPEN?"ZIP archives":picker_saving12()?"Text (.txt)":"Text files",P12_FILTER,1,0,3);
- ui73_fit(x+24,y+height-76,width-48,picker12.error[0]?picker12.error:picker_arguments26()?"Select an EXE. Tab to enter optional arguments. Enter runs it.":picker_foreign12()?(picker_saving12()?"Choose a destination. Your app writes the file after this dialog closes.":"Choose a file. Your app opens it after this dialog closes."):picker_saving12()?"Text type adds .txt when no extension is supplied. The original is kept.":"Click selects. Double-click or Enter opens. Escape cancels.",UI12_SECONDARY,ink());
- picker_button12(x+24,y+height-46,120,"Cancel",P12_CANCEL,1,0,5);picker_button12(x+width-190,y+height-46,166,picker_saving12()?"Save":picker12.purpose==P12_ZIP_FOLDER?"Choose folder":"Open",P12_ACCEPT,1,1,4);
+ if(picker12.purpose!=P12_ZIP_FOLDER&&picker12.purpose!=P12_FOREIGN_FOLDER36)picker_button12(x+width-228,controls_y,204,picker_foreign12()?picker_foreign_filter146("All files"):picker12.filter?"All files":picker12.purpose==P12_WINDOWS_MSI147?"MSI, MSP and EXE":picker12.purpose==P12_WINDOWS_RUN1410?"Executables":picker12.purpose==P12_WINDOWS_INSPECT?"Windows files":picker12.purpose==P12_IMAGE_OPEN?"BMP images":picker12.purpose==P12_ZIP_OPEN?"ZIP archives":picker_saving12()?"Text (.txt)":"Text files",P12_FILTER,1,0,3);
+ ui73_fit(x+24,y+height-76,width-48,picker12.error[0]?picker12.error:picker_arguments26()?"Select an EXE. Tab to enter optional arguments. Enter runs it.":picker12.purpose==P12_FOREIGN_FOLDER36?"Choose the selected folder or the current location. Escape cancels.":picker_foreign12()?(picker_saving12()?"Choose a destination. Your app writes the file after this dialog closes.":"Choose a file. Your app opens it after this dialog closes."):picker_saving12()?"Text type adds .txt when no extension is supplied. The original is kept.":"Click selects. Double-click or Enter opens. Escape cancels.",UI12_SECONDARY,ink());
+ picker_button12(x+24,y+height-46,120,"Cancel",P12_CANCEL,1,0,5);picker_button12(x+width-190,y+height-46,166,picker_saving12()?"Save":(picker12.purpose==P12_ZIP_FOLDER||picker12.purpose==P12_FOREIGN_FOLDER36)?"Choose folder":"Open",P12_ACCEPT,1,1,4);
  return 1;
 }

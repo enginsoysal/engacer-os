@@ -1,5 +1,16 @@
-/* Checked native common dialogs; modal callbacks remain in this private process. */
 #include <engine/winpicker146.h>
+#ifdef ENGINE_M14
+static void* MS f_SHBrowseForFolderW(void*info){
+ uint64_t scratch[128];
+ int64_t bytes;
+ do{bytes=ui_call144(WUI_PICKER146,WPICK_BROWSE36,info,(uintptr_t)scratch);}while(!bytes);
+ if(bytes<0||bytes>(int64_t)sizeof(folder_item36)){last8(bytes<0?(unsigned)-bytes:13);return 0;}
+ void*p=f_CoTaskMemAlloc(bytes);
+ if(!p){last8(8);return 0;}
+ memcpy(p,scratch,bytes);return p;
+}
+#endif
+/* Checked native common dialogs; modal callbacks remain in this private process. */
 static unsigned common_errors146[16];
 static int common_dialog146(void*ofn,unsigned save){
  unsigned thread=tid142()&255;if(thread>=16)return 0;common_errors146[thread]=0;

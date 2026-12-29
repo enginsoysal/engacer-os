@@ -433,6 +433,18 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return error?pe32_error1410(error,0):1;
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
+ if(api==X86_BROWSE36){
+  if(frame->rsp<1024)return pe32_error1410(998,0);
+  uint32_t scratch=(uint32_t)frame->rsp-1024;
+  int64_t bytes=browse36(args[0],scratch,1,frame);
+  if(bytes<=0)return pe32_error1410((unsigned)-bytes,0);
+  folder_item36 item;
+  if(bytes>sizeof(item)||user8(scratch,&item,bytes,0))return pe32_error1410(998,0);
+  uint32_t pidl=slab_alloc36(bytes,2);
+  if(!pidl)return pe32_error1410(8,0);
+  if(user8(pidl,&item,bytes,1)){slab_release36(pidl,2);return pe32_error1410(998,0);}
+  return pidl;
+ }
  if(api==X86_FILEOP36)return shell_operation36(args[0],1);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);

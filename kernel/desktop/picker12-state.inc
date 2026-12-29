@@ -1,7 +1,7 @@
 #include <engine/winpicker146.h>
 #include <engine/desktop/text146.h>
 /* One native owner dialog; source IDs and locations, never file payloads. */
-enum {P12_TEXT_OPEN=1,P12_TEXT_SAVE,P12_IMAGE_OPEN,P12_ZIP_OPEN,P12_ZIP_FOLDER,P12_WINDOWS_INSPECT,P12_FOREIGN_OPEN146,P12_FOREIGN_SAVE146,P12_WINDOWS_MSI147,P12_WINDOWS_RUN1410};
+enum {P12_TEXT_OPEN=1,P12_TEXT_SAVE,P12_IMAGE_OPEN,P12_ZIP_OPEN,P12_ZIP_FOLDER,P12_WINDOWS_INSPECT,P12_FOREIGN_OPEN146,P12_FOREIGN_SAVE146,P12_WINDOWS_MSI147,P12_WINDOWS_RUN1410,P12_FOREIGN_FOLDER36};
 enum {P12_OPEN=54000,P12_SAVE_AS,P12_EXTRACT_TO,
  P12_CANCEL=54010,P12_ACCEPT,P12_BACK,P12_FORWARD,P12_UP,P12_HOME,P12_DOCUMENTS,
  P12_DOWNLOADS,P12_PICTURES,P12_ADDRESS,P12_NAME,P12_FILTER,P12_PREVIOUS,P12_NEXT,
@@ -31,7 +31,7 @@ static unsigned picker_shortcut12(int);
 static unsigned picker_busy12(void);
 
 static uint64_t picker_foreign_generation146;
-static unsigned picker_foreign12(void){return picker12.purpose==P12_FOREIGN_OPEN146||picker12.purpose==P12_FOREIGN_SAVE146;}
+static unsigned picker_foreign12(void){return picker12.purpose==P12_FOREIGN_FOLDER36||picker12.purpose==P12_FOREIGN_OPEN146||picker12.purpose==P12_FOREIGN_SAVE146;}
 static unsigned picker_saving12(void){return picker12.purpose==P12_TEXT_SAVE||picker12.purpose==P12_FOREIGN_SAVE146;}
 static unsigned picker_foreign_accept146(unsigned);
 static void picker_foreign_sync146(void);

@@ -4,7 +4,7 @@
 #define WPICK_FILTERS146 12u
 #define WPICK_FILTER_TEXT146 1920u
 #define WPICK_PATTERN146 256u
-enum {WPICK_OPEN146=1,WPICK_SAVE146,WPICK_RESULT146,WPICK_WAIT146,WPICK_CANCEL146};
+enum {WPICK_OPEN146=1,WPICK_SAVE146,WPICK_RESULT146,WPICK_WAIT146,WPICK_CANCEL146,WPICK_BROWSE36};
 typedef struct {
  uint32_t size,pad0;uint64_t owner,instance,filter,custom_filter;uint32_t custom_capacity,filter_index;
  uint64_t file;uint32_t file_capacity,pad1;uint64_t file_title;uint32_t title_capacity,pad2;
@@ -14,7 +14,7 @@ typedef struct {
 _Static_assert(sizeof(wpick_ofn146)==152,"Classic Win64 OPENFILENAMEW layout");
 typedef struct {uint16_t label,pattern;} wpick_filter146;
 typedef struct {
- uint64_t generation,owner;uint32_t save,flags,filter_count,filter_index;
+ uint64_t generation,owner;uint32_t save,folder,flags,filter_count,filter_index;
  char directory[256],name[256],title[128],extension[32],user_root[256],product_root[256];
  wpick_filter146 filters[WPICK_FILTERS146];char filter_text[WPICK_FILTER_TEXT146];
 } wpick_view146;

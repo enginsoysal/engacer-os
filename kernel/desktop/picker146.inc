@@ -34,7 +34,14 @@ static unsigned picker_foreign_accept146(unsigned decision){
  (void)decision;if(!picker_foreign12())return 0;
 #ifdef ENGINE_M14
  const wpick_view146*v=w8_picker_native146();if(!v||v->generation!=picker_foreign_generation146){picker_close12(0,"",0);return 1;}
- const v6_entry*selected=picker_selected12();if(!picker12.phase&&selected&&selected->kind==2){char path[256];copy(path,selected->path,256);picker_visit12(path,1);return 1;}
+ const v6_entry*selected=picker_selected12();
+ if(v->folder){
+  const char*path=selected?selected->path:picker12.path;
+  const v6_entry*dir=w8_picker_existing146(v->generation,path);
+  if(!dir||dir->kind!=2){picker_error12("Choose an existing folder.");return 1;}
+  picker_finish146(path);return 1;
+ }
+ if(!picker12.phase&&selected&&selected->kind==2){char path[256];copy(path,selected->path,256);picker_visit12(path,1);return 1;}
  if(!picker_saving12()){
   if(!selected||selected->kind!=1){picker_error12("Select a file in the list, then choose Open.");return 1;}
   char path[256];copy(path,selected->path,256);picker_finish146(path);return 1;
@@ -63,7 +70,7 @@ static void picker_foreign_sync146(void){
  if(!v)return;uint64_t token=0;for(unsigned i=0;i<DESKTOP_WINDOWS;++i)if(model.windows[i].live&&apps[i].foreign144==v->owner){token=desktop_token(&model,i);break;}
  if(!token||file_dialog_state11.mode||files_busy12()||model.width<560||model.height<512){w8_picker_complete146(v->generation,0,0,0xffff);return;}
  if(!w8_picker_display146(v->generation))return;
- memset(&picker12,0,sizeof(picker12));picker12.purpose=v->save?P12_FOREIGN_SAVE146:P12_FOREIGN_OPEN146;picker12.selected=UINT32_MAX;picker12.filter=v->filter_index;picker_foreign_generation146=v->generation;
+ memset(&picker12,0,sizeof(picker12));picker12.purpose=v->folder?P12_FOREIGN_FOLDER36:v->save?P12_FOREIGN_SAVE146:P12_FOREIGN_OPEN146;picker12.selected=UINT32_MAX;picker12.filter=v->filter_index;picker_foreign_generation146=v->generation;
  copy(picker12.name,v->name,256);picker12.name_cursor=length(picker12.name);picker12.name_anchor=0;
  file_dialog_open11(P12_DIALOG,token,0);file_dialog_state11.focus=v->save?2:1;picker_visit12(v->directory,1);serial_text("M146_COMMON_PICKER_OPEN\n");
 #endif
