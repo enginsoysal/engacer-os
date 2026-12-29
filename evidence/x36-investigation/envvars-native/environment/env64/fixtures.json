@@ -1,0 +1,12 @@
+{
+  "envqa": {
+    "product": "{93979D63-4B9A-4B4B-9FB7-4094A631C1D8}",
+    "arch": "x64;1033",
+    "files": {
+      "envqa.exe": "7a2af38f1676a74a9a5730a1fc7d16bb13ad18768d35c0c56fd4c95dea870441",
+      "child.exe": "4ef6265681eb4627662e327d492d280292e0975bd62235109c45f2e5e098dd63"
+    },
+    "sha256": "106e07da9fb087dbbb89bac3dda1caee4c5a3a0b7f461a27192b1063a04c4b9c"
+  },
+  "challenge": "81fb8f8e38222b196fff0559c7b968629467506d99f2c608abc878a5dde24207"
+}

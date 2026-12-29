@@ -1,0 +1,5 @@
+# Environment variable tests
+
+Each architecture installs an independently compiled parent and child in one MSI. Each of the two parent processes starts with an absent key and sets a long seeded UTF-16 value containing Latin, Greek and supplementary characters. Each child is launched using CreateProcessW with zero flags and no environment block. It records inherited values, modifies and deletes them and writes a new V6 observation. The parent rereads both values after child exit, checks shrinking, empty versus missing, invalid names and unresolved tokens. The ASCII key is deliberately left present before parent exit.
+
+The replay compares 64-unit UTF-16 buffers including guards, independent case-insensitive expansion expectations and an ASCII GetEnvironmentVariableA result against the seed. It correlates four distinct PIDs per ABI with V6 file timing and process status. Run python -B verify.py for replay. Negative tests change one field at a time in each parent and child report, recomputing child hashes.

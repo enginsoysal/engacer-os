@@ -1,0 +1,12 @@
+{
+  "errqa": {
+    "product": "{84F1E1DD-54F0-4888-A29F-342A059C6E8E}",
+    "arch": "x64;1033",
+    "files": {
+      "errqa.exe": "d723d29eefc12a3b34cfe004588b609a1afc1139346671c748dc8fdcc0bde11d",
+      "child.exe": "21e69d80ae2c08da73e951602a2b34990e8ed298980f6b7cb2bc018567236b87"
+    },
+    "sha256": "973d29c87d093ec9f393e53e13adc94670d792a19570246b5c7a991b5481b305"
+  },
+  "challenge": "08a7442d0b7f1e4a8b49d12fc32dce8079bece30bbf7b5c88c58222779a267ef"
+}

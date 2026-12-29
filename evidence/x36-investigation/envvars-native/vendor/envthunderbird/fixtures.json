@@ -1,0 +1,12 @@
+{
+  "envqa": {
+    "product": "{40DFA657-8937-437F-ADFF-652793DA1AAD}",
+    "arch": "Intel;1033",
+    "files": {
+      "envqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "7558b8a170720a8e96dd06c1c9ddd16873003b003fb66829a4712a03422141ec"
+  },
+  "challenge": "81fb8f8e38222b196fff0559c7b968629467506d99f2c608abc878a5dde24207"
+}
