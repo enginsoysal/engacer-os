@@ -408,7 +408,7 @@ static unsigned environment_copy143(const w8_process_request*request,unsigned ca
  /* The process environment outlives the primary thread and both TEB pages. */
  if(spaces142[target]->compat_x86)destination=UINT32_C(0x5fb00000);
 #endif
- if(map8(destination,(bytes+4095u)&~UINT64_C(4095),3)){active_space142=caller;return 8;}
+ if(map8(destination,destination==W8_ENVIRONMENT143?((bytes+4095u)&~UINT64_C(4095)):W8_ENVIRONMENT_LIMIT143,3)){active_space142=caller;return 8;}
  for(unsigned offset=0;offset<bytes;){unsigned count=bytes-offset;if(count>4096)count=4096;active_space142=caller;
   if(user8(request->environment+offset,io8,count,0))return 998;active_space142=target;if(user8(destination+offset,io8,count,1)){active_space142=caller;return 998;}offset+=count;}
  input8.environment=destination;input8.environment_bytes=bytes;

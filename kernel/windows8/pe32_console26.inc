@@ -1,6 +1,32 @@
 /* Console calls shared by installed i386 programs and child processes.
  * The command line is the validated startup UTF-8 buffer. Other ANSI calls support the ASCII subset. Reject other encodings
  * instead of silently rewriting a path or an environment variable. */
+/* A snapshot and an atomic whole-block replacement use the same backing
+ * pages as an inherited environment. The CRT startup vector remains separate. */
+static uint32_t pe32_env_block36(uint32_t buffer,unsigned units){
+ if(!buffer||units>W8_ENVIRONMENT_LIMIT143/2)return pe32_error1410(87,0);
+ uint64_t address=UINT32_C(0x5fb00000);
+ unsigned bytes=units?units*2:input8.environment_bytes;
+ if(!bytes){
+  uint32_t empty=0;
+  return user8(buffer,&empty,4,1)?pe32_error1410(998,0):2;
+ }
+ if(units){
+  w8_process_request request={.environment=buffer,.environment_bytes=bytes};
+  unsigned error=environment_validate143(&request);
+  if(error)return pe32_error1410(error,0);
+  if(!input8.environment&&map8(address,W8_ENVIRONMENT_LIMIT143,3))return pe32_error1410(8,0);
+ }
+ uint64_t source=units?buffer:input8.environment,destination=units?address:buffer;
+ if(!user_access142(source,bytes,1)||!user_access142(destination,bytes,2))return pe32_error1410(998,0);
+ for(unsigned off=0;off<bytes;){
+  unsigned take=bytes-off;if(take>sizeof(io8))take=sizeof(io8);
+  if(user8(source+off,io8,take,0)||user8(destination+off,io8,take,1))return pe32_error1410(998,0);
+  off+=take;
+ }
+ if(units){input8.environment=address;input8.environment_bytes=bytes;}
+ return bytes/2;
+}
 static unsigned pe32_env_lookup32(const char *key,unsigned n,unsigned *start,unsigned *count){
  uint32_t units=input8.environment_bytes/2;
  for(unsigned off=0;off<units;){
