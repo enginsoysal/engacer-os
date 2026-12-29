@@ -59,7 +59,7 @@ static int WINAPI box36(unsigned owner,const u16 *text,const u16 *caption,unsign
  for(unsigned i=0;i<6;i++)request.d.class_name[i]=u"#32770"[i];
  if(!bridge.call(WUI_CREATE144,0,&request))return 0;
  unsigned id=++sequence*WUI_WINDOWS144+slot;
- windows[slot]=(window36){.native=request.handle,.id=id,.width=width-2,.height=height-41,.style=0x90c80800};
+ windows[slot]=(window36){.native=request.handle,.id=id,.width=width-2,.height=height-41,.style=0x90c80800,.thread=bridge.tid()};
  int restore=owner&&enabled(owner);
  if(restore){enable(owner,0);if(enabled(owner)){destroy(id);return fail(5);}}
  int result=0,dirty=1,pressed=-1;

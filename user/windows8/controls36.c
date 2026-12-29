@@ -26,6 +26,7 @@ typedef struct {
  unsigned invalid,erase,parent;
  int control;
  unsigned char kind,checked;
+ unsigned thread,proc,userdata;
 } window36;
 static window36 windows[WUI_WINDOWS144];
 static unsigned sequence;
@@ -79,7 +80,7 @@ static int change_check36(window36 *w,unsigned value){
  if(paint(w))return 1;
  w->checked=old;return 0;
 }
-static int WINAPI message(unsigned id,unsigned msg,u32 wp,u32 lp){
+static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
  window36 *w=lookup(id);if(!w)return fail(1400);
  if(w->kind==BUTTON36){
   if(msg==0xf0)return w->checked;
@@ -108,12 +109,13 @@ static int WINAPI message(unsigned id,unsigned msg,u32 wp,u32 lp){
  if(!paint(w)){w->pos=old;w->low=low;w->high=high;return 0;}
  return result;
 }
+#include "proc36.inc"
 static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
  (void)instance;
  if(!out)return fail(87);
  if(!match(name))return fail(1411);
  for(unsigned i=0;i<10;i++)out[i]=0;
- out[1]=(u32)message;out[9]=(u32)names36[match(name)];return 1;
+ out[1]=(u32)builtin36;out[9]=(u32)names36[match(name)];return 1;
 }
 static void retire36(window36 *w){
  unsigned id=w->id;w->id=0;
@@ -148,7 +150,7 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  height=wui_client_height36(height,style,!parent,0);
  width=wui_client_width36(width,style,!parent);
  *w=(window36){.native=request.handle,.id=++sequence*WUI_WINDOWS144+i,.width=width,.height=height,
-  .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind};
+  .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind,.thread=bridge.tid()};
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
 }
@@ -199,5 +201,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  f_GlobalAlloc,f_GlobalFree,f_GlobalLock,f_GlobalUnlock,f_GlobalSize,f_GlobalFlags,f_GlobalHandle,
  open_clip36,f_CloseClipboard,f_EmptyClipboard,f_SetClipboardData,f_GetClipboardData,
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
- owner_clip36,opened_clip36,f_GetClipboardSequenceNumber};
+ owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
+ call_proc36,default_proc36,get_long36,set_long36};
 

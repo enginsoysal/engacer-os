@@ -30,7 +30,8 @@ def prepare(directory,tools):
            'GlobalAlloc','GlobalFree','GlobalLock','GlobalUnlock','GlobalSize','GlobalFlags','GlobalHandle',
            'OpenClipboard','CloseClipboard','EmptyClipboard','SetClipboardData','GetClipboardData',
            'IsClipboardFormatAvailable','CountClipboardFormats','EnumClipboardFormats',
-           'GetClipboardOwner','GetOpenClipboardWindow','GetClipboardSequenceNumber')
+           'GetClipboardOwner','GetOpenClipboardWindow','GetClipboardSequenceNumber',
+           'CallWindowProcW','DefWindowProcW','GetWindowLongW','SetWindowLongW')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')
