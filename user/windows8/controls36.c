@@ -8,6 +8,8 @@ typedef uint16_t u16;
 typedef struct {
  int (WINAPI *call)(unsigned,uint64_t,void*);
  void (WINAPI *error)(unsigned);
+ void *(WINAPI *allocate)(void*,u32,u32,u32);
+ int (WINAPI *release)(void*,u32,u32);
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
@@ -113,5 +115,7 @@ void *memset(void *dst,int c,unsigned n){
  for(unsigned i=0;i<n;i++)((unsigned char*)dst)[i]=(unsigned char)c;
  return dst;
 }
-const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy};
+#include "images36.inc"
+const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
+ get_dc,release_dc,create_bitmap,delete_bitmap,create_list,destroy_list,list_count,list_size,add_masked,draw_list};
 

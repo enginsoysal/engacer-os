@@ -198,12 +198,9 @@ static const char *pe32_ordinal36(const char *library,unsigned n){
  }
 }
 static uint32_t pe32_find_api1410(const char *library,const char *name){
- unsigned common=pe32_name_equal1410(library,"comctl32.dll");
- if(common||pe32_name_equal1410(library,"user32.dll")){
-  for(unsigned i=0;i<sizeof(controls_exports36)/sizeof(*controls_exports36);i++)
-   if(common==(i<2)&&equal8(name,controls_exports36[i].name))return controls_exports36[i].address;
-  return 0;
- }
+ for(unsigned i=0;i<sizeof(controls_exports36)/sizeof(*controls_exports36);i++)
+  if(pe32_name_equal1410(library,controls_exports36[i].library)&&equal8(name,controls_exports36[i].name))
+   return controls_exports36[i].address;
  unsigned registry=pe32_name_equal1410(library,"shell32.dll")?4:
   pe32_name_equal1410(library,"ole32.dll")?5:pe32_name_equal1410(library,"oleaut32.dll")?3:pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
  if(registry==2&&equal8(name,"_adjust_fdiv"))return PE32_FDIV36;
@@ -293,7 +290,8 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
 static unsigned pe32_install_thunks1410(void){
  /* Map immutable code and separate private NX state for each address space. */
  uint32_t code=PE32_THUNKS1410+8192,state=PE32_THUNKS1410+0xa000;
- uint32_t bridge[]={PE32_THUNKS1410+16*X86_UI36,PE32_THUNKS1410+16*X86_SET_ERROR1410};
+ uint32_t bridge[]={PE32_THUNKS1410+16*X86_UI36,PE32_THUNKS1410+16*X86_SET_ERROR1410,
+                     PE32_THUNKS1410+16*X86_ALLOC22,PE32_THUNKS1410+16*X86_FREE22};
  unsigned bytes=(sizeof(controls_image36)+4095u)&~4095u;
  if(map8(code,bytes,3)||map8(state,8192,3)||
     user8(state,bridge,sizeof(bridge),1)||user8(code,(void*)controls_image36,sizeof(controls_image36),1))return 1;

@@ -14,13 +14,18 @@ def prepare(directory,tools):
     command([tools['ld.lld'],'-m','elf_i386','--oformat=binary','-T','user/windows8/controls36.ld',obj,'-o',image])
     payload=image.read_bytes()
     base=0x40002000
-    names=('InitCommonControls','InitCommonControlsEx','GetClassInfoW','CreateWindowExW','SendMessageW','DestroyWindow')
-    offsets=struct.unpack_from('<6I',payload)
-    if not all(base+24<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
+    names=('InitCommonControls','InitCommonControlsEx','GetClassInfoW','CreateWindowExW','SendMessageW','DestroyWindow',
+           'GetDC','ReleaseDC','CreateBitmap','DeleteObject','ImageList_Create','ImageList_Destroy',
+           'ImageList_GetImageCount','ImageList_GetIconSize','ImageList_AddMasked','ImageList_Draw')
+    offsets=struct.unpack_from('<%dI'%len(names),payload)
+    if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
         raise ValueError('bad control exports or image size')
     lines=['static const uint8_t controls_image36[]={']
     for i in range(0,len(payload),24):
         lines.append(','.join(map(str,payload[i:i+24]))+',')
-    lines+=['};','static const struct {const char *name;uint32_t address;} controls_exports36[]={']
-    lines.extend(' {"%s",%#xu},'%pair for pair in zip(names,offsets))
+    lines+=['};','static const struct {const char *library,*name;uint32_t address;} controls_exports36[]={']
+    for name,address in zip(names,offsets):
+        library=('comctl32' if name.startswith(('InitCommonControls','ImageList_')) else
+                 'gdi32' if name in ('CreateBitmap','DeleteObject') else 'user32')
+        lines.append(' {"%s.dll","%s",%#xu},'%(library,name,address))
     (directory/'controls36.h').write_bytes(('\n'.join(lines+['};',''])).encode('ascii'))
