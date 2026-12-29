@@ -4,11 +4,11 @@
 typedef struct shell_link148 {void**link;void**persist;unsigned refs,dirty,show,revision;int icon_index;char*text[5];char*current;} shell_link148;
 static shell_link148*shell_links148[32];static lock142 shell_link_lock148;
 static void*shell_link_vtable148[21],*shell_persist_vtable148[9];static unsigned shell_tables_ready148;
-static const uint8_t shell_clsid148[16]={1,0x14,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
-static const uint8_t shell_iid148[16]={0xf9,0x14,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+#include <engine/linkids36.h>
+
 static const uint8_t persist_iid148[16]={0x0b,1,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
 static const uint8_t persist_base_iid148[16]={0x0c,1,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
-static const uint8_t unknown_iid148[16]={0,0,0,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
+
 static int shell_hr148(unsigned error){return error?(int)(0x80070000u|error):0;}
 static unsigned shell_file_error148(void){unsigned error=f_GetLastError();return error?error:29;}
 static unsigned shell_access148(const void*p,unsigned bytes,unsigned write){return p&&!sys8(W8_SYS_ACCESS,(uint64_t)(uintptr_t)p,bytes,write?2:1,0,0);}
@@ -36,6 +36,11 @@ static int shell_set148(void*self,const WCHAR*text,unsigned field){
 static int shell_get148(void*self,WCHAR*out,int capacity,unsigned field){
  if(capacity<=0||capacity>32768||!shell_access148(out,(unsigned)capacity*2,1))return(int)0x80070057u;out[0]=0;
  lock_enter142(&shell_link_lock148);shell_link148*s=shell_find148(self);unsigned units=(unsigned)capacity;unsigned status=s?msit_outwide147(s->text[field]?s->text[field]:"",out,&units):6;lock_leave142(&shell_link_lock148);return shell_hr148(status);
+}
+static int MS shell_path_get36(void*self,WCHAR*out,int capacity,void*find_data,unsigned flags){
+ if(find_data||flags)return (int)0x80004001u;
+ int status=shell_get148(self,out,capacity,0);
+ return status?status:!out[0];
 }
 static int MS shell_path_set148(void*s,const WCHAR*t){return shell_set148(s,t,0);}
 static int MS shell_work_set148(void*s,const WCHAR*t){return shell_set148(s,t,1);}
@@ -68,6 +73,7 @@ static void shell_tables148(void){
  if(shell_tables_ready148)return;shell_tables_ready148=1;
  for(unsigned i=0;i<21;++i)shell_link_vtable148[i]=(void*)shell_notimpl148;for(unsigned i=0;i<9;++i)shell_persist_vtable148[i]=(void*)shell_notimpl148;
  shell_link_vtable148[0]=(void*)shell_query148;shell_link_vtable148[1]=(void*)shell_addref148;shell_link_vtable148[2]=(void*)shell_release148;
+ shell_link_vtable148[3]=(void*)shell_path_get36;
  shell_link_vtable148[6]=(void*)shell_desc_get148;shell_link_vtable148[7]=(void*)shell_desc_set148;shell_link_vtable148[8]=(void*)shell_work_get148;shell_link_vtable148[9]=(void*)shell_work_set148;shell_link_vtable148[10]=(void*)shell_args_get148;shell_link_vtable148[11]=(void*)shell_args_set148;shell_link_vtable148[14]=(void*)shell_show_get148;shell_link_vtable148[15]=(void*)shell_show_set148;shell_link_vtable148[16]=(void*)shell_icon_get148;shell_link_vtable148[17]=(void*)shell_icon_set148;shell_link_vtable148[20]=(void*)shell_path_set148;
  shell_persist_vtable148[0]=(void*)shell_query148;shell_persist_vtable148[1]=(void*)shell_addref148;shell_persist_vtable148[2]=(void*)shell_release148;shell_persist_vtable148[3]=(void*)shell_class148;shell_persist_vtable148[4]=(void*)shell_dirty148;shell_persist_vtable148[6]=(void*)shell_save148;
 }

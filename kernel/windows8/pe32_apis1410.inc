@@ -65,7 +65,7 @@ enum {
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
  X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,X86_FILEOP36,X86_BROWSE36,X86_EXECUTE36,X86_FILEINFO36,
- X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,
+ X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -139,8 +139,32 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"SetFileSecurityW",3,1},{"GetFileSecurityW",5,1},
  {"SHGetSpecialFolderLocation",3,4},{"SHGetPathFromIDListW",2,4},{"SHGetFolderPathW",5,4},
  {"CoTaskMemFree",1,5},{"CoTaskMemAlloc",1,5},{"SHFileOperationW",1,4},{"SHBrowseForFolderW",1,4},{"ShellExecuteExW",1,4},{"SHGetFileInfoW",5,4},
- {"OleInitialize",1,5},{"OleUninitialize",0,5},{"CoInitialize",1,5},{"CoInitializeEx",2,5},{"CoUninitialize",0,5},
+ {"OleInitialize",1,5},{"OleUninitialize",0,5},{"CoInitialize",1,5},{"CoInitializeEx",2,5},{"CoUninitialize",0,5},{"CoCreateInstance",5,5},
+ /* Private vtable methods. Library 255 is never resolved by import name. */
+ {"IShellLinkW::QueryInterface",3,255},
+ {"IShellLinkW::AddRef",1,255},
+ {"IShellLinkW::Release",1,255},
+ {"IShellLinkW::GetPath",5,255},
+ {"IShellLinkW::GetIDList",2,255},
+ {"IShellLinkW::SetIDList",2,255},
+ {"IShellLinkW::GetDescription",3,255},
+ {"IShellLinkW::SetDescription",2,255},
+ {"IShellLinkW::GetWorkingDirectory",3,255},
+ {"IShellLinkW::SetWorkingDirectory",2,255},
+ {"IShellLinkW::GetArguments",3,255},
+ {"IShellLinkW::SetArguments",2,255},
+ {"IShellLinkW::GetHotkey",2,255},
+ {"IShellLinkW::SetHotkey",2,255},
+ {"IShellLinkW::GetShowCmd",2,255},
+ {"IShellLinkW::SetShowCmd",2,255},
+ {"IShellLinkW::GetIconLocation",4,255},
+ {"IShellLinkW::SetIconLocation",3,255},
+ {"IShellLinkW::SetRelativePath",3,255},
+ {"IShellLinkW::Resolve",3,255},
+ {"IShellLinkW::SetPath",2,255},
 };
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_LINK_END36+1,"method slots");
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])<=0xfb,"reserved return thunks");
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
   if(rva>=image->bytes||!win_pe32_mapped1410(image,rva,1)||
