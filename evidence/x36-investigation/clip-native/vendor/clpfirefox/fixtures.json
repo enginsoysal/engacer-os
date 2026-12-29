@@ -1,0 +1,12 @@
+{
+  "clipqa": {
+    "product": "{1EDA3CE0-5CC4-4F76-AB10-E930950E2EA9}",
+    "arch": "Intel;1033",
+    "files": {
+      "clipqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "3f5e4361aebd04285fc8d2f34d9eee98f49e02184a19d0cd20801ba64b2aece6"
+    },
+    "sha256": "56e60df5601912cd59e71792e9d411d83fc35cf0be92840e4c34ad63a0a4a306"
+  },
+  "challenge": "5acc6b601ce567dd130457532fb7fef83f22cd03b7ad82422da3e9a09564198e"
+}
