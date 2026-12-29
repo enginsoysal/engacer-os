@@ -1,0 +1,11 @@
+{
+  "procqa": {
+    "product": "{362B25BD-FFDF-40E0-963F-D88D4342531A}",
+    "arch": "x64;1033",
+    "files": {
+      "procqa.exe": "8b310276faeb2b5adefb1341facc64144ce7a7d41df03fffa2c2c361c9d54a46"
+    },
+    "sha256": "8ef9aaf6cf0f1e5cbc33b7d2f4fb3e65ed98c9497e1e9aaf654c3fbb364c9550"
+  },
+  "challenge": "a784368d452dfa4585f870767ea63cc84c1be68b7d62558cc4d91cdaf826c8eb"
+}

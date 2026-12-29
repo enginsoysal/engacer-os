@@ -1,0 +1,11 @@
+{
+  "procqa": {
+    "product": "{84C31D49-30C1-43B1-8A74-656F4AB1C152}",
+    "arch": "Intel;1033",
+    "files": {
+      "procqa.exe": "abe5e63bd26f653a965065f75cb9d964e396512c9d547b774487945996beacf8"
+    },
+    "sha256": "612e8ab69c1ee88b6f7f136a160075845a40513ca06e5faeec3765c7ad5d42fc"
+  },
+  "challenge": "a784368d452dfa4585f870767ea63cc84c1be68b7d62558cc4d91cdaf826c8eb"
+}

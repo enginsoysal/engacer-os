@@ -1,0 +1,11 @@
+{
+  "clipqa": {
+    "product": "{5CFE5269-A735-4B95-B156-9999A800271D}",
+    "arch": "x64;1033",
+    "files": {
+      "clipqa.exe": "726603d177ebf9a0536f61cdf89f1b0bc26b70011f8fd09d7eda9790a72bfa15"
+    },
+    "sha256": "ff3ac260f84b260fa5bf2140f7d15ab7595db82a3fa755336dd8453599c4ef2b"
+  },
+  "challenge": "5acc6b601ce567dd130457532fb7fef83f22cd03b7ad82422da3e9a09564198e"
+}
