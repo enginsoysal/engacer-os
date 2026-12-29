@@ -1,0 +1,7 @@
+# Two incomplete native editor captures
+
+Development build 47ed32517c25018af362f3b06cb5465a from f7b6187457faa71a2ba4ea483bb77fcfc24069d2. These are failed UI observations on two fresh disk clones, not successful editor acceptance. Run 1 stopped during a save before the result reached serial output. Run 2 stopped while opening a file. The original observation script required both catalog banks to be valid at capture time. Both runs were stopped with one incomplete bank. No storage failure 1117 was observed.
+
+The stopped images were remounted on the host using the exact compiled kernel/storage/volume6.c copied before each boot. The mount recovered generations 109 and 108, respectively. All three restrictions survived. The file with a read prohibition returned V6_ACCESS and zero bytes. This does not claim an atomic interrupted permission change or a guest reboot of either damaged clone.
+
+Run python -B verify.py for replay against both compressed catalog banks from each stopped image, the diagnostic reports and the serial logs. No user-provided disk is used. Each .z file contains a single zlib-compressed metadata bank of a disposable development installation. The entire disk remains local. The host replay checks the on-disk file checksums against the random challenge, independent of the reported mount outcome. interruption.py documents the host mount and depends on the local fixture. No Windows application acceptance or ISO claim.

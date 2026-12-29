@@ -1,0 +1,7 @@
+0 V6 file restrictions, three interrupted commits, rename, delete, re-use and restoration passed
+1 failed line 47 writes==before
+2 failed line 62 v6_read(v,"/z",0,buf,4,&n)==V6_ACCESS&&n==0&&reads==before
+3 failed line 44 v6_remove_tree11(v,"/a")==V6_ACCESS
+4 failed line 69 !v6_remove(v,"/z")
+5 failed line 36 v6_set_denied36(v,"/y",4)==V6_INVALID
+6 failed line 43 v6_put(v,"/a/x",4,source,"bad!")==V6_ACCESS
