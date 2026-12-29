@@ -1,5 +1,23 @@
 /* Translate only the i386 call frame. Keep the existing file grants,
  * generation checks, sharing rules, metadata and V6 operations. */
+static uint32_t pe32_full_path36(const uint32_t *args){
+ uint32_t size=args[1],out=args[2],part=args[3],position=0;
+ if(part&&user8(part,&position,4,1))return pe32_error1410(998,0);
+ if(!args[0]||(size&&!out))return pe32_error1410(87,0);
+ w8_path_result143 path;
+ int64_t rc=path_user_resolve1410(args[0],0,&path,3);
+ if(rc<0)return pe32_error1410((unsigned)-rc,0);
+ unsigned n=0;while(n<512&&path.windows[n])n++;
+ if(n==512)return pe32_error1410(206,0);
+ if(size<=n)return n+1;
+ if(out>UINT32_MAX-2*(n+1)+1||user8(out,path.windows,2*(n+1),1))return pe32_error1410(998,0);
+ if(part&&n&&path.windows[n-1]!='\\'){
+  unsigned i=n;while(i&&path.windows[i-1]!='\\')i--;
+  position=out+2*i;
+  if(user8(part,&position,4,1))return pe32_error1410(998,0);
+ }
+ return n;
+}
 static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
  unsigned narrow=1;
  switch(api){

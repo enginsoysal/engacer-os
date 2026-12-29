@@ -65,7 +65,7 @@ enum {
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
  X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,X86_FILEOP36,X86_BROWSE36,X86_EXECUTE36,X86_FILEINFO36,
- X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,
+ X86_OLE_INIT36,X86_OLE_END36,X86_CO_INIT36,X86_CO_INITEX36,X86_CO_END36,X86_ACTIVATE36,X86_LINK36,X86_LINK_END36=X86_LINK36+20,X86_IID36,X86_UI36,X86_FULLPATH36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -162,9 +162,9 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"IShellLinkW::SetRelativePath",3,255},
  {"IShellLinkW::Resolve",3,255},
  {"IShellLinkW::SetPath",2,255},
- {"IIDFromString",2,5},{"UI bridge",4,255},
+ {"IIDFromString",2,5},{"UI bridge",4,255},{"GetFullPathNameW",4,0},
 };
-_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_UI36+1,"method slots");
+_Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])==X86_FULLPATH36+1,"method slots");
 _Static_assert(sizeof(pe32_kernel1410)/sizeof(pe32_kernel1410[0])<=0xfb,"reserved return thunks");
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -295,7 +295,9 @@ static unsigned pe32_install_thunks1410(void){
  uint32_t bridge[]={PE32_THUNKS1410+16*X86_UI36,PE32_THUNKS1410+16*X86_SET_ERROR1410,
                      PE32_THUNKS1410+16*X86_ALLOC22,PE32_THUNKS1410+16*X86_FREE22,
                      PE32_THUNKS1410+16*X86_TID24,PE32_THUNKS1410+16*X86_TICKS24,
-  spaces142[active_space142]->compat_image36,spaces142[active_space142]->compat_size36};
+  spaces142[active_space142]->compat_image36,spaces142[active_space142]->compat_size36,
+  PE32_THUNKS1410+16*X86_FULLPATH36,PE32_THUNKS1410+16*X86_CREATE_FILE1410,
+  PE32_THUNKS1410+16*X86_CLOSE_HANDLE1410,PE32_THUNKS1410+16*X86_GET_ERROR1410};
  unsigned bytes=(sizeof(controls_image36)+4095u)&~4095u;
  if(map8(code,bytes,3)||map8(state,CONTROLS_DATA36,3)||
     user8(state,bridge,sizeof(bridge),1)||user8(code,(void*)controls_image36,sizeof(controls_image36),1))return 1;
