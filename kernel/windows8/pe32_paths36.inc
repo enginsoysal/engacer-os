@@ -75,7 +75,8 @@ static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
   return pe32_error1410(50,failure);
  w8_path_result143 source;
  if(narrow&&!args[0])return pe32_error1410(87,failure);
- int64_t status=narrow?path_ansi26(args[0],&source):path_user_resolve1410(args[0],0,&source,0);
+ unsigned lookup=(api==X86_GETATTR36||api==X86_MKDIR36)?8:0;
+ int64_t status=narrow?path_ansi_mode36(args[0],&source,lookup):path_user_resolve1410(args[0],0,&source,lookup);
  if(status)return pe32_error1410((unsigned)-status,failure);
  const char *path=source.native;
  unsigned error=0;
@@ -94,7 +95,7 @@ static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
  }
  case X86_SETATTR36:error=file_attributes143(path,args[1]);break;
  case X86_GETATTR36:case X86_DELETE36:{
-  if(!path8(path,0))return pe32_error1410(5,failure);
+  if(!path8(path,0)&&!(api==X86_GETATTR36&&profile_ancestor36(path)))return pe32_error1410(5,failure);
   const v6_entry *entry=find8(path);
   if(!entry)return pe32_error1410(2,failure);
   w8_file_info info;

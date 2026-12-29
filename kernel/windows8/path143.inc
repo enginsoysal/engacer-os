@@ -30,6 +30,19 @@ static unsigned startup_path27(const path_context143 *ctx,char *cwd,unsigned cap
  if(!error)for(unsigned i=0;cwd[i];++i)if(cwd[i]=='/')cwd[i]='\\';
  return error;
 }
+/* Only directory identity is visible for the two profile ancestors.
+ * Do not change path8, directory enumeration, or any content grant. */
+static unsigned profile_ancestor36(const char *path){
+ const char *root=input8.user_root;
+ if(!root[0])return 0;
+ unsigned n=path_length143(root,256);
+ if(!n||n>=256)return 0;
+ while(n&&root[n-1]!='/')--n;
+ if(n<=1||!root[n])return 0;
+ if(!equal8(root,path)&&(path_length143(path,256)!=n-1||memcmp(root,path,n-1)))return 0;
+ const v6_entry *owner=find8(root),*entry=find8(path);
+ return owner&&owner->kind==2&&entry&&entry->kind==2;
+}
 static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143 *result,uint64_t flags){
  char cwd[1024];
  unsigned error;
@@ -38,6 +51,28 @@ static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143
  else error=startup_path27(&context,cwd,sizeof(cwd));
  if(error)return -(int64_t)error;
 #ifdef ENGINE_M14
+ if(flags==8){
+  flags=0;
+  char clean[1024],user[512];
+  unsigned used=0;
+  error=path_normalize143(text,cwd,0,clean);
+  if(error)return -(int64_t)error;
+  if(path_user_alias143(&context,user,sizeof(user)))return -206;
+  unsigned parent=path_length143(user,sizeof(user));
+  while(parent&&user[parent-1]!='\\')parent--;
+  if(parent)user[parent-1]=0;
+  if(parent&&path_prefix143(clean,user,&used)&&!clean[used]){
+   unsigned n=path_length143(context.user,256);
+   if(n>=256)return -206;
+   while(n&&context.user[n-1]!='/')n--;
+   if(n<=1)return -5;
+   memset(result,0,sizeof(*result));
+   memcpy(result->native,context.user,n-1);
+   if(!profile_ancestor36(result->native))return -5;
+   for(unsigned j=0;j<used;j++)result->windows[j]=(uint8_t)user[j];
+   return 0;
+  }
+ }
  unsigned compat=spaces142[active_space142]->compat_x86;
  if(app_temp_enabled1410()){
   char temporary[256],assembly[256],appdata[256];
@@ -93,7 +128,7 @@ static int64_t path_text26(const char *text,uint64_t directory,w8_path_result143
  return 0;
 }
 static int64_t path_user_resolve1410(uint64_t name,uint64_t directory,w8_path_result143 *result,uint64_t flags){
- if(flags&~UINT64_C(7))return -87;
+ if(flags!=8&&(flags&~UINT64_C(7)))return -87;
  char text[2048];
  unsigned error=path_user_string143(name,text,sizeof(text));if(error)return -(int64_t)error;
  return path_text26(text,directory,result,flags);

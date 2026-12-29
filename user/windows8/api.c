@@ -1140,7 +1140,7 @@ static int MS f_GetFileTime(HANDLE h,FILETIME *creation,FILETIME *access,FILETIM
 static int MS f_SetFileTime(HANDLE h,const FILETIME*creation,const FILETIME*access,const FILETIME*write){
  w8_file_info info;if(file_api143(h,8,(uint64_t)&info,0)<0)return 0;if(creation)memcpy(info.time,creation,8);if(access)memcpy(info.time+1,access,8);if(write)memcpy(info.time+2,write,8);return file_api143(h,9,(uint64_t)&info,0)>=0;
 }
-static int file_path_api143(unsigned operation,const WCHAR*name,w8_file_info*information,unsigned attributes){char path[256];if(!nativepath8(name,path))return 0;int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,operation,(uint64_t)path,information?(uint64_t)information:attributes,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
+static int file_path_api143(unsigned operation,const WCHAR*name,w8_file_info*information,unsigned attributes){char path[256];if(!nativepath_mode143(name,path,(operation==15||operation==16)?8:0))return 0;int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,operation,(uint64_t)path,information?(uint64_t)information:attributes,0);if(status<0){last8((unsigned)-status);return 0;}return 1;}
 static unsigned MS f_GetFileAttributesW(const WCHAR*name){w8_file_info information;if(!file_path_api143(15,name,&information,0))return UINT32_MAX;return information.attributes;}
 #ifdef ENGINE_M14
 #include "file-attributes148.inc"

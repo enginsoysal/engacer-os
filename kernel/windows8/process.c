@@ -2366,6 +2366,7 @@ static void sleep_thread36(trap_frame *frame,unsigned delay,unsigned park,uint64
  * the write grant and the directory contents at mutation time. */
 static int64_t directory_change36(const char *path,unsigned b){
  if(b!=16&&b!=17)return -87;
+ if(b==16&&profile_ancestor36(path))return -183;
  if(!path8(path,1))return -5;const v6_entry*entry=find8(path);if(b==17){if(!entry)return -3;if(entry->kind!=2)return -267;for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*child=m6_volume()->entries+i;if(child->kind&&!equal8(child->path,path)&&prefix8(child->path,path)){
 #ifdef ENGINE_M14
     if(removable_bundle_tree1410(path))break;
@@ -2635,7 +2636,7 @@ static int64_t dispatch8(trap_frame*f){
      return find8(path)?-5:-2;
    }
 #endif
-   if(!path8(path,0))return -5;const v6_entry*entry=find8(path);if(!entry)return -2;w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;return user8(d,&information,sizeof(information),1)?-998:0;}
+   if(!path8(path,0)&&!profile_ancestor36(path))return -5;const v6_entry*entry=find8(path);if(!entry)return -2;w8_file_info information;unsigned error=information8(entry,&information);if(error)return -(int64_t)error;return user8(d,&information,sizeof(information),1)?-998:0;}
   if(b==16||b==17)return directory_change36(path,(unsigned)b);
   if(string8(d,target,256))return -998;return -(int64_t)file_move143(path,target,(unsigned)e);}int slot=file_handle143(a);if(slot<0)return -6;file8*grant=files8+slot;file_object143*object=file_objects143[grant->object];
   switch(b){case 1:return d>4096?-87:file_read143((unsigned)slot,c,(unsigned)d);case 2:return d>4096?-87:file_write143((unsigned)slot,c,(unsigned)d);
