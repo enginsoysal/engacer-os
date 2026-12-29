@@ -1,0 +1,11 @@
+{
+  "dlgqa": {
+    "product": "{C0D67076-FE2A-49A4-B8FB-BA7B7BCA32EA}",
+    "arch": "x64;1033",
+    "files": {
+      "dlgqa.exe": "3f630121441457375303a7b4c77140a3ddaa9efaf8911c058437587efa304869"
+    },
+    "sha256": "f499d65d5f022bce25370e71c3793b0a50e42479c3f74616941f50a0140d5fad"
+  },
+  "challenge": "2cffb14e97634df3783d009c209d259021c08c5c48513c688fd9d6c382159814"
+}

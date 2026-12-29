@@ -1,0 +1,11 @@
+{
+  "tmrqa": {
+    "product": "{294ABAC0-9878-4051-B622-C1A31300BC6B}",
+    "arch": "x64;1033",
+    "files": {
+      "tmrqa.exe": "5a41d1ef6e59485af3dc1d15c740633e7248ffb8f2f1071295f11250fade5772"
+    },
+    "sha256": "717e04acef89b51cd714495815e71fafdb7b874d3a2800d51decb95047067040"
+  },
+  "challenge": "ccfdde85977edb57cdd11eb3830143f2da3a20b7b594bc4997628088f8805021"
+}

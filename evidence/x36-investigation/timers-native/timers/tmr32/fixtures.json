@@ -1,0 +1,11 @@
+{
+  "tmrqa": {
+    "product": "{CCF6AC41-5594-425D-9475-96FDEB6C9E01}",
+    "arch": "Intel;1033",
+    "files": {
+      "tmrqa.exe": "c37809ef050ba0e07c396141d044c9ef5b7cb8277a0db334ab905459b844b514"
+    },
+    "sha256": "f23af541fdeed6f470dd9d1fd801462d92da730d5e2dbc85244b513d6d99419f"
+  },
+  "challenge": "ccfdde85977edb57cdd11eb3830143f2da3a20b7b594bc4997628088f8805021"
+}
