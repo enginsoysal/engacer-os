@@ -1,0 +1,4 @@
+run visible popup {'handle': 6288150979716055810, 'area': [22, 20, 300, 172], 'class_name': 'Engacer.Menu145'}
+run key {'key': 'end', 'before': 5, 'reply': {}}
+run key {'key': 'ret', 'before': 5, 'reply': {}}
+TimeoutError: =0x0000000000000000 next_base=0x0000000000000000 next_size=0x0000000000000000

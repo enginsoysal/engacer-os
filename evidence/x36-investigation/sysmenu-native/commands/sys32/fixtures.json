@@ -1,0 +1,11 @@
+{
+  "sysqa": {
+    "product": "{EB1C3B41-AE8E-41E3-919B-BD1A6E46C1ED}",
+    "arch": "Intel;1033",
+    "files": {
+      "sysqa.exe": "2f2390d09795b5893296778774f8d77671e334af2858692c74cc1817adfb9f85"
+    },
+    "sha256": "6593e83bcacda9641fd5890955a00a4ec53faa5bbc6b5542ecee09a8632cfbfb"
+  },
+  "challenge": "d1593fcdb3a5e91291d407747752de696c9e34546746127f684db4e531f29df8"
+}

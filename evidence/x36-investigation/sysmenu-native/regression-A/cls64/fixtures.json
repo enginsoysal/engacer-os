@@ -1,0 +1,11 @@
+{
+  "clsqa": {
+    "product": "{9BAABACB-7C46-40B8-BEB6-A8CF73A58847}",
+    "arch": "x64;1033",
+    "files": {
+      "clsqa.exe": "6f381fdb4f23fa8504c5ecaa1250ed191a05d8ddaa4b1cbe782331757f4477c1"
+    },
+    "sha256": "803910aa83d6f3cc504ab1c9817a1fe7ca82c7ad46b7f1bf972c6a0f51539478"
+  },
+  "challenge": "3f37b26fb5d146b42f0488060cfa972b9fa20b262e7aebb7d71e62dd3ba9d6cf"
+}

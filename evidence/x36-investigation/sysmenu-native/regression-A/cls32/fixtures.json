@@ -1,0 +1,11 @@
+{
+  "clsqa": {
+    "product": "{497AD2CD-9D24-4E50-9EE3-67702B502B5F}",
+    "arch": "Intel;1033",
+    "files": {
+      "clsqa.exe": "6e641b0ba00afc49df233b117062ef94f7c22da7ce2ff044db7b8e226a8025af"
+    },
+    "sha256": "4effc3040b27a5b302ee9a5d269964d0df110f63b8a846673c5f05c37826fd54"
+  },
+  "challenge": "3f37b26fb5d146b42f0488060cfa972b9fa20b262e7aebb7d71e62dd3ba9d6cf"
+}
