@@ -1,0 +1,12 @@
+{
+  "pidlprobe": {
+    "product": "{99EEDBF9-ABD7-4CA3-BBBA-00389DE26AE3}",
+    "arch": "Intel;1033",
+    "files": {
+      "pidlprobe.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "95fa97ad2d9265055dc81b5f7a220b86810340e43415f6f07b22a8001001eac0"
+  },
+  "challenge": "95d194aabf4893999e4ac742ade88f3b66e8e4cad27e1f9bcd7f819300ff7c7c"
+}

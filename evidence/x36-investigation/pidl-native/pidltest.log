@@ -1,0 +1,8 @@
+0 259 lengths, outer guards, item and list terminators verified
+1 rejected 58 !folder_parse36(x,bytes)
+2 rejected 57 !folder_parse36(x,bytes)
+3 rejected 60 !folder_parse36(x,bytes)
+4 rejected 63 !folder_parse36(x,bytes)
+5 rejected 63 !folder_parse36(x,bytes)
+6 rejected 53 bytes==8+2*n&&x->size==bytes-2
+7 rejected 67 !strcmp(folder_suffix36(5),"/Documents")&&!folder_suffix36(127)

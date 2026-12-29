@@ -1,0 +1,11 @@
+{
+  "pidlprobe": {
+    "product": "{8F917363-0575-499C-9148-93CC4845F29B}",
+    "arch": "x64;1033",
+    "files": {
+      "pidlprobe.exe": "08dfd3890f4221134dc44b00ba497ae3413858c99fc89796327cce4439ade0a0"
+    },
+    "sha256": "2010a6dcff3af704f461d76b5febd43d8a27d7cb04d617b6abcc2faa1ee7feeb"
+  },
+  "challenge": "95d194aabf4893999e4ac742ade88f3b66e8e4cad27e1f9bcd7f819300ff7c7c"
+}

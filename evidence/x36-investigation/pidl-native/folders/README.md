@@ -1,0 +1,5 @@
+# PIDL, local known folders and task memory
+
+Installed development boots from separate disk clones for x86 and x64. Each independently compiled PE is started twice in its own architecture. The original, copied PIDL after freeing the original, and SHGetFolderPathW all supply Documents paths for real reads of a random challenge. Compare UTF-16 output, item length and terminator, failures, guest report bytes, runtime hashes and CPL3 caller entry. Each process also makes 192 pairs of simultaneous live allocations, verifies separate results, resolves the second after freeing the first, frees the second and records address reuse across pairs. This measures bounded reuse for the tested memory management implementation. It does not claim general COM functionality or leak freedom.
+
+Run python -B verify.py for replay against recorded observations. Rebuild PE probes with Windows Python 3.12 AMD64 using rebuild.py pid32 and rebuild.py pid64. Fresh fixture packages use new MSI identifiers. No release ISO. Vendor setup children tested separately.
