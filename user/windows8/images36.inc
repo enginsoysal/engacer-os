@@ -1,10 +1,11 @@
 /* Per-process drawing resources. No shared or privileged pixel pointers. */
 #include <engine/image-mask36.h>
-enum { DC36=1,BITMAP36,LIST36,BRUSH36 };
+enum { DC36=1,BITMAP36,LIST36,BRUSH36,ICON36 };
 typedef struct image36 {
  struct image36 *next;
  unsigned id,type,width,height,count,capacity,grow,owner;
  u32 *pixels;
+ const void *shared;
  wui_rect144 clip;
  unsigned painting,color,foreground,background,mode;
 } image36;
@@ -99,22 +100,26 @@ static int WINAPI add_masked(unsigned id,unsigned bitmap,u32 mask){
   *out++=mask_pixel36(b->pixels[y*b->width+k*p->width+x],mask,color);
  p->count+=n;return (int)first;
 }
+static int paint_pixels36(window36 *w,image36 *d,const u32 *src,unsigned sw,unsigned sh,
+                          int x,int y,unsigned width,unsigned height){
+ if(x< -32768||y< -32768||x>32767-(int)width||y>32767-(int)height)return fail(87);
+ for(unsigned top=0;top<height;top+=8)for(unsigned left=0;left<width;left+=16){
+  unsigned cols=width-left,rows=height-top;
+  if(cols>16)cols=16;
+  if(rows>8)rows=8;
+  wui_draw144 draw={.kind=4,.bounds={x+(int)left,y+(int)top,cols,rows},.clip=d->clip};
+  for(unsigned r=0;r<rows;r++)for(unsigned c=0;c<cols;c++)
+   draw.pixels[r*cols+c]=src[((top+r)*sh/height)*sw+(left+c)*sw/width];
+  if(!bridge.call(WUI_DRAW144,w->native,&draw))return 0;
+ }
+ return 1;
+}
 static int WINAPI draw_list(unsigned id,int index,unsigned dc,int x,int y,unsigned flags){
  image36 *d=find_image(dc,DC36);if(!d)return 0;
  window36 *w=lookup(d->owner);if(!w)return fail(1400);
  image36 *p=find_image(id,LIST36);
  if(!p||index<0||(unsigned)index>=p->count)return fail(87);
  if(flags&~1u)return fail(50);
- if(x< -32768||y< -32768||x>32767-(int)p->width||y>32767-(int)p->height)return fail(87);
  const u32 *src=p->pixels+index*p->width*p->height;
- for(unsigned top=0;top<p->height;top+=8)for(unsigned left=0;left<p->width;left+=16){
-  unsigned cols=p->width-left,rows=p->height-top;
-  if(cols>16)cols=16;
-  if(rows>8)rows=8;
-  wui_draw144 draw={.kind=4,.bounds={x+(int)left,y+(int)top,cols,rows},.clip=d->clip};
-  for(unsigned r=0;r<rows;r++)for(unsigned c=0;c<cols;c++)
-   draw.pixels[r*cols+c]=src[(top+r)*p->width+left+c];
-  if(!bridge.call(WUI_DRAW144,w->native,&draw))return 0;
- }
- return 1;
+ return paint_pixels36(w,d,src,p->width,p->height,x,y,p->width,p->height);
 }

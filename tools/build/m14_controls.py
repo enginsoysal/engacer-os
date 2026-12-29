@@ -36,7 +36,8 @@ def prepare(directory,tools):
            'RegisterClassW','UnregisterClassW','GetClassLongW','SetClassLongW','GetSystemMenu','SetForegroundWindow',
            'EndDialog','CreateDialogParamW','DialogBoxParamW',
            'ExitWindowsEx','SetTimer','KillTimer',
-           'SendMessageTimeoutW','FindWindowExW')
+           'SendMessageTimeoutW','FindWindowExW',
+           'LoadImageW','DrawIconEx','DestroyIcon')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')

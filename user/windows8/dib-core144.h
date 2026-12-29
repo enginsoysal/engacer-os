@@ -1,6 +1,16 @@
 #ifndef ENGACER_DIB_CORE144_H
 #define ENGACER_DIB_CORE144_H
 #include "resource-core144.h"
+/* The two runtimes select the same RT_ICON from a GRPICONDIR. */
+static inline unsigned icon_member36(const uint8_t *data,unsigned bytes,unsigned *cx,unsigned *cy,unsigned *member){
+ unsigned width=*cx,height=*cy;
+ if(bytes<6||resource_u16_144(data)||resource_u16_144(data+2)!=1){return 193;}unsigned count=resource_u16_144(data+4);if(!count||count>256||!resource_span144(6,(uint64_t)count*14,bytes)){return 193;}
+ /* Unspecified dimensions use the first resource's actual size, not SM_CXICON. */
+ if(!width)width=data[6]?data[6]:256;if(!height)height=data[7]?data[7]:256;unsigned chosen=0,best=UINT32_MAX;
+ for(unsigned i=0;i<count;++i){const uint8_t*entry=data+6+i*14;unsigned w=entry[0]?entry[0]:256,h=entry[1]?entry[1]:256;unsigned distance=(w>width?w-width:width-w)+(h>height?h-height:height-h);unsigned score=distance*64+(32u-(resource_u16_144(entry+6)>32?32:resource_u16_144(entry+6)));if(score<best){best=score;chosen=i;}}
+ unsigned id=resource_u16_144(data+6+chosen*14+12);
+ *cx=width;*cy=height;*member=id;return id?0:193;
+}
 typedef struct {unsigned width,height,bits,stride,palette,pixels,mask,mask_stride,top,icon;} dib_info144;
 static inline unsigned dib_info_read144(const uint8_t*data,unsigned bytes,unsigned icon,dib_info144*out){
  if(!data||!out||bytes<40||icon>1)return 87;unsigned header=resource_u32_144(data);if(header<40||header>bytes)return 193;

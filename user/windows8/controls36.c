@@ -260,6 +260,7 @@ static int WINAPI caps36(unsigned dc,int index){
 #include "global36.inc"
 #include "dialog36.inc"
 #include "route36.inc"
+#include "loadimage36.inc"
 static int WINAPI exit_request36(unsigned flags,unsigned reason){
  return bridge.call(WUI_EXIT_REQUEST36,flags|((uint64_t)reason<<32),0);
 }
@@ -293,5 +294,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
  call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36,
  register36,unregister36,class_value36,change_class36,system_menu36,foreground36,
- end_dialog36,modeless36,modal36,exit_request36,set_timer36,kill_timer36,timeout36,find_ex36};
+ end_dialog36,modeless36,modal36,exit_request36,set_timer36,kill_timer36,timeout36,find_ex36,
+ load_image36,draw_icon36,destroy_icon36};
 
