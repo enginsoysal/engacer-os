@@ -2,6 +2,12 @@
  * Recycling, connected shell objects, callbacks and interactive UI are unsupported. */
 typedef struct {HANDLE window;unsigned operation,pad;const WCHAR*from,*to;uint16_t flags,pad2;int aborted;void*mappings;const WCHAR*title;} shell_fileop148;
 _Static_assert(sizeof(shell_fileop148)==56,"AMD64 SHFILEOPSTRUCTW");
+#ifdef ENGINE_M14
+static int MS f_SHFileOperationW(shell_fileop148*operation){
+ int64_t status=(int64_t)sys8(W8_SYS_FILE_OP143,0,19,(uintptr_t)operation,0,0);
+ return (int)(status<0?-status:status);
+}
+#else
 static unsigned shell_delete_files148(WCHAR*path,unsigned length,unsigned depth,unsigned*budget){
  if(depth>=12||!*budget)return 4;--*budget;unsigned attributes=f_GetFileAttributesW(path);if(attributes==UINT32_MAX)return shell_file_error148();
  if(attributes&0x400)return 50;
@@ -28,3 +34,4 @@ static int MS f_SHFileOperationW(shell_fileop148*operation){
  unsigned budget=1024;at=0;while(at+1<used&&paths[at]){WCHAR path[260];unsigned n=0;while(paths[at])path[n++]=paths[at++];path[n]=0;++at;unsigned status=shell_delete_files148(path,n,0,&budget);if(status)return(int)status;}
  operation->aborted=0;return 0;
 }
+#endif

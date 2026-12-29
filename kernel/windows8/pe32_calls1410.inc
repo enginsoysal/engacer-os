@@ -433,6 +433,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return error?pe32_error1410(error,0):1;
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
+ if(api==X86_FILEOP36)return shell_operation36(args[0],1);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);

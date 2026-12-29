@@ -64,7 +64,7 @@ enum {
  X86_ENUMKEY36,X86_ENUMVALUE36,X86_DELKEY36,X86_DELVALUE36,
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
- X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,
+ X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,X86_FILEOP36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -137,7 +137,7 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"OpenProcessToken",3,1},{"LookupPrivilegeValueW",3,1},{"GetTokenInformation",5,1},{"AdjustTokenPrivileges",6,1},
  {"SetFileSecurityW",3,1},{"GetFileSecurityW",5,1},
  {"SHGetSpecialFolderLocation",3,4},{"SHGetPathFromIDListW",2,4},{"SHGetFolderPathW",5,4},
- {"CoTaskMemFree",1,5},{"CoTaskMemAlloc",1,5},
+ {"CoTaskMemFree",1,5},{"CoTaskMemAlloc",1,5},{"SHFileOperationW",1,4},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){

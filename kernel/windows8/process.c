@@ -2379,6 +2379,9 @@ static int64_t directory_change36(const char *path,unsigned b){
    if(!directory||directory->kind!=2)return -3;
    return v6_mkdir(m6_volume(),path)?-1117:0;
 }
+#ifdef ENGINE_M14
+#include "shell_operation36.inc"
+#endif
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  /* Review and file inspection read metadata before an installation generation exists.
@@ -2598,7 +2601,11 @@ static int64_t dispatch8(trap_frame*f){
  ((*p&1)?5:RESERVED141|4)|((c&2)?2:0)|((c&4)?0:NX);__asm__ volatile("invlpg (%0)"::"r"(at):"memory");}return 0;
  }
  case W8_SYS_FILE_OPEN143:{w8_file_request143 request;if(b||c||d||e||user8(a,&request,sizeof(request),0)||!terminated142(request.path,256))return -87;int64_t slot=file_open143(request.path,request.access,request.share,request.creation,request.flags,0);return slot<0?slot:(int64_t)file_token143((unsigned)slot);}
- case W8_SYS_FILE_OP143:{if(!a&&b>=10&&b<=18&&b!=12&&b!=13){char target[256];if(string8(c,path,256))return -998;
+ case W8_SYS_FILE_OP143:{
+#ifdef ENGINE_M14
+  if(!a&&b==19)return shell_operation36(c,0);
+#endif
+  if(!a&&b>=10&&b<=18&&b!=12&&b!=13){char target[256];if(string8(c,path,256))return -998;
   if(b==18){
    w8_file_info information;
    int64_t next=directory_next36(path,e,&information);
