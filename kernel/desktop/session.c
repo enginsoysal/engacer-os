@@ -449,7 +449,7 @@ static void save_document(application *app) {
         notice(app,"This document changed on disk. Reopen it before overwriting.");return;
     }
     unsigned status=v6_put(m6_volume(),app->path,app->length,memory_source,app->text);
-    if(status){notice(app,"Save failed. Your unsaved text is still here.");serial_text("M7_DOCUMENT_SAVE_FAILED\n");}
+    if(status){notice(app,status==V6_ACCESS?"Write access denied. Your unsaved text is still here.":"Save failed. Your unsaved text is still here.");serial_text("M7_DOCUMENT_SAVE_FAILED\n");}
     else {app->existed=1;const v6_entry *saved=entry(app->path);if(saved)app->source_crc=saved->crc;send_app(app,APP7_SAVED,0,0,0);notice(app,"Saved to the displayed file path.");serial_text("M7_DOCUMENT_SAVED\n");}
 }
 
@@ -461,7 +461,7 @@ static void save_as(application *app){
         if(!((c>='a'&&c<='z')||(c>='A'&&c<='Z')||(c>='0'&&c<='9')||c==' '||c=='.'||c=='-'||c=='_')){notice(app,"Use letters, numbers, spaces, a dot, dash or underscore.");return;}}
     char path[256];root_path(path,"Documents");append(path,"/",sizeof(path));append(path,app->pending,sizeof(path));
     if(entry(path)){notice(app,"That filename already exists. Choose a new name; no file was overwritten.");return;}
-    if(v6_put(m6_volume(),path,app->length,memory_source,app->text)){notice(app,"Save failed. Your original document and unsaved text are unchanged.");return;}
+    if(v6_put(m6_volume(),path,app->length,memory_source,app->text)){notice(app,status==V6_ACCESS?"Write access denied. Your unsaved text is still here.":"Save failed. Your original document and unsaved text are unchanged.");return;}
     copy(app->path,path,sizeof(app->path));app->existed=1;app->source_crc=entry(path)->crc;
     send_app(app,APP7_SAVED,0,0,0);app->closing=0;notice(app,"Saved with your chosen filename in Documents.");serial_text("M7_DOCUMENT_SAVE_AS\n");
 }

@@ -8,7 +8,13 @@ unsigned app7_document12(unsigned slot,const char*path,app7_view*view,unsigned a
     for(unsigned i=0;i<V6_ENTRIES;++i){const v6_entry*item=&v->entries[i];unsigned j=0;
         while(j<256&&item->path[j]&&item->path[j]==path[j])++j;
         if(j<256&&!item->path[j]&&!path[j]&&item->kind==1){e=item;break;}}
-    if(!e)return V6_NOTFOUND;if(e->size>=APP7_TEXT)return V6_LIMIT;
+    if(!e)return V6_NOTFOUND;
+#ifdef ENGINE_M14
+    unsigned mask=0,status=v6_get_denied36(v,path,&mask);
+    if(status)return status;
+    if(mask&V6_DENY_READ)return V6_ACCESS;
+#endif
+    if(e->size>=APP7_TEXT)return V6_LIMIT;
     uint64_t first=e->first,total=e->size;uint32_t expected=e->crc,sum=~0u;text_decoder146 decoder={0};
     for(uint64_t off=0;off<total;){
         unsigned n=(unsigned)(total-off>V6_PAGE?V6_PAGE:total-off),got=0;

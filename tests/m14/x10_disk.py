@@ -1,4 +1,4 @@
-"""Read version 3 bytes without mounting them through Engacer code."""
+"""Read version 3 and 4 bytes without mounting them through Engacer code."""
 import hashlib
 import os
 import struct
@@ -18,11 +18,20 @@ def catalog(stream):
         stream.seek(512*start+4096*841*bank)
         h=stream.read(4096)
         table=stream.read(12288*280)
-        if (h[:8]==b'ENGINEV6' and struct.unpack_from('<IIQ',h,8)==(3,280,blocks)
+        if len(h)!=4096 or len(table)!=12288*280:
+            continue
+        version=struct.unpack_from('<I',h,8)[0]
+        if version==4:
+            if h[40:48]!=b'EGRW0001' or any(
+                (h[64+i//4]>>(2*(i%4)))&3 and struct.unpack_from('<I',table,i*280+276)[0]!=1
+                for i in range(12288)):
+                continue
+        if (h[:8]==b'ENGINEV6' and version in (3,4) and struct.unpack_from('<IQ',h,12)==(280,blocks)
+                and struct.unpack_from('<Q',h,24)[0]
                 and struct.unpack_from('<II',h,32)==(12288,zlib.crc32(table))
                 and struct.unpack_from('<I',h,4092)[0]==zlib.crc32(h[:4092])):
             banks.append((struct.unpack_from('<Q',h,24)[0],bank,table))
-    require(banks,'no valid v3 catalog')
+    require(banks,'no valid v3/v4 catalog')
     generation,bank,table=max(banks)
     records={}
     for path,first,n,crc,kind in struct.iter_unpack('<256sQQII',table):
