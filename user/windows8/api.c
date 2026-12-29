@@ -3069,6 +3069,7 @@ typedef struct {const char*name;void*address;unsigned provider;} api8;
 #include "lstrings36.inc"
 #ifdef ENGINE_M14
 #include "profile36.inc"
+#include "guidtext36.inc"
 #endif
 static int MS f_lstrcmpW(const WCHAR *left,const WCHAR *right){
  if(!left||!right){last8(87);return left?1:right?-1:0;}
@@ -3102,7 +3103,7 @@ static const api8 api8_table[]={
  API8(RoInitialize,9),API8(RoUninitialize,9),API8(RoGetActivationFactory,9),API8(RoActivateInstance,9),
 #endif
 #ifdef ENGINE_M14
- API8(IIDFromString,9),
+ API8(IIDFromString,9),API8(StringFromGUID2,9),API8(CLSIDFromString,9),
 #endif
  API8(CoInitializeEx,9),API8(CoInitialize,9),API8(CoUninitialize,9),API8(OleInitialize,9),API8(OleUninitialize,9),API8(RegisterDragDrop,9),API8(RevokeDragDrop,9),
  API8(EnumDisplaySettingsW,4),API8(SetRect,4),API8(UnionRect,4),API8(GetClientRect,4),API8(GetWindowRect,4),API8(ClientToScreen,4),API8(ScreenToClient,4),API8(MoveWindow,4),API8(GetDlgItem,4),API8(SendDlgItemMessageW,4),API8(SetDlgItemTextW,4),API8(SetDlgItemTextA,4),API8(IsWindowEnabled,4),API8(EnableWindow,4),API8(IsZoomed,4),API8(GetDialogBaseUnits,4),API8(MapDialogRect,4),API8(SystemParametersInfoW,4),API8(MonitorFromWindow,4),API8(GetMonitorInfoA,4),API8(GetCursorPos,4),API8(LoadCursorW,4),API8(SetCursor,4),

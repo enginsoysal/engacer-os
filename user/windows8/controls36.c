@@ -25,6 +25,9 @@ typedef struct {
  int (WINAPI *writefile)(unsigned,const void *,unsigned,unsigned *,unsigned);
  int (WINAPI *movefile)(const u16 *,const u16 *,unsigned);
  int (WINAPI *deletefile)(const u16 *);
+ int (WINAPI *regopen)(unsigned,const u16 *,unsigned,unsigned,unsigned *);
+ int (WINAPI *regquery)(unsigned,const u16 *,unsigned,unsigned *,void *,unsigned *);
+ int (WINAPI *regclose)(unsigned);
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
@@ -276,6 +279,7 @@ static int WINAPI caps36(unsigned dc,int index){
 #include "tempname36.inc"
 #include "envvars36.inc"
 #include "lookup36.inc"
+#include "guidtext36.inc"
 #include "profile36.inc"
 static int WINAPI exit_request36(unsigned flags,unsigned reason){
  return bridge.call(WUI_EXIT_REQUEST36,flags|((uint64_t)reason<<32),0);
@@ -315,5 +319,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  create_font36,select_object36,current_object36,
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
- f_WritePrivateProfileStringW,f_GetPrivateProfileStringW};
+ f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString};
 
