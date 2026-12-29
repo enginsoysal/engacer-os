@@ -96,3 +96,22 @@ static int WINAPI destroy_menu36(unsigned h){
  }
  return bridge.release(m,0,0x8000)&&ok;
 }
+
+#include <engine/system-menu36.h>
+static unsigned WINAPI system_menu36(unsigned id,int revert){
+ window36 *w=lookup(id);if(!w)return fail(1400);
+ if(w->thread!=bridge.tid())return fail(5);
+ if(!(w->style&0x80000))return 0;
+ if(revert){
+  if(is_menu36(w->system_menu))destroy_menu36(w->system_menu);
+  w->system_menu=0;return 0;
+ }
+ if(is_menu36(w->system_menu))return w->system_menu;
+ unsigned h=popup36();if(!h)return 0;
+ for(unsigned i=0;i<sizeof(system_items36)/sizeof(system_items36[0]);i++){
+  if(!append36(h,system_flags36(i,w->style),system_items36[i].id,system_items36[i].text)){
+   destroy_menu36(h);return 0;
+  }
+ }
+ w->system_menu=h;return h;
+}

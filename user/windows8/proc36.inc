@@ -1,7 +1,9 @@
 /* Keep callbacks entirely in the owning i386 process. The class proc
  * remains callable after subclassing without routing back to the hook. */
 static unsigned WINAPI set_cursor36(unsigned);
+static int WINAPI show36(unsigned,int);
 static int WINAPI destroy(unsigned id);
+static int WINAPI message(unsigned,unsigned,u32,u32);
 struct pos36;
 static int changed36(unsigned,const struct pos36*);
 static int WINAPI call_proc36(proc36 proc,unsigned id,unsigned msg,u32 wp,u32 lp){
@@ -22,7 +24,14 @@ static int WINAPI default_proc36(unsigned id,unsigned msg,u32 wp,u32 lp){
   w->invalid=w->erase=0;return 0;
  }
  case 0x81:return 1;
- case 0x10:return destroy(id);
+ case 0x112:
+  if((wp&0xfff0)==0xf060)message(id,0x10,0,0);
+  else if((wp&0xfff0)==0xf020)show36(id,2);
+  else if((wp&0xfff0)==0xf030)show36(id,3);
+  else if((wp&0xfff0)==0xf120)show36(id,9);
+  else fail(50);
+  return 0;
+ case 0x10:destroy(id);return 0;
  case 0xc:case 0xd:case 0xe:return builtin36(id,msg,wp,lp);
  default:return 0;
  }

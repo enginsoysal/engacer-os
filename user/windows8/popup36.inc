@@ -40,7 +40,7 @@ static unsigned WINAPI track36(unsigned handle,unsigned flags,int x,int y,int re
  unsigned id=create(8,u"static",0,0x50800000,x,y,width,height,owner,0,0,0);
  if(!id)return 0;
  uint64_t previous=0,capture=0,native=lookup(id)->native;
- unsigned command=0,top=0,depth=0;
+ unsigned command=0,top=0,depth=0,root=handle;
  struct {unsigned menu,top;int row;} history[32];
  int selected=-1,dirty=1;
  if(!bridge.call(WUI_FOCUS144,native,&previous))goto done;
@@ -99,5 +99,6 @@ restore:
 done:
  if(lookup(id))destroy(id);
  if(!command||flags&0x100)return command;
- return (flags&0x80)||post(owner,0x111,command,0);
+ window36 *w=lookup(owner);
+ return (flags&0x80)||(w&&post(owner,w->system_menu==root?0x112:0x111,command,0));
 }

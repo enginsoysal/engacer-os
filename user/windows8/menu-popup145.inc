@@ -63,5 +63,30 @@ static unsigned MS f_TrackPopupMenu(HANDLE menu,unsigned flags,int x,int y,int r
  int pt[2]={x,y};if(!f_ScreenToClient(owner,pt))return 0;
  unsigned command=popup_open36(owner,menu,0,pt[0],pt[1],flags);
  if(!command||(flags&0x100))return command;
- return (flags&0x80)||f_PostMessageW(owner,0x111,command,0);
+ ui_window_runtime144 *w=ui_window_lookup144(owner);
+ return (flags&0x80)||(w&&f_PostMessageW(owner,w->system_menu==menu?0x112:0x111,command,0));
+}
+
+#include <engine/system-menu36.h>
+static HANDLE MS f_GetSystemMenu(HANDLE h,int revert){
+ lock_enter142(&ui_lock144);
+ ui_window_runtime144 *w=ui_window_lookup144(h);HANDLE result=0;
+ if(!w)last8(1400);
+ else if(w->thread!=tid142())last8(5);
+ else if(w->description.style&0x80000){
+  if(revert){
+   if(w->system_menu&&f_IsMenu(w->system_menu))f_DestroyMenu(w->system_menu);
+   w->system_menu=0;
+  }else if(w->system_menu&&f_IsMenu(w->system_menu))result=w->system_menu;
+  else{
+   result=f_CreatePopupMenu();
+   for(unsigned i=0;result&&i<sizeof(system_items36)/sizeof(system_items36[0]);i++){
+    if(!f_AppendMenuW(result,system_flags36(i,w->description.style),system_items36[i].id,system_items36[i].text)){
+     f_DestroyMenu(result);result=0;
+    }
+   }
+   w->system_menu=result;
+  }
+ }
+ lock_leave142(&ui_lock144);return result;
 }

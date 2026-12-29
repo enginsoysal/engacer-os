@@ -29,7 +29,8 @@ typedef struct {
  unsigned thread,proc,userdata;
  struct class36 *cls;
  unsigned char *extra;
- unsigned extra_size,destroying,created;
+ unsigned extra_size,destroying,created,system_menu,restore_max;
+ wui_rect144 normal;
 } window36;
 static window36 windows[WUI_WINDOWS144];
 static unsigned sequence;
@@ -87,7 +88,7 @@ static int change_check36(window36 *w,unsigned value){
 static int WINAPI default_proc36(unsigned,unsigned,u32,u32);
 static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
  window36 *w=lookup(id);if(!w)return fail(1400);
- if(msg==0x47||msg==0x46||msg==0x18||msg==3||msg==5||(msg>=0x8000&&msg<=0xbfff))return default_proc36(id,msg,wp,lp);
+ if(msg==0x112||msg==0x10||msg==0x47||msg==0x46||msg==0x18||msg==3||msg==5||(msg>=0x8000&&msg<=0xbfff))return default_proc36(id,msg,wp,lp);
  if(w->kind==BUTTON36){
   if(msg==0xf0)return w->checked;
   if(msg==0xf1){change_check36(w,wp);return 0;}
@@ -128,7 +129,10 @@ static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
  for(unsigned i=0;i<10;i++)out[i]=0;
  out[1]=(u32)builtin36;out[9]=(u32)names36[match(name)];return 1;
 }
+static int WINAPI destroy_menu36(unsigned);
+static int WINAPI is_menu36(unsigned);
 static void retire36(window36 *w){
+ if(w->system_menu&&is_menu36(w->system_menu))destroy_menu36(w->system_menu);
  unsigned id=w->id;w->id=0;
  if(w->cls)w->cls->windows--;
  if(w->extra)bridge.release(w->extra,0,0x8000);
@@ -175,6 +179,7 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  width=wui_client_width36(width,style,!parent);
  *w=(window36){.native=request.handle,.id=++sequence*WUI_WINDOWS144+i,.width=width,.height=height,
   .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind,.thread=bridge.tid()};
+ w->normal=(wui_rect144){x,y,original_width,original_height};
  if(cls){
   unsigned id=w->id;
   w->cls=cls;cls->windows++;w->proc=(u32)cls->def.proc;
@@ -255,5 +260,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
  call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36,
- register36,unregister36,class_value36,change_class36};
+ register36,unregister36,class_value36,change_class36,system_menu36};
 

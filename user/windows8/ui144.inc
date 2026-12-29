@@ -5,7 +5,7 @@
 typedef int64_t(MS*ui_proc144)(HANDLE,unsigned,uint64_t,int64_t);
 typedef struct {unsigned style;ui_proc144 proc;int cls_extra,win_extra;HANDLE instance,icon,cursor,background;const WCHAR*menu,*name;} ui_class_definition144;
 typedef struct ui_class144 {struct ui_class144*next;ui_class_definition144 definition;WCHAR name[64];unsigned atom,windows;HANDLE small_icon;} ui_class144;
-typedef struct ui_window_runtime144 {struct ui_window_runtime144*next;HANDLE handle,menu;ui_class144*class_;ui_proc144 proc;unsigned thread,destroying,created,extra_size;void*control;void*drop_target;unsigned drop_pending;unsigned invalid,erase,restore_max,paint_seen148,pixel_format1413;wui_rect144 damage,normal_bounds;int64_t userdata,id;wui_description144 description;uint8_t extra[];} ui_window_runtime144;
+typedef struct ui_window_runtime144 {struct ui_window_runtime144*next;HANDLE handle,menu,system_menu;ui_class144*class_;ui_proc144 proc;unsigned thread,destroying,created,extra_size;void*control;void*drop_target;unsigned drop_pending;unsigned invalid,erase,restore_max,paint_seen148,pixel_format1413;wui_rect144 damage,normal_bounds;int64_t userdata,id;wui_description144 description;uint8_t extra[];} ui_window_runtime144;
 static ui_class144 *ui_classes144;static ui_window_runtime144 *ui_runtime_windows144;
 static lock142 ui_lock144;static unsigned ui_atom144=0xc000,ui_class_count144;
 static int64_t MS f_DefWindowProcW(HANDLE,unsigned,uint64_t,int64_t);
@@ -16,6 +16,7 @@ static void drop_release144(ui_window_runtime144*);
 static HANDLE MS f_SetCursor(HANDLE);
 static HANDLE MS f_LoadMenuW(HANDLE,const WCHAR*);
 static int MS f_DestroyMenu(HANDLE);
+static int MS f_ShowWindow(HANDLE,int);
 static int menu_paint145(HANDLE);
 static int64_t menu_nonclient145(HANDLE,uint64_t,int64_t);
 static int64_t paint_default144(HANDLE);
@@ -94,7 +95,7 @@ static int MS f_DestroyWindow(HANDLE handle){
  lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);if(!w||w->thread!=tid142()){lock_leave142(&ui_lock144);last8(w?5:1400);return 0;}if(w->destroying){lock_leave142(&ui_lock144);return 1;}w->destroying=1;lock_leave142(&ui_lock144);
  if(w->created)f_SendMessageW(handle,2,0,0);
  for(;;){HANDLE child=0;lock_enter142(&ui_lock144);for(ui_window_runtime144*n=ui_runtime_windows144;n;n=n->next)if(!n->destroying&&(n->description.parent==handle||n->description.owner==handle)){child=n->handle;break;}lock_leave142(&ui_lock144);if(!child)break;f_DestroyWindow(child);}
- drop_release144(w);paint_release144(handle);f_SendMessageW(handle,0x82,0,0);lock_enter142(&ui_lock144);w=ui_window_lookup144(handle);if(w){ui_window_runtime144**link=&ui_runtime_windows144;while(*link&&*link!=w)link=&(*link)->next;if(*link)*link=w->next;--w->class_->windows;control_release144(w);if(!(w->description.style&0x40000000)&&w->menu)f_DestroyMenu(w->menu);ui_call144(WUI_DESTROY144,handle,0,0);free8(w);}lock_leave142(&ui_lock144);return 1;
+ drop_release144(w);paint_release144(handle);f_SendMessageW(handle,0x82,0,0);lock_enter142(&ui_lock144);w=ui_window_lookup144(handle);if(w){ui_window_runtime144**link=&ui_runtime_windows144;while(*link&&*link!=w)link=&(*link)->next;if(*link)*link=w->next;--w->class_->windows;control_release144(w);if(w->system_menu)f_DestroyMenu(w->system_menu);if(!(w->description.style&0x40000000)&&w->menu)f_DestroyMenu(w->menu);ui_call144(WUI_DESTROY144,handle,0,0);free8(w);}lock_leave142(&ui_lock144);return 1;
 }
 static int MS f_PostMessageW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){wui_message144 m={.message=message,.wparam=wp,.lparam=(uint64_t)lp};int64_t result=ui_call144(handle?WUI_POST144:WUI_THREAD_POST144,handle?handle:tid142(),&m,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
 static unsigned MS f_GetMessagePos(void){return(unsigned)ui_call144(WUI_MESSAGE_POS36,0,0,0);}
@@ -125,7 +126,15 @@ static int MS f_TranslateMessage(const ui_msg144*m){if(!m||m->private_)return 0;
 static int MS ui_settext144(HANDLE handle,const WCHAR*text){WCHAR copy[128];if(!ui_wide144(copy,128,text))return 0;lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned ok=0;if(w&&w->thread==tid142()&&ui_refresh144(w)){wui_description144 previous=w->description;memcpy(w->description.title,copy,(wlen8(copy)+1)*2);ok=ui_sync144(w);if(!ok)w->description=previous;}lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)ok;}
 static int MS ui_gettext144(HANDLE handle,WCHAR*out,int capacity){if(!out||capacity<=0){last8(87);return 0;}lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned n=0;if(w){while(w->description.title[n]&&n+1<(unsigned)capacity){out[n]=w->description.title[n];++n;}out[n]=0;}lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)n;}
 static int MS ui_textlength144(HANDLE handle){lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned n=w?wlen8(w->description.title):0;lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)n;}
-static int64_t MS f_DefWindowProcW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){switch(message){case 0xa1:return menu_nonclient145(handle,wp,lp);case 0xf:return paint_default144(handle);case 0x81:return 1;case 0x20:{ui_window_runtime144*w=ui_window_lookup144(handle);HANDLE parent=w?w->description.parent:0;if(parent&&f_SendMessageW(parent,message,wp,lp))return 1;if(wp!=handle)return 0;w=ui_window_lookup144(handle);if(w&&w->class_->definition.cursor){f_SetCursor(w->class_->definition.cursor);return 1;}return 0;}case 0x10:return f_DestroyWindow(handle)?0:0;case 0xc:return ui_settext144(handle,(const WCHAR*)(uintptr_t)lp);case 0xd:return ui_gettext144(handle,(WCHAR*)(uintptr_t)lp,(int)wp);case 0xe:return ui_textlength144(handle);case 0x47:return position_changed148(handle,lp);case 0x84:return 1;default:return 0;}}
+static int64_t MS f_DefWindowProcW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){switch(message){
+ case 0x112:
+  if((wp&0xfff0)==0xf060)f_SendMessageW(handle,0x10,0,0);
+  else if((wp&0xfff0)==0xf020)f_ShowWindow(handle,2);
+  else if((wp&0xfff0)==0xf030)f_ShowWindow(handle,3);
+  else if((wp&0xfff0)==0xf120)f_ShowWindow(handle,9);
+  else last8(50);
+  return 0;
+ case 0xa1:return menu_nonclient145(handle,wp,lp);case 0xf:return paint_default144(handle);case 0x81:return 1;case 0x20:{ui_window_runtime144*w=ui_window_lookup144(handle);HANDLE parent=w?w->description.parent:0;if(parent&&f_SendMessageW(parent,message,wp,lp))return 1;if(wp!=handle)return 0;w=ui_window_lookup144(handle);if(w&&w->class_->definition.cursor){f_SetCursor(w->class_->definition.cursor);return 1;}return 0;}case 0x10:return f_DestroyWindow(handle)?0:0;case 0xc:return ui_settext144(handle,(const WCHAR*)(uintptr_t)lp);case 0xd:return ui_gettext144(handle,(WCHAR*)(uintptr_t)lp,(int)wp);case 0xe:return ui_textlength144(handle);case 0x47:return position_changed148(handle,lp);case 0x84:return 1;default:return 0;}}
 static int64_t MS f_GetWindowLongPtrW(HANDLE handle,int index){lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);int64_t value=0;if(w){if(index==-21)value=w->userdata;else if(index==-4)value=(int64_t)(uintptr_t)w->proc;else if(index==-16)value=w->description.style;else if(index==-20)value=w->description.exstyle;else if(index==-12)value=w->id;else if(index>=0&&(unsigned)index<=w->extra_size&&w->extra_size-(unsigned)index>=8)memcpy(&value,w->extra+index,8);else last8(1413);}lock_leave142(&ui_lock144);if(!w)last8(1400);return value;}
 static int MS f_GetWindowLongW(HANDLE handle,int index){
  if(handle==DESKTOP_HANDLE148){if(index==-16)return 0x10000000;if(index==-20)return 0;last8(50);return 0;}
