@@ -80,8 +80,10 @@ static int change_check36(window36 *w,unsigned value){
  if(paint(w))return 1;
  w->checked=old;return 0;
 }
+static int WINAPI default_proc36(unsigned,unsigned,u32,u32);
 static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
  window36 *w=lookup(id);if(!w)return fail(1400);
+ if(msg>=0x8000&&msg<=0xbfff)return default_proc36(id,msg,wp,lp);
  if(w->kind==BUTTON36){
   if(msg==0xf0)return w->checked;
   if(msg==0xf1){change_check36(w,wp);return 0;}

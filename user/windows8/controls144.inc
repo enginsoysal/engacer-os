@@ -39,7 +39,9 @@ static int64_t MS control_proc144(HANDLE handle,unsigned message,uint64_t wp,int
  if(kind==C144_PROGRESS){if(w->description.style&8){free8(c);last8(50);return 0;}c->selected=0;c->edges[1]=100;c->edges[2]=10;}
 #endif
  w->control=c;return 1;}
- if(!c)return f_DefWindowProcW(handle,message,wp,lp);
+ /* WM_APP belongs to the calling application. Once its subclass has
+  * forwarded or detached, the built-in control has no command to run. */
+ if(!c||(message>=0x8000&&message<=0xbfff))return f_DefWindowProcW(handle,message,wp,lp);
  /* Built-in children can be shown and queried before a caller pumps paint.
   * Synchronize the retained surface on visibility and caption changes. */
  if((c->kind==C144_STATIC||c->kind==C144_BUTTON)&&
