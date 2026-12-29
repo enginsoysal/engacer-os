@@ -26,6 +26,7 @@ void desktop_init(desktop_model *, uint32_t, uint32_t);
 uint64_t desktop_open(desktop_model *, uint32_t, desktop_rect);
 int desktop_close(desktop_model *, uint64_t);
 int desktop_focus(desktop_model *, uint64_t);
+int desktop_place_client(desktop_model *, uint64_t, desktop_rect);
 int desktop_place(desktop_model *, uint64_t, desktop_rect);
 int desktop_minimize(desktop_model *, uint64_t, int);
 uint64_t desktop_hit(const desktop_model *, int32_t, int32_t);

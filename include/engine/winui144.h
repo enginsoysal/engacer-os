@@ -4,6 +4,11 @@
 #include <engine/ui/font-metrics148.h>
 #include <engine/ui/font-raster148.h>
 #include <engine/ui/image148.h>
+/* The top-level title frame occupies 40 pixels including its bottom rule. */
+static inline int wui_client_height36(int height,uint32_t style,int framed,int menu){
+ int h=height-((style&0x00800000u)?2:0)-(framed?39+menu:0);
+ return h>0&&!(style&0x20000000u)?h:0;
+}
 #define WUI_WINDOWS144 128u
 #define WUI_DEPTH146 32u
 #define WUI_NATIVE_ROOTS144 8u

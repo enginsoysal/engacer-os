@@ -121,18 +121,28 @@ int desktop_close(desktop_model *m, uint64_t token) {
     return 1;
 }
 
-int desktop_place(desktop_model *m, uint64_t token, desktop_rect r) {
+/* Application windows may request a short client. Keep the desktop's
+ * interactive resize minimum separate from programmatic placement. */
+static int place_window(desktop_model *m, uint64_t token, desktop_rect r,int client) {
     desktop_window *w = desktop_lookup(m, token);
     if (!w) return 0;
-#ifdef ENGINE_M9
+    int32_t requested = r.height;
     r=constrained(m,r);
+    if(client && requested < r.height) r.height = minimum(r.height,maximum(42,requested));
+#ifdef ENGINE_M9
     if(r.x==w->bounds.x&&r.y==w->bounds.y&&r.width==w->bounds.width&&r.height==w->bounds.height)return 1;
 #endif
     desktop_damage(m, w->bounds);
-    w->bounds = constrained(m, r);
+    w->bounds = r;
     desktop_damage(m, w->bounds);
     ++m->changes;
     return 1;
+}
+int desktop_place(desktop_model *m, uint64_t token, desktop_rect r) {
+    return place_window(m,token,r,0);
+}
+int desktop_place_client(desktop_model *m, uint64_t token, desktop_rect r) {
+    return place_window(m,token,r,1);
 }
 
 int desktop_minimize(desktop_model *m, uint64_t token, int minimized) {

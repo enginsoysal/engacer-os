@@ -103,6 +103,8 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  if(title)for(unsigned k=0;k<127&&title[k];k++)d->title[k]=title[k];
  if(!bridge.call(WUI_CREATE144,0,&request))return 0;
  window36 *w=&windows[i];
+ height=wui_client_height36(height,style,1,0);
+ if(style&0x00800000)width=width>2?width-2:0;
  *w=(window36){request.handle,++sequence*WUI_WINDOWS144+i,width,height,style,0,100,0};
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
