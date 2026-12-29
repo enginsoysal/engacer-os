@@ -1,0 +1,12 @@
+{
+  "errqa": {
+    "product": "{468FCD16-31D3-4F41-B6F6-6BD9E32AD636}",
+    "arch": "Intel;1033",
+    "files": {
+      "errqa.exe": "7bc9bdc4f20f4f82e608032e73890ff55c778398b41c4a108e342f6ff11517d9",
+      "child.exe": "872d49e350988e15e6a299cc25b87c210d6bafbb52cc675782645c57ec8facd5"
+    },
+    "sha256": "587161d812697c56b893b5cc4d70533ff80615e600a80adb7f03c562ce946875"
+  },
+  "challenge": "08a7442d0b7f1e4a8b49d12fc32dce8079bece30bbf7b5c88c58222779a267ef"
+}
