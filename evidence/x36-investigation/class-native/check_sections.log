@@ -1,0 +1,4 @@
+text 262144 accepted
+text 262145 i386 UI code overflow
+bss 65536 accepted
+bss 65537 i386 UI data overflow
