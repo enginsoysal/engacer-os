@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. Both isolated setup.exe children now call the language and group functions, then exit 2. Both report a plug-in folder error. QEMU confirms that the last directory exists while two parent operations fail. No storage error 1117 observed. X35 remains the public download.
+**X36.11 · Native API development.** Firefox and Thunderbird still fail to install. The loader maps System.dll into memory and removes it. Follow-up return measurements show error 126 and no usable handle. Both exit later with code 2. Thunderbird reports a Windows 10 x64 requirement. The measured Firefox message text was empty. No storage error 1117 observed. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -116,6 +116,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [LoadLibraryExW](https://github.com/enginsoysal/engacer-os/tree/64a39fd785d094ae769954929806c6e515a5315e/evidence/x36-investigation/loadex-native) | n/a | KERNEL32.dll!WritePrivateProfileStringW |
 | [INI and original PE32 entry](https://github.com/enginsoysal/engacer-os/tree/343ec6914e81542eded941e9b4ef9bd2548c41a6/evidence/x36-investigation/profiles-native) | n/a | Child exit 2 after entry |
 | [Language and account groups](https://github.com/enginsoysal/engacer-os/tree/63eab98c29554d87c9a88716d667581ed980b91f/evidence/x36-investigation/uiprof-native) | n/a | Plug-in directory error |
+| [Existing profile directories](https://github.com/enginsoysal/engacer-os/tree/45d2b1c9e29292c402090aa4c14dd12c0645e0af/evidence/x36-investigation/ancestors-native) | n/a | DLL mapped, child exit 2 |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
