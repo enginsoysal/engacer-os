@@ -1,0 +1,11 @@
+{
+  "childqa": {
+    "product": "{E7D3BBC6-AD35-45AC-A899-EA76446EF30B}",
+    "arch": "Intel;1033",
+    "files": {
+      "childqa.exe": "ef94f9d8dcc7778d52cad1c101979db5838bb6eb9cbb012080f916a247fbb75f"
+    },
+    "sha256": "5a54c6360522777995b242f0df470b370196bcb2e7fa82b6fc825b06d65cca10"
+  },
+  "challenge": "ecf8158679b996ad49bba7885b379a8fe4dfa747250e8bb113cf58445fdde874"
+}

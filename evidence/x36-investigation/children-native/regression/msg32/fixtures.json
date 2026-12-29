@@ -1,0 +1,11 @@
+{
+  "boxqa": {
+    "product": "{960C64F3-AAC0-45E3-B381-8B6A5337EA13}",
+    "arch": "Intel;1033",
+    "files": {
+      "boxqa.exe": "73d2f090b0e98411e6f3078baf2c728afe695d3686b272197c7946d7a521e77f"
+    },
+    "sha256": "3481125680afffda25e98e2dca066f1eb0ef4c800e75385ebed7f9bb2ea2ebb5"
+  },
+  "challenge": "31f82df02bfdb02aa173fcc52e43ecda7f3f64b8dfe5010b9970e5da2264001a"
+}

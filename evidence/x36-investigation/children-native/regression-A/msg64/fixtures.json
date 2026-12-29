@@ -1,0 +1,11 @@
+{
+  "boxqa": {
+    "product": "{A6D07CC4-BABD-48CA-A9A5-C6873FAD16BB}",
+    "arch": "x64;1033",
+    "files": {
+      "boxqa.exe": "9512dd3acc79564f6cf8cadf22f19cf676ed0c375978033ad6aac51872227543"
+    },
+    "sha256": "7b68ddac099f368103a89c0ae855413c1cec9fb6ac0e2a1ee7792af22032aa2f"
+  },
+  "challenge": "31f82df02bfdb02aa173fcc52e43ecda7f3f64b8dfe5010b9970e5da2264001a"
+}
