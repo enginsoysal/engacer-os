@@ -183,6 +183,7 @@ static int WINAPI caps36(unsigned dc,int index){
 }
 #include "queue36.inc"
 #include "popup36.inc"
+#include "global36.inc"
 #include "userformat36.inc"
 #include "msgbox36.inc"
 const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
@@ -194,5 +195,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW,indirect_box36,box36,
  item_text36,item_set36,item36,item_check36,item_state36,send_item36,
  system_metric36,parameters36,caps36,
- popup36,is_menu36,append36,menu_count36,menu_id36,menu_enable36,destroy_menu36,track36};
+ popup36,is_menu36,append36,menu_count36,menu_id36,menu_enable36,destroy_menu36,track36,
+ f_GlobalAlloc,f_GlobalFree,f_GlobalLock,f_GlobalUnlock,f_GlobalSize,f_GlobalFlags,f_GlobalHandle};
 
