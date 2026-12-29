@@ -7,4 +7,26 @@ static int MS f_GetUserNameW(WCHAR*out,unsigned*capacity){if(!capacity){last8(87
 
 /* No shell namespace service exists yet. Optional icon queries must receive a
  * typed failure, never a fabricated PIDL or success pointer. */
-static int32_t MS f_SHGetSpecialFolderLocation(HANDLE owner,int folder,void**out){(void)owner;(void)folder;if(!out)return(int32_t)0x80070057u;*out=0;return(int32_t)0x80004001u;}
+static int32_t MS f_SHGetSpecialFolderLocation(HANDLE owner,int folder,void**out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0))return (int32_t)0x80070057u;
+ *out=0;
+ folder_item36 item={0};
+ int status=f_SHGetFolderPathW(owner,folder,0,0,item.path);
+ if(status)return status;
+ unsigned bytes=folder_pack36(&item);
+ if(!bytes)return (int32_t)0x800700ceu;
+ void *p=f_CoTaskMemAlloc(bytes);
+ if(!p)return (int32_t)0x8007000eu;
+ memcpy(p,&item,bytes);*out=p;return 0;
+}
+static int MS f_SHGetPathFromIDListW(const void*list,WCHAR*out){
+ folder_item36 item={0};
+ if(!out||!list||sys8(W8_SYS_ACCESS,(uintptr_t)list,2,1,0,0))return 0;
+ uint16_t size;memcpy(&size,list,2);
+ unsigned bytes=size+2u;
+ if(bytes>sizeof(item)||sys8(W8_SYS_ACCESS,(uintptr_t)list,bytes,1,0,0))return 0;
+ memcpy(&item,list,bytes);
+ unsigned length=folder_parse36(&item,bytes);
+ if(!length||sys8(W8_SYS_ACCESS,(uintptr_t)out,length,2,0,0))return 0;
+ memcpy(out,item.path,length);return 1;
+}

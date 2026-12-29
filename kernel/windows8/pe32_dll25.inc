@@ -6,7 +6,7 @@
  * is opened for these bare module names. Qualified paths retain the
  * normal private DLL lookup. Only actual registered exports resolve. */
 static const char *const builtin_names36[]={
- "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll","oleaut32.dll"
+ "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll","oleaut32.dll","shell32.dll","ole32.dll"
 };
 #define BUILTIN_COUNT36 (sizeof(builtin_names36)/sizeof(builtin_names36[0]))
 static uint32_t builtin_handle36(unsigned i){

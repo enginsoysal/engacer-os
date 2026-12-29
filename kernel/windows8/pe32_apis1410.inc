@@ -64,6 +64,7 @@ enum {
  X86_ENUMKEY36,X86_ENUMVALUE36,X86_DELKEY36,X86_DELVALUE36,
  X86_OPEN_TOKEN36,X86_LOOKUP_PRIV36,X86_TOKEN_INFO36,X86_ADJUST36,
  X86_SET_DACL36,X86_GET_DACL36,
+ X86_PIDL36,X86_PIDL_PATH36,X86_FOLDER36,X86_TASK_FREE36,X86_TASK_ALLOC36,
 };
 typedef struct {const char *name;uint8_t arguments,library;} pe32_api1410;
 static const pe32_api1410 pe32_kernel1410[]={
@@ -135,6 +136,8 @@ static const pe32_api1410 pe32_kernel1410[]={
  {"RegEnumKeyW",4,1},{"RegEnumValueW",8,1},{"RegDeleteKeyW",2,1},{"RegDeleteValueW",2,1},
  {"OpenProcessToken",3,1},{"LookupPrivilegeValueW",3,1},{"GetTokenInformation",5,1},{"AdjustTokenPrivileges",6,1},
  {"SetFileSecurityW",3,1},{"GetFileSecurityW",5,1},
+ {"SHGetSpecialFolderLocation",3,4},{"SHGetPathFromIDListW",2,4},{"SHGetFolderPathW",5,4},
+ {"CoTaskMemFree",1,5},{"CoTaskMemAlloc",1,5},
 };
 static unsigned pe32_string25(uint32_t base,const win_pe32_image1410 *image,uint32_t rva,char *out,unsigned cap){
  for(unsigned i=0;i<cap;++i){
@@ -166,7 +169,8 @@ static const char *pe32_ordinal36(const char *library,unsigned n){
  }
 }
 static uint32_t pe32_find_api1410(const char *library,const char *name){
- unsigned registry=pe32_name_equal1410(library,"oleaut32.dll")?3:pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
+ unsigned registry=pe32_name_equal1410(library,"shell32.dll")?4:
+  pe32_name_equal1410(library,"ole32.dll")?5:pe32_name_equal1410(library,"oleaut32.dll")?3:pe32_name_equal1410(library,"msvcrt.dll")?2:pe32_name_equal1410(library,"advapi32.dll");
  if(registry==2&&equal8(name,"_adjust_fdiv"))return PE32_FDIV36;
  if(registry==2&&equal8(name,"_commode"))return PE32_COMMODE36;
  if(registry==2&&equal8(name,"_fmode"))return PE32_FMODE36;

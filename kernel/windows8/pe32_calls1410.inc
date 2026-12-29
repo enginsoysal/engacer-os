@@ -165,6 +165,7 @@ static uint32_t pe32_registry1410(unsigned api,const uint32_t *args){
 #include <engine/wincontrol36.h>
 #include "pe32_shared36.inc"
 #include "pe32_paths36.inc"
+#include "pe32_folders36.inc"
 #include "pe32_text36.inc"
 #include "pe32_filetime36.inc"
 #include "pe32_critical36.inc"
@@ -431,6 +432,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   unsigned error=file_security36(api==X86_SET_DACL36,args[0],args[2],args[3],args[4],1);
   return error?pe32_error1410(error,0):1;
  }
+ if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
  if(api==X86_SELF36)return UINT32_MAX; /* Process pseudo-handle consumed by GetExitCodeProcess. */
  if(api>=X86_MB36&&api<=X86_CMPTIME36)return pe32_text36(api,args);
  if(api==X86_GETTIME36||api==X86_SETTIME36)return pe32_filetime36(api==X86_SETTIME36,args);
