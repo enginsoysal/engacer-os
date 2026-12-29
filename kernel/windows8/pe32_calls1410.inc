@@ -470,6 +470,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
  if(api==X86_UI36){
+  if(args[0]==WUI_CLIPBOARD146){
+   struct {uint64_t pointer,argument;int64_t result;} r;
+   if(args[2]||user8(args[3],&r,sizeof(r),0))return pe32_error1410(998,0);
+   if(args[1]!=WCLIP_OPEN146&&r.pointer>UINT32_MAX)return pe32_error1410(998,0);
+   r.result=ui_syscall144(WUI_CLIPBOARD146,args[1],r.pointer,r.argument,0,frame);
+   return user8(args[3],&r,sizeof(r),1)?pe32_error1410(998,0):1;
+  }
   if(args[0]==WUI_FOCUS144||args[0]==WUI_CAPTURE144){
    uint64_t target=args[1]|((uint64_t)args[2]<<32);
    int64_t previous=ui_syscall144(args[0],target,0,0,0,frame);

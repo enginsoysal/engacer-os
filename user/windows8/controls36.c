@@ -196,5 +196,8 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  item_text36,item_set36,item36,item_check36,item_state36,send_item36,
  system_metric36,parameters36,caps36,
  popup36,is_menu36,append36,menu_count36,menu_id36,menu_enable36,destroy_menu36,track36,
- f_GlobalAlloc,f_GlobalFree,f_GlobalLock,f_GlobalUnlock,f_GlobalSize,f_GlobalFlags,f_GlobalHandle};
+ f_GlobalAlloc,f_GlobalFree,f_GlobalLock,f_GlobalUnlock,f_GlobalSize,f_GlobalFlags,f_GlobalHandle,
+ open_clip36,f_CloseClipboard,f_EmptyClipboard,f_SetClipboardData,f_GetClipboardData,
+ f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
+ owner_clip36,opened_clip36,f_GetClipboardSequenceNumber};
 

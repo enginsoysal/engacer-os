@@ -2,7 +2,10 @@
 static lock142 clipboard_api146;
 static uint64_t clipboard_handles146[3],clipboard_epoch146;
 static unsigned clipboard_local_thread146,clipboard_local_open146;
+#include <engine/wintext36.h>
+#if UINTPTR_MAX > UINT32_MAX
 static int64_t clipboard_call146(unsigned operation,uint64_t pointer,uint64_t argument){return(int64_t)sys8(W8_SYS_UI144,WUI_CLIPBOARD146,operation,pointer,argument,0);}
+#endif
 static int clipboard_state146(wclip_state146*state,unsigned opened){int64_t status=clipboard_call146(WCLIP_STATE146,(uint64_t)(uintptr_t)state,opened);if(status<0){last8((unsigned)-status);return 0;}return 1;}
 static int clipboard_index146(unsigned format){return format==1?0:format==7?1:format==13?2:-1;}
 static unsigned clipboard_locked146(void){
@@ -31,7 +34,7 @@ static int MS f_EmptyClipboard(void){
  int64_t status=clipboard_call146(WCLIP_EMPTY146,0,0);if(status>=0)clipboard_clear146(0);
  lock_leave142(&global_lock146);lock_leave142(&clipboard_api146);if(status<0)last8((unsigned)-status);return status>=0;
 }
-static uint64_t MS f_SetClipboardData(unsigned format,uint64_t handle){
+static uintptr_t MS f_SetClipboardData(unsigned format,uintptr_t handle){
  /* This development slice publishes eager Unicode; other formats refuse. */
  int index=clipboard_index146(format);if(format!=13||!handle){last8(50);return 0;}
  lock_enter142(&clipboard_api146);wclip_state146 state;if(!clipboard_state146(&state,1)){lock_leave142(&clipboard_api146);return 0;}
@@ -40,9 +43,9 @@ static uint64_t MS f_SetClipboardData(unsigned format,uint64_t handle){
  if(error)goto failed;
  const WCHAR*wide=object->pointer;unsigned limit=(unsigned)(object->bytes/2);if(limit>8192)limit=8192;unsigned units=0;while(units<limit&&wide[units])++units;
  if(units==limit){error=object->bytes>16384?1816:13;goto failed;}
- needed=f_WideCharToMultiByte(65001,0,wide,(int)units+1,0,0,0,0);if(!needed){error=*(volatile uint32_t*)(uintptr_t)(teb142()+0x68);goto failed;}
+ needed=win_wc36(&error,65001,0,wide,(int)units+1,0,0,0,0);if(!needed)goto failed;
  if(needed>8192){error=1816;goto failed;}text=alloc8((unsigned)needed);if(!text){error=8;goto failed;}
- if(f_WideCharToMultiByte(65001,0,wide,(int)units+1,text,needed,0,0)!=needed){error=1113;goto failed;}
+ if(win_wc36(&error,65001,0,wide,(int)units+1,text,needed,0,0)!=needed){error=1113;goto failed;}
  {wclip_transfer146 transfer={0,(uint64_t)(uintptr_t)text,(unsigned)needed,0};int64_t result=clipboard_call146(WCLIP_WRITE146,(uint64_t)(uintptr_t)&transfer,0);
   if(result<0){error=(unsigned)-result;goto failed;}
   clipboard_clear146(handle);object=global_find146(handle);object->flags|=GLOBAL_SYSTEM146;clipboard_handles146[index]=handle;clipboard_epoch146=(uint64_t)result;
@@ -50,7 +53,7 @@ static uint64_t MS f_SetClipboardData(unsigned format,uint64_t handle){
  free8(text);lock_leave142(&global_lock146);lock_leave142(&clipboard_api146);return handle;
 failed:free8(text);lock_leave142(&global_lock146);lock_leave142(&clipboard_api146);last8(error);return 0;
 }
-static uint64_t MS f_GetClipboardData(unsigned format){
+static uintptr_t MS f_GetClipboardData(unsigned format){
  int index=clipboard_index146(format);if(index<0){last8(50);return 0;}
  lock_enter142(&clipboard_api146);wclip_state146 state;if(!clipboard_state146(&state,1)){lock_leave142(&clipboard_api146);return 0;}
  if(!state.bytes||state.bytes>8192){lock_leave142(&clipboard_api146);last8(state.bytes?1816:1168);return 0;}
@@ -59,10 +62,10 @@ static uint64_t MS f_GetClipboardData(unsigned format){
  if(clipboard_handles146[index]){handle=clipboard_handles146[index];lock_leave142(&global_lock146);lock_leave142(&clipboard_api146);return handle;}
  text=alloc8(state.bytes);if(!text){error=8;goto failed;}
  {wclip_transfer146 transfer={state.revision,(uint64_t)(uintptr_t)text,state.bytes,0};int64_t status=clipboard_call146(WCLIP_READ146,(uint64_t)(uintptr_t)&transfer,0);if(status<0){error=(unsigned)-status;goto failed;}}
- int units=format==13?f_MultiByteToWideChar(65001,8,text,(int)state.bytes,0,0):(int)state.bytes;
+ int units=format==13?win_mb36(&error,65001,8,text,(int)state.bytes,0,0):(int)state.bytes;
  if(!units){error=1113;goto failed;}
  handle=f_GlobalAlloc(0x42,(size_t)units*(format==13?2:1));if(!handle){error=8;goto failed;}global_object146*object=global_find146(handle);
- if(format==13){if(f_MultiByteToWideChar(65001,8,text,(int)state.bytes,object->pointer,units)!=units){error=1113;goto failed;}}
+ if(format==13){if(win_mb36(&error,65001,8,text,(int)state.bytes,object->pointer,units)!=units){error=1113;goto failed;}}
  else memcpy(object->pointer,text,state.bytes);
  object->flags|=GLOBAL_SYSTEM146;clipboard_handles146[index]=handle;clipboard_epoch146=state.revision;
  free8(text);lock_leave142(&global_lock146);lock_leave142(&clipboard_api146);return handle;

@@ -40,6 +40,7 @@ static void global_release36(void *p){if(p)bridge.release((unsigned*)p-4,0,0x800
 #define free8 global_release36
 #define last8 bridge.error
 #include "global-memory146.inc"
+#include "clip36.inc"
 #undef last8
 #undef free8
 #undef allocation_size8
