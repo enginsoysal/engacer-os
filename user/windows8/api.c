@@ -3126,7 +3126,7 @@ static const api8 api8_table[]={
  API8(RegisterWindowMessageW,4),API8(RegisterWindowMessageA,4),API8(GlobalFindAtomW,1),API8(GlobalAddAtomW,1),API8(GlobalDeleteAtom,1),API8(GlobalGetAtomNameW,1),
  API8(CommandLineToArgvW,10),
  API8(GetLongPathNameW,1),API8(GetShortPathNameW,1),
- API8(WritePrivateProfileStringW,1),API8(GetPrivateProfileStringW,1),
+ API8(WritePrivateProfileStringW,1),API8(GetPrivateProfileStringW,1),API8(GetPrivateProfileIntW,1),
  API8(GetFileAttributesExW,1),
  API8(GetUserDefaultUILanguage,1),API8(GetSystemDefaultUILanguage,1),
  API8(AllocateAndInitializeSid,5),API8(FreeSid,5),API8(IsValidSid,5),API8(GetLengthSid,5),API8(EqualSid,5),

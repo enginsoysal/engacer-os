@@ -173,6 +173,42 @@ static ini_line36 ini_next36(const ini36 *b,unsigned at){
  if(!r.count)r.kind=0;
  return r;
 }
+/* Interpret a bounded UTF-16 value directly from the decoded INI.
+ * Unsigned arithmetic keeps negative values and overflow modulo 2^32. */
+static unsigned ini_integer36(const iw36 *s,unsigned n){
+ unsigned i=0,base=10,value=0,negative=0;
+ while(i<n&&ini_space36(s[i]))++i;
+ if(i<n&&(s[i]=='+'||s[i]=='-'))negative=s[i++]=='-';
+ if(n-i>=2&&s[i]=='0'){
+  unsigned prefix=s[i+1]|32u;
+  if(prefix=='x')base=16;
+  else if(prefix=='b')base=2;
+  else if(prefix=='o')base=8;
+  if(base!=10)i+=2;
+ }
+ for(;i<n;++i){
+  unsigned c=s[i],lower=c|32u;
+  unsigned digit=c>='0'&&c<='9'?c-'0':lower>='a'&&lower<='f'?lower-'a'+10u:16u;
+  if(digit>=base)break;
+  value=value*base+digit;
+ }
+ return negative?0u-value:value;
+}
+static unsigned INICALL f_GetPrivateProfileIntW(const iw36 *section,const iw36 *key,int fallback,const iw36 *name){
+ if(!section||!key){INIERR(87);return (unsigned)fallback;}
+ iw36 path[512];ini36 b={0};unsigned e=ini_path36(name,path);
+ if(!e)e=ini_read36(path,&b);
+ unsigned value=(unsigned)fallback,active=0;
+ for(unsigned p=0;!e&&p<b.n;){
+  ini_line36 line=ini_next36(&b,p);p=line.end;
+  if(line.kind==1)active=ini_equal36(b.p+line.at,line.count,section);
+  else if(active&&line.kind==2&&ini_equal36(b.p+line.at,line.count,key)){
+   if(line.length)value=ini_integer36(b.p+line.value,line.length);
+   break;
+  }
+ }
+ ini_free36(b.p);if(e)INIERR(e);return value;
+}
 static unsigned INICALL f_GetPrivateProfileStringW(const iw36 *section,const iw36 *key,const iw36 *fallback,iw36 *out,unsigned cap,const iw36 *name){
  if(!out||!cap){INIERR(87);return 0;}
  iw36 path[512];ini36 b={0};unsigned e=ini_path36(name,path);
