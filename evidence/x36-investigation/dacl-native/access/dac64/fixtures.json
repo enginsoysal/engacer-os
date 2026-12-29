@@ -1,0 +1,11 @@
+{
+  "daclprobe": {
+    "product": "{47A5C323-969F-4C96-9CD9-7C94953A80A2}",
+    "arch": "x64;1033",
+    "files": {
+      "daclprobe.exe": "2de4ab25eb51bfd0fc29cc3d1c5effbf8dcf46c8cf004ed2ae0da1f7326784db"
+    },
+    "sha256": "4f01039e29cd2919eb045f5a1a8c723c72db27f87c0f2beacac81674c24239e8"
+  },
+  "challenge": "a72eda69c140fcdac7472fe5ee5f813f409ae83f937bb81b13a224c794bae8c9"
+}

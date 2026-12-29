@@ -1,0 +1,10 @@
+0 ABI layouts, bounds, null and empty DACL, unsupported masks, inheritance and trustee passed
+1 rejected 84 !decode_dacl36(256,0,&result)&&result==2
+2 rejected 85 decode_dacl36(256,1,&result)==50
+3 rejected 86 decode_dacl36(256,1,&result)==50
+4 rejected 75 !decode_dacl36(256,0,&result)&&result==d
+5 rejected 89 !decode_dacl36(256,1,&result)&&result==3
+6 rejected 74 !encode_dacl36(d,256,n,128)&&m[256+n]==0xcd
+7 rejected 88 decode_dacl36(256,1,&result)==1336
+8 rejected 90 decode_dacl36(256,1,&result)==1336
+9 rejected 91 decode_dacl36(256,1,&result)==1338

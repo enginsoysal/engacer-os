@@ -1,0 +1,9 @@
+0 original matched
+1 detected read only
+2 detected allocation failure
+3 detected allocation failure
+4 detected shrink
+5 detected reclaim
+6 detected tail
+7 detected large
+8 detected limit

@@ -1,0 +1,11 @@
+{
+  "daclprobe": {
+    "product": "{5AC08E30-DBE9-4595-AD84-074EDDD8F393}",
+    "arch": "Intel;1033",
+    "files": {
+      "daclprobe.exe": "994611738b12dd0b343374b014714f2d09897d586ec803f0ec83432282676060"
+    },
+    "sha256": "5a14368210734c5efdf2bd109df581f99cbe901c43855816f7a85e79d5eecad4"
+  },
+  "challenge": "a72eda69c140fcdac7472fe5ee5f813f409ae83f937bb81b13a224c794bae8c9"
+}

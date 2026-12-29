@@ -1,0 +1,7 @@
+# Native per-file read/write restrictions from Windows guests
+
+Two independently compiled Windows callers in private MSI fixtures use dynamic imports and two process launches per ABI. The first leaves object.bin write-restricted. The second checks that state before restoration. The probe checks both new opens and existing handles, rejects an update while data is buffered, attempts malformed DACL and descriptor revisions and an unsupported mask, compares a control file and reads persisted content after removing restrictions. The two ABI programs use the same random 128-byte input. CPU tracing samples caller entry only.
+
+This test covers the local data-rights subset for the Everyone SID. It does not claim general Windows ACL support. The independent reader checks V6 headers, CRCs, persisted flags, extracted files and returned probe reports. Both processes run in one installed development boot per architecture. Cold restart is covered separately by native-editor QA. No release ISO.
+
+Replay the archived observations using python -B verify.py. The MSI fixture generator requires Windows Python 3.12 AMD64, the repository build dependencies and the archived challenge.bin. Run fixtures.py dac32 and fixtures.py dac64 from the repository root in an isolated copy. Newly generated MSI identifiers vary. The two PE hashes are independently rebuildable using rebuild.py with the same arguments. No production boot, installation or disk record is modified by replay.
