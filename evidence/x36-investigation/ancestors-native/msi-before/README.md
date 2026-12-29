@@ -1,0 +1,5 @@
+# Supplementary original MSI observation on the preceding build
+
+Source 30b08ee2c2afa33088aab98d4af0ad23e965ee70, development ESP d0f76d6a5bea92b0c4464341dca6967b41a6565c1fe2af85252587507cf07378. This separate project-lead run stopped after 480 half-second sampling intervals while the outer installer was still writing. 116 new catalog entries include directories and temporary files. No assertion about a complete product, a child launch, cleanup or an installed executable. The review returned code 50 with explicit staging available. The next step preserved the exact embedded EXE hash.
+
+Replay verify.py. A fresh measurement with native.py requires the original MSI as first argument, the existing sparse X36 development baseline directory as second argument and a fresh output name as third. The baseline, matching runtime build, ESP and external package are not in this kit. Use a disposable disk. The script stages binaries on an existing guest disk, pairs the installation records to the development build ID and launches Files via QEMU. The sampling timeout is not a guest exit.

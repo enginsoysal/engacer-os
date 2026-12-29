@@ -1,0 +1,319 @@
+[
+  {
+    "connected": true,
+    "targets": {
+      "1073741847": "GetLastError",
+      "1073742823": "CreateDirectoryW",
+      "1073742871": "GetFileAttributesW",
+      "1073743591": "FindFirstFileW",
+      "1074798861": "MessageBoxIndirectW"
+    },
+    "globals": {
+      "spaces142": 7954432,
+      "active_space142": 7980080
+    }
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 127
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 2
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 0
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Program Files (x86)\\PosQA\\setup.exe",
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 3758096385,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP",
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 16,
+    "path": "C:\\Users",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 16,
+    "path": "C:\\Users\\Owner",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 16,
+    "path": "C:\\Users\\Owner\\AppData",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetLastError",
+    "pc": "0x40000017",
+    "result": 183
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 16,
+    "path": "C:\\Users\\Owner\\AppData\\Temp",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "CreateDirectoryW",
+    "pc": "0x400003e7",
+    "result": 1,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 4294967295,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 2
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 4294967295,
+    "path": "C:\\Program Files (x86)\\PosQA\\core\\distribution\\setup.ini",
+    "space": 1,
+    "slot": 0,
+    "last": 2
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 2
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 32,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "MessageBoxIndirectW",
+    "pc": "0x4010210d",
+    "size": 40,
+    "text": "",
+    "title": " Setup",
+    "style": "0x11"
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 3758096386,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsq0002.TMP",
+    "space": 1,
+    "slot": 0,
+    "last": 50
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 3758096387,
+    "path": "C:\\Users\\Owner\\AppData\\Temp",
+    "space": 1,
+    "slot": 0,
+    "last": 50
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 3758096388,
+    "path": "C:\\Users\\Owner\\AppData",
+    "space": 1,
+    "slot": 0,
+    "last": 50
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 3758096389,
+    "path": "C:\\Users\\Owner",
+    "space": 1,
+    "slot": 0,
+    "last": 50
+  },
+  {
+    "api": "FindFirstFileW",
+    "pc": "0x400006e7",
+    "result": 4294967295,
+    "path": "C:\\Users",
+    "space": 1,
+    "slot": 0,
+    "last": 5
+  },
+  {
+    "api": "GetFileAttributesW",
+    "pc": "0x40000417",
+    "result": 4294967295,
+    "path": "C:\\",
+    "space": 1,
+    "slot": 0,
+    "last": 5
+  },
+  {
+    "debug_error": "ValueError(['T02thread:01;', '0x215f5b', '0xffff800000004760', 608])"
+  }
+]
