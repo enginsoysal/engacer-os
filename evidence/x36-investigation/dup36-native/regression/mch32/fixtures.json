@@ -1,0 +1,12 @@
+{
+  "mchqa": {
+    "product": "{EC8C9559-1337-4156-83C4-7A6DDABC1E3B}",
+    "arch": "Intel;1033",
+    "files": {
+      "mchqa.exe": "391997c545d600888f4ae2386456e05f324fb2b3b5a44327859301ede8949323",
+      "child.exe": "73f73c8b36d354c0e914fd56aac1be544e7d035ee8dd929e14864ab6f99e07e0"
+    },
+    "sha256": "85c7cca0888036fdc14b336cff4f64b76d7bebd47a8f0ef89d829552d5ffd447"
+  },
+  "challenge": "8e278f5daa231438d25154885c1addab09b3dea45a666a97dfd243e756bc1d28"
+}

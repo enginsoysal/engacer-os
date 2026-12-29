@@ -1,0 +1,12 @@
+{
+  "dupqa": {
+    "product": "{BA216E3C-BC00-4E5F-A85C-C68B6924915A}",
+    "arch": "Intel;1033",
+    "files": {
+      "dupqa.exe": "4d75e3a8b2ee594c2b27e8b919cfccd4e79bd0d00482a2c8fb7b6db424caaf2a",
+      "child.exe": "87da202f0270f803bccff3a5b9cd49e3944bb6f9b17f9eac2ee07b68441c679c"
+    },
+    "sha256": "e5b6fce4045fe24bbc81360e5079491ef2b1d3a189226f8c42582f0f4c623dcc"
+  },
+  "challenge": "6d1b9df99911401ad58d41795ec4af1e48a06ea7122896a698ca79c53fa3fd76"
+}
