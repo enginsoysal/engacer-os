@@ -49,6 +49,11 @@ static int MS f_CreateProcessA(const char*application,char*command,void*process_
 static int MS f_GetExitCodeProcess(HANDLE handle,unsigned*code){if(!code){last8(87);return 0;}int64_t state=(int64_t)sys8(W8_SYS_PROCESS_STATUS,handle,(uint64_t)(uintptr_t)code,1,0,0);if(state<0){last8(state==-1?6:(unsigned)-state);return 0;}if(state==259)*code=259;return 1;}
 static unsigned MS f_GetProcessId(HANDLE handle){int64_t id=(int64_t)sys8(W8_SYS_PROCESS_ID,handle,0,0,0,0);if(id<0){last8(id==-1?6:(unsigned)-id);return 0;}return (unsigned)id;}
 #ifdef ENGINE_M14
+static int MS f_IsWow64Process2(HANDLE process,uint16_t *machine,uint16_t *native){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_MACHINE36,(uintptr_t)machine,(uintptr_t)native,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
 static int MS f_IsWow64Process(HANDLE process,int *result){
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,17,(uintptr_t)result,0,0);
  if(status<0){last8((unsigned)-status);return 0;}

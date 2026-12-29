@@ -3256,7 +3256,7 @@ static const api8 api8_table[]={
  API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
- API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),
+ API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),API8(IsWow64Process2,1),
  API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),API8(AreFileApisANSI,1),
  API8(InitializeConditionVariable,1),API8(WakeConditionVariable,1),API8(WakeAllConditionVariable,1),
  API8(SleepConditionVariableCS,1),API8(SleepConditionVariableSRW,1),

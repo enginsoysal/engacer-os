@@ -472,6 +472,14 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  /* Process state is shared by the process threads, copied at child
   * creation and discarded together with the private address space. */
  if(api==X86_UILANG36)return windows_ui_language36;
+ if(api==X86_WOW36||api==X86_MACHINE36){
+  uint32_t token=args[0];
+  if(token!=UINT32_MAX&&(token>>29)!=1)return pe32_error1410(6,0);
+  uint64_t handle=token==UINT32_MAX?UINT64_MAX:W8_PROCESS_TAG|(token&(PROCESS_TAG27-1));
+  unsigned pair=api==X86_MACHINE36;
+  int64_t status=process_machine36(handle,args[1],pair?args[2]:0,pair);
+  return status<0?pe32_error1410((unsigned)-status,0):1;
+ }
  if(api==X86_ADMIN36){
   int64_t groups=profile_groups36();
   if(groups<0)return pe32_error1410((unsigned)-groups,0);
