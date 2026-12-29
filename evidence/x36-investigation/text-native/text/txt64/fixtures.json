@@ -1,0 +1,11 @@
+{
+  "textqa": {
+    "product": "{2337D341-5657-44CF-87F6-BB0326F6D8BA}",
+    "arch": "x64;1033",
+    "files": {
+      "textqa.exe": "d67fc8eb1b01aecb2a43f5a5c70016ebfe16e3c49bbaa32936012bccd05ac534"
+    },
+    "sha256": "e1182a18b23e1b484d167634976980ef667f8276941bb8c6ba916b112fe14a08"
+  },
+  "challenge": "86d62a240131234ffd6c2de9663d748ab4a83b6009c8c72e127932f77ca65733"
+}

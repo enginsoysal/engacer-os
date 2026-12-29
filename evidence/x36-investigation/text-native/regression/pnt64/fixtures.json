@@ -1,0 +1,11 @@
+{
+  "paintqa": {
+    "product": "{AC7E46FE-A9E0-455E-AA28-B17322117290}",
+    "arch": "x64;1033",
+    "files": {
+      "paintqa.exe": "e272bcfa3a4499ee904669dedc8dbe02f4c3437875aa03d22fbbbb65e9fab84b"
+    },
+    "sha256": "8045192cd71817b052e8c2b637b139686b8a47d176eb686023cf9cb0ea7e0d97"
+  },
+  "challenge": "51d8259de72d3290467fea3619d444881340847f93cc6e760b21b9d83456cc5b"
+}
