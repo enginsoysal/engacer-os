@@ -356,12 +356,22 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
  }
  if(op==WUI_DESTROY144){ui_window144*w=ui_owned144(handle);if(!w)return -1400;if(w->thread!=current142)return -5;if(pointer||argument)return -87;ui_destroy144(handle);return 0;}
  if(op==WUI_QUERY144){ui_window144*w=ui_owned144(handle);if(!w)return -1400;if(argument)return -87;return user8(pointer,&w->view,sizeof(w->view),1)?-998:0;}
+ if(op==WUI_MESSAGE_POS36){
+  if(handle||pointer||argument)return -87;
+  wui_queue144 *q=ui_queue144(active_space142,current142,0);
+  return q?q->last_pos:0;
+ }
  if(op==WUI_QUIT144){if(handle||pointer||argument>UINT32_MAX)return -87;wui_queue144*q=ui_queue144(active_space142,current142,1);if(!q)return -8;q->quit=1;q->quit_code=(uint32_t)argument;q->new_input148|=264u;return 0;}
  if(op==WUI_POST144||op==WUI_THREAD_POST144){
   if(argument)return -87;wui_message144 m;if(user8(pointer,&m,sizeof(m),0)||m.reserved[0]||m.reserved[1])return -87;
   unsigned thread=current142;
   if(op==WUI_POST144){ui_window144*w=ui_owned144(handle);if(!w)return -1400;thread=w->thread;m.window=handle;}
   else{int slot=thread_slot142(handle);if(slot<0)return -1444;thread=(unsigned)slot;m.window=0;}
+#ifdef ENGINE_M73
+  unsigned x=0,y=0,buttons=0;
+  usb_mouse_peek145(&x,&y,&buttons);
+  m.x=(int)x;m.y=(int)y;
+#endif
   m.time=(uint32_t)(m3_clock_ticks()*10);return ui_enqueue144(active_space142,thread,&m,0)?0:-1816;
  }
  if(op==WUI_PEEK144||op==WUI_WAIT144){
@@ -372,7 +382,7 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
  if(op==WUI_PEEK144){q->new_input148&=~(8u|64u);if(!filter.first&&!filter.last){q->new_input148=0;q->timer_seen148=m3_clock_ticks()*10;}else{if(filter.first<=0x109&&filter.last>=0x100)q->new_input148&=~1u;if(filter.first<=0x200&&filter.last>=0x200)q->new_input148&=~2u;if(filter.first<=0x20e&&filter.last>=0x201)q->new_input148&=~4u;if(filter.first<=0x312&&filter.last>=0x312)q->new_input148&=~128u;if(filter.first<=0x113&&filter.last>=0x113)q->timer_seen148=m3_clock_ticks()*10;}}
 #endif
  int index=ui_find144(q,&filter);
-  if(index>=0){if(op==WUI_WAIT144)return 0;if(user8(pointer,q->items+index,sizeof(wui_message144),1))return -998;if(filter.remove){wui_key_commit145(q->keys,q->items+index);wui_remove144(q,(unsigned)index);}return 1;}
+  if(index>=0){if(op==WUI_WAIT144)return 0;if(user8(pointer,q->items+index,sizeof(wui_message144),1))return -998;if(filter.remove){q->last_pos=((uint32_t)q->items[index].x&65535u)|((uint32_t)q->items[index].y<<16);wui_key_commit145(q->keys,q->items+index);wui_remove144(q,(unsigned)index);}return 1;}
   if(q->quit){if(op==WUI_WAIT144)return 0;wui_message144 quit={.message=0x12,.wparam=q->quit_code};if(user8(pointer,&quit,sizeof(quit),1))return -998;if(filter.remove)q->quit=0;return 1;}
   int64_t timer=ui_timer_peek144(&filter,pointer,op==WUI_WAIT144);if(timer)return timer;
   if(op==WUI_PEEK144)return 0;if(pointer)return -87;

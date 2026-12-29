@@ -470,6 +470,21 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if(api>=X86_PIDL36&&api<=X86_TASK_ALLOC36)return pe32_folder36(api,args);
  if(api==X86_UI36){
+  if(args[0]==WUI_PEEK144||args[0]==WUI_WAIT144){
+   if(args[2])return pe32_error1410(87,UINT32_MAX);
+   int64_t rc=ui_syscall144(args[0],0,args[3],args[1],0,frame);
+   return rc<0?pe32_error1410((unsigned)-rc,UINT32_MAX):(uint32_t)rc;
+  }
+  if(args[0]==WUI_POST144||args[0]==WUI_QUIT144||args[0]==WUI_MESSAGE_POS36){
+   uint64_t id=args[1]|((uint64_t)args[2]<<32);
+   unsigned op=args[0];
+   uint64_t arg=0;
+   if(op==WUI_QUIT144){arg=id;id=0;}
+   if(op==WUI_POST144&&!id){op=WUI_THREAD_POST144;id=thread_token142(current142);}
+   int64_t rc=ui_syscall144(op,id,args[3],arg,0,frame);
+   if(rc<0)return pe32_error1410((unsigned)-rc,0);
+   return op==WUI_MESSAGE_POS36?(uint32_t)rc:1;
+  }
   if(args[0]!=WUI_CREATE144&&args[0]!=WUI_DRAW144&&args[0]!=WUI_DESTROY144&&
      args[0]!=WUI_QUERY144&&args[0]!=WUI_UPDATE144&&args[0]!=WUI_MEASURE144)
    return pe32_error1410(50,0);

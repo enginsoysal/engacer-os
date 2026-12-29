@@ -97,6 +97,7 @@ static int MS f_DestroyWindow(HANDLE handle){
  drop_release144(w);paint_release144(handle);f_SendMessageW(handle,0x82,0,0);lock_enter142(&ui_lock144);w=ui_window_lookup144(handle);if(w){ui_window_runtime144**link=&ui_runtime_windows144;while(*link&&*link!=w)link=&(*link)->next;if(*link)*link=w->next;--w->class_->windows;control_release144(w);if(!(w->description.style&0x40000000)&&w->menu)f_DestroyMenu(w->menu);ui_call144(WUI_DESTROY144,handle,0,0);free8(w);}lock_leave142(&ui_lock144);return 1;
 }
 static int MS f_PostMessageW(HANDLE handle,unsigned message,uint64_t wp,int64_t lp){wui_message144 m={.message=message,.wparam=wp,.lparam=(uint64_t)lp};int64_t result=ui_call144(handle?WUI_POST144:WUI_THREAD_POST144,handle?handle:tid142(),&m,0);if(result<0){last8((unsigned)-result);return 0;}return 1;}
+static unsigned MS f_GetMessagePos(void){return(unsigned)ui_call144(WUI_MESSAGE_POS36,0,0,0);}
 static void MS f_PostQuitMessage(int code){int64_t result=ui_call144(WUI_QUIT144,0,0,(uint32_t)code);if(result<0)last8((unsigned)-result);}
 
 typedef struct {HANDLE window;unsigned message,pad;uint64_t wp;int64_t lp;unsigned time;int x,y;unsigned private_;} ui_msg144;
