@@ -1,7 +1,7 @@
 /* Geometry-only positioning retains the existing activation and stacking order. */
 typedef struct {HANDLE window,after;int x,y,width,height;unsigned flags,pad;} window_position148;
 _Static_assert(sizeof(window_position148)==40,"AMD64 WINDOWPOS ABI");
-static unsigned position_flags148(unsigned flags){return !(flags&~0x617u)&&(flags&0x14u)==0x14u;}
+static unsigned position_flags148(unsigned flags){return wui_pos_flags36(flags);}
 static int64_t position_changed148(HANDLE handle,int64_t parameter){
  if(!parameter||sys8(W8_SYS_ACCESS,(uint64_t)parameter,sizeof(window_position148),1,0,0)){last8(87);return 0;}window_position148 position=*(const window_position148*)(uintptr_t)parameter;wui_view144 view;if(!window_view144(handle,&view))return 0;
  if(!(position.flags&2u)){int x,y;if(view.description.parent){int border=view.description.style&0x00800000u?1:0;x=view.description.bounds.x+border;y=view.description.bounds.y+border;}else if(!window_origin144(handle,&x,&y))return 0;f_SendMessageW(handle,3,0,(x&65535)|((int64_t)(y&65535)<<16));}

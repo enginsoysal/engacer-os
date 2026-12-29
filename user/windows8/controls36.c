@@ -83,7 +83,7 @@ static int change_check36(window36 *w,unsigned value){
 static int WINAPI default_proc36(unsigned,unsigned,u32,u32);
 static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
  window36 *w=lookup(id);if(!w)return fail(1400);
- if(msg>=0x8000&&msg<=0xbfff)return default_proc36(id,msg,wp,lp);
+ if(msg==0x47||msg==0x46||msg==0x18||msg==3||msg==5||(msg>=0x8000&&msg<=0xbfff))return default_proc36(id,msg,wp,lp);
  if(w->kind==BUTTON36){
   if(msg==0xf0)return w->checked;
   if(msg==0xf1){change_check36(w,wp);return 0;}
@@ -112,6 +112,7 @@ static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
  return result;
 }
 #include "proc36.inc"
+#include "pos36.inc"
 static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
  (void)instance;
  if(!out)return fail(87);
@@ -214,5 +215,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  open_clip36,f_CloseClipboard,f_EmptyClipboard,f_SetClipboardData,f_GetClipboardData,
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
- call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36};
+ call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36};
 

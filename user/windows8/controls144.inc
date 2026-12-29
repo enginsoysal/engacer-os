@@ -53,6 +53,9 @@ static int64_t MS control_proc144(HANDLE handle,unsigned message,uint64_t wp,int
   }
   return result;
  }
+ if(message==5&&c->redraw&&(c->kind==C144_PROGRESS||c->kind==C144_BUTTON||c->kind==C144_STATIC)){
+  f_InvalidateRect(handle,0,0);control_paint144(handle,c);return 0;
+ }
  if(c->kind==C144_STATIC){unsigned handled;int64_t result=static_message145(w,c,message,wp,lp,&handled);if(handled)return result;}
  if(c->kind==C144_REBAR&&(message==0x111||message==0x4e))return w->description.parent?f_SendMessageW(w->description.parent,message,wp,lp):0;
  if((c->kind==C144_COMBO||c->kind==C144_COMBOEX)&&message!=0x82){unsigned handled;int64_t result=combo_message144(w,c,message,wp,lp,&handled);if(handled)return result;}
