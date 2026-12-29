@@ -1,0 +1,11 @@
+{
+  "fntqa": {
+    "product": "{FA584BF3-2F4A-4CDB-A61A-7DC24F86F349}",
+    "arch": "Intel;1033",
+    "files": {
+      "fntqa.exe": "4e0736b2f45f4aea77d3fb0dd5ac60eb87f7db88b23a354d5fb2308c05c7686b"
+    },
+    "sha256": "6f0e67708f8d15a2f9a01ff01e04339fa15c38125b1408059af500efb92a46b7"
+  },
+  "challenge": "4c7af31874027e1ffc613bbcd498a3b570584868535b50cfbe2881f59ad93455"
+}

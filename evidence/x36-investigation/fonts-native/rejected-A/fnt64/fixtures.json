@@ -1,0 +1,11 @@
+{
+  "fntqa": {
+    "product": "{ADCE5DD7-B132-4335-917C-414F104B1056}",
+    "arch": "x64;1033",
+    "files": {
+      "fntqa.exe": "a3c9dcdc4b4be802241598173b05042c05527e659ffc241e529ce64587f415e7"
+    },
+    "sha256": "2b97a4752c8d10b856055381f9a53de3ea77848241b281e01c9c5d0708404bf1"
+  },
+  "challenge": "4c7af31874027e1ffc613bbcd498a3b570584868535b50cfbe2881f59ad93455"
+}

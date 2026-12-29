@@ -1,0 +1,309 @@
+
+File: setup.exe
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+ImageFileHeader {
+  Machine: IMAGE_FILE_MACHINE_I386 (0x14C)
+  SectionCount: 5
+  TimeDateStamp: 2021-07-24 22:21:04 (0x60FC9250)
+  PointerToSymbolTable: 0x0
+  SymbolCount: 0
+  StringTableSize: 0
+  OptionalHeaderSize: 224
+  Characteristics [ (0x10F)
+    IMAGE_FILE_32BIT_MACHINE (0x100)
+    IMAGE_FILE_EXECUTABLE_IMAGE (0x2)
+    IMAGE_FILE_LINE_NUMS_STRIPPED (0x4)
+    IMAGE_FILE_LOCAL_SYMS_STRIPPED (0x8)
+    IMAGE_FILE_RELOCS_STRIPPED (0x1)
+  ]
+}
+ImageOptionalHeader {
+  Magic: 0x10B
+  MajorLinkerVersion: 6
+  MinorLinkerVersion: 0
+  SizeOfCode: 26624
+  SizeOfInitializedData: 186880
+  SizeOfUninitializedData: 2048
+  AddressOfEntryPoint: 0x34C5
+  BaseOfCode: 0x1000
+  BaseOfData: 0x8000
+  ImageBase: 0x400000
+  SectionAlignment: 4096
+  FileAlignment: 512
+  MajorOperatingSystemVersion: 4
+  MinorOperatingSystemVersion: 0
+  MajorImageVersion: 6
+  MinorImageVersion: 0
+  MajorSubsystemVersion: 4
+  MinorSubsystemVersion: 0
+  SizeOfImage: 372736
+  SizeOfHeaders: 1024
+  CheckSum: 0xD356E
+  Subsystem: IMAGE_SUBSYSTEM_WINDOWS_GUI (0x2)
+  Characteristics [ (0x8540)
+    IMAGE_DLL_CHARACTERISTICS_DYNAMIC_BASE (0x40)
+    IMAGE_DLL_CHARACTERISTICS_NO_SEH (0x400)
+    IMAGE_DLL_CHARACTERISTICS_NX_COMPAT (0x100)
+    IMAGE_DLL_CHARACTERISTICS_TERMINAL_SERVER_AWARE (0x8000)
+  ]
+  SizeOfStackReserve: 1048576
+  SizeOfStackCommit: 4096
+  SizeOfHeapReserve: 1048576
+  SizeOfHeapCommit: 4096
+  NumberOfRvaAndSize: 16
+  DataDirectory {
+    ExportTableRVA: 0x0
+    ExportTableSize: 0x0
+    ImportTableRVA: 0x8610
+    ImportTableSize: 0xA0
+    ResourceTableRVA: 0x53000
+    ResourceTableSize: 0x72C0
+    ExceptionTableRVA: 0x0
+    ExceptionTableSize: 0x0
+    CertificateTableRVA: 0xC1E80
+    CertificateTableSize: 0x2E80
+    BaseRelocationTableRVA: 0x0
+    BaseRelocationTableSize: 0x0
+    DebugRVA: 0x0
+    DebugSize: 0x0
+    ArchitectureRVA: 0x0
+    ArchitectureSize: 0x0
+    GlobalPtrRVA: 0x0
+    GlobalPtrSize: 0x0
+    TLSTableRVA: 0x0
+    TLSTableSize: 0x0
+    LoadConfigTableRVA: 0x0
+    LoadConfigTableSize: 0x0
+    BoundImportRVA: 0x0
+    BoundImportSize: 0x0
+    IATRVA: 0x8000
+    IATSize: 0x2B0
+    DelayImportDescriptorRVA: 0x0
+    DelayImportDescriptorSize: 0x0
+    CLRRuntimeHeaderRVA: 0x0
+    CLRRuntimeHeaderSize: 0x0
+    ReservedRVA: 0x0
+    ReservedSize: 0x0
+  }
+}
+DOSHeader {
+  Magic: MZ
+  UsedBytesInTheLastPage: 144
+  FileSizeInPages: 3
+  NumberOfRelocationItems: 0
+  HeaderSizeInParagraphs: 4
+  MinimumExtraParagraphs: 0
+  MaximumExtraParagraphs: 65535
+  InitialRelativeSS: 0
+  InitialSP: 184
+  Checksum: 0
+  InitialIP: 0
+  InitialRelativeCS: 0
+  AddressOfRelocationTable: 64
+  OverlayNumber: 0
+  OEMid: 0
+  OEMinfo: 0
+  AddressOfNewExeHeader: 216
+}
+Import {
+  Name: ADVAPI32.dll
+  ImportLookupTableRVA: 0x86B0
+  ImportAddressTableRVA: 0x8000
+  Symbol: RegCreateKeyExW (466)
+  Symbol: RegEnumKeyW (480)
+  Symbol: RegQueryValueExW (504)
+  Symbol: RegSetValueExW (517)
+  Symbol: RegCloseKey (459)
+  Symbol: RegDeleteValueW (473)
+  Symbol: RegDeleteKeyW (471)
+  Symbol: AdjustTokenPrivileges (28)
+  Symbol: LookupPrivilegeValueW (336)
+  Symbol: OpenProcessToken (428)
+  Symbol: SetFileSecurityW (559)
+  Symbol: RegOpenKeyExW (493)
+  Symbol: RegEnumValueW (482)
+}
+Import {
+  Name: SHELL32.dll
+  ImportLookupTableRVA: 0x8828
+  ImportAddressTableRVA: 0x8178
+  Symbol: SHGetSpecialFolderLocation (195)
+  Symbol: SHFileOperationW (155)
+  Symbol: SHBrowseForFolderW (122)
+  Symbol: SHGetPathFromIDListW (189)
+  Symbol: ShellExecuteExW (266)
+  Symbol: SHGetFileInfoW (173)
+}
+Import {
+  Name: ole32.dll
+  ImportLookupTableRVA: 0x8948
+  ImportAddressTableRVA: 0x8298
+  Symbol: OleInitialize (238)
+  Symbol: OleUninitialize (261)
+  Symbol: CoCreateInstance (16)
+  Symbol: IIDFromString (198)
+  Symbol: CoTaskMemFree (101)
+}
+Import {
+  Name: COMCTL32.dll
+  ImportLookupTableRVA: 0x86E8
+  ImportAddressTableRVA: 0x8038
+  Symbol:  (17)
+  Symbol: ImageList_Create (55)
+  Symbol: ImageList_Destroy (56)
+  Symbol: ImageList_AddMasked (52)
+}
+Import {
+  Name: USER32.dll
+  ImportLookupTableRVA: 0x8844
+  ImportAddressTableRVA: 0x8194
+  Symbol: GetClientRect (255)
+  Symbol: EndPaint (200)
+  Symbol: DrawTextW (191)
+  Symbol: IsWindowEnabled (430)
+  Symbol: DispatchMessageW (162)
+  Symbol: wsprintfA (727)
+  Symbol: CharNextA (42)
+  Symbol: CharPrevW (47)
+  Symbol: MessageBoxIndirectW (483)
+  Symbol: GetDlgItemTextW (276)
+  Symbol: SetDlgItemTextW (596)
+  Symbol: GetSystemMetrics (349)
+  Symbol: FillRect (226)
+  Symbol: AppendMenuW (9)
+  Symbol: TrackPopupMenu (676)
+  Symbol: OpenClipboard (502)
+  Symbol: SetClipboardData (586)
+  Symbol: CloseClipboard (66)
+  Symbol: IsWindowVisible (433)
+  Symbol: CallWindowProcW (28)
+  Symbol: GetMessagePos (316)
+  Symbol: CheckDlgButton (56)
+  Symbol: LoadCursorW (445)
+  Symbol: SetCursor (589)
+  Symbol: GetWindowLongW (367)
+  Symbol: GetSysColor (346)
+  Symbol: SetWindowPos (643)
+  Symbol: PeekMessageW (513)
+  Symbol: SetClassLongW (584)
+  Symbol: GetSystemMenu (348)
+  Symbol: EnableMenuItem (194)
+  Symbol: GetWindowRect (372)
+  Symbol: ScreenToClient (561)
+  Symbol: EndDialog (198)
+  Symbol: RegisterClassW (537)
+  Symbol: SystemParametersInfoW (666)
+  Symbol: CreateWindowExW (97)
+  Symbol: GetClassInfoW (249)
+  Symbol: DialogBoxParamW (159)
+  Symbol: CharNextW (44)
+  Symbol: ExitWindowsEx (225)
+  Symbol: DestroyWindow (153)
+  Symbol: CreateDialogParamW (86)
+  Symbol: SetTimer (634)
+  Symbol: SetWindowTextW (647)
+  Symbol: PostQuitMessage (516)
+  Symbol: SetForegroundWindow (599)
+  Symbol: ShowWindow (658)
+  Symbol: wsprintfW (728)
+  Symbol: SendMessageTimeoutW (575)
+  Symbol: FindWindowExW (229)
+  Symbol: IsWindow (429)
+  Symbol: GetDlgItem (273)
+  Symbol: SetWindowLongW (641)
+  Symbol: LoadImageW (449)
+  Symbol: GetDC (268)
+  Symbol: ReleaseDC (554)
+  Symbol: EnableWindow (196)
+  Symbol: InvalidateRect (403)
+  Symbol: SendMessageW (576)
+  Symbol: DefWindowProcW (143)
+  Symbol: BeginPaint (13)
+  Symbol: EmptyClipboard (193)
+  Symbol: CreatePopupMenu (94)
+}
+Import {
+  Name: GDI32.dll
+  ImportLookupTableRVA: 0x86FC
+  ImportAddressTableRVA: 0x804C
+  Symbol: SetBkMode (534)
+  Symbol: SetBkColor (533)
+  Symbol: GetDeviceCaps (363)
+  Symbol: CreateFontIndirectW (61)
+  Symbol: CreateBrushIndirect (41)
+  Symbol: DeleteObject (143)
+  Symbol: SetTextColor (572)
+  Symbol: SelectObject (526)
+}
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x8720
+  ImportAddressTableRVA: 0x8070
+  Symbol: GetExitCodeProcess (346)
+  Symbol: WaitForSingleObject (912)
+  Symbol: GetModuleHandleA (383)
+  Symbol: GetProcAddress (416)
+  Symbol: GetSystemDirectoryW (450)
+  Symbol: lstrcatW (958)
+  Symbol: Sleep (854)
+  Symbol: lstrcpyA (966)
+  Symbol: WriteFile (932)
+  Symbol: GetTempFileNameW (468)
+  Symbol: CreateFileW (86)
+  Symbol: lstrcmpiA (963)
+  Symbol: RemoveDirectoryW (709)
+  Symbol: CreateProcessW (105)
+  Symbol: CreateDirectoryW (78)
+  Symbol: GetLastError (369)
+  Symbol: CreateThread (111)
+  Symbol: GlobalLock (515)
+  Symbol: GlobalUnlock (522)
+  Symbol: GetDiskFreeSpaceW (336)
+  Symbol: WideCharToMultiByte (916)
+  Symbol: lstrcpynW (970)
+  Symbol: lstrlenW (973)
+  Symbol: SetErrorMode (789)
+  Symbol: GetVersion (488)
+  Symbol: GetCommandLineW (273)
+  Symbol: GetTempPathW (470)
+  Symbol: GetWindowsDirectoryW (500)
+  Symbol: SetEnvironmentVariableW (788)
+  Symbol: ExitProcess (185)
+  Symbol: CopyFileW (70)
+  Symbol: GetCurrentProcess (322)
+  Symbol: GetModuleFileNameW (382)
+  Symbol: GetFileSize (355)
+  Symbol: GetTickCount (479)
+  Symbol: MulDiv (628)
+  Symbol: SetFileAttributesW (794)
+  Symbol: GetFileAttributesW (353)
+  Symbol: SetCurrentDirectoryW (779)
+  Symbol: MoveFileW (625)
+  Symbol: GetFullPathNameW (362)
+  Symbol: GetShortPathNameW (438)
+  Symbol: SearchPathW (732)
+  Symbol: CompareFileTime (57)
+  Symbol: SetFileTime (799)
+  Symbol: CloseHandle (52)
+  Symbol: lstrcmpiW (964)
+  Symbol: lstrcmpW (961)
+  Symbol: ExpandEnvironmentStringsW (189)
+  Symbol: GlobalFree (511)
+  Symbol: GlobalAlloc (504)
+  Symbol: GetModuleHandleW (386)
+  Symbol: LoadLibraryExW (596)
+  Symbol: MoveFileExW (624)
+  Symbol: FreeLibrary (248)
+  Symbol: WritePrivateProfileStringW (938)
+  Symbol: GetPrivateProfileStringW (413)
+  Symbol: lstrlenA (972)
+  Symbol: MultiByteToWideChar (629)
+  Symbol: ReadFile (693)
+  Symbol: SetFilePointer (795)
+  Symbol: FindClose (206)
+  Symbol: FindNextFileW (221)
+  Symbol: FindFirstFileW (213)
+  Symbol: DeleteFileW (132)
+}

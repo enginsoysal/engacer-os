@@ -1,0 +1,11 @@
+{
+  "limqa": {
+    "product": "{9E13BC13-267B-4385-8DD7-75A6A6907DB9}",
+    "arch": "x64;1033",
+    "files": {
+      "limqa.exe": "8ab2e264ccd752914cd4ce4a470704ab446bf6b6cef97f0b6b4b450a66c82cb5"
+    },
+    "sha256": "904de219dc70428097d045a8bf35ee18c9147733029bb0d7d0acfeac888dda5f"
+  },
+  "challenge": "604d4d99506b3b00f27c91aa27cc034cc0588b3e1a37382349b5e22e28da23cd"
+}
