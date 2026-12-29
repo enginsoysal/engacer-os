@@ -13,7 +13,7 @@ def prepare(directory,tools):
              '-Wall','-Wextra','-Werror','-c','user/windows8/controls36.c','-o',obj])
     command([tools['ld.lld'],'-m','elf_i386','--oformat=binary','-T','user/windows8/controls36.ld',obj,'-o',image])
     payload=image.read_bytes()
-    base=0x40002000
+    base=0x40100000
     names=('InitCommonControls','InitCommonControlsEx','GetClassInfoW','CreateWindowExW','SendMessageW','DestroyWindow',
            'GetDC','ReleaseDC','CreateBitmap','DeleteObject','ImageList_Create','ImageList_Destroy',
            'ImageList_GetImageCount','ImageList_GetIconSize','ImageList_AddMasked','ImageList_Draw',
@@ -32,11 +32,13 @@ def prepare(directory,tools):
            'IsClipboardFormatAvailable','CountClipboardFormats','EnumClipboardFormats',
            'GetClipboardOwner','GetOpenClipboardWindow','GetClipboardSequenceNumber',
            'CallWindowProcW','DefWindowProcW','GetWindowLongW','SetWindowLongW','LoadCursorW','SetCursor',
-           'SetWindowPos','ShowWindow')
+           'SetWindowPos','ShowWindow',
+           'RegisterClassW','UnregisterClassW','GetClassLongW','SetClassLongW')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
-    if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x8000:
+    if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')
-    lines=['static const uint8_t controls_image36[]={']
+    lines=[f'#define CONTROLS_BASE36 0x{base:x}u','#define CONTROLS_STATE36 0x40140000u',
+           '#define CONTROLS_DATA36 0x10000u','static const uint8_t controls_image36[]={']
     for i in range(0,len(payload),24):
         lines.append(','.join(map(str,payload[i:i+24]))+',')
     lines+=['};','static const struct {const char *library,*name;uint32_t address;} controls_exports36[]={']

@@ -9,6 +9,7 @@ static const char *const builtin_names36[]={
  "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll","oleaut32.dll","shell32.dll","ole32.dll","comctl32.dll","user32.dll","gdi32.dll"
 };
 #define BUILTIN_COUNT36 (sizeof(builtin_names36)/sizeof(builtin_names36[0]))
+_Static_assert(PE32_THUNKS1410+BUILTIN_COUNT36*0x10000u<CONTROLS_BASE36,"module token overlaps i386 client");
 static uint32_t builtin_handle36(unsigned i){
  return PE32_THUNKS1410+0x10000u*(i+1);
 }

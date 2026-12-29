@@ -27,6 +27,9 @@ typedef struct {
  int control;
  unsigned char kind,checked;
  unsigned thread,proc,userdata;
+ struct class36 *cls;
+ unsigned char *extra;
+ unsigned extra_size,destroying,created;
 } window36;
 static window36 windows[WUI_WINDOWS144];
 static unsigned sequence;
@@ -58,6 +61,7 @@ static int paint(window36 *w);
 #include "window36.inc"
 static int child_paint36(window36 *w);
 static int paint(window36 *w){
+ if(w->cls){w->invalid=1;return 1;}
  if(w->kind!=PROGRESS36)return child_paint36(w);
  wui_draw144 d={.kind=3};
  if(!bridge.call(WUI_DRAW144,w->native,&d))return 0;
@@ -111,30 +115,46 @@ static int WINAPI builtin36(unsigned id,unsigned msg,u32 wp,u32 lp){
  if(!paint(w)){w->pos=old;w->low=low;w->high=high;return 0;}
  return result;
 }
+typedef int (WINAPI *proc36)(unsigned,unsigned,u32,u32);
+#include "class36.inc"
 #include "proc36.inc"
 #include "pos36.inc"
 static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
  (void)instance;
  if(!out)return fail(87);
+ class36 *c=find_class36(name);
+ if(c){*(definition36*)out=c->def;return 1;}
  if(!match(name))return fail(1411);
  for(unsigned i=0;i<10;i++)out[i]=0;
  out[1]=(u32)builtin36;out[9]=(u32)names36[match(name)];return 1;
 }
 static void retire36(window36 *w){
  unsigned id=w->id;w->id=0;
+ if(w->cls)w->cls->windows--;
+ if(w->extra)bridge.release(w->extra,0,0x8000);
  for(unsigned i=0;i<WUI_WINDOWS144;i++)
   if(windows[i].id&&windows[i].parent==id)retire36(&windows[i]);
 }
 static int WINAPI destroy(unsigned id){
  window36 *w=lookup(id);if(!w)return fail(1400);
- if(!bridge.call(WUI_DESTROY144,w->native,0))return 0;
+ if(w->thread!=bridge.tid()||w->destroying)return fail(5);
+ w->destroying=1;
+ if(w->cls&&w->created)message(id,2,0,0);
+ for(unsigned i=0;i<WUI_WINDOWS144;i++){
+  window36 *child=windows+i;
+  if(child->id&&child->parent==id&&!child->destroying)destroy(child->id);
+ }
+ if(w->cls)message(id,0x82,0,0);
+ if(!bridge.call(WUI_DESTROY144,w->native,0)){w->destroying=0;return 0;}
  retire36(w);return 1;
 }
 static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsigned style,
  int x,int y,int width,int height,unsigned parent,unsigned menu,unsigned instance,void *param){
- (void)instance;(void)param;
- unsigned kind=match(name);if(!kind)return fail(1407);
+ class36 *cls=find_class36(name);
+ unsigned kind=cls?0:match(name);if(!kind&&!cls)return fail(1407);
+ const u16 *class_name=cls?cls->name:names36[kind];
  window36 *owner=lookup(parent);
+ if(owner&&owner->destroying)return fail(1400);
  if(style&0x40000000){if(!owner)return fail(1400);}
  else if(menu||parent)return fail(50);
  if(kind==BUTTON36&&(style&15)>1&&!check_style36(style&15))return fail(50);
@@ -146,14 +166,33 @@ static unsigned WINAPI create(unsigned ex,const u16 *name,const u16 *title,unsig
  d->style=style;d->exstyle=ex;d->visible=!!(style&0x10000000);d->enabled=!(style&0x08000000);
  d->bounds=(wui_rect144){x,y,width,height};
  d->parent=owner?owner->native:0;
- for(unsigned k=0;names36[kind][k];k++)d->class_name[k]=names36[kind][k];
+ for(unsigned k=0;class_name[k];k++)d->class_name[k]=class_name[k];
  if(title)for(unsigned k=0;k<127&&title[k];k++)d->title[k]=title[k];
  if(!bridge.call(WUI_CREATE144,0,&request))return 0;
  window36 *w=&windows[i];
+ int original_height=height,original_width=width;
  height=wui_client_height36(height,style,!parent,0);
  width=wui_client_width36(width,style,!parent);
  *w=(window36){.native=request.handle,.id=++sequence*WUI_WINDOWS144+i,.width=width,.height=height,
   .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind,.thread=bridge.tid()};
+ if(cls){
+  unsigned id=w->id;
+  w->cls=cls;cls->windows++;w->proc=(u32)cls->def.proc;
+  w->extra_size=cls->def.win_extra;
+  if(w->extra_size){
+   w->extra=bridge.allocate(0,w->extra_size,0x3000,4);
+   if(!w->extra){destroy(id);return 0;}
+  }
+  struct {void *param;unsigned instance,menu,parent;int cy,cx,y,x;unsigned style;const u16 *title,*name;unsigned ex;}
+   cs={param,instance,menu,parent,original_height,original_width,y,x,style,title,name,ex};
+  if(!message(id,0x81,0,(u32)&cs)){if(lookup(id))destroy(id);return 0;}
+  if(!lookup(id))return 0;
+  w->created=1;
+  if(message(id,1,0,(u32)&cs)==-1){if(lookup(id))destroy(id);return 0;}
+  if(!lookup(id))return 0;
+  if(style&0x10000000)message(id,0x18,1,0);
+  if(!lookup(id))return 0;
+ }
  if(!paint(w)){destroy(w->id);return 0;}
  return w->id;
 }
@@ -215,5 +254,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  open_clip36,f_CloseClipboard,f_EmptyClipboard,f_SetClipboardData,f_GetClipboardData,
  f_IsClipboardFormatAvailable,f_CountClipboardFormats,f_EnumClipboardFormats,
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
- call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36};
+ call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36,
+ register36,unregister36,class_value36,change_class36};
 

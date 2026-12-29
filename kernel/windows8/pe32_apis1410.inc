@@ -289,12 +289,14 @@ static unsigned pe32_bind_imports1410(const win_pe32_image1410 *image){
 }
 static unsigned pe32_install_thunks1410(void){
  /* Map immutable code and separate private NX state for each address space. */
- uint32_t code=PE32_THUNKS1410+8192,state=PE32_THUNKS1410+0xa000;
+ _Static_assert(CONTROLS_BASE36+sizeof(controls_image36)<=CONTROLS_STATE36,"i386 code overlaps NX data");
+ _Static_assert(CONTROLS_STATE36+CONTROLS_DATA36<=W8_PE32_IMAGE1410,"i386 runtime overlaps PE relocation area");
+ uint32_t code=CONTROLS_BASE36,state=CONTROLS_STATE36;
  uint32_t bridge[]={PE32_THUNKS1410+16*X86_UI36,PE32_THUNKS1410+16*X86_SET_ERROR1410,
                      PE32_THUNKS1410+16*X86_ALLOC22,PE32_THUNKS1410+16*X86_FREE22,
                      PE32_THUNKS1410+16*X86_TID24,PE32_THUNKS1410+16*X86_TICKS24};
  unsigned bytes=(sizeof(controls_image36)+4095u)&~4095u;
- if(map8(code,bytes,3)||map8(state,16384,3)||
+ if(map8(code,bytes,3)||map8(state,CONTROLS_DATA36,3)||
     user8(state,bridge,sizeof(bridge),1)||user8(code,(void*)controls_image36,sizeof(controls_image36),1))return 1;
  for(unsigned offset=0;offset<bytes;offset+=4096){
   uint64_t *entry=pte8(code+offset,0);
