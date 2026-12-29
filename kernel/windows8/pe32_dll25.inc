@@ -286,7 +286,7 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
     if(symbol)return pe32_find_api1410(builtin_names36[k],symbol);
     serial_text("PE32_EXPORT_ORDINAL library=");serial_text(builtin_names36[k]);
     serial_text(" ordinal=");serial_hex(a[1]);serial_text("\n");
-    return pe32_error1410(k==4?127:50,0);
+    return pe32_error1410(127,0);
    }
    char symbol[160];
    if(string8(a[1],symbol,sizeof(symbol))){
