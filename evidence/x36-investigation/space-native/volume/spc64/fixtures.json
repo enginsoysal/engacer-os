@@ -1,0 +1,11 @@
+{
+  "spcqa": {
+    "product": "{536997E9-1FA8-4C3D-8782-239123B313FC}",
+    "arch": "x64;1033",
+    "files": {
+      "spcqa.exe": "0edcc8b8f685a0b5df3ed3a43c522f137b3b713dadc9e0d09b703bfe47bebf5d"
+    },
+    "sha256": "b210be9fd0b2068c90d816c5585eab2b78b6fb6d427f21aab2c9ba8ebb187494"
+  },
+  "challenge": "d2e7ef7887519660a25e6b44dfc9ecd837188011b2cfb51f6c0f5d417a1b850b"
+}

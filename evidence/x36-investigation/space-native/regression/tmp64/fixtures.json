@@ -1,0 +1,11 @@
+{
+  "tmpqa": {
+    "product": "{8CE8D38A-2E06-4D07-AACF-0AC27D607C4B}",
+    "arch": "x64;1033",
+    "files": {
+      "tmpqa.exe": "cfff7287be3ff935d59e5838f3e9932cd625c42b2287c16646ae0ec4adb37596"
+    },
+    "sha256": "70624b9e16ec44c0ecb3743ba31b9eb8520f7f86f3cc55e113eeb0284202f34f"
+  },
+  "challenge": "aa32603280101c3d18f68ac2873690048b7fa1ba140ef0f85b591d0594df6403"
+}

@@ -1,0 +1,11 @@
+{
+  "tmpqa": {
+    "product": "{626ED486-79A3-40DF-83E6-85359A486817}",
+    "arch": "Intel;1033",
+    "files": {
+      "tmpqa.exe": "6d503f00bd2a1361dd27f0a44e24ca99ca9336c1276635715ff09a97361cf37c"
+    },
+    "sha256": "fbc108e065edb81e0fd4c587fbb480d25386c2708be442e94dad606cb9c341be"
+  },
+  "challenge": "aa32603280101c3d18f68ac2873690048b7fa1ba140ef0f85b591d0594df6403"
+}

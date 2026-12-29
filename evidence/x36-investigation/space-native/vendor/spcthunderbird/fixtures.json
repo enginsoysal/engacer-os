@@ -1,0 +1,12 @@
+{
+  "spcqa": {
+    "product": "{5F0C5A42-CB1D-436B-9D15-51866E796EF9}",
+    "arch": "Intel;1033",
+    "files": {
+      "spcqa.exe": "64ec3dca31a06b019777ceaaaf8e9ed582786609b15046e56771ac29ff0214de",
+      "setup.exe": "b23218423efb503a18d2dcc92b7a4ba4332e8a66751c98d42eeabd107e96f5e3"
+    },
+    "sha256": "7e4a1351726b994ae1094c9cb45f7b647d3a56dcbed1b1bec54d41b97be1760a"
+  },
+  "challenge": "d2e7ef7887519660a25e6b44dfc9ecd837188011b2cfb51f6c0f5d417a1b850b"
+}

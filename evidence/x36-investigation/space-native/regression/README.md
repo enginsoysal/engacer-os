@@ -1,0 +1,5 @@
+# Temporary file creation and full-path resolution
+
+The host resolves three i386 syscall thunks using the exact kernel source table, base and stride before starting QEMU. It independently checks control exports in the loaded kernel. Verify uses captured slots and CPL3 entry samples. The x64 sample traces the caller. The two launches per ABI query the guest TEMP path, expand a dotted absolute name, check a size-only request, undersized output and file-part offset, then generate one explicit name and two automatic names. The explicit ID must not create a file.
+
+QMP pauses each guest for direct V6 observations. The verifier requires two distinct empty files in the application and principal-specific backing directory. One must later contain all 128 challenge bytes while the other remains empty. It rejects a shared or duplicate backing file, validates guest readback and requires cleanup. The observations describe sampled states. The offline checks do not claim that every intermediate instruction was observed. Run python -B verify.py for replay.
