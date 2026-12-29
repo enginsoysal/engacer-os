@@ -132,13 +132,12 @@ static int64_t MS message_box_proc1412(HANDLE window,unsigned message,uint64_t p
  if(button&&f_GetDlgItem(window,(int)button))f_EndDialog(window,button);
  return 1;
 }
+#include <engine/message-box36.h>
 static int MS f_MessageBoxW(HANDLE owner,const WCHAR*text,const WCHAR*caption,unsigned type){
- static const uint8_t groups[][3]={{1},{1,2},{3,4,5},{6,7,2},{6,7},{4,2},{2,10,11}};
- static const WCHAR *const labels[]={0,u"OK",u"Cancel",u"Abort",u"Retry",u"Ignore",u"Yes",u"No",0,0,u"Try Again",u"Continue"};
  unsigned group=type&15,selected=(type>>8)&3;
- if(group>=sizeof(groups)/sizeof(*groups)||(type&~0x4037fu)){last8(50);return 0;}
+ if(group>=sizeof(groups36)/sizeof(*groups36)||(type&~0x4037fu)){last8(50);return 0;}
  unsigned count=1;
- while(count<3&&groups[group][count])++count;
+ while(count<3&&groups36[group][count])++count;
  if(selected>=count)selected=0;
  dialog_template145 *parsed=calloc8(1,sizeof(*parsed));
  if(!parsed){last8(8);return 0;}
@@ -150,15 +149,21 @@ static int MS f_MessageBoxW(HANDLE owner,const WCHAR*text,const WCHAR*caption,un
                                  .class_name={.ordinal=0x82},.title={.text=text?text:u""}};
  unsigned escape=group==0?1:0;
  for(unsigned i=0;i<count;++i){
-  unsigned id=groups[group][i];if(id==2)escape=2;
+  unsigned id=groups36[group][i];if(id==2)escape=2;
   parsed->items[i+1]=(dialog_item145){.style=0x50010000u|(i==selected),.id=id,
-   .x=234-(int)(64*(count-i)),.y=67,.width=59,.height=14,.class_name={.ordinal=0x80},.title={.text=labels[id]}};
+   .x=234-(int)(64*(count-i)),.y=67,.width=59,.height=14,.class_name={.ordinal=0x80},.title={.text=labels36[id]}};
  }
  dialog_context145 *d=dialog_create145(0,parsed,owner,message_box_proc1412,escape,1);
  free8(parsed);
  if(!d)return 0;
  int64_t result=dialog_loop145(d);
  return result>0?(int)result:0;
+}
+static int MS f_MessageBoxIndirectW(const box_params36 *p){
+ if(!p||p->size!=sizeof(*p)){last8(87);return 0;}
+ if(p->callback||p->language||p->icon||(p->flags&~0x30fu)||
+    (p->text&&(uintptr_t)p->text<65536)||(p->caption&&(uintptr_t)p->caption<65536)){last8(50);return 0;}
+ return f_MessageBoxW(p->owner,p->text,p->caption,p->flags);
 }
 static void dialog_cleanup_thread145(unsigned thread){for(;;){lock_enter142(&dialog_lock145);dialog_context145**link=&dialogs145;while(*link&&(*link)->thread!=thread)link=&(*link)->next;dialog_context145*d=*link;if(d){*link=d->next;--dialog_count145;}lock_leave142(&dialog_lock145);if(!d)break;if(d->restore_owner&&f_IsWindow(d->owner))f_EnableWindow(d->owner,1);free8(d);}}
 static int MS f_GetDlgCtrlID(HANDLE h){ui_window_runtime144*w=ui_window_lookup144(h);if(!w){last8(1400);return 0;}return(int)w->id;}

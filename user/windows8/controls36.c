@@ -128,11 +128,12 @@ void *memset(void *dst,int c,unsigned n){
 #include "text36.inc"
 #include "queue36.inc"
 #include "userformat36.inc"
+#include "msgbox36.inc"
 const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
  get_dc,release_dc,create_bitmap,delete_bitmap,create_list,destroy_list,list_count,list_size,add_masked,draw_list,
  client_rect,window_rect,to_screen,to_client,is_window,visible,enabled,enable,set_text,get_text,text_length,
  begin_paint,end_paint,invalidate,validate,update_rect,fill_rect,sys_color,solid_brush,indirect_brush,
  draw_text,extent,text_out,text_color,bk_color,bk_mode,
  post,peek,dispatch,post_quit,get_msg,message_pos,
- f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW};
+ f_wsprintfA,f_wsprintfW,f_CharNextA,f_CharNextW,f_CharPrevW,indirect_box36,box36};
 
