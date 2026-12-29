@@ -87,7 +87,7 @@ static int mapping_fill_flat1411(mapping_object146 *object,uint64_t handle){
  int slot=file_handle143(handle);
  if(slot<0)return 6;
  const file8 *grant=files8+slot;
- if(!(grant->access&1))return 5;
+ if(!(grant->access&1)||file_denied36(grant->path,V6_DENY_READ))return 5;
  if(object->protection==MAP_EXECUTE_READ1411&&!(grant->access&W8_FILE_EXECUTE1411))return 5;
  file_object143 *file=file_objects143[grant->object];
  if(!object->bytes)object->bytes=file->size;
@@ -100,7 +100,7 @@ static int mapping_fill_image1411(mapping_object146 *object,uint64_t handle){
  int slot=file_handle143(handle);
  if(slot<0)return 6;
  const file8 *grant=files8+slot;
- if(!(grant->access&1))return 5;
+ if(!(grant->access&1)||file_denied36(grant->path,V6_DENY_READ))return 5;
  file_object143 *file=file_objects143[grant->object];
  unsigned available=file->size<4096?(unsigned)file->size:4096;
  if(!available||file->size>UINT32_MAX)return 193;

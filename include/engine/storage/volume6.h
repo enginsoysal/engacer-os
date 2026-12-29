@@ -52,6 +52,9 @@ unsigned v6_mount(v6_volume*);
  * ownership before changing an object's restrictions. */
 unsigned v6_set_denied36(v6_volume*,const char*,unsigned);
 unsigned v6_get_denied36(const v6_volume*,const char*,unsigned*);
+/* Internal COW buffers only. No user-facing read or mapped access. */
+unsigned v6_preserve_page36(v6_volume*,const char*,uint64_t,void*,unsigned,unsigned*);
+unsigned v6_verify_update36(v6_volume*,const char*);
 unsigned v6_import_staged(v6_volume*);
 #define V6_GROUP 128u
 typedef struct {char from[256],to[256];} v6_move;

@@ -154,7 +154,7 @@ unsigned v6_get_denied36(const v6_volume *v,const char *path,unsigned *mask){
  return V6_OK;
 }
 #else
-#define denied36(v,i,m) 0u
+#define denied36(v,i,m) ((void)(m),0u)
 #endif
 static unsigned read_bank(v6_volume*v,unsigned bank,v6_entry*t,uint64_t*gen){
  if(v->read(v->context,bank*BANK_PAGES,v->page,V6_PAGE))return V6_IO;
@@ -454,13 +454,16 @@ unsigned v6_put(v6_volume*v,const char*p,uint64_t size,v6_source source,void*ctx
 #endif
  v6_entry *e=v->pending+n;zero(e,sizeof(*e));unsigned i=0;do{e->path[i]=p[i];}while(p[i++]);e->first=first;e->size=size;e->crc=~sum;e->kind=1;return commit(v);
 }
-unsigned v6_read(v6_volume*v,const char*p,uint64_t off,void*data,unsigned cap,unsigned*bytes){
+static unsigned read_data36(v6_volume*v,const char*p,uint64_t off,void*data,unsigned cap,unsigned*bytes,unsigned required){
  if(!bytes||!v->mounted||!valid_path(p)||(!data&&cap))return V6_INVALID;*bytes=0;int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1||off>e->size)return V6_INVALID;
- if(denied36(v,n,V6_DENY_READ))return V6_ACCESS;
+ if(denied36(v,n,required))return V6_ACCESS;
  if(e->size-off<cap)cap=(unsigned)(e->size-off);while(*bytes<cap){uint64_t pos=off+*bytes;unsigned at=(unsigned)(pos%V6_PAGE),length=V6_PAGE-at;if(length>cap-*bytes)length=cap-*bytes;if(v->read(v->context,e->first+pos/V6_PAGE,v->page,V6_PAGE))return V6_IO;copy((uint8_t*)data+*bytes,v->page+at,length);*bytes+=length;}return V6_OK;
 }
-unsigned v6_verify(v6_volume*v,const char*p){if(!v->mounted||!valid_path(p))return V6_INVALID;int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1)return V6_INVALID;
- if(denied36(v,n,V6_DENY_READ))return V6_ACCESS;
+unsigned v6_read(v6_volume*v,const char*p,uint64_t off,void*data,unsigned cap,unsigned*bytes){
+ return read_data36(v,p,off,data,cap,bytes,V6_DENY_READ);
+}
+static unsigned verify_data36(v6_volume*v,const char*p,unsigned required){if(!v->mounted||!valid_path(p))return V6_INVALID;int n=find(v->entries,p);if(n<0)return V6_NOTFOUND;const v6_entry *e=v->entries+n;if(e->kind!=1)return V6_INVALID;
+ if(denied36(v,n,required))return V6_ACCESS;
  uint32_t sum=~0u;
  for(uint64_t i=0;i<count(e->size);++i){
 #ifdef ENGINE_M74
@@ -468,6 +471,20 @@ unsigned v6_verify(v6_volume*v,const char*p){if(!v->mounted||!valid_path(p))retu
 #endif
  if(v->read(v->context,e->first+i,v->page,V6_PAGE))return V6_IO;unsigned bytes=(unsigned)(e->size-i*V6_PAGE>V6_PAGE?V6_PAGE:e->size-i*V6_PAGE);sum=crc_next(sum,v->page,bytes);}return ~sum==e->crc?V6_OK:V6_INVALID;
 }
+unsigned v6_verify(v6_volume*v,const char*p){
+ return verify_data36(v,p,V6_DENY_READ);
+}
+#ifdef ENGINE_M14
+/* Internal copy-on-write page preservation only. No user buffer may be
+ * supplied here. Never use as a read, mapping or file-copy source. */
+unsigned v6_preserve_page36(v6_volume*v,const char*p,uint64_t off,void*page,unsigned cap,unsigned*bytes){
+ if(cap>V6_PAGE||(off%V6_PAGE)+cap>V6_PAGE)return V6_INVALID;
+ return read_data36(v,p,off,page,cap,bytes,V6_DENY_WRITE);
+}
+unsigned v6_verify_update36(v6_volume*v,const char*p){
+ return verify_data36(v,p,V6_DENY_WRITE);
+}
+#endif
 unsigned v6_remove(v6_volume*v,const char*p){int n;unsigned s=prepare(v,p,&n);if(s)return s;if(!v->entries[n].kind)return V6_NOTFOUND;if(v->entries[n].kind==2){unsigned len=0;while(p[len])++len;for(unsigned i=0;i<V6_ENTRIES;++i)if(v->entries[i].kind){unsigned j=0;while(j<len&&v->entries[i].path[j]==p[j])++j;if(j==len&&v->entries[i].path[j]=='/')return V6_INVALID;}}
  zero(v->pending+n,sizeof(v6_entry));return commit(v);
 }
