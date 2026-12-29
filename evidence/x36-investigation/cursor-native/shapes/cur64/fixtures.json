@@ -1,0 +1,11 @@
+{
+  "cursorqa": {
+    "product": "{9F23CF65-DEE6-46D3-AC62-986DE51F9280}",
+    "arch": "x64;1033",
+    "files": {
+      "cursorqa.exe": "0224eab2d1ab4bf1baab3155a4141205776c51d0bd89324c8d2034e4aaed62ab"
+    },
+    "sha256": "fee374ab63510fea1537796cccb382bf4aa2ca222e1882108014e4797b1a6c6e"
+  },
+  "challenge": "76968ece0d818e75be2e78c344376f470fc5cb37a34a81b275777d2c6f67bb62"
+}
