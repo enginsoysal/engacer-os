@@ -116,7 +116,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [LoadLibraryExW](https://github.com/enginsoysal/engacer-os/tree/64a39fd785d094ae769954929806c6e515a5315e/evidence/x36-investigation/loadex-native) | n/a | KERNEL32.dll!WritePrivateProfileStringW |
 | [INI and original PE32 entry](https://github.com/enginsoysal/engacer-os/tree/343ec6914e81542eded941e9b4ef9bd2548c41a6/evidence/x36-investigation/profiles-native) | n/a | Child exit 2 after entry |
 | [Language and account groups](https://github.com/enginsoysal/engacer-os/tree/63eab98c29554d87c9a88716d667581ed980b91f/evidence/x36-investigation/uiprof-native) | n/a | Plug-in directory error |
-| [Existing profile directories](https://github.com/enginsoysal/engacer-os/tree/45d2b1c9e29292c402090aa4c14dd12c0645e0af/evidence/x36-investigation/ancestors-native) | n/a | DLL mapped, child exit 2 |
+| [Existing profile directories](https://github.com/enginsoysal/engacer-os/tree/5f5ae32b1ce3356918f148a2d0053cc18afb6fbd/evidence/x36-investigation/ancestors-native) | n/a | DLL mapped, child exit 2 |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
