@@ -287,9 +287,28 @@ unsigned w8_ui_device_cursor1413(uint64_t handle,wui_device_cursor_view1413 *out
 }
 #endif
 
+#include <engine/profile36.h>
+/* An isolated Windows process neither owns the desktop session nor inherits
+ * power privileges from the installer. Only the desktop can initiate power
+ * transitions. Refuse before any sign-out, restart or shutdown side effect. */
+static int64_t ui_exit_request36(uint64_t flags,uint64_t reason){
+ const private_space142 *space=spaces142[active_space142];
+ if(!space)return -6;
+ if(flags&~0x0040006full||reason>UINT32_MAX)return -87;
+ unsigned mode=flags&11;
+ if((mode&(mode-1))||((flags&0x400000)&&mode!=1)||
+    ((flags&64)&&mode!=2))return -87;
+ if(space->app_id1410[0]&&!app_context_current1410(space))return -5;
+ if(!mode)return -5;
+ /* A future grant must include an enabled SeShutdownPrivilege and a real
+  * desktop broker. Never silently accept a request without that broker. */
+ _Static_assert(PROFILE_PRIVILEGE_COUNT36==0,"implement token grant lookup before enabling privileges");
+ return -1314;
+}
 static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64_t argument,uint64_t extra,trap_frame*f){
  if(extra)return -87;
 #ifdef ENGINE_M14
+ if(op==WUI_EXIT_REQUEST36)return pointer?-87:ui_exit_request36(handle,argument);
  if(op==WUI_DROP_FOLDER14){
   extern unsigned w8_desktop_drop_folder14(char out[256]);
   char folder[256]={0};

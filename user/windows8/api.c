@@ -2619,7 +2619,7 @@ static int MS f_GetTokenInformation(HANDLE token,unsigned kind,void *out,
  lock_enter142(&token_lock1411);
  if(!token||tokens1411[i].handle!=token)error=6;
  else if(!(tokens1411[i].access&8))error=5;
- else if(kind==3)value=0; /* TokenPrivileges count for this profile */
+ else if(kind==3)value=PROFILE_PRIVILEGE_COUNT36; /* TokenPrivileges */
  else if(kind==8)value=tokens1411[i].type;
  else if(kind==9&&tokens1411[i].type==2)value=tokens1411[i].level;
  else if(kind!=1)error=kind==9?1349:50;

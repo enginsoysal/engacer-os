@@ -51,9 +51,9 @@ static int MS f_IsDialogMessageW(HANDLE h,const ui_msg144*m){
  return 0;
 }
 static int MS f_ExitWindowsEx(unsigned flags,unsigned reason){
- (void)flags;(void)reason;
- last8(1314); /* Private app tasks cannot power off or sign out the host session. */
- return 0;
+ int64_t rc=ui_call144(WUI_EXIT_REQUEST36,flags,0,reason);
+ if(rc<0){last8((unsigned)-rc);return 0;}
+ return rc!=0;
 }
 static const WCHAR*dialog_class145(dialog_name145 name){
  if(!name.ordinal)return name.text;

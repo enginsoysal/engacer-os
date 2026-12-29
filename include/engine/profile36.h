@@ -3,6 +3,7 @@
 /* Local compatibility identifiers are independent of grants. An interactive
  * profile is a member of local groups and has no Windows token privileges.
  * Never turn a recognized name into a grant. */
+enum { PROFILE_PRIVILEGE_COUNT36=0 };
 static unsigned profile_luid36(const uint16_t *name){
  static const char *const names[]={
   "SeCreateTokenPrivilege","SeAssignPrimaryTokenPrivilege","SeLockMemoryPrivilege",

@@ -476,6 +476,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
    int64_t rc=ui_syscall144(WUI_FOREGROUND148,target,0,0,0,frame);
    return rc<0?pe32_error1410((unsigned)-rc,0):(uint32_t)rc;
   }
+  if(args[0]==WUI_TIMER144||args[0]==WUI_EXIT_REQUEST36){
+   uint64_t id=args[1]|((uint64_t)args[2]<<32);
+   int64_t rc=args[0]==WUI_TIMER144?
+    ui_syscall144(WUI_TIMER144,id,args[3],0,0,frame):
+    ui_syscall144(WUI_EXIT_REQUEST36,args[1],0,args[2],0,frame);
+   return rc<0?pe32_error1410((unsigned)-rc,0):(uint32_t)rc;
+  }
   if(args[0]==WUI_CURSOR144){
    if(args[2]||args[3])return pe32_error1410(87,0);
    int64_t previous=ui_syscall144(WUI_CURSOR144,args[1],0,0,0,frame);

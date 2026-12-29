@@ -42,7 +42,7 @@ static unsigned pe32_profile36(unsigned api,const uint32_t *a){
   if(!(access&8))return pe32_error1410(5,0);
   if(a[1]!=1&&a[1]!=3&&a[1]!=8)return pe32_error1410(a[1]==9?1349:50,0);
   struct {uint32_t sid,attrs;uint8_t data[W8_PROFILE_SID_BYTES1411];} user={0};
-  unsigned required=a[1]==1?sizeof(user):4,value=a[1]==8?1:0;
+  unsigned required=a[1]==1?sizeof(user):4,value=a[1]==8?1:PROFILE_PRIVILEGE_COUNT36;
   if(!a[4]||user8(a[4],&required,4,1))return pe32_error1410(87,0);
   if(a[3]<required)return pe32_error1410(122,0);
   if(a[1]==1){user.sid=a[2]+8;profile_sid1411(user.data);}

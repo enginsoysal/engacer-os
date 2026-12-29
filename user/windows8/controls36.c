@@ -259,6 +259,21 @@ static int WINAPI caps36(unsigned dc,int index){
 #include "popup36.inc"
 #include "global36.inc"
 #include "dialog36.inc"
+static int WINAPI exit_request36(unsigned flags,unsigned reason){
+ return bridge.call(WUI_EXIT_REQUEST36,flags|((uint64_t)reason<<32),0);
+}
+static unsigned timer36(unsigned window,unsigned id,unsigned period,unsigned callback){
+ window36 *w=lookup(window);
+ if(window&&!w)return fail(1400);
+ wui_timer144 timer={id,callback,period,0};
+ return bridge.call(WUI_TIMER144,w?w->native:0,&timer);
+}
+static unsigned WINAPI set_timer36(unsigned window,unsigned id,unsigned period,unsigned callback){
+ return timer36(window,id,period?period:10,callback);
+}
+static int WINAPI kill_timer36(unsigned window,unsigned id){
+ return timer36(window,id,0,0);
+}
 #include "userformat36.inc"
 #include "msgbox36.inc"
 const void *const exports[] __attribute__((section(".exports")))={init,init_ex,info,create,message,destroy,
@@ -277,5 +292,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  owner_clip36,opened_clip36,f_GetClipboardSequenceNumber,
  call_proc36,default_proc36,get_long36,set_long36,load_cursor36,set_cursor36,position36,show36,
  register36,unregister36,class_value36,change_class36,system_menu36,foreground36,
- end_dialog36,modeless36,modal36};
+ end_dialog36,modeless36,modal36,exit_request36,set_timer36,kill_timer36};
 
