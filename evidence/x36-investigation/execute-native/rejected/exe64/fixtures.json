@@ -1,0 +1,12 @@
+{
+  "runpeer": {
+    "product": "{77B2E887-C897-41D9-97E6-ED7FAFC7D3BD}",
+    "arch": "x64;1033",
+    "files": {
+      "runpeer.exe": "ff0e5c2dce6f284cbe9b0f07ab02b9d23bd7d37abe6ac31742f2a96927d81ed7",
+      "peer.exe": "a7e5fcdc0579869f518e02203b836aefc5f547ca447c090ceedb6ee7266377a9"
+    },
+    "sha256": "604d17606b9c098d4f6aa788a04f76a4f45c0a9a5546c92112048328c44ec087"
+  },
+  "challenge": "25e7700abd009de3a98b199d575bf2dbe7c8b8113ddcd4107255643aed48f5dc"
+}

@@ -1,0 +1,12 @@
+{
+  "runpeer": {
+    "product": "{AE65BCA7-0698-4A31-8A28-4FEED0A9CE56}",
+    "arch": "Intel;1033",
+    "files": {
+      "runpeer.exe": "56bb403203f75d89356b601cf8bcb4ffede8df2f0593f0ceffbc4a313037d706",
+      "peer.exe": "cfe43a43a3bbfbaf2139639c9c47db13a65859a11348565d261608a5ba82c424"
+    },
+    "sha256": "0c871c3db179d29a6cbea4921e00bac0dc28f6e1916eefdcf9b46ed79f5440ce"
+  },
+  "challenge": "25e7700abd009de3a98b199d575bf2dbe7c8b8113ddcd4107255643aed48f5dc"
+}
