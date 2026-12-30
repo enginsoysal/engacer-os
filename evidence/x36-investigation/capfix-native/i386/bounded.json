@@ -1,0 +1,23 @@
+[
+  {
+    "capacity": 8,
+    "result": 0,
+    "error": 122,
+    "prefix": "0000000000000000",
+    "preserved": true
+  },
+  {
+    "capacity": 344,
+    "result": 1,
+    "error": 0,
+    "prefix": "a800340000005600",
+    "preserved": true
+  },
+  {
+    "capacity": 692,
+    "result": 1,
+    "error": 0,
+    "prefix": "5801340000005600",
+    "preserved": true
+  }
+]

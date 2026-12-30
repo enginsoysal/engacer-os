@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "scope": "Own version parsing vs trusted Windows data-only version APIs; original images never execute.",
+  "checks": 6598,
+  "packages": [
+    {
+      "file": "7z.exe",
+      "sha256": "4a41aa37786c7eae7451e81c2c97458d5d1ae5a3a8154637a0d5f77adc05e619",
+      "resource_bytes": 684,
+      "reference_buffer_bytes": 1372,
+      "values": {
+        "\\": "bd04effe0000010000001a000000000000001a00000000003f000000000000000400040001000000000000000000000000000000",
+        "\\VarFileInfo\\Translation": "0904b004",
+        "\\StringFileInfo\\040904b0\\FileVersion": "26.00\u0000",
+        "\\StringFileInfo\\040904b0\\ProductVersion": "26.00\u0000",
+        "\\StringFileInfo\\040904b0\\CompanyName": "Igor Pavlov\u0000",
+        "\\StringFileInfo\\040904b0\\ProductName": "7-Zip\u0000",
+        "\\StringFileInfo\\040904b0\\FileDescription": "7-Zip Console\u0000"
+      }
+    },
+    {
+      "file": "setup.exe",
+      "sha256": "3f5e4361aebd04285fc8d2f34d9eee98f49e02184a19d0cd20801ba64b2aece6",
+      "resource_bytes": 652,
+      "reference_buffer_bytes": 1308,
+      "values": {
+        "\\": "bd04effe000000000000010000000000000001000000000000000000000000000400000001000000000000000000000000000000",
+        "\\VarFileInfo\\Translation": "0904b004",
+        "\\StringFileInfo\\040904b0\\FileVersion": "160.0.1\u0000",
+        "\\StringFileInfo\\040904b0\\ProductVersion": "160.0.1\u0000",
+        "\\StringFileInfo\\040904b0\\CompanyName": "Mozilla Corporation\u0000",
+        "\\StringFileInfo\\040904b0\\ProductName": "Firefox\u0000",
+        "\\StringFileInfo\\040904b0\\FileDescription": "Firefox Installer\u0000"
+      }
+    },
+    {
+      "file": "version.dll",
+      "sha256": "cea99f212af557a9613150c5509631403ed0f05f5d9a06ac42039bd59b40e39a",
+      "resource_bytes": 968,
+      "reference_buffer_bytes": 1932,
+      "values": {
+        "\\": "bd04effe0000010000000a007e04f46500000a007e04f4653f000000000000000400040002000000000000000000000000000000",
+        "\\VarFileInfo\\Translation": "0904b004",
+        "\\StringFileInfo\\040904b0\\FileVersion": "10.0.26100.1150 (WinBuild.160101.0800)\u0000",
+        "\\StringFileInfo\\040904b0\\ProductVersion": "10.0.26100.1150\u0000",
+        "\\StringFileInfo\\040904b0\\CompanyName": "Microsoft Corporation\u0000",
+        "\\StringFileInfo\\040904b0\\ProductName": "Microsoft\u00ae Windows\u00ae Operating System\u0000",
+        "\\StringFileInfo\\040904b0\\FileDescription": "Version Checking and File Installation Libraries\u0000"
+      }
+    }
+  ],
+  "peak_transient_host_bytes": 968,
+  "retained_host_bytes": 0,
+  "sources": {
+    "user/windows8/version147.h": "89991221c7ba10b9003ce548f1cb5d0f9028ab0dbf66836bd45e9db0cfb455f1",
+    "user/windows8/version147.inc": "398c244221b9b2d56bdee95631559f1cc116092f819d4335aba83244f0c1fcf5",
+    "tests/m14/version147_host.c": "3b8c9af7b440c2c07c8ed30796c41b850de481c1f8a706511e18605ee7cf4e03",
+    "tests/m14/version147_host.py": "de2b81998bc54c05392c33a8a147aefa002b54ca334c08d97dc9783f244aa0d5"
+  }
+}

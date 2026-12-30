@@ -1,0 +1,10 @@
+# Independent AMD64 API set checks
+
+One development QEMU boot from a disposable installed disk, with five separate synthetic PE executions launched through Windows Apps. No ISO or vendor application qualification. Run python -B verify.py to replay the checks against the captured build, disk, serial, user-mode entry metadata and report. hostcrt.py rechecks Windows UCRT values on Windows. The fixtures use llvm-dlltool and direct PE imports, not dynamic fallbacks for the contracts. CPU metadata samples are aggregate entry observations, while process identity and exit code come from the UI-selected path and serial log.
+
+The main program exercises 12 imports. A randomized PE version is read by host Windows and by the guest. The raw bytes for fixed data, translation and two strings are compared. Host and guest capacity conventions differ. The report also checks allocator output beyond a 4 KiB page, zero initialization, readback after independent free, local allocation release, guarded copies, comparison bounds, ten signed long conversions including Windows errno on overflow, and real software exception delivery before and after unregistering the first handler. Two single-purpose PEs call abort or terminate with exit 91 after the call to detect an unexpected return. Two more requests deliberately use a different contract and incorrect symbol spelling. The verifier rejects changed data even if the report hash is recalculated. This scope does not demonstrate complete UCRT coverage or successful installation of any vendor package.
+
+
+## Eight-byte capacity regression
+
+The identical AMD64 program and MSI from the earlier failed run are used. The recorded Windows result in bounded.json is FALSE with error 122. The AMD64 program records the Boolean at word 129. The verifier rejects a mutation restoring TRUE in both copies of the report. This input does not measure last-error or the 8-byte destination on AMD64. The separate i386 trial measures both. Host capacity differences remain outside this correction. No claim is made for every partial-buffer size.
