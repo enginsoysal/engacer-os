@@ -1,0 +1,38 @@
+{
+  "source": "d7a451c42cb46344a91e87d66ccf4c4d9e02c666",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/iniint-native/README.md",
+    "evidence/x36-investigation/iniint-native/dllinventory.log",
+    "evidence/x36-investigation/iniint-native/dllinventory.py",
+    "evidence/x36-investigation/iniint-native/exports.log",
+    "evidence/x36-investigation/iniint-native/frontier.py",
+    "evidence/x36-investigation/iniint-native/inihost.log",
+    "evidence/x36-investigation/iniint-native/layout.log",
+    "evidence/x36-investigation/iniint-native/x21again.log",
+    "evidence/x36-investigation/loadstr-native/README.md",
+    "evidence/x36-investigation/loadstr-native/dllinventory.log",
+    "evidence/x36-investigation/loadstr-native/dllinventory.py",
+    "evidence/x36-investigation/loadstr-native/exports.log",
+    "evidence/x36-investigation/loadstr-native/frontier.py",
+    "evidence/x36-investigation/loadstr-native/layout.log",
+    "evidence/x36-investigation/winid-native/exports.log",
+    "evidence/x36-investigation/winid-native/frontier.py",
+    "evidence/x36-investigation/winid-native/layout.log"
+  ],
+  "build": "d7bdadc097786d7312b070debdddaeac",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "96033f24c58060d37646492ead186d21b25b945f8efee0887e0eba7e96e3b542",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "b22e7ee420bde11daa2ca6382da9e8cfe15c55da403b08b90941aa66db47c49d",
+    "INIT.BIN": "bede355b818dd1857a1956ff165008b650beea373a07230f40cfeccfe38648c2",
+    "KERNEL.ELF": "22ec4193e752295b180a4be9b3cdc239bfe757a1d2573c27d8405f8eb39473e5",
+    "kernel.map": "daf657f89e3bc319be7d82e544370f1df4de5a82379741caa0aae501c94311ac"
+  },
+  "esp_trimmed": "f4cd3aa5667ffca0a7efa047f8681ce9f5404b2b7a767fb3a952bd71415f8d47",
+  "build_confirmation": "Development ESP b'd7bdadc097786d7312b070debdddaeac' 10240 97dc3522d112fa1720583d25163c227741931c91384d171e40cbd667f51a3a2e",
+  "profile": "distros/engacer-m14-api10.json",
+  "profile_sha256": "6531d3be7544d453dbe7d3f23fd883d8d9dd0a50bf57563500f25484aa413c78"
+}
