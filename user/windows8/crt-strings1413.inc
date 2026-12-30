@@ -17,7 +17,11 @@ static int crt_string_copy1413(char *destination,size_t capacity,const char *sou
   ++copied;
  }
  if(copied<count&&source[copied]){
-  if(!truncate)return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
+  if(!truncate){
+   /* The checked copy consumes the last slot before detecting the missing terminator. */
+   destination[start+copied]=source[copied];
+   return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
+  }
   destination[start+copied]=0;
   return CRT_STRING_TRUNCATED1413;
  }

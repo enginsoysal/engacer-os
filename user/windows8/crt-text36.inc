@@ -47,7 +47,12 @@ static int64_t MS text_strtoll36(const char *s,char **end,int base){
  if(end)*end=s?(char*)s+n:0;
  return (int64_t)v;
 }
-static double MS __attribute__((target("sse2"))) text_atof36(const char *s){return crt_strtod36(s,0);}
+static double MS __attribute__((target("sse2"))) text_atof36(const char *s){
+ int *error=f__errno(), saved=*error;
+ double value=crt_strtod36(s,0);
+ if(s)*error=saved;
+ return value;
+}
 static size_t MS text_mbsrtowcs36(WCHAR *dest,const char **src,size_t cap,void *state){
  (void)state; /* The default C encoding is stateless and single-byte. */
  if(!src||!*src){*f__errno()=22;return SIZE_MAX;}
