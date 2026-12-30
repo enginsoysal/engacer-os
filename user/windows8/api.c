@@ -228,10 +228,39 @@ static void MS f___set_app_type(unsigned type){app_type8=type;}
 static uint64_t MS f___setusermatherr(uint64_t handler){uint64_t previous=matherr8;matherr8=handler;return previous;}
 static int MS f___getmainargs(int*argc,char***argv,char***env,int expand,void*startup){(void)startup;if(expand){last8(50);return -1;}env8=environment_crt143();if(!env8)return -1;initenv8=env8;*argc=(int)argc8;*argv=argv8;*env=env8;return 0;}
 static char***MS f___p___initenv(void){initenv8=environment_crt143();return &initenv8;}
-static void *MS f_malloc(size_t size){return alloc8(size);}
-static void *MS f_calloc(size_t count,size_t size){return calloc8(count,size);}
+static int *MS f__errno(void);
+static int MS f__callnewh(size_t);
+static int crt_new_mode36;
+static int MS crt_new_query36(void){
+ return __atomic_load_n(&crt_new_mode36,__ATOMIC_ACQUIRE);
+}
+#ifdef ENGINE_M14
+static int MS crt_new_set36(int mode){
+ if(mode!=0&&mode!=1){*f__errno()=22;return -1;}
+ return __atomic_exchange_n(&crt_new_mode36,mode,__ATOMIC_ACQ_REL);
+}
+#endif
+/* The allocation functions release the heap lock before calling back.
+ * The handler may free storage or change the mode before a retry. */
+static void *crt_alloc_retry36(void *prior,size_t bytes,int clear){
+ if(bytes>SIZE_MAX-31){*f__errno()=12;return 0;}
+ if(prior&&!bytes){free8(prior);return 0;}
+ do{
+  void *p=prior?realloc8(prior,bytes):alloc8(bytes);
+  if(p){
+   if(clear)memset(p,0,bytes);
+   return p;
+  }
+ }while(crt_new_query36()&&f__callnewh(bytes));
+ *f__errno()=12;return 0;
+}
+static void *MS f_malloc(size_t size){return crt_alloc_retry36(0,size,0);}
+static void *MS f_calloc(size_t count,size_t size){
+ if(size&&count>SIZE_MAX/size){*f__errno()=12;return 0;}
+ return crt_alloc_retry36(0,count*size,1);
+}
 static void MS f_free(void*p){free8(p);}
-static void *MS f_realloc(void*p,size_t size){return realloc8(p,size);}
+static void *MS f_realloc(void*p,size_t size){return crt_alloc_retry36(p,size,0);}
 static void *MS f_memcpy(void*d,const void*s,size_t n){return memcpy(d,s,n);}
 static void *MS f_memset(void*d,int c,size_t n){return memset(d,c,n);}
 static void *MS f_memmove(void*d,const void*s,size_t n){return memmove(d,s,n);}
@@ -3734,6 +3763,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"strtof"))return crt_strtof36;
   if(equal8(name,"wcstod"))return crt_wcstod36;
   if(equal8(name,"wcstof"))return crt_wcstof36;
+ }
+ if(name&&!case8(dll,"api-ms-win-crt-heap-l1-1-0.dll")){
+  if(equal8(name,"_set_new_mode"))return crt_new_set36;
+  if(equal8(name,"_query_new_mode"))return crt_new_query36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-locale-l1-1-0.dll")){
   if(equal8(name,"localeconv"))return crt_localeconv36;

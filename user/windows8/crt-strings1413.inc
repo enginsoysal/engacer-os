@@ -214,6 +214,9 @@ static int MS f__itoa_s(int32_t value,char *destination,size_t capacity,int radi
  uint32_t magnitude=negative?0u-(uint32_t)value:(uint32_t)value;
  /* Generate digits from the least significant end directly in the
   * caller buffer. A range error clears the first byte only. */
+ /* Reserve room for the sign, at least one digit and the NUL
+  * before starting conversion, even on the range-error path. */
+ if(capacity<negative+2)return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
  size_t used=0;
  if(negative)destination[used++]='-';
  do{
