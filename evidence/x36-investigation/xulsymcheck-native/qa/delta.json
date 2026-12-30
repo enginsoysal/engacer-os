@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        11,
+        0,
+        "deferred",
+        "dbghelp.dll!SymFromAddr"
+      ]
+    ]
+  }
+}
