@@ -1,0 +1,3 @@
+# X36.11 — native registry value changes
+
+Independent QEMU development boot 63c2f733baba32ecdb9f9338ba6774e5 on 99555f25207d05f704dd50234e64dbcbd65d81ff. Two separate cold starts with the same disk. Both 256-word reports matched. Checked the default and named values, binary replacement, deletion, read-only refusal and two persistent V6 records. A check before boot two finished rejected missing CPU data. The same checker passed after both runs ended. 516 mutations rejected, no 1117 observed. Scope limited to native registry views and existing 2,048-byte value storage. Replay with python -B qa/verify.py.

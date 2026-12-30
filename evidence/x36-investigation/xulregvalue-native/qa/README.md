@@ -1,0 +1,2 @@
+# AMD64 registry value persistence
+Replay with python -B verify.py. After installation, the first launch creates a key, writes a Unicode default value and a challenge binary, overwrites a shorter binary, deletes named and default data and restores the default. The probe checks a separate read-only handle, closes and reopens the key. A second QEMU process uses the same disk without restaging, verifies read-only enforcement and observes the surviving values and deletion. V6 records containing the two challenge values are compared across both boots.
