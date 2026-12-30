@@ -3837,6 +3837,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "pathcch36.inc"
 #include "props36.inc"
 #include "ktm36.inc"
+#include "address36.inc"
 #include "ntstring36.inc"
 #include "handle-dacl36.inc"
 #include "wic36.inc"
@@ -3854,6 +3855,11 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"advapi32.dll")){
   if(equal8(name,"GetSecurityInfo"))return handle_get_dacl36;
   if(equal8(name,"SetSecurityInfo"))return handle_set_dacl36;
+ }
+ if(name&&!case8(dll,"api-ms-win-core-synch-l1-2-0.dll")){
+  if(equal8(name,"WaitOnAddress"))return wait_address36;
+  if(equal8(name,"WakeByAddressSingle"))return wake_one36;
+  if(equal8(name,"WakeByAddressAll"))return wake_all36;
  }
  if(name&&!case8(dll,"ktmw32.dll")){
   if(equal8(name,"CreateTransaction"))return tx_create36;
