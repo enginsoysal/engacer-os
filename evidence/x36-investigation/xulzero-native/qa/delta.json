@@ -1,0 +1,36 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        0,
+        0,
+        "missing",
+        "ktmw32.dll!CommitTransaction"
+      ],
+      [
+        0,
+        1,
+        "missing",
+        "ktmw32.dll!CreateTransaction"
+      ],
+      [
+        7,
+        0,
+        "missing",
+        "cfgmgr32.dll!CM_Get_Device_IDW"
+      ],
+      [
+        7,
+        2,
+        "missing",
+        "cfgmgr32.dll!CM_Register_Notification"
+      ],
+      [
+        7,
+        3,
+        "missing",
+        "cfgmgr32.dll!CM_Unregister_Notification"
+      ]
+    ]
+  }
+}

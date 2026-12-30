@@ -1,0 +1,9 @@
+{
+  "firefox.exe": [
+    [
+      "ADVAPI32.dll",
+      "GetSecurityInfo",
+      22
+    ]
+  ]
+}
