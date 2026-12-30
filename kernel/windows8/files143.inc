@@ -501,6 +501,36 @@ static unsigned assembly_move_tree1411(const char *source,const char *destinatio
  return error;
 }
 #endif
+#ifdef ENGINE_M14
+static unsigned file_replace36(const char*target,const char*source,const char*backup){
+ const char*paths[3]={target,source,backup};
+ char records[3][256];const char*meta[3]={records[0],records[1],records[2]};
+ file_metadata143 info[3];unsigned error;
+ for(unsigned i=0;i<(backup?3u:2u);i++){
+  const char*p=paths[i];
+  if(!path8(p,1)||!metadata_scope148(p)||file_denied36(p,V6_DENY_READ|V6_DENY_WRITE))return 5;
+  for(unsigned j=0;j<i;j++)if(equal8(paths[j],p))return 87;
+  if(exe_image_pinned148(p)||file_object_slot143(p)<FILE_OBJECTS143)return 32;
+  const v6_entry*entry=find8(p);
+  if(!entry&&i<2)return 2;
+  if(entry&&entry->kind!=1)return 5;
+  if(!entry){
+   char parent[256];copy8(parent,p,256);unsigned len=length8(parent);
+   while(len&&parent[len-1]!='/')--len;if(!len)return 3;parent[len-1]=0;
+   const v6_entry*dir=find8(parent);if(!dir||dir->kind!=2)return 3;
+  }
+  error=metadata_load143(p,1,info+i);if(error)return error;
+  if(entry&&(info[i].attributes&1))return 5;
+  metadata_path143(p,records[i]);
+ }
+ char directory[256];protected_root143("Files",directory);
+ error=protected_prepare143(directory);if(error)return error;
+ copy8(info[1].path,target,256);info[1].times[0]=info[0].times[0];
+ if(backup)copy8(info[0].path,backup,256);
+ unsigned s=v6_replace36(m6_volume(),paths,meta,&info[1],&info[0],sizeof(info[0]));
+ return !s?0:s==V6_ACCESS||s==V6_RO?5:s==V6_FULL?112:s==V6_INVALID?87:s==V6_NOTFOUND?2:1117;
+}
+#endif
 static unsigned file_move143(const char*source,const char*destination,unsigned replace){
 #ifdef ENGINE_M14
  if(file_denied36(source,V6_DENY_WRITE)||file_denied36(destination,V6_DENY_WRITE))return 5;

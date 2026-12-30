@@ -439,6 +439,66 @@ static unsigned no_extent(uint64_t pages,const v6_volume*v){
 #endif
  return V6_FULL;
 }
+#ifdef ENGINE_M14
+unsigned v6_replace36(v6_volume*v,const char*const*names,const char*const*meta,
+                      const void*updated,const void*saved,unsigned bytes){
+ unsigned count36=names[2]?3:2;
+ if(!updated||!bytes||bytes>V6_PAGE||(names[2]&&!saved))return V6_INVALID;
+ int data[3],record[3];
+ for(unsigned i=0;i<count36;i++){
+  for(unsigned j=0;j<count36;j++)
+   if(equal(names[i],meta[j])||(j<i&&(equal(names[i],names[j])||equal(meta[i],meta[j]))))return V6_INVALID;
+  for(unsigned k=0;k<2;k++){
+   const char*path=k?meta[i]:names[i];
+   int index;unsigned s=slot_for(v,path,&index);if(s)return s;
+   if(!v->entries[index].kind){
+    if(!k&&i<2)return V6_NOTFOUND;
+    index=-1;
+   }else{
+    if(v->entries[index].kind!=1)return V6_INVALID;
+    if(denied36(v,index,V6_DENY_WRITE|V6_DENY_READ))return V6_ACCESS;
+    s=v6_verify(v,path);if(s)return s;
+   }
+   if(k)record[i]=index;else data[i]=index;
+  }
+ }
+ copy(v->pending,v->entries,TABLE_BYTES);
+ /* Retain the destination slot and its rights. Reuse the now vacant
+  * source slot for a new backup. No payload bytes need to be recopied. */
+ v6_entry *dest=v->pending+data[0],*src=v->pending+data[1];
+ if(names[2]){
+  int b=data[2]<0?data[1]:data[2];
+  v6_entry *backup=v->pending+b;
+  *backup=*dest;zero(backup->path,sizeof(backup->path));
+  for(unsigned z=0;names[2][z];z++)backup->path[z]=names[2][z];
+ }
+ const v6_entry *fresh=v->entries+data[1];
+ dest->first=fresh->first;dest->size=fresh->size;dest->crc=fresh->crc;
+ if(!names[2]||data[2]>=0)zero(src,sizeof(*src));
+ if(record[1]>=0)zero(v->pending+record[1],sizeof(v6_entry));
+ unsigned pages=count36-1;
+ uint64_t first=allocate(v,pages);if(!first)return no_extent(pages,v);
+ for(unsigned j=0;j<pages;j++){
+  unsigned k=j?2:0;int n=record[k];
+  if(n<0){
+   for(unsigned i=0;i<V6_ENTRIES;i++)
+    if(!v->pending[i].kind&&!v->entries[i].kind){n=(int)i;break;}
+   if(n<0)return V6_FULL;
+  }
+  v6_entry *e=v->pending+n;zero(e,sizeof(*e));e->kind=1;e->size=bytes;e->first=first+j;
+  for(unsigned z=0;meta[k][z];z++)e->path[z]=meta[k][z];
+  zero(v->page,V6_PAGE);copy(v->page,j?saved:updated,bytes);e->crc=crc(v->page,bytes);
+  if(v->write(v->context,e->first,v->page,V6_PAGE)){v->readonly=1;return V6_IO;}
+ }
+ if(v->flush(v->context)){v->readonly=1;return V6_IO;}
+ for(unsigned j=0;j<pages;j++)
+  if(v->read(v->context,first+j,v->page,V6_PAGE)||crc(v->page,bytes)!=crc(j?saved:updated,bytes)){
+   v->readonly=1;return V6_IO;
+  }
+ if(validate(v,v->pending))return V6_INVALID;
+ return commit36(v,names[2]&&data[2]<0?data[1]:-1,rights36(v->rights36[v->active],data[0]));
+}
+#endif
 unsigned v6_put(v6_volume*v,const char*p,uint64_t size,v6_source source,void*ctx){
  int n;unsigned s=prepare(v,p,&n);if(s)return s;if(v->entries[n].kind==2||(!source&&size))return V6_INVALID;
  if(denied36(v,n,V6_DENY_WRITE))return V6_ACCESS;

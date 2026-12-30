@@ -2648,6 +2648,11 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_FILE_OP143:{
 #ifdef ENGINE_M14
   if(!a&&b==19)return shell_operation36(c,0);
+  if(!a&&b==W8_FILE_REPLACE36){
+   char replacement[256],backup[256];
+   if(string8(c,path,256)||string8(d,replacement,256)||(e&&string8(e,backup,256)))return -998;
+   return -(int64_t)file_replace36(path,replacement,e?backup:0);
+  }
   if(!a&&b==20)return shell_execute36(c,0);
 #endif
   if(!a&&b>=10&&b<=18&&b!=12&&b!=13){char target[256];if(string8(c,path,256))return -998;

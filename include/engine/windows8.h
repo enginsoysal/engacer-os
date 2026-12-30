@@ -192,6 +192,7 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_RESIZE36 40u
 #define W8_FILE_REOPEN36 41u
 #define W8_FILE_NT_READ36 42u
+#define W8_FILE_REPLACE36 44u
 #define W8_FILE_NT_WRITE36 43u
 #define W8_FILE_READ_CONTROL36 64u
 #define W8_FILE_WRITE_DAC36 128u
