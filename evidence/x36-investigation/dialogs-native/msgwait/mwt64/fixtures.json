@@ -1,0 +1,11 @@
+{
+  "mwtqa": {
+    "product": "{AD59AE82-E3D6-42F4-971E-B4CADE1BD83F}",
+    "arch": "x64;1033",
+    "files": {
+      "mwtqa.exe": "0423a72c53522e6b908fa76ae5920af708502e4c04874928660421656d0caf9a"
+    },
+    "sha256": "c3595fb27b1383266c2d1e7bdc835fe1215e2ea898b1f16926ff7a6d6cd2ef8e"
+  },
+  "challenge": "aa9c1a45be7dbcd229313702d50a3d50f906b6c44d1e0e52a7a20b920e4afa6d"
+}

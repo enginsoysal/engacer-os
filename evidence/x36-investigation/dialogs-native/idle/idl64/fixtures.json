@@ -1,0 +1,12 @@
+{
+  "idlqa": {
+    "product": "{8730414C-3C47-4A97-A87E-0FE97EA198FD}",
+    "arch": "x64;1033",
+    "files": {
+      "idlqa.exe": "8f59d5cacf68ed2316cf28c33a88fd062875a4bc21581b2fa7a10cd9ca6f70d0",
+      "child.exe": "6545df951eb6fa9792062dd314a9df25518f5fa70e067b5c866beb4f9d7edd8a"
+    },
+    "sha256": "93d499278477d829a81b8a6fd04755bd4db4543fe5132792281e812145b42af3"
+  },
+  "challenge": "aa9c1a45be7dbcd229313702d50a3d50f906b6c44d1e0e52a7a20b920e4afa6d"
+}

@@ -1,0 +1,12 @@
+{
+  "idlqa": {
+    "product": "{90A79377-FFBF-4864-8420-2842489D72CC}",
+    "arch": "Intel;1033",
+    "files": {
+      "idlqa.exe": "abe7c59510a23e047889e9d611c3fd4a7aa99c77382c31165d608ccb75df3db1",
+      "child.exe": "8946994115e8da7da838b04cd09cd6d8ee4c1847edfb26954016e175341da79b"
+    },
+    "sha256": "9b218defb9ef33d90517bab6ab7a46b0db585eaad705c2a9584ae7cdb1af19ab"
+  },
+  "challenge": "aa9c1a45be7dbcd229313702d50a3d50f906b6c44d1e0e52a7a20b920e4afa6d"
+}
