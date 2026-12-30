@@ -71,7 +71,14 @@ static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
  default:narrow=0;break;
  }
  uint32_t failure=api==X86_GETATTR36?UINT32_MAX:0;
- if((api==X86_MKDIR36&&args[1])||(api==X86_MOVEEX36&&(args[2]&~1u)))
+#ifdef ENGINE_TRACE_FILE_OPERATIONS
+ if(api==X86_MOVEEX36){
+  serial_text("WIN32_MOVE flags=");serial_hex(args[2]);serial_text("\n");
+ }
+#endif
+ /* Both native paths resolve inside V6. COPY_ALLOWED permits a fallback
+  * for a different volume, but never forces a copy on the same one. */
+ if((api==X86_MKDIR36&&args[1])||(api==X86_MOVEEX36&&(args[2]&~3u)))
   return pe32_error1410(50,failure);
  w8_path_result143 source;
  if(narrow&&!args[0])return pe32_error1410(87,failure);
@@ -90,7 +97,7 @@ static uint32_t pe32_path_op36(unsigned api,const uint32_t *args){
   if(narrow&&!args[1])return pe32_error1410(87,0);
   status=narrow?path_ansi_mode36(args[1],&destination,4):path_user_resolve1410(args[1],0,&destination,4);
   if(status)return pe32_error1410((unsigned)-status,0);
-  error=file_move143(path,destination.native,api==X86_MOVE36?0:args[2]);
+  error=file_move143(path,destination.native,api==X86_MOVE36?0:(args[2]&1u));
   break;
  }
  case X86_SETATTR36:error=file_attributes143(path,args[1]);break;

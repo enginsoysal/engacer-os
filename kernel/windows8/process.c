@@ -3101,6 +3101,17 @@ trap_frame *w8_trap(trap_frame*f){
    if(slot36>=EXT_SELECTOR36&&slot36<EXT_SELECTOR36+256u)slot36=EXT_FIRST36+slot36-EXT_SELECTOR36;
    unsigned trace36=!spaces142[active_space142]->seal_mask36&&
      slot36<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);
+#ifdef ENGINE_TRACE_FILE_OPERATIONS
+   if(trace36){
+    switch(slot36){
+    case X86_COPYFILE36:case X86_MOVE36:case X86_MOVEEX36:
+    case X86_MOVE_A36:case X86_MOVEEX_A36:case X86_CREATE_FILE1410:
+    case X86_CREATE_A26:case X86_DELETE36:case X86_DELETE_A36:
+    case X86_GETATTR36:case X86_SETATTR36:case X86_MKDIR36:break;
+    default:trace36=0;
+    }
+   }
+#endif
    if(trace36){
     serial_text("WIN32_ENTER pid=");serial_hex(input8.process_id);
     serial_text(" api=");serial_text(pe32_kernel1410[slot36].name);serial_text("\n");
