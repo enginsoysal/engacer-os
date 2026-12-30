@@ -1,0 +1,2 @@
+# AMD64 WaitOnAddress
+Replay with python -B verify.py. A private x64 MSI starts three waiters on one address and one on another, initially with equal values. A single wake before changing the first value, a broadcast after changing it and finally a separate wake for the other address distinguish the receivers by their observed values. No thread scheduling order or absence of spurious wakeups on other systems is promised. The guest measures a 120 ms timeout, a zero-time comparison with exact widths, unavailable buffers and invalid size.
