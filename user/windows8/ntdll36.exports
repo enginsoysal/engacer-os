@@ -58,3 +58,5 @@ NtReadFile
 NtWriteFile
 NtOpenFile
 NtQueryObject
+NtOpenDirectoryObject
+NtQueryDirectoryObject

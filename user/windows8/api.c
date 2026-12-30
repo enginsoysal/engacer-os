@@ -1736,6 +1736,7 @@ static int token_close1411(HANDLE handle);
 #endif
 #ifdef ENGINE_M14
 static int tx_close36(HANDLE);
+static int directory_close36(HANDLE);
 #endif
 #include "sync142.inc"
 #ifdef ENGINE_M14
@@ -3971,6 +3972,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "address36.inc"
 #include "nettext36.inc"
 #include "ntstring36.inc"
+#include "ntdir36.inc"
 #include "handle-dacl36.inc"
 #include "wic36.inc"
 #endif
@@ -4020,6 +4022,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"NtCancelIoFileEx"))return nt_cancel_io36;
   if(equal8(name,"NtReadFile"))return nt_read_file36;
   if(equal8(name,"NtOpenFile"))return nt_open_file36;
+  if(equal8(name,"NtOpenDirectoryObject"))return nt_open_dir36;
+  if(equal8(name,"NtQueryDirectoryObject"))return nt_query_dir36;
   if(equal8(name,"NtQueryObject"))return nt_query_object36;
   if(equal8(name,"NtWriteFile"))return nt_write_file36;
   if(equal8(name,"RtlInitUnicodeString"))return nt_init_text36;
