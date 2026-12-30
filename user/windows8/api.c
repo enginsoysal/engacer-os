@@ -3576,6 +3576,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-format36.inc"
 #include "crt-locale36.inc"
 #include "crt-calendar36.inc"
+#include "crt-utils36.inc"
 #include "crt-statclock36.inc"
 #include "crt-int36.inc"
 #include "crt-float36.inc"
@@ -3831,7 +3832,18 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   return crt_env_addr36;
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
   return f__set_new_handler;
+ if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")){
+  if(equal8(name,"bsearch"))return crt_bsearch36;
+  if(equal8(name,"qsort"))return f_qsort;
+ }
  if(name&&!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")){
+  if(equal8(name,"isalnum"))return crt_alnum36;
+  if(equal8(name,"isalpha"))return crt_alpha36;
+  if(equal8(name,"strcat"))return f_strcat;
+  if(equal8(name,"strncat"))return crt_strncat36;
+  if(equal8(name,"strpbrk"))return crt_strpbrk36;
+  if(equal8(name,"strspn"))return crt_strspn36;
+  if(equal8(name,"toupper"))return crt_upper36;
   if(equal8(name,"_stricmp"))return f__stricmp;
   if(equal8(name,"isxdigit"))return f_isxdigit;
   if(equal8(name,"strcmp"))return f_strcmp;
@@ -3912,6 +3924,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_Wcsftime"))return crt_wcsftime36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")){
+  if(equal8(name,"strtoul"))return crt_strtoul36;
   if(equal8(name,"wcstoul"))return crt_wcstoul36;
   if(equal8(name,"strtol"))return crt_strtol36;
   if(equal8(name,"_strtoui64"))return crt_strtoui6436;

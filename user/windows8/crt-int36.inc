@@ -15,7 +15,7 @@ static unsigned crt_input36(const void *src,size_t position,int wide){
   if(c-zero[i]<10)return '0'+c-zero[i];
  return c;
 }
-static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32,int wide){
+static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32,int wide,int bits){
  *end=0;
  if(!text||base<0||base==1||base>36){*f__errno()=22;return 0;}
  size_t pos=0;
@@ -28,7 +28,7 @@ static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32
  }
  if(!base)base=INPUT36(0)=='0'?8:10;
  size_t first=pos;
- uint64_t max=signed32?(negative?2147483648ULL:2147483647ULL):wide?UINT32_MAX:UINT64_MAX;
+ uint64_t max=signed32?(negative?2147483648ULL:2147483647ULL):bits==32?UINT32_MAX:UINT64_MAX;
  uint64_t threshold=max/(unsigned)base,value=0;
  unsigned final=(unsigned)(max%(unsigned)base),digit;
  int overflow=0;
@@ -44,18 +44,24 @@ static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32
  return negative?0-value:value;
 }
 static int32_t MS crt_strtol36(const char *text,char **end,int base){
- size_t n;uint64_t value=crt_integer36(text,&n,base,1,0);
+ size_t n;uint64_t value=crt_integer36(text,&n,base,1,0,32);
  if(end)*end=text?(char*)text+n:0;
  return (int32_t)value;
 }
 static uint64_t MS crt_strtoui6436(const char *text,char **end,int base){
- size_t n;uint64_t value=crt_integer36(text,&n,base,0,0);
+ size_t n;uint64_t value=crt_integer36(text,&n,base,0,0,64);
  if(end)*end=text?(char*)text+n:0;
  return value;
 }
 static int MS crt_atoi36(const char *text){return crt_strtol36(text,0,10);}
 static uint32_t MS crt_wcstoul36(const WCHAR *text,WCHAR **end,int base){
- size_t n;uint64_t value=crt_integer36(text,&n,base,0,1);
+ size_t n;uint64_t value=crt_integer36(text,&n,base,0,1,32);
  if(end)*end=text?(WCHAR*)text+n:0;
+ return (uint32_t)value;
+}
+
+static uint32_t MS crt_strtoul36(const char *text,char **end,int base){
+ size_t n;uint64_t value=crt_integer36(text,&n,base,0,0,32);
+ if(end)*end=text?(char*)text+n:0;
  return (uint32_t)value;
 }
