@@ -734,7 +734,7 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  case X86_STD_HANDLE1410:{
   unsigned index=args[0]==(uint32_t)-10?0:args[0]==(uint32_t)-11?1:args[0]==(uint32_t)-12?2:3;
   if(index==3)return pe32_error1410(87,UINT32_MAX);
-  return input8.startup_flags147&0x100?(uint32_t)input8.std_handles147[index]:index+1;
+  return input8.startup_flags147&0x100?(uint32_t)input8.std_handles147[index]:(input8.startup_flags&W8_DETACHED_PROCESS36?0:index+1);
  }
  case X86_WRITE1410:return pe32_write1410(args);
  case X86_CREATE_FILE1410:case X86_CREATE_A26:return pe32_create_file1410(args,api==X86_CREATE_A26);

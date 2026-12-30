@@ -4003,7 +4003,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
 }
 void init_win8(void){
 #ifdef ENGINE_M14
- for(unsigned i=0;i<3;++i)std_handles147[i]=(job8->startup_flags147&0x100u)?job8->std_handles147[i]:i+1;
+ if(job8->startup_flags&W8_DETACHED_PROCESS36)console_base1411=UINT64_MAX;
+ for(unsigned i=0;i<3;++i)std_handles147[i]=(job8->startup_flags147&0x100u)?
+  job8->std_handles147[i]:(console_base1411==UINT64_MAX?0:i+1);
 #endif
  if(sys8(W8_SYS_EXCEPTION_REGISTER,(uint64_t)(uintptr_t)exception_entry142,0,0,0,0))fail8("Native exception dispatcher registration failed.");
  char win[512];if(job8->startup_command[0])copy8(command_utf8,job8->startup_command,sizeof(command_utf8));else{winpath8(job8->source,win,sizeof(win));copy8(command_utf8,"\"",sizeof(command_utf8));append8(command_utf8,win,sizeof(command_utf8));append8(command_utf8,"\" ",sizeof(command_utf8));append8(command_utf8,job8->arguments,sizeof(command_utf8));}if(utf8_to16(command_utf8,command8,1200)<0)fail8("Windows command line exceeds its bound.");

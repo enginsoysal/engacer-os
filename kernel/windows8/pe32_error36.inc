@@ -49,7 +49,7 @@ static uint32_t pe32_amsg36(trap_frame *frame,unsigned error){
  if(frame->rsp>=1024&&user_access142(scratch,1024,2)){
   if((space->crt_error_mode36==2||(!space->crt_error_mode36&&space->crt_type36==2))&&
      pe32_modal36(frame,scratch,message)){finish8(255);return 0;}
-  uint32_t h=input8.startup_flags147&0x100?(uint32_t)input8.std_handles147[2]:3;
+  uint32_t h=input8.startup_flags147&0x100?(uint32_t)input8.std_handles147[2]:(input8.startup_flags&W8_DETACHED_PROCESS36?0:3);
   uint32_t a[]={h,scratch,length,scratch+128,0};
   if(!user8(scratch,message,length,1)&&
      ((h>>30)==3?pe32_pipe28(frame,X86_WRITE1410,a):pe32_write1410(a))){

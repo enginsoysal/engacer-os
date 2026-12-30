@@ -57,7 +57,8 @@ _Static_assert(W8_RUNTIME_LIMIT<=W8_MAILBOX,"Windows runtime cannot overlap the 
 #define W8_MAGIC 0x38574f53u
 #define W8_IO 4096u
 #ifdef ENGINE_M14
-#define W8_CREATE_FLAGS147 0x0c000424u
+#define W8_DETACHED_PROCESS36 0x00000008u
+#define W8_CREATE_FLAGS147 (0x0c000424u|W8_DETACHED_PROCESS36)
 #else
 #define W8_CREATE_FLAGS147 0x424u
 #endif
