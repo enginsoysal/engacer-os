@@ -200,5 +200,6 @@ static double MS FP36 math_round36(double x){
  return whole;
 }
 static float MS FP36 math_roundf36(float x){return (float)math_round36(x);}
+#include "crt-round36.inc"
 #undef INF36
 #undef FP36
