@@ -3822,9 +3822,22 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "crt-text36.inc"
 #include "crt-fs36.inc"
 #include "pathcch36.inc"
+#include "props36.inc"
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"oleaut32.dll")){
+  if(equal8(name,"SysAllocString"))return f_SysAllocString;
+  if(equal8(name,"SysAllocStringLen"))return f_SysAllocStringLen;
+  if(equal8(name,"SysFreeString"))return f_SysFreeString;
+  if(equal8(name,"SysStringLen"))return f_SysStringLen;
+ }
+ if(name&&!case8(dll,"ole32.dll")&&equal8(name,"PropVariantClear"))return pv_clear36;
+ if(name&&!case8(dll,"propsys.dll")){
+  if(equal8(name,"PSCreateMemoryPropertyStore"))return store_create36;
+  if(equal8(name,"PropVariantToString"))return pv_text36;
+  if(equal8(name,"VariantCompare"))return pv_compare36;
+ }
  if(name&&(!case8(dll,"api-ms-win-shcore-scaling-l1-1-1.dll")||!case8(dll,"shcore.dll"))){
   if(equal8(name,"GetDpiForMonitor"))return monitor_dpi36;
   if(equal8(name,"GetScaleFactorForMonitor"))return monitor_scale36;
