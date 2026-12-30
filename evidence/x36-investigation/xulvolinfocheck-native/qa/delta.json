@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        148,
+        "deferred",
+        "kernel32.dll!GetVolumeInformationW"
+      ]
+    ]
+  }
+}
