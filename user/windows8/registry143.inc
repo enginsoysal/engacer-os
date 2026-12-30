@@ -64,7 +64,7 @@ static int MS f_RegGetValueW(HANDLE key,const WCHAR *sub,const WCHAR *name,
  int opened=sub&&*sub;
  int status=opened?f_RegOpenKeyExW(key,sub,0,1|(view<<8),&handle):0;
  WCHAR raw[1026],*expanded=0;
- unsigned kind=0,n=sizeof(raw)-4,extra=0;
+ unsigned kind=0,n=sizeof(raw)-4,extra=0,expanded_bytes=0;
  if(!status){
   status=f_RegQueryValueExW(handle,name,0,&kind,raw,&n);
   if(opened)f_RegCloseKey(handle);
@@ -81,7 +81,10 @@ static int MS f_RegGetValueW(HANDLE key,const WCHAR *sub,const WCHAR *name,
    unsigned units=0;
    expanded=environment_expanded143(raw,&units);
    if(!expanded){status=f_GetLastError();if(!status)status=8;goto done;}
-   kind=1;n=units*2;
+   /* Windows first places the unexpanded text in the output.
+    * A shorter expansion overwrites only through its terminator. */
+   kind=1;expanded_bytes=units*2;
+   if(expanded_bytes>n)n=expanded_bytes;
   }else if(!out||capacity<n)extra=2;
  }
  unsigned bit=kind<=4?1u<<kind:kind==7?32:kind==11?64:0;
@@ -91,7 +94,8 @@ static int MS f_RegGetValueW(HANDLE key,const WCHAR *sub,const WCHAR *name,
  else if(out&&capacity<n)status=234;
  if(out&&capacity>=n&&n){
   if(sys8(W8_SYS_ACCESS,(uintptr_t)out,n,2,0,0)){status=998;goto done;}
-  memcpy(out,expanded?expanded:raw,n);
+  if(expanded_bytes<n)memcpy(out,raw,n);
+  if(expanded)memcpy(out,expanded,expanded_bytes);
  }
 done:
  if(expanded)free8(expanded);
