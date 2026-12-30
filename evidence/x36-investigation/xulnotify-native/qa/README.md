@@ -1,0 +1,4 @@
+# AMD64 registry notifications
+Replay with python -B verify.py. A new per-application HKCU key and prefix-sharing neighbor are populated with distinct binary values. Check one-shot registration, duplicate registration, filters, subtree and direct changes, closure, worker-exit signaling, thread-agnostic survival and a synchronous worker which must stay blocked until an actual change. The three dynamic worker IDs are tested by matching CreateThread output with the worker's own reported ID. Mutations of those ID slots use zero, and mutations of recorded API call results use one bit.
+
+This independent retest uses the same MSI. Health checking excludes only complete monotonically ordered 256-sample dispatch timing records. Malformed timings and added error fields must fail.
