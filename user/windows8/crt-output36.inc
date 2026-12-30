@@ -119,6 +119,7 @@ static int crt_printf36(uint64_t flags,char *out,size_t cap,const char *fmt,
  int error=crt_render36(&o,fmt,args);
  if(error||(secure&&o.used>=cap)){
   if(out&&cap)*out=0;
+  if(secure&&!error&&cap)out[cap-1]=0;
   *f__errno()=error?error:34;return -1;
  }
  if(o.used<cap)out[o.used]=0;
