@@ -256,3 +256,38 @@ static int MS f_SHSetValueW(HANDLE root,const WCHAR*subkey,const WCHAR*name,unsi
  status=f_RegSetValueExW(opened,name,0,type,data,bytes);int closed=f_RegCloseKey(opened);return status?status:closed;
 }
 #endif
+
+#ifdef ENGINE_M14
+/* The ordinary registry entry points own all key resolution, view and
+ * generation checks. Never grant a temporary subkey more than SET_VALUE. */
+static int registry_change_value36(HANDLE root,const WCHAR *sub,const WCHAR *name,
+                                    unsigned type,const void *data,unsigned bytes,int remove){
+ if(sub&&sys8(W8_SYS_ACCESS,(uintptr_t)sub,2,1,0,0))return 998;
+ if(!remove){
+  if(bytes&&!data)return 87;
+  if(bytes>2048)return 1450;
+  if(bytes&&sys8(W8_SYS_ACCESS,(uintptr_t)data,bytes,1,0,0))return 998;
+ }
+ HANDLE key=root;
+ int temporary=sub&&*sub;
+ if(temporary){
+  int error=f_RegOpenKeyExW(root,sub,0,2,&key);
+  if(!remove&&error==2)
+   error=f_RegCreateKeyExW(root,sub,0,0,0,2,0,&key,0);
+  if(error)return error;
+ }
+ int status=remove?f_RegDeleteValueW(key,name):f_RegSetValueExW(key,name,0,type,data,bytes);
+ if(temporary){
+  int closed=f_RegCloseKey(key);
+  if(!status)status=closed;
+ }
+ return status;
+}
+static int MS f_RegSetKeyValueW(HANDLE root,const WCHAR *sub,const WCHAR *name,
+                                unsigned type,const void *data,unsigned bytes){
+ return registry_change_value36(root,sub,name,type,data,bytes,0);
+}
+static int MS f_RegDeleteKeyValueW(HANDLE root,const WCHAR *sub,const WCHAR *name){
+ return registry_change_value36(root,sub,name,0,0,0,1);
+}
+#endif
