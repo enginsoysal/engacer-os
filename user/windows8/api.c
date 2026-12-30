@@ -727,6 +727,37 @@ static int MS f_GetProcessAffinityMask(HANDLE p,uint64_t*process,uint64_t*system
  if(status<0){last8((unsigned)-status);return 0;}
  return 1;
 }
+#ifdef ENGINE_M14
+static unsigned MS f_WTSGetActiveConsoleSessionId(void){
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_ACTIVE_CONSOLE1413,0,0,0);
+ return result<0?UINT32_MAX:(unsigned)result;
+}
+typedef struct {
+ uint32_t size,type,id;
+ uint16_t group;
+ uint8_t logical,core,cache,node,efficiency,flags;
+ uint32_t scheduling;
+ uint64_t tag;
+} cpu_set_info36;
+_Static_assert(sizeof(cpu_set_info36)==32,"CPU set ABI");
+static int MS f_GetSystemCpuSetInformation(cpu_set_info36 *out,unsigned capacity,unsigned *needed,
+                                             HANDLE process,unsigned flags){
+ if(flags||!needed){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)needed,sizeof(*needed),2,0,0)){last8(998);return 0;}
+ uint64_t allowed,online;
+ if(!f_GetProcessAffinityMask(process?process:UINT64_MAX,&allowed,&online))return 0;
+ // Engacer schedules Windows processes on a single logical worker.
+ // Do not infer guest scheduling topology from host CPUID.
+ if(!online||(online&(online-1))){last8(50);return 0;}
+ *needed=sizeof(*out);
+ if(capacity<sizeof(*out)){last8(122);return 0;}
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
+ unsigned logical=(unsigned)__builtin_ctzll(online);
+ // No exclusive allocations. ID is stable within the scheduler group.
+ *out=(cpu_set_info36){.size=sizeof(*out),.id=logical+1,.logical=(uint8_t)logical};
+ return 1;
+}
+#endif
 static int MS f_SetProcessAffinityMask(HANDLE p,uint64_t mask){if(p!=UINT64_MAX||mask!=1){last8(87);return 0;}return 1;}
 static uint64_t MS f_SetThreadAffinityMask(HANDLE p,uint64_t mask){if((p!=UINT64_MAX-1&&p!=1)||mask!=1){last8(87);return 0;}return 1;}
 typedef struct {uint64_t mask;uint16_t group,reserved[3];} group_affinity1411;
@@ -3620,7 +3651,7 @@ static const api8 api8_table[]={
 #endif
  API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(UrlEscapeW,20),API8(CoInternetGetSession,22),API8(CoInternetCreateSecurityManager,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(QueryDosDeviceW,1),API8(GetVolumePathNameW,1),
- API8(GetVolumeInformationW,1),
+ API8(GetVolumeInformationW,1),API8(GetSystemCpuSetInformation,1),API8(WTSGetActiveConsoleSessionId,1),
  API8(K32GetProcessImageFileNameW,1),API8(GetFinalPathNameByHandleW,1),
  API8(GetFileInformationByHandleEx,1),API8(SetFileInformationByHandle,1),
  API8(GetProcessIdOfThread,1),API8(GetDynamicTimeZoneInformation,1),API8(GetTimeZoneInformationForYear,1),API8(GetNumberFormatEx,1),API8(GetCurrencyFormatEx,1),API8(GetDateFormatA,1),API8(GetDateFormatEx,1),API8(GetTimeFormatA,1),API8(GetTimeFormatEx,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),

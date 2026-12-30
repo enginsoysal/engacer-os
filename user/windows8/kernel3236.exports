@@ -493,3 +493,5 @@ GetOverlappedResultEx
 CancelIo
 ReOpenFile
 GetVolumeInformationW
+GetSystemCpuSetInformation
+WTSGetActiveConsoleSessionId
