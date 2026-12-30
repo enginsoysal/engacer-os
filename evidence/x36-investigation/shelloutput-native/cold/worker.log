@@ -1,0 +1,70 @@
+Mapped PE image: default-browser-agent.exe bytes=49152 source-fnv32=633824944
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/default-browser-agent.exe
+Mapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/msvcp140.dll
+Mapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140.dll
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!terminate
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!abort
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!calloc
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!malloc
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!free
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strcpy_s
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strncmp
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vsprintf_s
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vsprintf
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!atol
+
+Engacer OS: A required Windows function is not available yet.
+Mapped PE image: firefox.exe bytes=1089536 source-fnv32=728256047
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/firefox.exe
+Mapped PE image: mozglue.dll bytes=815104 source-fnv32=1167197081
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/mozglue.dll
+Unsupported import: api-ms-win-core-version-l1-1-1.dll!GetFileVersionInfoSizeW
+Unsupported import: api-ms-win-core-version-l1-1-1.dll!GetFileVersionInfoW
+Unsupported import: api-ms-win-core-psapi-l1-1-0.dll!K32EnumProcessModules
+Unavailable on call: api-ms-win-core-synch-l1-1-0.dll!SetWaitableTimerEx
+Unsupported import: api-ms-win-core-version-l1-1-0.dll!VerQueryValueW
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressAll
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!AddAccessAllowedAce
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!CreateWellKnownSid
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!GetTokenInformation
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!InitializeAcl
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!InitializeSecurityDescriptor
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!SetSecurityDescriptorDacl
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!SetSecurityDescriptorGroup
+Unsupported import: api-ms-win-security-base-l1-1-0.dll!SetSecurityDescriptorOwner
+Unsupported import: api-ms-win-core-errorhandling-l1-1-1.dll!AddVectoredExceptionHandler
+Unsupported import: api-ms-win-core-errorhandling-l1-1-1.dll!RemoveVectoredExceptionHandler
+Unavailable on call: api-ms-win-core-processthreads-l1-1-0.dll!OpenProcessToken
+Unsupported import: api-ms-win-core-heap-l2-1-0.dll!LocalFree
+Unsupported import: api-ms-win-core-realtime-l1-1-0.dll!QueryUnbiasedInterruptTime
+Unsupported import: api-ms-win-core-realtime-l1-1-1.dll!QueryUnbiasedInterruptTimePrecise
+Unavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCaptureStackBackTrace
+Unavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCompareMemory
+Unavailable on call: ntdll.dll!NtClose
+Unavailable on call: ntdll.dll!NtQueryVirtualMemory
+Unavailable on call: ntdll.dll!RtlAllocateHeap
+Unavailable on call: ntdll.dll!RtlDuplicateUnicodeString
+Unavailable on call: ntdll.dll!RtlFreeHeap
+Unavailable on call: ntdll.dll!RtlFreeUnicodeString
+Unavailable on call: ntdll.dll!RtlReAllocateHeap
+Unavailable on call: ntdll.dll!RtlSetLastWin32Error
+Mapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/msvcp140.dll
+Mapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140.dll
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!terminate
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!abort
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!calloc
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!malloc
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!free
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strcpy_s
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strncmp
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vsprintf_s
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vsprintf
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!atol
+
+Engacer OS: A required Windows function is not available yet.
