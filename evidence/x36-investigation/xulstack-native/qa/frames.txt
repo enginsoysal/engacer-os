@@ -1,0 +1,165 @@
+
+Payload0:	file format coff-x86-64
+
+Disassembly of section .text:
+
+0000000140001000 <.text>:
+140001000:     	pushq	%r14
+140001002:     	pushq	%rsi
+140001003:     	pushq	%rdi
+140001004:     	pushq	%rbp
+140001005:     	pushq	%rbx
+140001006:     	subq	$0x40, %rsp
+14000100a:     	callq	*0x1128(%rip)           # 0x140002138
+140001010:     	movq	0x1109(%rip), %rax      # 0x140002120
+140001017:     	movq	%rax, 0x1fe2(%rip)      # 0x140003000
+14000101e:     	leaq	0xfdb(%rip), %rcx       # 0x140002000
+140001025:     	callq	*0x10ed(%rip)           # 0x140002118
+14000102b:     	leaq	0xfd8(%rip), %rdx       # 0x14000200a
+140001032:     	movq	%rax, %rcx
+140001035:     	callq	*0x10d5(%rip)           # 0x140002110
+14000103b:     	movq	%rax, 0x1fc6(%rip)      # 0x140003008
+140001042:     	xorl	%edi, %edi
+140001044:     	leaq	0x1fb5(%rip), %rbx      # 0x140003000
+14000104b:     	movq	0x10b6(%rip), %r14      # 0x140002108
+140001052:     	leaq	0x1fb7(%rip), %rsi      # 0x140003010
+140001059:     	jmp	0x14000108e <.text+0x8e>
+14000105b:     	nopl	(%rax,%rax)
+140001060:     	xorl	%ecx, %ecx
+140001062:     	movl	$0x3, %edx
+140001067:     	xorl	%r8d, %r8d
+14000106a:     	xorl	%r9d, %r9d
+14000106d:     	callq	*(%rbx,%rdi,8)
+140001070:     	movzwl	%ax, %eax
+140001073:     	movl	0x2797(%rip), %ecx      # 0x140003810
+140001079:     	leal	0x1(%rcx), %edx
+14000107c:     	movl	%edx, 0x278e(%rip)      # 0x140003810
+140001082:     	movl	%eax, (%rsi,%rcx,4)
+140001085:     	testq	%rdi, %rdi
+140001088:     	leaq	0x1(%rdi), %rdi
+14000108c:     	jne	0x1400010e7 <.text+0xe7>
+14000108e:     	cmpq	$0x0, (%rbx,%rdi,8)
+140001093:     	jne	0x14000109d <.text+0x9d>
+140001095:     	movl	$0x51, %ecx
+14000109a:     	callq	*%r14
+14000109d:     	xorl	%ebp, %ebp
+14000109f:     	jmp	0x1400010c8 <.text+0xc8>
+1400010a1:     	nopw	%cs:(%rax,%rax)
+1400010b0:     	xorl	%edx, %edx
+1400010b2:     	cmpl	$0x2, %ebp
+1400010b5:     	sete	%dl
+1400010b8:     	movq	(%rbx,%rdi,8), %rcx
+1400010bc:     	callq	0x1400011a0 <.text+0x1a0>
+1400010c1:     	incl	%ebp
+1400010c3:     	cmpl	$0x5, %ebp
+1400010c6:     	je	0x140001060 <.text+0x60>
+1400010c8:     	movl	$0x3, %r8d
+1400010ce:     	cmpl	$0x2, %ebp
+1400010d1:     	jb	0x1400010b0 <.text+0xb0>
+1400010d3:     	movl	$0x2, %r8d
+1400010d9:     	je	0x1400010b0 <.text+0xb0>
+1400010db:     	xorl	%r8d, %r8d
+1400010de:     	cmpl	$0x3, %ebp
+1400010e1:     	sete	%r8b
+1400010e5:     	jmp	0x1400010b0 <.text+0xb0>
+1400010e7:     	movl	0x2727(%rip), %eax      # 0x140003814
+1400010ed:     	movl	0x271d(%rip), %ecx      # 0x140003810
+1400010f3:     	leal	0x1(%rcx), %edx
+1400010f6:     	movl	%edx, 0x2714(%rip)      # 0x140003810
+1400010fc:     	movl	%eax, (%rsi,%rcx,4)
+1400010ff:     	movl	%edx, 0x2707(%rip)      # 0x14000380c
+140001105:     	movq	$0x0, 0x30(%rsp)
+14000110e:     	movl	$0x0, 0x28(%rsp)
+140001116:     	movl	$0x1, 0x20(%rsp)
+14000111e:     	leaq	0xeff(%rip), %rcx       # 0x140002024
+140001125:     	movl	$0x40000000, %edx       # imm = 0x40000000
+14000112a:     	xorl	%r8d, %r8d
+14000112d:     	xorl	%r9d, %r9d
+140001130:     	callq	*0xfca(%rip)            # 0x140002100
+140001136:     	movq	%rax, %rdi
+140001139:     	movl	$0x0, 0x3c(%rsp)
+140001141:     	movq	$0x0, 0x20(%rsp)
+14000114a:     	leaq	0x3c(%rsp), %r9
+14000114f:     	movq	%rax, %rcx
+140001152:     	movq	%rsi, %rdx
+140001155:     	movl	$0x800, %r8d            # imm = 0x800
+14000115b:     	callq	*0xfc7(%rip)            # 0x140002128
+140001161:     	testl	%eax, %eax
+140001163:     	je	0x14000117c <.text+0x17c>
+140001165:     	cmpl	$0x800, 0x3c(%rsp)      # imm = 0x800
+14000116d:     	jne	0x14000117c <.text+0x17c>
+14000116f:     	movq	%rdi, %rcx
+140001172:     	callq	*0xf80(%rip)            # 0x1400020f8
+140001178:     	testl	%eax, %eax
+14000117a:     	jne	0x140001187 <.text+0x187>
+14000117c:     	movl	$0x52, %ecx
+140001181:     	callq	*0xf81(%rip)            # 0x140002108
+140001187:     	xorl	%ecx, %ecx
+140001189:     	callq	*0xf79(%rip)            # 0x140002108
+14000118f:     	nop
+140001190:     	addq	$0x40, %rsp
+140001194:     	popq	%rbx
+140001195:     	popq	%rbp
+140001196:     	popq	%rdi
+140001197:     	popq	%rsi
+140001198:     	popq	%r14
+14000119a:     	retq
+14000119b:     	nopl	(%rax,%rax)
+1400011a0:     	subq	$0x28, %rsp
+1400011a4:     	callq	0x1400011c0 <.text+0x1c0>
+1400011a9:     	incl	0x2665(%rip)            # 0x140003814
+1400011af:     	addq	$0x28, %rsp
+1400011b3:     	retq
+1400011b4:     	nopw	%cs:(%rax,%rax)
+1400011c0:     	subq	$0x28, %rsp
+1400011c4:     	callq	0x1400011e0 <.text+0x1e0>
+1400011c9:     	incl	0x2645(%rip)            # 0x140003814
+1400011cf:     	addq	$0x28, %rsp
+1400011d3:     	retq
+1400011d4:     	nopw	%cs:(%rax,%rax)
+1400011e0:     	pushq	%rsi
+1400011e1:     	subq	$0x60, %rsp
+1400011e5:     	movl	%r8d, %r10d
+1400011e8:     	movq	%rcx, %rax
+1400011eb:     	movl	$0xcafefeed, 0x2c(%rsp) # imm = 0xCAFEFEED
+1400011f3:     	xorl	%ecx, %ecx
+1400011f5:     	movabsq	$0x1234567887654321, %r8 # imm = 0x1234567887654321
+1400011ff:     	nop
+140001200:     	movq	%r8, 0x30(%rsp,%rcx,8)
+140001205:     	incq	%rcx
+140001208:     	cmpq	$0x6, %rcx
+14000120c:     	jne	0x140001200 <.text+0x200>
+14000120e:     	xorl	%esi, %esi
+140001210:     	testl	%r10d, %r10d
+140001213:     	leaq	0x2c(%rsp), %r9
+140001218:     	cmoveq	%rsi, %r9
+14000121c:     	leaq	0x38(%rsp), %r8
+140001221:     	movl	%edx, %ecx
+140001223:     	movl	%r10d, %edx
+140001226:     	callq	*%rax
+140001228:     	movzwl	%ax, %ecx
+14000122b:     	movl	0x25df(%rip), %edx      # 0x140003810
+140001231:     	leal	0x1(%rdx), %r8d
+140001235:     	movl	%r8d, 0x25d4(%rip)      # 0x140003810
+14000123c:     	leaq	0x1dcd(%rip), %rax      # 0x140003010
+140001243:     	movl	%ecx, (%rax,%rdx,4)
+140001246:     	movl	0x2c(%rsp), %r9d
+14000124b:     	leal	0x2(%rdx), %ecx
+14000124e:     	movl	%ecx, 0x25bc(%rip)      # 0x140003810
+140001254:     	movl	%r9d, (%rax,%r8,4)
+140001258:     	nopl	(%rax,%rax)
+140001260:     	movq	0x30(%rsp,%rsi,8), %rdx
+140001265:     	leal	0x1(%rcx), %r8d
+140001269:     	movl	%ecx, %r9d
+14000126c:     	movl	%edx, (%rax,%r9,4)
+140001270:     	shrq	$0x20, %rdx
+140001274:     	addl	$0x2, %ecx
+140001277:     	movl	%edx, (%rax,%r8,4)
+14000127b:     	incq	%rsi
+14000127e:     	cmpq	$0x6, %rsi
+140001282:     	jne	0x140001260 <.text+0x260>
+140001284:     	movl	%ecx, 0x2586(%rip)      # 0x140003810
+14000128a:     	incl	0x2584(%rip)            # 0x140003814
+140001290:     	addq	$0x60, %rsp
+140001294:     	popq	%rsi
+140001295:     	retq

@@ -1,0 +1,2 @@
+# AMD64 stack capture
+Replay with python -B verify.py. The MSI contains only our own fixture. frames.txt and unwind.txt are llvm-objdump -d --no-show-raw-insn and llvm-readobj --unwind on its executable. The last three nested calls determine expected addresses in stack order. Test the KERNEL32 import and GetProcAddress on NTDLL, skip, short and zero capacity, null destination, unchanged guard slots and exact low DWORD address sum. No cross-process observation.

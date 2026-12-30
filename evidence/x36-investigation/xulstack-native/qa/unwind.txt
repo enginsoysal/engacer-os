@@ -1,0 +1,81 @@
+
+File: Payload0
+Format: COFF-x86-64
+Arch: x86_64
+AddressSize: 64bit
+UnwindInformation [
+  RuntimeFunction {
+    StartAddress: (0x140001000)
+    EndAddress: (0x14000119B)
+    UnwindInfoAddress: (0x1400021D8)
+    UnwindInfo {
+      Version: 1
+      Flags [ (0x0)
+      ]
+      PrologSize: 10
+      FrameRegister: -
+      FrameOffset: -
+      UnwindCodeCount: 6
+      UnwindCodes [
+        0x0A: ALLOC_SMALL size=64
+        0x06: PUSH_NONVOL reg=RBX
+        0x05: PUSH_NONVOL reg=RBP
+        0x04: PUSH_NONVOL reg=RDI
+        0x03: PUSH_NONVOL reg=RSI
+        0x02: PUSH_NONVOL reg=R14
+      ]
+    }
+  }
+  RuntimeFunction {
+    StartAddress: (0x1400011A0)
+    EndAddress: (0x1400011B4)
+    UnwindInfoAddress: (0x1400021E8)
+    UnwindInfo {
+      Version: 1
+      Flags [ (0x0)
+      ]
+      PrologSize: 4
+      FrameRegister: -
+      FrameOffset: -
+      UnwindCodeCount: 1
+      UnwindCodes [
+        0x04: ALLOC_SMALL size=40
+      ]
+    }
+  }
+  RuntimeFunction {
+    StartAddress: (0x1400011C0)
+    EndAddress: (0x1400011D4)
+    UnwindInfoAddress: (0x1400021F0)
+    UnwindInfo {
+      Version: 1
+      Flags [ (0x0)
+      ]
+      PrologSize: 4
+      FrameRegister: -
+      FrameOffset: -
+      UnwindCodeCount: 1
+      UnwindCodes [
+        0x04: ALLOC_SMALL size=40
+      ]
+    }
+  }
+  RuntimeFunction {
+    StartAddress: (0x1400011E0)
+    EndAddress: (0x140001296)
+    UnwindInfoAddress: (0x1400021F8)
+    UnwindInfo {
+      Version: 1
+      Flags [ (0x0)
+      ]
+      PrologSize: 5
+      FrameRegister: -
+      FrameOffset: -
+      UnwindCodeCount: 2
+      UnwindCodes [
+        0x05: ALLOC_SMALL size=96
+        0x01: PUSH_NONVOL reg=RSI
+      ]
+    }
+  }
+]
