@@ -1,0 +1,290 @@
+{
+  "text_sha": "a6f0de6956ec7429e1553b438075a8f25007001be0a8fa51b6b14a8694ee03e5",
+  "header_sha": "4e806239479739219c2feeb350471e971f392b206130b8a9cffb3fed0192bd55",
+  "sha": "699a91b6d1abea1cb369267070bd5273c53d622f7538f9ca9bd9dc113272fb9a",
+  "runtime": "aea5b7167f01f36f98d6279005fee35e97eceb12b87201ff9d1860f23d07f548",
+  "length": 7680,
+  "header_bytes": 1024,
+  "header_fnv": 3638834086,
+  "image_size": 16384,
+  "sections": [
+    {
+      "name": ".text",
+      "rva": 4096,
+      "size": 1894,
+      "raw": 1024,
+      "raw_size": 2048,
+      "flags": 1610612768
+    },
+    {
+      "name": ".rdata",
+      "rva": 8192,
+      "size": 3688,
+      "raw": 3072,
+      "raw_size": 4096,
+      "flags": 1073741888
+    },
+    {
+      "name": ".reloc",
+      "rva": 12288,
+      "size": 12,
+      "raw": 7168,
+      "raw_size": 512,
+      "flags": 1107296320
+    }
+  ],
+  "exports": [
+    {
+      "name": "NtDeviceIoControlFile",
+      "ordinal": 1,
+      "rva": 5280
+    },
+    {
+      "name": "NtQueryDirectoryFile",
+      "ordinal": 2,
+      "rva": 5296
+    },
+    {
+      "name": "NtQueryInformationFile",
+      "ordinal": 3,
+      "rva": 5312
+    },
+    {
+      "name": "NtQueryInformationProcess",
+      "ordinal": 4,
+      "rva": 5328
+    },
+    {
+      "name": "NtQuerySystemInformation",
+      "ordinal": 5,
+      "rva": 5344
+    },
+    {
+      "name": "NtQueryVirtualMemory",
+      "ordinal": 6,
+      "rva": 5360
+    },
+    {
+      "name": "NtQueryVolumeInformationFile",
+      "ordinal": 7,
+      "rva": 5376
+    },
+    {
+      "name": "NtSetEvent",
+      "ordinal": 8,
+      "rva": 5392
+    },
+    {
+      "name": "NtSetInformationFile",
+      "ordinal": 9,
+      "rva": 5408
+    },
+    {
+      "name": "RtlAcquireSRWLockExclusive",
+      "ordinal": 10,
+      "rva": 5424
+    },
+    {
+      "name": "RtlAcquireSRWLockShared",
+      "ordinal": 11,
+      "rva": 5440
+    },
+    {
+      "name": "RtlAddFunctionTable",
+      "ordinal": 12,
+      "rva": 5456
+    },
+    {
+      "name": "RtlCaptureContext",
+      "ordinal": 13,
+      "rva": 5472
+    },
+    {
+      "name": "RtlCompareMemory",
+      "ordinal": 14,
+      "rva": 5168
+    },
+    {
+      "name": "RtlDeleteCriticalSection",
+      "ordinal": 15,
+      "rva": 5488
+    },
+    {
+      "name": "RtlDeleteFunctionTable",
+      "ordinal": 16,
+      "rva": 5504
+    },
+    {
+      "name": "RtlEnterCriticalSection",
+      "ordinal": 17,
+      "rva": 5520
+    },
+    {
+      "name": "RtlGetCurrentPeb",
+      "ordinal": 18,
+      "rva": 5536
+    },
+    {
+      "name": "RtlGetLastWin32Error",
+      "ordinal": 19,
+      "rva": 5552
+    },
+    {
+      "name": "RtlGetVersion",
+      "ordinal": 20,
+      "rva": 5568
+    },
+    {
+      "name": "RtlInitializeConditionVariable",
+      "ordinal": 21,
+      "rva": 5584
+    },
+    {
+      "name": "RtlInitializeCriticalSection",
+      "ordinal": 22,
+      "rva": 5600
+    },
+    {
+      "name": "RtlInitializeSRWLock",
+      "ordinal": 23,
+      "rva": 5616
+    },
+    {
+      "name": "RtlInstallFunctionTableCallback",
+      "ordinal": 24,
+      "rva": 5632
+    },
+    {
+      "name": "RtlLeaveCriticalSection",
+      "ordinal": 25,
+      "rva": 5648
+    },
+    {
+      "name": "RtlLookupFunctionEntry",
+      "ordinal": 26,
+      "rva": 5664
+    },
+    {
+      "name": "RtlNtStatusToDosError",
+      "ordinal": 27,
+      "rva": 5680
+    },
+    {
+      "name": "RtlPcToFileHeader",
+      "ordinal": 28,
+      "rva": 5696
+    },
+    {
+      "name": "RtlQueryPerformanceCounter",
+      "ordinal": 29,
+      "rva": 5712
+    },
+    {
+      "name": "RtlQueryPerformanceFrequency",
+      "ordinal": 30,
+      "rva": 5728
+    },
+    {
+      "name": "RtlReleaseSRWLockExclusive",
+      "ordinal": 31,
+      "rva": 5744
+    },
+    {
+      "name": "RtlReleaseSRWLockShared",
+      "ordinal": 32,
+      "rva": 5760
+    },
+    {
+      "name": "RtlRestoreContext",
+      "ordinal": 33,
+      "rva": 5776
+    },
+    {
+      "name": "RtlRunOnceExecuteOnce",
+      "ordinal": 34,
+      "rva": 5792
+    },
+    {
+      "name": "RtlRunOnceInitialize",
+      "ordinal": 35,
+      "rva": 5808
+    },
+    {
+      "name": "RtlSetLastWin32Error",
+      "ordinal": 36,
+      "rva": 5824
+    },
+    {
+      "name": "RtlSleepConditionVariableSRW",
+      "ordinal": 37,
+      "rva": 5840
+    },
+    {
+      "name": "RtlTryAcquireSRWLockExclusive",
+      "ordinal": 38,
+      "rva": 5856
+    },
+    {
+      "name": "RtlTryAcquireSRWLockShared",
+      "ordinal": 39,
+      "rva": 5872
+    },
+    {
+      "name": "RtlUnwind",
+      "ordinal": 40,
+      "rva": 5888
+    },
+    {
+      "name": "RtlUnwindEx",
+      "ordinal": 41,
+      "rva": 5904
+    },
+    {
+      "name": "RtlVirtualUnwind",
+      "ordinal": 42,
+      "rva": 5920
+    },
+    {
+      "name": "RtlWakeAllConditionVariable",
+      "ordinal": 43,
+      "rva": 5936
+    },
+    {
+      "name": "RtlWakeConditionVariable",
+      "ordinal": 44,
+      "rva": 5952
+    },
+    {
+      "name": "VerSetConditionMask",
+      "ordinal": 45,
+      "rva": 5968
+    },
+    {
+      "name": "memcmp",
+      "ordinal": 46,
+      "rva": 5216
+    },
+    {
+      "name": "memcpy",
+      "ordinal": 47,
+      "rva": 4272
+    },
+    {
+      "name": "memmove",
+      "ordinal": 48,
+      "rva": 4544
+    },
+    {
+      "name": "memset",
+      "ordinal": 49,
+      "rva": 4096
+    },
+    {
+      "name": "vDbgPrintExWithPrefix",
+      "ordinal": 50,
+      "rva": 5984
+    }
+  ],
+  "ordinal_base": 1,
+  "function_count": 50
+}

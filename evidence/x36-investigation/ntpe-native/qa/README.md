@@ -1,0 +1,9 @@
+# Independent AMD64 system PE and execution checks
+
+The test imports RtlGetLastWin32Error, RtlSetLastWin32Error and memset directly from ntdll.dll. The application walks its own import table and the mapped system library's export table. The verifier checks the three bound import addresses relative to the actual system library base. Calls through both the original imports and GetProcAddress must produce the challenge-derived results. A 520-byte zero fill has guards on both sides. A separate lock or loader implementation is outside this test.
+
+A second parser reads the linked DLL on the host. It checks that the original file is embedded byte for byte in the tested WINDOWS8.ELF, compares the named exports with LLVM, and records the image size, section layout, export RVAs and ordinals. The guest queries the memory mapping for the header and every section. It copies the complete mapped headers and the complete virtual .text extent to private files. Host-side V6 disk reads compare both files to the independent SHA-256 values before and after the application has closed. Only hashes of these files are distributed. The loader writes imports and relocations in .rdata, so that section is assessed by its attributes and the API behavior.
+
+The test requires the canonical System32 path, repeated opens by name and path, successful lookups by name and ordinal for every named export, and rejection of an absent symbol, ordinal and wrong qualified location. After the two additional handles are released, the original imports must still work. Resolving other export addresses is not proof that all those functions behave correctly.
+
+Use python -B verify.py for replay. To independently regenerate mapped.json, run python -B peoracle.py with the matching build's system36/ntdll.dll and WINDOWS8.ELF as arguments. The guest used an ordinary MSI on a disposable disk with a development ESP, without release media.
