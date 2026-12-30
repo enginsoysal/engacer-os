@@ -1,0 +1,2 @@
+# AMD64 resource-free transactions
+Use python -B verify.py for replay. Windows reference in oracle.py compiles and runs the same test through Windows KTMW32, with no files, registry keys or other participating resources. The observed outputs cover independent transaction IDs, active, final and timed-out states, repeated commit and rollback behavior, a finite 250 ms deadline with a 1300 ms wait, and two closed handles. No rollback of registered resources is claimed.
