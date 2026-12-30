@@ -1,0 +1,4 @@
+# AMD64 UTF-16 scans and path canonicalization
+Run python -B verify.py for replay. Use python -B oracle.py on Windows to repeat the UCRT C-locale and Windows PathCchCanonicalize comparisons. The fixture checks the return code, errno for scans and all 96 bytes of each guarded output. Cases cover ordinary and legacy wide modes, scansets, integers and signed floating point values, UTF-16 surrogate pairs, explicit length limits, incomplete input, relative and UNC paths, rooted drives, dot components and insufficient capacity. PathCch calls only process strings and make no network or disk requests.
+
+This is the byte-identical MSI retest. Run python -B verify.py for replay, including the previous mismatch.
