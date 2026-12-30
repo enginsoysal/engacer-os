@@ -2766,7 +2766,21 @@ static int64_t dispatch8(trap_frame*f){
 #endif
  if(c>1)return -1;return file_move143(path,destination,(unsigned)c)?-1:0;}
  case W8_SYS_TRUNCATE:{if(a>=32||!files8[a].live||!files8[a].write)return -1;return file_resize143(file_objects143[files8[a].object],files8[a].position)?-1:0;}
- case W8_SYS_OUTPUT:{if(b>4096||user8(a,io8,(unsigned)b,0))return -1;
+ case W8_SYS_OUTPUT:{
+#ifdef ENGINE_M14
+  if(!a&&!b&&(c==3||c==4)){
+#ifdef ENGINE_TRACE_WIN32
+   /* Only numeric image size, import descriptor and slot, never guest strings. */
+   serial_text("PE_IMPORT36 pid=");serial_hex(input8.process_id);
+   serial_text(" size=");serial_hex(d);
+   serial_text(" descriptor=");serial_hex(e>>32);
+   serial_text(" slot=");serial_hex((uint32_t)e);
+   serial_text(c==3?" missing\n":" deferred\n");
+#endif
+   return 0;
+  }
+#endif
+  if(b>4096||user8(a,io8,(unsigned)b,0))return -1;
 #ifdef ENGINE_M14
   /* Console slot 1 is stdout. Runtime diagnostics and stderr are separate. */
   if(child19->msi_child19&&c==1&&!engine_sha256_update(&child19->stdout19,io8,(unsigned)b)){

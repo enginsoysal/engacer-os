@@ -2546,7 +2546,7 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
 #ifdef ENGINE_M14
  unsigned reported13=0;
 #endif
- if(!address){if(bytes)fail8("The Windows import directory has no address.");return 0;}unsigned stride=delay?32:20,terminated=0,count=0,missing=0;
+ if(!address){if(bytes)fail8("The Windows import directory has no address.");return 0;}unsigned stride=delay?32:20,terminated=0,count=0,missing=0,deferred=0;
  rva141(m,address,bytes);
  for(uint64_t off=0;off+stride<=bytes;off+=stride){uint8_t*d=rva141(m,(uint64_t)address+off,stride);unsigned any=0;for(unsigned i=0;i<stride;i+=4)any|=u32(d+i);if(!any){terminated=1;break;}
   uint32_t name=delay?u32(d+4):u32(d+12),iat=delay?u32(d+12):u32(d+16),lookup=delay?u32(d+16):u32(d);if(delay&&u32(d)!=1)fail8("Unsupported Windows delay-import address format.");if(!lookup&&!delay)lookup=iat;if(!lookup||!iat)fail8("The Windows import arrays are missing.");const char*dll=name141(m,name);if(!leaf141(dll))fail8("The Windows import DLL name is invalid.");
@@ -2592,15 +2592,25 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
     if(!fn&&!driver_image1413){
      fn=static_refusal8(dll,symbol,ordinal);
      if(fn){
-      print8("Unavailable on call: ");print8(dll);print8("!");
-      if(symbol)print8(symbol);else number8(ordinal);
-      print8("\n");
+      /* The trace identifies the descriptor and slot in the original PE.
+       * Keep the visible sample bounded without skipping later bindings. */
+      sys8(W8_SYS_OUTPUT,0,0,4,m->size,((off/stride)<<32)|i);
+      if(++deferred<=24){
+       print8("Unavailable on call: ");print8(dll);print8("!");
+       if(symbol)print8(symbol);else number8(ordinal);
+       print8("\n");
+      }
      }
     }
 #endif
     if(!fn){
-     print8("Unsupported import: ");print8(dll);print8("!");
-     if(symbol)print8(symbol);else number8(ordinal);print8("\n");
+#ifdef ENGINE_M14
+     sys8(W8_SYS_OUTPUT,0,0,3,m->size,((off/stride)<<32)|i);
+#endif
+     if(++missing<=24){
+      print8("Unsupported import: ");print8(dll);print8("!");
+      if(symbol)print8(symbol);else number8(ordinal);print8("\n");
+     }
 #ifdef ENGINE_M14
      if(driver_image1413)return UINT32_MAX;
      if(required13&&!reported13&&absent_import13==dll){
@@ -2608,10 +2618,6 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
       reported13=1;
      }
 #endif
-     if(++missing==24){
-      print8("Import diagnostics stopped after 24 unresolved entries; subsequent imports were not checked.\n");
-      fail8("A required Windows function is not available yet.");
-     }
     }else *(uint64_t*)rva141(m,(uint64_t)iat+(uint64_t)i*8,8)=(uint64_t)(uintptr_t)fn;
    }
   }if(!ended)fail8("The Windows import array is not terminated.");
@@ -2621,6 +2627,11 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
 #endif
  }
  if(!terminated)fail8("The Windows import directory is not terminated.");
+ if(missing||deferred>24){
+  print8("Import totals: ");print8(m->name);print8(" checked=");number8(count);
+  print8(" missing=");number8(missing);print8(" unavailable-on-call=");number8(deferred);
+  print8(" (up to 24 names per category shown)\n");
+ }
  if(missing)fail8("A required Windows function is not available yet.");
  return count;
 }
