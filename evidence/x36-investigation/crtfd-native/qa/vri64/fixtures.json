@@ -1,0 +1,11 @@
+{
+  "vriqa": {
+    "product": "{BACC3917-A639-44B7-9EBD-FCCD00057C7C}",
+    "arch": "x64;1033",
+    "files": {
+      "vriqa.exe": "3e038bd73a0993764a9268494590644d1c841a8183c3489cfac6a7c5c1cfcdd8"
+    },
+    "sha256": "0111e8aba4a49520ca6fc62880e89105f421614990c5e3b33e754d9d9a89d8de"
+  },
+  "challenge": "37fe0cb70da86bb8df208e840c5840312ab4813cffcc819ed3cfce972739a9e9"
+}

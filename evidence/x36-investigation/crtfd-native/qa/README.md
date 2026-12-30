@@ -1,0 +1,5 @@
+# Default and explicit file modes in AMD64 Engacer
+
+A synthetic package uses the stdio contract in a QEMU development guest. The caller opens two files with mode w under text and binary defaults respectively. It opens two more files with modes wb and wt to override opposite defaults. After each open the process changes the default and writes seeded data containing a zero byte, line feeds and an existing CR LF split between writes. It checks rejection of null data, a negative descriptor and a descriptor just closed. It also checks the commode pointer by writing and reading it and tests the unsupported wide mode.
+
+Run python -B verify.py for replay. It requires the complete disk bytes for each guest file. Text files insert one CR before each LF. Binary files retain every original byte. It changes each report word and one byte in each file with recalculated hashes, and separately challenges missing runtime metadata, missing CPU data and an injected 1117 storage error. This test makes no assertion about durable commit under a power failure.
