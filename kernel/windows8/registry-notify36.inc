@@ -56,7 +56,7 @@ static void registry_changed36(const char *canonical,unsigned filter){
   }
   if(!(w->filter&(filter?filter:1)))continue;
   unsigned n=length8(name);
-  if(n&&(!prefix8(canonical,name)||canonical[n]!='\\'))continue;
+  if(n&&(length8(canonical)<=n||memcmp(canonical,name,n)||canonical[n]!='\\'))continue;
   const char *suffix=canonical+n+(n!=0);
   if(!w->tree){
    if(filter==4)continue;
