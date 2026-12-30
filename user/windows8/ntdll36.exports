@@ -48,3 +48,8 @@ memcpy
 memmove
 memset
 vDbgPrintExWithPrefix
+RtlInitUnicodeString
+RtlFreeUnicodeString
+RtlDosPathNameToNtPathName_U_WithStatus
+RtlFreeHeap
+NtClose

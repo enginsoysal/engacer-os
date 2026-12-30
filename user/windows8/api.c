@@ -3837,6 +3837,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "pathcch36.inc"
 #include "props36.inc"
 #include "ktm36.inc"
+#include "ntstring36.inc"
 #include "handle-dacl36.inc"
 #include "wic36.inc"
 #endif
@@ -3872,6 +3873,11 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-core-path-l1-1-0.dll")&&equal8(name,"PathCchCanonicalize"))return path_canon36;
  if(name&&!case8(dll,"ntdll.dll")){
+  if(equal8(name,"RtlInitUnicodeString"))return nt_init_text36;
+  if(equal8(name,"RtlFreeUnicodeString"))return nt_free_text36;
+  if(equal8(name,"RtlDosPathNameToNtPathName_U_WithStatus"))return nt_dospath36;
+  if(equal8(name,"RtlFreeHeap"))return nt_free_heap36;
+  if(equal8(name,"NtClose"))return nt_close36;
   if(equal8(name,"memset"))return f_memset;
   if(equal8(name,"memcpy"))return f_memcpy;
   if(equal8(name,"memmove"))return f_memmove;
