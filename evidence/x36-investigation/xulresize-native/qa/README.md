@@ -1,0 +1,3 @@
+# AMD64 GlobalReAlloc
+Replay with python -B verify.py. Two initial 512-byte blocks, fixed and movable. Verify seed-dependent contents after a SIZE_MAX request fails in this guest, after relocation to a 131071-byte request and after shrinking to 231. Require zero extension from the old size. Three additional grow-shrink cycles check the leading data and a separately allocated adjacent control remains live and unchanged. Discard and restore the movable handle, then check stale-handle failure. Physical contiguity is not assumed. No general allocation size or relocation guarantee.
+The separate hostcheck.py records successful Windows grow, shrink, discard and restore behavior. The failed oversized request and stale handle behavior are checked only inside the guest.

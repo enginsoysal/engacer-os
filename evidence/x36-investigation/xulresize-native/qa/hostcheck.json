@@ -1,0 +1,27 @@
+[
+  {
+    "initial": 512,
+    "flags": 1,
+    "identity": true,
+    "alias": false,
+    "moved": true,
+    "handle": true,
+    "zero": true,
+    "preserved": true,
+    "discard": true,
+    "flags_after_discard": 16384,
+    "size_after_discard": 0,
+    "lockerr": 157,
+    "restore": true
+  },
+  {
+    "initial": 512,
+    "flags": 0,
+    "identity": false,
+    "alias": true,
+    "moved": true,
+    "handle": true,
+    "zero": true,
+    "preserved": true
+  }
+]
