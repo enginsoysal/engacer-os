@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Both architectures passed numeric INI, module string and window identity checks. The longer setup trial ended in a Firefox write fault and Thunderbird exit 0xffffffff. Twelve of 78 UAC.dll imports still need implementation. No installation is claimed. X35 remains the public download.
+**X36.11 · Native API development.** The 129th allocation previously failed on both architectures. Each now holds 300 live blocks with independent data. Neither installer completed. Both reported error 126 loading UAC.dll and exited with 0xffffffff. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -126,6 +126,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [INI values and setup crashes](https://github.com/enginsoysal/engacer-os/tree/9cceca9fc5f69210abd71f4894cf54597bda6eb4/evidence/x36-investigation/iniint-native) | n/a | Child failures despite wrapper success |
 | [Strings in executables and DLLs](https://github.com/enginsoysal/engacer-os/tree/77d338915f36272ed4ed3623ed57b53400da9ac2/evidence/x36-investigation/loadstr-native) | n/a | 14 plug-in imports unresolved |
 | [Window classes and creating threads](https://github.com/enginsoysal/engacer-os/tree/beb27bcd8e31e0e75b2d3ccf6686707a69f585a4/evidence/x36-investigation/winid-native) | n/a | 12 plug-in imports unresolved |
+| [Dynamic global memory](https://github.com/enginsoysal/engacer-os/tree/9e72f4d30ea50cfa599c0dfb5bf8fc9fe01ca16e/evidence/x36-investigation/globalgrow-native) | n/a | 300 live blocks per process, both setup children failed |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
