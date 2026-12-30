@@ -3475,6 +3475,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-output36.inc"
 #include "crt-locale36.inc"
 #include "crt-calendar36.inc"
+#include "crt-int36.inc"
 #include "crt-float36.inc"
 #endif
 #ifdef ENGINE_M14
@@ -3712,6 +3713,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_Wcsftime"))return crt_wcsftime36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")){
+  if(equal8(name,"strtol"))return crt_strtol36;
+  if(equal8(name,"_strtoui64"))return crt_strtoui6436;
+  if(equal8(name,"atoi"))return crt_atoi36;
+  if(equal8(name,"_ltoa_s"))return f__itoa_s;
   if(equal8(name,"strtod"))return crt_strtod36;
   if(equal8(name,"strtof"))return crt_strtof36;
   if(equal8(name,"wcstod"))return crt_wcstod36;
