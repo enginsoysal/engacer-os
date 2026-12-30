@@ -1,0 +1,2 @@
+# AMD64 peer and primary-thread process identity
+Replay with python -B verify.py. A private MSI installs one executable. The guest parent creates a duplex named pipe and launches the same application with the #child marker. Both peers query their own thread and the connected server's PID, exchange 128 bytes and the XOR response, and record separate V6 reports. Compare the parent's primary-thread query before and after the child exits with the child's PID and guest lifecycle records. Check preconnection, invalid output pointers and invalid or closed handles in the guest.
