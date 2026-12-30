@@ -1,0 +1,3 @@
+# X36.11 — native AMD64 CRT runtime
+
+Development build b4666a90732c3583be1e48b0b71012eef81fdbbe, boot 302514196cfd6ab59b9f588081662199. Independent QEMU test covers eight imports. MXCSR was read back separately from the CRT. The child assertion emitted the expression, source and line to the inherited stderr pipe and exited with code 3. The probe checked SIGINT and SIGFPE delivery, invalid parameter callback, error formatting and the actual perror output. Replay python -B qa/verify.py. 68 mutations rejected. No marker for 1117. Limited to the exercised signal and error cases, not a general application acceptance test.

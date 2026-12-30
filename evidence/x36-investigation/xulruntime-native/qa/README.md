@@ -1,0 +1,2 @@
+# AMD64 runtime and control state
+Run python -B verify.py for replay. Windows reference in oracle.py uses an isolated C locale, compares rounding flags and eight strerror_s results. Guest additionally measures actual MXCSR rounding bits, checks the invalid parameter callback, SIGINT and SIGFPE with explicit raising and ignore mode, and inspects a child process with its stderr routed to an inherited anonymous pipe. The child must print an errno 2 message, emit the assertion identifying the expression, file and line, and exit 3. No host assertions or host signals are invoked.
