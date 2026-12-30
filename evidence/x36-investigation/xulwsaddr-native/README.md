@@ -1,0 +1,3 @@
+# X36.11 — native WS2_32 address text and local lookups
+
+Independent AMD64 QEMU test with build 3c0ef215d006735376ecfbee6cd81098ff7e3cdd and boot 9c834a5ead2b28a64c61f6cdf0f973d5. Compared 13 literal conversion cases and 12 local resolver results with the Windows reference, including invalid input and buffer errors. All matched. 515 mutations rejected. No observed 1117. IPv6 text support does not imply IPv6 transport. The resolver returns a single IPv4 endpoint, supports a limited service list and does not provide canonical names. External DNS was not tested. Replay with python -B qa/verify.py.
