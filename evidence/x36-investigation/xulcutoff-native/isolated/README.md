@@ -1,0 +1,2 @@
+# Isolated AMD64 start, XUL import boundary
+Run python -B verify.py for replay. The disk holds 35 original PE files and the original dependentlibs.list. The application reaches the xul.dll mapping (181129216 bytes), then exits with code 1. Its diagnostics report 200 entries unavailable on call and stop after 24 unresolved imports, starting at ktmw32.dll!CommitTransaction. Later imports were not checked. This is a reduced fixture. It does not demonstrate installation or a working browser.
