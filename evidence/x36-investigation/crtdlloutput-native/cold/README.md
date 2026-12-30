@@ -1,0 +1,13 @@
+# Cold boot and unresolved-import audit
+
+The original MSI ran separately on diagnostic build 09c33e7394cd876d1c28325e0cc62541ac5c8876. Two AMD64 children exited 1, the i386 wrapper exited zero and the install task failed. The first child reported twenty unsupported imports. The second explicitly stopped its import diagnostics after 24. Across both children that is at least 40 distinct library and symbol pairs. Mapping lines do not prove execution of mapped entry points.
+
+The first list matches direct imports of default-browser-agent.exe at indices 31–63 of 64. The second list matches mozglue.dll at indices 164–224 of 233. Each list has a unique match among the 20 inventoried PE files. This is static attribution of the reported symbols, not an instrumented loader stack.
+
+The 35 Unavailable on call rows reduce to 26 distinct library/symbol pairs. Nine occur in MSVCP140.dll twice. Seventeen match mozglue.dll. The loader reported deferred refusals. The evidence does not establish that these functions were invoked.
+
+The stopped MSI guest and a fresh 4 GiB copy were compared by SHA-256. A new QEMU process booted the unmodified copy with no ISO, network or injected data. Windows Apps > Installed apps was empty. There was no supported application to start. Not one of the 76 archive members matched a complete remaining V6 file by SHA-256. This does not imply secure deletion or complete rollback. 93 records of 552 bytes and an 8-byte generation record remained in /Data/Windows. Only the empty InstallerStage directory disappeared at reboot.
+
+Run python -B verify.py for replay. For fresh reference data, use archive.py and imports.py with the original MSI and the 7-Zip executable paths, then table.py with the matching WINDOWS8.ELF and WINDOWS8-debug.ELF. llvm-readobj and llvm-nm are required. The table script compares ELF table bytes against the corresponding debug image. The verifier checks the runtime hash against the guest. The inventory includes all 15 EXEs plus five dependencies. Only AMD64 rows are classified. Provider registrations, explicit refusals, aliases, delayed imports and private dependencies are separate concerns. An absent literal name does not prove a runtime failure.
+
+rollback.py and base.py are the collection recipe. The recipe expects the author's stopped guest and matching build map, QEMU and the repository test harness. setup-events.log is an extract, setup-serial.sha256 identifies the original full log, and the complete log was checked for 1117 before filtering by pack.py. guest.log is the cold guest log. No disk, third-party binaries, CPU bytes, kernel map or private paths are published.

@@ -1,0 +1,102 @@
+Mapped PE image: default-browser-agent.exe bytes=49152 source-fnv32=633824944
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/default-browser-agent.exe
+Mapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/msvcp140.dll
+Mapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140.dll
+Mapped PE image: vcruntime140_1.dll bytes=49152 source-fnv32=2512111523
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140_1.dll
+Unavailable on call: KERNEL32.dll!CloseThreadpoolWait
+Unavailable on call: KERNEL32.dll!SetThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateEventExW
+Unavailable on call: KERNEL32.dll!RtlCaptureStackBackTrace
+Unavailable on call: KERNEL32.dll!CreateSymbolicLinkW
+Unavailable on call: KERNEL32.dll!CopyFile2
+Unavailable on call: KERNEL32.dll!CreateFile2
+Unavailable on call: KERNEL32.dll!SetFileInformationByHandle
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__p__commode
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vsnwprintf_s
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vswprintf
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!_set_fmode
+Unsupported import: api-ms-win-crt-heap-l1-1-0.dll!_set_new_mode
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcscmp
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcscpy
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcslen
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcspbrk
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!__p___wargv
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_c_exit
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_configure_wide_argv
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_exit
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_get_initial_wide_environment
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_initialize_wide_environment
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_register_thread_local_exe_atexit_callback
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_set_app_type
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!exit
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!__setusermatherr
+Unsupported import: api-ms-win-crt-locale-l1-1-0.dll!_configthreadlocale
+
+Engacer OS: A required Windows function is not available yet.
+Mapped PE image: firefox.exe bytes=1089536 source-fnv32=728256047
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/firefox.exe
+Mapped PE image: mozglue.dll bytes=815104 source-fnv32=1167197081
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/mozglue.dll
+Unavailable on call: api-ms-win-core-synch-l1-1-0.dll!SetWaitableTimerEx
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressAll
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle
+Unavailable on call: api-ms-win-core-processthreads-l1-1-0.dll!OpenProcessToken
+Unavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCaptureStackBackTrace
+Unavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCompareMemory
+Unavailable on call: ntdll.dll!NtClose
+Unavailable on call: ntdll.dll!NtQueryVirtualMemory
+Unavailable on call: ntdll.dll!RtlAllocateHeap
+Unavailable on call: ntdll.dll!RtlDuplicateUnicodeString
+Unavailable on call: ntdll.dll!RtlFreeHeap
+Unavailable on call: ntdll.dll!RtlFreeUnicodeString
+Unavailable on call: ntdll.dll!RtlReAllocateHeap
+Unavailable on call: ntdll.dll!RtlSetLastWin32Error
+Mapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/msvcp140.dll
+Mapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140.dll
+Mapped PE image: vcruntime140_1.dll bytes=49152 source-fnv32=2512111523
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140_1.dll
+Unavailable on call: KERNEL32.dll!CloseThreadpoolWait
+Unavailable on call: KERNEL32.dll!SetThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateEventExW
+Unavailable on call: KERNEL32.dll!RtlCaptureStackBackTrace
+Unavailable on call: KERNEL32.dll!CreateSymbolicLinkW
+Unavailable on call: KERNEL32.dll!CopyFile2
+Unavailable on call: KERNEL32.dll!CreateFile2
+Unavailable on call: KERNEL32.dll!SetFileInformationByHandle
+Unavailable on call: KERNEL32.dll!CreateWaitableTimerExA
+Unavailable on call: KERNEL32.dll!IsBadReadPtr
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vfprintf
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vswprintf
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!_write
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!_getpid
+Unsupported import: api-ms-win-crt-runtime-l1-1-0.dll!exit
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!ceil
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!floor
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!ldexp
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!log10
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!_ltoa_s
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!_strtoui64
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!atoi
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!strtol
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!_stricmp
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!_wcsupr_s
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!isxdigit
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strcmp
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strlen
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strncpy
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strnlen
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcscat_s
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcscmp
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcslen
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcsncpy
+Import diagnostics stopped after 24 unresolved entries; subsequent imports were not checked.
+
+Engacer OS: A required Windows function is not available yet.
