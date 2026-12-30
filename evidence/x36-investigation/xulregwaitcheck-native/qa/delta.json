@@ -1,0 +1,56 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        6,
+        92,
+        "deferred",
+        "KERNEL32.dll!RegisterWaitForSingleObject"
+      ],
+      [
+        6,
+        119,
+        "deferred",
+        "KERNEL32.dll!UnregisterWaitEx"
+      ]
+    ]
+  },
+  "mozglue.dll": {
+    "resolved-at-bind": [
+      [
+        2,
+        9,
+        "deferred",
+        "api-ms-win-core-synch-l1-1-0.dll!SetWaitableTimerEx"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        223,
+        "deferred",
+        "kernel32.dll!RegisterWaitForSingleObject"
+      ],
+      [
+        3,
+        264,
+        "deferred",
+        "kernel32.dll!SetWaitableTimerEx"
+      ],
+      [
+        3,
+        286,
+        "deferred",
+        "kernel32.dll!UnregisterWait"
+      ],
+      [
+        3,
+        287,
+        "deferred",
+        "kernel32.dll!UnregisterWaitEx"
+      ]
+    ]
+  }
+}
