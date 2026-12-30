@@ -102,10 +102,11 @@ static int MS crt_vswprintf_s36(uint64_t options,WCHAR *out,size_t cap,const WCH
   if(out&&cap)*out=0;
   *f__errno()=22;return -1;
  }
- int n=crt_wide_render36(out,cap,fmt,args,(options&4)!=0,0);
- if(n<0){*out=0;return -1;}
- if((size_t)n>=cap){
-  *out=0;out[cap-1]=0;*f__errno()=34;return -1;
- }
- return n;
+ /* Preserve legacy exact-fit and standard required-length semantics.
+  * Only the default mode reports truncation as a range violation. */
+ int n=crt_vswprintf36(options,out,cap,fmt,locale,args);
+ if(n>=0)return n;
+ *out=0;
+ if(n==-2)*f__errno()=34;
+ return -1;
 }
