@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        55,
+        "deferred",
+        "advapi32.dll!RegDeleteKeyValueW"
+      ],
+      [
+        4,
+        67,
+        "deferred",
+        "advapi32.dll!RegSetKeyValueW"
+      ]
+    ]
+  }
+}
