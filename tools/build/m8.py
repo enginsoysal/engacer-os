@@ -17,6 +17,8 @@ def runtime(work, tools, common, msix_publishers=()):
         build_msi147(work, tools, msix_publishers)
         from tools147 import build as build_tools147
         build_tools147(work, tools)
+        from system36 import build as build_system36
+        build_system36(work, tools)
     sources = ['runtime', 'pe', 'api', 'msi_db', 'cab', 'msi']
     if '-DENGINE_M14' in common:
         sources.append('exe148')
@@ -54,7 +56,7 @@ def runtime(work, tools, common, msix_publishers=()):
                  '-mcmodel=large', '-fno-pic', '-fno-pie', '-fno-asynchronous-unwind-tables',
                  '-DMSPACK_NO_DEFAULT_SYSTEM', '-DSIZEOF_OFF_T=8', '-DDEBUG=0',
                  '-I', ROOT / 'third_party/libmspack-port', '-I', ROOT / 'third_party/libmspack',
-                 '-I', ROOT / 'user/windows8', '-c', source, '-o', obj],
+                 '-I', ROOT / 'user/windows8', '-I', work / 'system36', '-c', source, '-o', obj],
                 timeout=180 if name == 'api' else None)
         objects.append(obj)
     for source in dependencies:

@@ -2266,7 +2266,19 @@ uint64_t pe8_module(const char *name){
  return 0;
 }
 const char*pe8_path(uint64_t base){int i=slot141(base);return i<0?0:modules141[i].path;}
+#ifdef ENGINE_M14
+#include "ntdll36_image.inc"
+static const char system_nt_path36[]=SYSTEM_NT_PATH36;
+enum { embedded_nt36=-2 };
+#endif
 static unsigned read_exact141(int file,uint64_t size,uint64_t off,void *out,unsigned bytes){
+#ifdef ENGINE_M14
+ if(file==embedded_nt36){
+  if(size!=sizeof(ntdll36_image)||!range141(off,bytes,size))return 0;
+  memcpy(out,ntdll36_image+off,bytes);
+  return 1;
+ }
+#endif
  return range141(off,bytes,size)&&seek8(file,(int64_t)off,0)==(int64_t)off&&read8(file,out,bytes)==(int)bytes;
 }
 static void read141(int file,uint64_t size,uint64_t off,void *out,unsigned bytes){
@@ -2492,6 +2504,24 @@ static void *driver_export_import1413(module141 *owner,const char *dll,const cha
 /* The entire sentinel page is noncanonical on both AMD64 address widths. */
 static const uintptr_t driver_bad_pointer1413=UINT64_C(0x8000000000000000);
 #endif
+#ifdef ENGINE_M14
+/* The internal path pointer identifies the embedded source. A path supplied
+ * by an application, including an identical spelling, is never trusted. */
+static uint64_t nt_image36(void){
+ if(!modules141[0].state||driver_image1413||inspect141)return 0;
+ uint64_t base=pe8_module("ntdll.dll");
+ if(!base)base=load141(system_nt_path36,0,0);
+ int i=slot141(base);
+ if(i<=0||!modules141[i].pinned||case8(modules141[i].path,system_nt_path36))return 0;
+ return base;
+}
+uint64_t pe8_ntdll36(void){
+ lock_enter142(&loader_lock142);
+ uint64_t base=nt_image36();
+ lock_leave142(&loader_lock142);
+ return base;
+}
+#endif
 static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned delay,unsigned bind){
 #ifdef ENGINE_M14
  unsigned reported13=0;
@@ -2525,6 +2555,15 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
       if(!fn&&dll_length>4&&case8(dll+dll_length-4,".sys"))
        fn=driver_export_import1413(m,dll,symbol,ordinal);
      }
+    }else if(!case8(dll,"engacer36.dll")){
+     if(!m->pinned||case8(m->path,system_nt_path36)||!symbol||
+        len8(symbol)<=3||memcmp(symbol,"Eg_",3))
+      fail8("Private system service import declined.");
+     fn=resolve8("ntdll.dll",symbol+3,0);
+     if(!fn)fail8("A required native system service is unavailable.");
+    }else if(!case8(dll,"ntdll.dll")){
+     uint64_t base=nt_image36();
+     fn=base?pe8_symbol_impl142(base,symbol,ordinal):0;
     }else
 #endif
      fn=resolve8(dll,symbol,ordinal);
@@ -2691,7 +2730,9 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  (void)error;
  const char*name=basename141(path);if(!leaf141(name)||len8(path)>=256)fail8("The Windows module path exceeds its bound.");
 #ifdef ENGINE_M14
- if(modules141[0].state&&!dependency_path_owned141(path))return 0;
+ unsigned embedded=path==system_nt_path36;
+ if(!embedded&&!case8(name,"ntdll.dll")){if(error)*error=126;return 0;}
+ if(!embedded&&modules141[0].state&&!dependency_path_owned141(path))return 0;
 #endif
  for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&!case8(modules141[i].name,name)){if(modules141[i].subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413){if(error)*error=193;return 0;}if(case8(modules141[i].path,path))fail8("A DLL with this name is already loaded from another folder.");if(external){if(modules141[i].references==UINT32_MAX)fail8("The Windows module reference quota was reached.");++modules141[i].references;}return (uint64_t)(uintptr_t)modules141[i].base;}
  unsigned index=0;while(index<MODULES141&&modules141[index].state)++index;if(index==MODULES141)fail8("The Windows module quota of 32 was reached.");
@@ -2707,19 +2748,28 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  }
 #endif
  w8_file_info info;
- int stat=stat8(path,&info);
+ int stat,file;
+#ifdef ENGINE_M14
+ if(embedded){
+  info=(w8_file_info){.kind=1,.size=sizeof(ntdll36_image)};
+  file=embedded_nt36;
+ }else
+#endif
+ {
+ stat=stat8(path,&info);
  if(stat||info.kind!=1||info.size<64||info.size>IMAGE141_LIMIT){
 #ifdef ENGINE_M14
   if(driver_image1413&&error){*error=stat?2:193;return 0;}
 #endif
   fail8("The Windows image cannot be read or exceeds the 32 MiB file quota.");
  }
- int file=open8(path,0);
+ file=open8(path,0);
  if(file<0){
 #ifdef ENGINE_M14
   if(driver_image1413&&error){*error=(unsigned)-file;return 0;}
 #endif
   fail8("The Windows image could not be opened.");
+ }
  }
  uint8_t dos[64],header[24],optional[512],sections[32][40];
  if(!read_exact141(file,info.size,0,dos,sizeof(dos)))
@@ -2805,7 +2855,12 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  module141*m=modules141+index;memset(m,0,sizeof(*m));m->base=(void*)(uintptr_t)address;m->size=size;m->entry=entry;m->state=1;m->dll=(u16(header+22)&0x2000)!=0;m->subsystem=u16(optional+68);m->references=external;if(module_generation144==UINT32_MAX)fail8("The Windows module generation quota was reached.");m->generation=++module_generation144;m->resources=u32(directories+16);m->resource_bytes=u32(directories+20);copy8(m->name,name,96);copy8(m->path,path,256);++loading141;
  uint32_t fingerprint=2166136261u;read141(file,info.size,0,m->base,headers);for(unsigned j=0;j<headers;++j)fingerprint=(fingerprint^m->base[j])*16777619u;
  for(unsigned i=0;i<number;++i){uint8_t*s=sections[i];uint32_t raw=u32(s+16),rva=u32(s+12);if(raw){read141(file,info.size,u32(s+20),m->base+rva,raw);for(unsigned j=0;j<raw;++j)fingerprint=(fingerprint^m->base[rva+j])*16777619u;}}
- close8(file);print8(len8(path)>=sizeof("/System/Windows/Installer/")-1&&!memcmp(path,"/System/Windows/Installer/",sizeof("/System/Windows/Installer/")-1)?"Mapped Engacer service image: ":"Mapped PE image: ");print8(name);print8(" bytes=");number8(size);print8(" source-fnv32=");number8(fingerprint);print8("\n");
+#ifdef ENGINE_M14
+ if(embedded)m->pinned=1;
+ else
+#endif
+  close8(file);
+ print8(len8(path)>=sizeof("/System/Windows/Installer/")-1&&!memcmp(path,"/System/Windows/Installer/",sizeof("/System/Windows/Installer/")-1)?"Mapped Engacer service image: ":"Mapped PE image: ");print8(name);print8(" bytes=");number8(size);print8(" source-fnv32=");number8(fingerprint);print8("\n");
  print8("PE source path: ");print8(path);print8("\n");
  uint64_t delta=address-preferred;
  if(delta&&!il_only){
