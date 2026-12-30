@@ -1,0 +1,19 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "bbd3139811f987eb32432d0a23456a07ed4042f7",
+  "auxiliary_diff": [],
+  "build": "d1170aac9cdf64a626777f25c31a113a",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "da6ef92feaf5d1c73033be4eec11faba79d80dce07f3836578b86efe900aeed9",
+    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "01ea6dff347aab650f0d9a9a3de65c742fb5e437b82ff7f78cbe55d58e244909",
+    "INIT.BIN": "a865ae3a7389bf2d8b1b5194ed0f9b44462209fc58994ca9dc10fcdda9bd80dc",
+    "KERNEL.ELF": "c793889acc95c5d9f97706d548f169674acad4e3f46ff52fac2939ca7c81db9e",
+    "kernel.map": "d029021ba01221840ee61c8e1ceb455ce47caa494921db0b0dfe8a3f6dca978a"
+  },
+  "esp_trimmed": "bda1324b139e25cde8fd499340509dd9e3ad901b17f99c47b8162fc096b13282",
+  "build_confirmation": "Development ESP b'd1170aac9cdf64a626777f25c31a113a' 10240 68296cd9f0802d63b1044df0146e441a0e361218436aaf59e82e755e8ed6cbe3"
+}
