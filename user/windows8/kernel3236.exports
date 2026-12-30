@@ -452,3 +452,10 @@ lstrcpyW
 lstrcpynW
 lstrlenA
 lstrlenW
+CreateMutexA
+OpenEventA
+OpenFileMappingA
+WaitNamedPipeA
+GetComputerNameExA
+GetComputerNameW
+QueryFullProcessImageNameA

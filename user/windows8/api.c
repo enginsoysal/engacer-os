@@ -3308,6 +3308,9 @@ static int MS f_DoDragDrop(void *object,void *source,unsigned allowed,unsigned *
 
 #endif
 typedef struct {const char*name;void*address;unsigned provider;} api8;
+#ifdef ENGINE_M14
+#include "ansi-kernel36.inc"
+#endif
 #define API8(name,provider) {#name,(void*)(uintptr_t)&f_##name,provider}
 /* Case-sensitive UTF-16 ordering. Locale-specific collation remains
  * outside this runtime's invariant string subset. */
@@ -3417,6 +3420,8 @@ static const api8 api8_table[]={
  API8(sendto,37),API8(recvfrom,37),API8(ioctlsocket,37),
  {"GetNativeSystemInfo",(void*)(uintptr_t)&f_GetSystemInfo,1},
  API8(GetSystemTimes,1),API8(GetComputerNameExW,1),
+ API8(CreateMutexA,1),API8(OpenEventA,1),API8(OpenFileMappingA,1),API8(WaitNamedPipeA,1),
+ API8(GetComputerNameExA,1),API8(GetComputerNameW,1),API8(QueryFullProcessImageNameA,1),
  API8(RtlGetCurrentPeb,30),API8(RtlGetVersion,30),API8(ProcessPrng,36),
  API8(WerGetFlags,1),API8(WerSetFlags,1),API8(SetProcessPriorityBoost,1),API8(GetProcessPriorityBoost,1),
  API8(WerRegisterRuntimeExceptionModule,1),API8(WerUnregisterRuntimeExceptionModule,1),
