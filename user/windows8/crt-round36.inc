@@ -5,10 +5,25 @@ static int highest36(fp_acc36 a){
  uint64_t hi=a>>64;
  return hi?127-__builtin_clzll(hi):63-__builtin_clzll((uint64_t)a);
 }
+/* Split variable shifts explicitly for the freestanding x86-64 ABI. */
+static fp_acc36 acc_left36(fp_acc36 a,unsigned n){
+ uint64_t hi=a>>64,lo=(uint64_t)a;
+ if(!n)return a;
+ if(n>=128)return 0;
+ if(n>=64)return (fp_acc36)(lo<<(n-64))<<64;
+ return ((fp_acc36)((hi<<n)|(lo>>(64-n)))<<64)|(lo<<n);
+}
+static fp_acc36 acc_right36(fp_acc36 a,unsigned n){
+ uint64_t hi=a>>64,lo=(uint64_t)a;
+ if(!n)return a;
+ if(n>=128)return 0;
+ if(n>=64)return hi>>(n-64);
+ return ((fp_acc36)(hi>>n)<<64)|(lo>>n)|(hi<<(64-n));
+}
 static fp_acc36 right_jam36(fp_acc36 a,unsigned n){
  if(!n)return a;
  if(n>=128)return a!=0;
- return (a>>n)|((a<<(128-n))!=0);
+ return acc_right36(a,n)|(acc_left36(a,128-n)!=0);
 }
 static uint64_t mantissa36(uint64_t a,int *exp){
  *exp=(int)(a>>52);
@@ -21,11 +36,11 @@ static double FP36 pack_acc36(fp_acc36 a,int e,unsigned negative,unsigned single
  if(power<1-max)power=1-max;
  int shift=power-precision+1-e;
  if(shift>128)return crt_double36((uint64_t)negative<<63);
- fp_acc36 r=shift>0?right_jam36(a,(unsigned)shift-1):a<<(1-shift);
+ fp_acc36 r=shift>0?acc_right36(a,shift-1):acc_left36(a,1-shift);
  unsigned half=(unsigned)(r&1);
  uint64_t value=(uint64_t)(r>>1);
  if(half&&shift>0){
-  int extra=shift==1?0:(a<<(129-shift))!=0;
+  int extra=acc_left36(a,129-shift)!=0;
   if(extra||(value&1))++value;
  }
  if(value==(UINT64_C(1)<<precision)){value>>=1;++power;}
@@ -45,9 +60,9 @@ static double FP36 fused36(double x,double y,double z,unsigned single){
  uint64_t ma=mantissa36(a,&ea),mb=mantissa36(b,&eb),mc=mantissa36(c,&ec);
  fp_acc36 p=(fp_acc36)ma*mb,q=mc;
  int ep=ea+eb;
- int n=126-highest36(p);p<<=n;ep-=n;
+ int n=126-highest36(p);p=acc_left36(p,n);ep-=n;
  if(!q)return pack_acc36(p,ep,sp,single);
- n=126-highest36(q);q<<=n;ec-=n;
+ n=126-highest36(q);q=acc_left36(q,n);ec-=n;
  if(ep<ec){p=right_jam36(p,(unsigned)(ec-ep));ep=ec;}
  else q=right_jam36(q,(unsigned)(ep-ec));
  if(sp==sz)return pack_acc36(p+q,ep,sp,single);
