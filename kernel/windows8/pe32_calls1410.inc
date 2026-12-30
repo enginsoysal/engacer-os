@@ -514,6 +514,12 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  if(api==X86_DISKFREE36)return pe32_diskfree36(args);
  if(api==X86_FULLPATH36)return pe32_full_path36(args);
  if(api==X86_UI36){
+  if(args[0]==WUI_LAST_POPUP36){
+   uint64_t target=args[1]|((uint64_t)args[2]<<32);
+   int64_t rc=ui_syscall144(WUI_LAST_POPUP36,target,0,0,0,frame);
+   if(rc<0)return pe32_error1410((unsigned)-rc,0);
+   return user8(args[3],&rc,sizeof(rc),1)?pe32_error1410(998,0):1;
+  }
   if(args[0]==WUI_FOREGROUND148){
    if(args[3])return pe32_error1410(87,0);
    uint64_t target=args[1]|((uint64_t)args[2]<<32);

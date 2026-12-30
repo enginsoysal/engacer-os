@@ -12,7 +12,7 @@ static unsigned ui_draw_pages144;
 #ifdef ENGINE_M14
 typedef struct ui_image148 ui_image148;
 #endif
-typedef struct {wui_view144 view;unsigned space,thread,generation,draw_count,draw_capacity;ui_draw_page144*draws;wui_rect144 normal_bounds;unsigned restore_max,menu_count,menu_capacity;ui_draw_page144*menu_draws;
+typedef struct {wui_view144 view;uint64_t last_popup36;unsigned space,thread,generation,draw_count,draw_capacity;ui_draw_page144*draws;wui_rect144 normal_bounds;unsigned restore_max,menu_count,menu_capacity;ui_draw_page144*menu_draws;
 #ifdef ENGINE_M14
  ui_image148*images148;unsigned image_count148,fullscreen1413;
  unsigned raw_types1413;
@@ -325,6 +325,7 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
   return argument?-87:ui_image_call148(handle,pointer,op==WUI_PRESENT_GL1413);
  if(op==WUI_RASTER148)return argument?-87:ui_raster_call148(handle,pointer);
  if(op==WUI_SHELL148){extern uint64_t w8_desktop_association148(unsigned);if(handle||pointer||argument>1)return -87;return (int64_t)w8_desktop_association148(!argument);}
+ if(op==WUI_LAST_POPUP36)return pointer||argument?-87:ui_last_popup36(handle);
  if(op==WUI_FOREGROUND148){if(pointer||argument>1)return -87;if(argument)return handle?-87:(int64_t)ui_foreground148;ui_window144*w=ui_owned144(handle);if(!w)return -1400;if(w->thread!=current142)return -5;if(w->view.description.parent||!w->view.description.visible||!ui_enabled_chain144(w)||(w->view.description.style&0x20000000u))return -5;ui_window144*old=ui_lookup144(ui_foreground148);if(old&&old->space!=active_space142)return -5;if(!w8_desktop_foreground_allowed148(handle))return -5;__atomic_store_n(&ui_foreground_pending148,handle,__ATOMIC_RELEASE);++ui_revision144;return 1;}
  if(op==WUI_FONT148){ui_font_metrics148 info;if(argument>1||handle>UINT32_MAX||!(argument?ui148_font_canonical((unsigned)handle,&info):ui148_font_info((unsigned)handle,&info)))return -87;return user8(pointer,&info,sizeof(info),1)?-998:0;}
  if(op==WUI_CLIPBOARD146)return clip_call146(handle,pointer,argument);

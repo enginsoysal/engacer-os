@@ -196,7 +196,8 @@ static unsigned create_inner36(unsigned ex,const u16 *name,const u16 *title,unsi
  window36 *owner=lookup(parent);
  if(owner&&owner->destroying)return fail(1400);
  if(style&0x40000000){if(!owner)return fail(1400);}
- else if(menu||(parent&&!dialog))return fail(50);
+ else if(menu)return fail(50);
+ else if(parent&&!owner)return fail(1400);
  if(kind==BUTTON36&&(style&15)>1&&!check_style36(style&15))return fail(50);
  if(kind==STATIC36&&(style&31)>2)return fail(50);
  unsigned i=0;while(i<WUI_WINDOWS144&&windows[i].id)i++;
@@ -205,7 +206,7 @@ static unsigned create_inner36(unsigned ex,const u16 *name,const u16 *title,unsi
  wui_description144 *d=&request.desc;
  d->style=style;d->exstyle=ex;d->visible=!!(style&0x10000000);d->enabled=!(style&0x08000000);
  d->bounds=(wui_rect144){x,y,width,height};
- if(dialog){d->owner=owner?owner->native:0;parent=0;}
+ if(dialog||!(style&0x40000000)){d->owner=owner?owner->native:0;parent=0;}
  else d->parent=owner?owner->native:0;
  for(unsigned k=0;class_name[k];k++)d->class_name[k]=class_name[k];
  if(title)for(unsigned k=0;k<127&&title[k];k++)d->title[k]=title[k];
@@ -217,8 +218,9 @@ static unsigned create_inner36(unsigned ex,const u16 *name,const u16 *title,unsi
  *w=(window36){.native=request.handle,.id=++sequence*WUI_WINDOWS144+i,.width=width,.height=height,
   .style=style,.high=100,.parent=parent,.control=(int)menu,.kind=kind,.thread=bridge.tid()};
  w->normal=(wui_rect144){x,y,original_width,original_height};
+ if(!parent&&owner)w->owner=owner->id;
  if(dialog){
-  w->dialog=dialog;w->owner=owner?owner->id:0;w->proc=(u32)dialog_proc36;
+  w->dialog=dialog;w->proc=(u32)dialog_proc36;
  }
  if(cls){
   unsigned id=w->id;
@@ -285,6 +287,14 @@ static int WINAPI caps36(unsigned dc,int index){
  return display_cap36(&m,index,&value)?value:fail(50);
 }
 #include "queue36.inc"
+static unsigned WINAPI last_popup36(unsigned id){
+ window36 *w=lookup(id);if(!w)return fail(1400);
+ uint64_t result=0;
+ if(!bridge.call(WUI_LAST_POPUP36,w->native,&result))return 0;
+ for(unsigned i=0;i<WUI_WINDOWS144;i++)
+  if(windows[i].id&&windows[i].native==result)return windows[i].id;
+ return fail(1400);
+}
 #include "popup36.inc"
 #include "global36.inc"
 #include "dialog36.inc"
@@ -336,5 +346,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  create_font36,select_object36,current_object36,
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
- f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId};
+ f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36};
 
