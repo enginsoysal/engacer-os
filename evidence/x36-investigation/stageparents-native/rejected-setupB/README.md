@@ -1,0 +1,1 @@
+The original caller expected error 5 on removal of C:\\Users in an unpublished setup. Both callers rejected that premise with early exit 110. The x86 diagnostic log shows error 3 and the failed removal. Replay rejected.py. This kit does not pass verify.py and makes no claim beyond the rejection.\n

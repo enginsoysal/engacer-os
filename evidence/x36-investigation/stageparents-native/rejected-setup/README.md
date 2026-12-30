@@ -1,0 +1,1 @@
+The harness attempted a double-click in Files on a standalone EXE. Two row selections were logged, but no review or application launch was observed before the assertion failed. This capture proves no successful launch. Use rejected.py to verify this negative result. It makes no claim that other launch routes fail.\n
