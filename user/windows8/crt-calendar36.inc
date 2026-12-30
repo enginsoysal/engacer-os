@@ -111,12 +111,13 @@ static void calendar_format36(calendar_out36 *o,const void *format,unsigned wide
     value=c=='V'?week:c=='g'?y%100:y;if(c=='G')width=4;
     break;
    }
-   case 'c':sub=alt?"%A, %B %d, %Y %T":"%a %b %e %T %Y";break;
+   /* An explicit locale snapshot uses its short date and time patterns. */
+   case 'c':sub=alt?"%A, %B %d, %Y %T":names==&calendar_c36?"%a %b %e %T %Y":"%x %T";break;
    case 'x':sub=alt?"%A, %B %d, %Y":"%m/%d/%y";break;
    case 'X':case 'T':sub="%H:%M:%S";break;
    case 'D':sub="%m/%d/%y";break;
    case 'R':sub="%H:%M";break;
-   case 'r':sub="%I:%M:%S %p";break;
+   case 'r':sub=names==&calendar_c36?"%I:%M:%S %p":"%T";break;
    case 'F':sub="%Y-%m-%d";break;
    default:o->error=22;break;
   }

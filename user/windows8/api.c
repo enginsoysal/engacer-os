@@ -3675,6 +3675,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_fdclass"))return crt_fdclass36;
   if(equal8(name,"frexp"))return crt_frexp36;
   if(equal8(name,"copysign"))return crt_copysign36;
+  if(equal8(name,"lgamma")||equal8(name,"lgammal"))return crt_lgamma36;
+  if(equal8(name,"lgammaf"))return crt_lgammaf36;
   if(equal8(name,"pow"))return crt_pow36;
   if(equal8(name,"powf"))return crt_powf36;
  }

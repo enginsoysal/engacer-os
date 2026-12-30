@@ -88,4 +88,52 @@ static float MS FP36 crt_powf36(float x,float y){
   *f__errno()=34;
  return result;
 }
+/* log |Gamma|. Shift to x>=12 then use the Bernoulli expansion of
+ * log Gamma through B14. Negative arguments use the reflection formula
+ * with the argument reduced before multiplication by pi. */
+static double FP36 natural_log36(double x){
+ double out;
+ __asm__ volatile("fldln2; fldl %1; fyl2x; fstpl %0":"=m"(out):"m"(x):"memory");
+ return out;
+}
+static double FP36 positive_gamma36(double x){
+ if(x==1.0||x==2.0)return 0.0;
+ double shift=0.0;
+ while(x<12.0){shift+=natural_log36(x);x+=1.0;}
+ double inverse=1.0/x,z=inverse*inverse;
+ double series=1.0/156.0;
+ series=-691.0/360360.0+z*series;
+ series=1.0/1188.0+z*series;
+ series=-1.0/1680.0+z*series;
+ series=1.0/1260.0+z*series;
+ series=-1.0/360.0+z*series;
+ series=1.0/12.0+z*series;
+ return ((x-0.5)*natural_log36(x)-x+0.91893853320467274178)+inverse*series-shift;
+}
+static double MS FP36 crt_lgamma36(double x){
+ const uint64_t inf=UINT64_C(0x7ff0000000000000);
+ uint64_t bits=crt_bits36(x),absbits=bits&INT64_MAX;
+ if(absbits>inf)return x+x;
+ if(absbits==inf)return crt_double36(inf);
+ if(!absbits){*f__errno()=34;return crt_double36(inf);}
+ double value;
+ if(absbits<UINT64_C(0x3c90000000000000))return -natural_log36(crt_double36(absbits));
+ if(bits>>63){
+  double m=-x;
+  double fraction=m>=0x1p52?0.0:m-(double)(uint64_t)m;
+  if(!fraction){*f__errno()=34;return crt_double36(inf);}
+  if(fraction>0.5)fraction=1.0-fraction;
+  double angle=3.14159265358979323846*fraction,sine;
+  __asm__ volatile("fldl %1; fsin; fstpl %0":"=m"(sine):"m"(angle):"memory");
+  value=1.14472988584940017414-natural_log36(sine)-positive_gamma36(1.0+m);
+ }else value=positive_gamma36(x);
+ if(crt_dclass36(value)==1)*f__errno()=34;
+ return value;
+}
+static float MS FP36 crt_lgammaf36(float x){
+ double v=crt_lgamma36(x);
+ float f=(float)v;
+ if(crt_fdclass36(f)==1&&crt_dclass36(v)<0)*f__errno()=34;
+ return f;
+}
 #undef FP36
