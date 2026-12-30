@@ -118,7 +118,7 @@ static int MS crt_wcscpy_s36(WCHAR *out,size_t cap,const WCHAR *text){
   *f__errno()=22;return 22;
  }
  size_t n=crt_wcsnlen36(text,cap);
- if(n==cap){*out=0;*f__errno()=34;return 34;}
+ if(n==cap){memcpy(out,text,cap*sizeof(WCHAR));*out=0;*f__errno()=34;return 34;}
  memcpy(out,text,(n+1)*sizeof(WCHAR));return 0;
 }
 #endif
