@@ -480,3 +480,4 @@ RegisterWaitForSingleObject
 UnregisterWait
 UnregisterWaitEx
 SetWaitableTimerEx
+CompareStringOrdinal

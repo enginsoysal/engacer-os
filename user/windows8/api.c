@@ -3038,6 +3038,7 @@ static void MS f_type_info_destructor(void *descriptor){
 #include "exception142.inc"
 #ifdef ENGINE_M14
 #include "volume36.inc"
+#include "ordinal36.inc"
 #include "file-info36.inc"
 #include "nt-queries.inc"
 #include "software-exception148.inc"
@@ -3540,7 +3541,7 @@ static const api8 api8_table[]={
  API8(QueryDosDeviceW,1),API8(GetVolumePathNameW,1),
  API8(K32GetProcessImageFileNameW,1),API8(GetFinalPathNameByHandleW,1),
  API8(GetFileInformationByHandleEx,1),API8(SetFileInformationByHandle,1),
- API8(GetProcessIdOfThread,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),
+ API8(GetProcessIdOfThread,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),
  API8(HeapLock,1),API8(HeapUnlock,1),API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),
