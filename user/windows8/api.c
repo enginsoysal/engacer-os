@@ -3798,6 +3798,9 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
  return i;
 }
 #endif
+#ifdef ENGINE_M14
+#include "crt-text36.inc"
+#endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  if(name&&!case8(dll,"ntdll.dll")){
@@ -3867,12 +3870,22 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
   return f__set_new_handler;
  if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")){
+  if(equal8(name,"div"))return text_div36;
+  if(equal8(name,"imaxdiv"))return text_lldiv36;
+  if(equal8(name,"lldiv"))return text_lldiv36;
   if(equal8(name,"rand"))return f_rand;
   if(equal8(name,"srand"))return f_srand;
   if(equal8(name,"bsearch"))return crt_bsearch36;
   if(equal8(name,"qsort"))return f_qsort;
  }
  if(name&&!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")){
+  if(equal8(name,"_strnicmp"))return text_strnicmp36;
+  if(equal8(name,"_wcsicmp"))return text_wcsicmp36;
+  if(equal8(name,"_wcslwr"))return text_wcslwr36;
+  if(equal8(name,"isprint"))return text_isprint36;
+  if(equal8(name,"iswdigit"))return f_iswdigit;
+  if(equal8(name,"strncpy_s"))return f_strncpy_s;
+  if(equal8(name,"towupper"))return text_towupper36;
   if(equal8(name,"isalnum"))return f_isalnum;
   if(equal8(name,"isalpha"))return f_isalpha;
   if(equal8(name,"strcat"))return f_strcat;
@@ -4009,6 +4022,14 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_Wcsftime"))return crt_wcsftime36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")){
+  if(equal8(name,"_i64toa"))return text_i64toa36;
+  if(equal8(name,"_ui64toa"))return text_ui64toa36;
+  if(equal8(name,"_wtoi"))return text_wtoi36;
+  if(equal8(name,"atof"))return text_atof36;
+  if(equal8(name,"mbsrtowcs"))return text_mbsrtowcs36;
+  if(equal8(name,"strtoll"))return text_strtoll36;
+  if(equal8(name,"strtoull"))return crt_strtoui6436;
+  if(equal8(name,"wcstol"))return text_wcstol36;
   if(equal8(name,"strtoul"))return crt_strtoul36;
   if(equal8(name,"wcstoul"))return crt_wcstoul36;
   if(equal8(name,"strtol"))return crt_strtol36;

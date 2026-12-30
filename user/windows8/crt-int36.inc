@@ -15,7 +15,7 @@ static unsigned crt_input36(const void *src,size_t position,int wide){
   if(c-zero[i]<10)return '0'+c-zero[i];
  return c;
 }
-static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32,int wide,int bits){
+static uint64_t crt_integer36(const void *text,size_t *end,int base,int is_signed,int wide,int bits){
  *end=0;
  if(!text||base<0||base==1||base>36){*f__errno()=22;return 0;}
  size_t pos=0;
@@ -28,7 +28,8 @@ static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32
  }
  if(!base)base=INPUT36(0)=='0'?8:10;
  size_t first=pos;
- uint64_t max=signed32?(negative?2147483648ULL:2147483647ULL):bits==32?UINT32_MAX:UINT64_MAX;
+ uint64_t max=bits==32?UINT32_MAX:UINT64_MAX;
+ if(is_signed)max=(max>>1)+(unsigned)negative;
  uint64_t threshold=max/(unsigned)base,value=0;
  unsigned final=(unsigned)(max%(unsigned)base),digit;
  int overflow=0;
@@ -40,7 +41,7 @@ static uint64_t crt_integer36(const void *text,size_t *end,int base,int signed32
 #undef INPUT36
  if(pos==first)return 0;
  *end=pos;
- if(overflow){*f__errno()=34;return signed32&&negative?0-max:max;}
+ if(overflow){*f__errno()=34;return is_signed&&negative?0-max:max;}
  return negative?0-value:value;
 }
 static int32_t MS crt_strtol36(const char *text,char **end,int base){
