@@ -56,3 +56,5 @@ NtClose
 NtCancelIoFileEx
 NtReadFile
 NtWriteFile
+NtOpenFile
+NtQueryObject

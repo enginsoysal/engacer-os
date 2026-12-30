@@ -4019,6 +4019,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"ntdll.dll")){
   if(equal8(name,"NtCancelIoFileEx"))return nt_cancel_io36;
   if(equal8(name,"NtReadFile"))return nt_read_file36;
+  if(equal8(name,"NtOpenFile"))return nt_open_file36;
+  if(equal8(name,"NtQueryObject"))return nt_query_object36;
   if(equal8(name,"NtWriteFile"))return nt_write_file36;
   if(equal8(name,"RtlInitUnicodeString"))return nt_init_text36;
   if(equal8(name,"RtlFreeUnicodeString"))return nt_free_text36;
