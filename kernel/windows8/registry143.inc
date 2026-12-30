@@ -129,6 +129,9 @@ static unsigned registry_count143(unsigned values){char root[256];registry_root1
   if(values?registry_value_leaf143(leaf):registry_key_leaf143(leaf))++count;
  }return count;
 }
+#ifdef ENGINE_M14
+static void registry_changed36(const char *canonical,unsigned filter);
+#endif
 static unsigned registry_ensure_key143(const char*canonical,const char*display,registry_key_record143*scratch){
 #ifdef ENGINE_M14
  const v6_entry *bundle=find8(input8.product_root);
@@ -148,7 +151,11 @@ static unsigned registry_ensure_key143(const char*canonical,const char*display,r
  }
  if(error)return error;
  memset(scratch,0,sizeof(*scratch));scratch->magic=REGISTRY_KEY_MAGIC143;scratch->time=now8();copy8(scratch->user,registry_owner147(),256);copy8(scratch->canonical,canonical,768);copy8(scratch->display,display,768);
- return v6_put(m6_volume(),path,sizeof(*scratch),memory_source8,scratch)?1117:0;
+ if(v6_put(m6_volume(),path,sizeof(*scratch),memory_source8,scratch))return 1117;
+#ifdef ENGINE_M14
+ registry_changed36(canonical,1);
+#endif
+ return 0;
 }
 static unsigned registry_object_owned143(const registry_object143*object){
 #ifdef ENGINE_M14
@@ -160,7 +167,14 @@ static unsigned registry_object_owned143(const registry_object143*object){
 static int registry_slot143(uint64_t handle){unsigned slot=(unsigned)(handle&31);registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;
  return (handle&W8_HANDLE_TAG_MASK)==W8_REGISTRY_TAG143&&cap->live&&cap->generation==((handle&UINT64_C(0x1fffffff))>>5)&&cap->object<REGISTRY_KEYS143&&registry_object_owned143(registry_objects143[cap->object])?(int)slot:-1;
 }
-static unsigned registry_close143(uint64_t handle){if(registry_hkcu143(handle))return 0;int slot=registry_slot143(handle);if(slot<0)return 6;registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;unsigned object=cap->object;cap->live=0;
+#ifdef ENGINE_M14
+#include "registry-notify36.inc"
+#endif
+static unsigned registry_close143(uint64_t handle){if(registry_hkcu143(handle))return 0;int slot=registry_slot143(handle);if(slot<0)return 6;registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;unsigned object=cap->object;
+#ifdef ENGINE_M14
+ registry_signal36(active_space142,(unsigned)slot);
+#endif
+ cap->live=0;
  if(!--registry_objects143[object]->refs){registry_free143((uint64_t)(uintptr_t)registry_objects143[object]);registry_objects143[object]=0;}return 0;
 }
 static void registry_release143(void){for(unsigned i=0;i<32;++i){registry_cap143*cap=spaces142[active_space142]->registry_handles+i;if(cap->live){uint64_t handle=W8_REGISTRY_TAG143|((uint64_t)cap->generation<<5)|i;(void)registry_close143(handle);}}}
@@ -288,6 +302,9 @@ static unsigned registry_delete_key143(const w8_registry_request143*request,void
  if(v6_remove(volume,directory))return 1117;
 #endif
  }
+#ifdef ENGINE_M14
+ registry_changed36(canonical,0);
+#endif
  /* Invalidate all views of the deleted backing key, including other apps
   * using the legacy shared store. Private stores have distinct directories. */
  for(unsigned i=0;i<REGISTRY_KEYS143;++i){
@@ -376,6 +393,9 @@ static int64_t registry_request1410(uint64_t operation,w8_registry_request143 re
  if(operation==5)return -(int64_t)registry_close143(request.root);
  if(operation==10){uint64_t temporary=registry_page143();if(!temporary)return -8;unsigned error=registry_delete_key143(&request,(void*)(uintptr_t)temporary);registry_free143(temporary);return -(int64_t)error;}
  int slot=registry_slot143(request.root);if(slot<0)return -6;registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;registry_object143*object=registry_objects143[cap->object];if(object->deleted)return -1018;
+#ifdef ENGINE_M14
+ if(operation==13)return registry_watch36((unsigned)slot,cap,&request);
+#endif
  if(operation==8)return cap->access&1?0:-5;
 #ifdef ENGINE_M14
  if(object->profile_key){
@@ -407,6 +427,9 @@ static int64_t registry_request1410(uint64_t operation,w8_registry_request143 re
   else if(!error){result.type=value->type;result.bytes=value->bytes;if(native_result)*native_result=result;if(request.result&&user8(request.result,&result,sizeof(result),1))error=998;
    if(!error&&request.data){if(request.bytes<value->bytes)error=234;else if(value->bytes&&user8(request.data,value->data,value->bytes,1))error=998;}}
  }
+#ifdef ENGINE_M14
+ if(!error&&(operation==3||operation==6))registry_changed36(object->record.canonical,4);
+#endif
  registry_free143(page);return -(int64_t)error;
 }
 

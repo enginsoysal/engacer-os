@@ -2971,6 +2971,23 @@ static int MS legacy_RegQueryValueExW(HANDLE h,const WCHAR*name,unsigned*reserve
 static int MS legacy_RegCloseKey(HANDLE h){if(h<0x4000||h>=0x4010||!registry_handles8[h-0x4000].live)return 6;memset(registry_handles8+(h-0x4000),0,sizeof(reg_handle8));return 0;}
 
 #include "registry143.inc"
+#ifdef ENGINE_M14
+static int MS f_RegNotifyChangeKeyValue(HANDLE key,int tree,unsigned filter,HANDLE event,int async){
+ unsigned saved=f_GetLastError();
+ if(!async){
+  event=f_CreateEventW(0,0,0,0);
+  if(!event){unsigned error=f_GetLastError();last8(saved);return (int)error;}
+ }
+ w8_registry_request143 r={.root=key,.index=tree!=0,.bytes=filter,.data=event};
+ int rc=registry_api143(13,&r,0);
+ if(!async){
+  if(!rc&&f_WaitForSingleObject(event,UINT32_MAX)!=0)rc=(int)f_GetLastError();
+  f_CloseHandle(event);
+ }
+ last8(saved);
+ return rc;
+}
+#endif
 
 #define GUARD8(symbol,label) static NORETURN void MS symbol(void){fail8(label " is not implemented in this Windows profile.");}
 /* Default terminate invokes abort. This profile has no installed SIGABRT
@@ -3572,7 +3589,7 @@ static const api8 api8_table[]={
  API8(InitializeSecurityDescriptor,5),API8(SetSecurityDescriptorDacl,5),
  API8(GetSecurityDescriptorDacl,5),API8(SetKernelObjectSecurity,5),
  API8(GetSidSubAuthorityCount,5),API8(GetSidIdentifierAuthority,5),
- API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),API8(ConvertSidToStringSidA,5),API8(AllocateLocallyUniqueId,5),
+ API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),API8(ConvertSidToStringSidA,5),API8(RegNotifyChangeKeyValue,5),API8(AllocateLocallyUniqueId,5),
  API8(SetTokenInformation,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),

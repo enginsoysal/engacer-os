@@ -3077,7 +3077,11 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_THREAD_LIST:{w8_thread_snapshot result[THREADS142];memset(result,0,sizeof(result));unsigned count=0;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED){result[i]=(w8_thread_snapshot){threads142[i].teb,(uint32_t)thread_token142(i),threads142[i].state};++count;}return user8(a,result,sizeof(result),1)?-1:(int64_t)count;}
  case W8_SYS_ACCESS:return user_access142(a,b,c)?0:-1;
- case W8_SYS_QUIESCE:for(unsigned i=0;i<THREADS142;++i)if(i!=current142&&threads142[i].state){if(threads142[i].state!=T142_EXITED)threads142[i].exit_time=now8();threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
+ case W8_SYS_QUIESCE:for(unsigned i=0;i<THREADS142;++i)if(i!=current142&&threads142[i].state){
+#ifdef ENGINE_M14
+   registry_thread_exit36(i);
+#endif
+   if(threads142[i].state!=T142_EXITED)threads142[i].exit_time=now8();threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
  case W8_SYS_THREAD_CLOSE:{
   int slot=thread_slot142(a);if(slot<0)return -1;
   if((a&UINT64_C(0xffff000000000000))==W8_THREAD_DUP_TAG1411)
@@ -3108,6 +3112,9 @@ static int64_t dispatch8(trap_frame*f){
   if(live==1)return 1;t->exiting=1;return 0;
  }
  case W8_SYS_THREAD_EXIT:{
+#ifdef ENGINE_M14
+  registry_thread_exit36(current142);
+#endif
   ui_thread_release144(active_space142,current142);threads142[current142].state=T142_EXITED;threads142[current142].exit_time=now8();threads142[current142].code=(unsigned)a;if(!current142){process_object142*o=process_objects142+spaces142[active_space142]->object;o->primary_done=1;o->primary_code=(unsigned)a;wake_process_waiters142();}
   ++spaces142[active_space142]->wait_epoch;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state==T142_PARK){threads142[i].state=T142_READY;threads142[i].frame.rax=0;}
   refresh_sync_waits142();unsigned live=0;for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED)++live;
