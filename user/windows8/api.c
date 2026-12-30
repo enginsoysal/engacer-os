@@ -1833,6 +1833,7 @@ static int MS f_SetThreadStackGuarantee(unsigned *size){
 }
 #ifdef ENGINE_M14
 #include "socket-io147.inc"
+#include "wsprovider36.inc"
 #include "legacy-winsock36.inc"
 #endif
 #include <engine/winatomic36.h>
@@ -2482,6 +2483,7 @@ static const struct {unsigned id;const char *native,*windows,*stem;} system_alia
  {1,SYSTEM_K32_PATH36,SYSTEM_K32_WIN36,"kernel32"},
  {30,SYSTEM_NT_PATH36,SYSTEM_NT_WIN36,"ntdll"},
  {44,SYSTEM_WS_PATH36,SYSTEM_WS_WIN36,"wsock32"},
+ {37,SYSTEM_WS2_PATH36,SYSTEM_WS2_WIN36,"ws2_32"},
  {45,SYSTEM_RPC_PATH36,SYSTEM_RPC_WIN36,"rpcrt4"}
 };
 #define SYSTEM_ALIASES36 (sizeof(system_aliases36)/sizeof(system_aliases36[0]))
@@ -3537,7 +3539,8 @@ static const api8 api8_table[]={
  API8(getprotobyname,37),API8(getprotobynumber,37),API8(__WSAFDIsSet,37),
  API8(select,37),API8(shutdown,37),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
- API8(SetFileCompletionNotificationModes,1),API8(WSAEnumProtocolsW,37),API8(AcceptEx,39),API8(GetAcceptExSockaddrs,39),
+ API8(SetFileCompletionNotificationModes,1),API8(WSCEnumProtocols,37),API8(WSCGetProviderInfo,37),API8(WSCGetProviderPath,37),API8(WSASendMsg,37),
+ API8(WSAEnumProtocolsW,37),API8(AcceptEx,39),API8(GetAcceptExSockaddrs,39),
  API8(GetAdaptersAddresses,41),API8(GetAddrInfoW,37),API8(FreeAddrInfoW,37),
  API8(EnumProcesses,40),{"K32EnumProcesses",(void*)(uintptr_t)&f_EnumProcesses,1},
  {"GetProcessMemoryInfo",(void*)(uintptr_t)&f_K32GetProcessMemoryInfo,40},

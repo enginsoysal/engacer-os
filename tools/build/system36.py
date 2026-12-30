@@ -6,7 +6,7 @@ from m1 import ROOT, command
 def build(work, tools):
     out = work / 'system36'
     out.mkdir(exist_ok=True)
-    for module in ('ntdll', 'kernel32', 'wsock32', 'rpcrt4'):
+    for module in ('ntdll', 'kernel32', 'wsock32', 'ws2_32', 'rpcrt4'):
         link_module(out, tools, module)
 
 
