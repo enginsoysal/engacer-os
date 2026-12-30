@@ -1,0 +1,5957 @@
+{
+  "byName": {
+    "AcquireSRWLockExclusive": [
+      "kernel32.dll"
+    ],
+    "AcquireSRWLockShared": [
+      "kernel32.dll"
+    ],
+    "ActivateActCtx": [
+      "kernel32.dll"
+    ],
+    "AddAccessAllowedAce": [
+      "advapi32.dll"
+    ],
+    "AddVectoredExceptionHandler": [
+      "kernel32.dll"
+    ],
+    "AdjustTokenPrivileges": [
+      "advapi32.dll"
+    ],
+    "AppendMenuW": [
+      "user32.dll"
+    ],
+    "AreFileApisANSI": [
+      "kernel32.dll"
+    ],
+    "BeginPaint": [
+      "user32.dll"
+    ],
+    "CallWindowProcW": [
+      "user32.dll"
+    ],
+    "CancelIoEx": [
+      "kernel32.dll"
+    ],
+    "CharNextA": [
+      "user32.dll"
+    ],
+    "CharNextW": [
+      "user32.dll"
+    ],
+    "CharPrevW": [
+      "user32.dll"
+    ],
+    "CheckDlgButton": [
+      "user32.dll"
+    ],
+    "CheckTokenMembership": [
+      "advapi32.dll"
+    ],
+    "CloseClipboard": [
+      "user32.dll"
+    ],
+    "CloseHandle": [
+      "kernel32.dll"
+    ],
+    "CloseServiceHandle": [
+      "advapi32.dll"
+    ],
+    "CloseThreadpoolTimer": [
+      "kernel32.dll"
+    ],
+    "CoCreateInstance": [
+      "ole32.dll"
+    ],
+    "CoInitializeEx": [
+      "ole32.dll"
+    ],
+    "CoTaskMemFree": [
+      "ole32.dll"
+    ],
+    "CoUninitialize": [
+      "ole32.dll"
+    ],
+    "CompareFileTime": [
+      "kernel32.dll"
+    ],
+    "ConnectNamedPipe": [
+      "kernel32.dll"
+    ],
+    "ControlService": [
+      "advapi32.dll"
+    ],
+    "ConvertStringSidToSidW": [
+      "advapi32.dll"
+    ],
+    "CopyFileW": [
+      "kernel32.dll"
+    ],
+    "CopySid": [
+      "advapi32.dll"
+    ],
+    "CreateActCtxW": [
+      "kernel32.dll"
+    ],
+    "CreateBrushIndirect": [
+      "gdi32.dll"
+    ],
+    "CreateDialogParamW": [
+      "user32.dll"
+    ],
+    "CreateDirectoryW": [
+      "kernel32.dll"
+    ],
+    "CreateEventA": [
+      "kernel32.dll"
+    ],
+    "CreateEventW": [
+      "kernel32.dll"
+    ],
+    "CreateFileMappingA": [
+      "kernel32.dll"
+    ],
+    "CreateFileMappingW": [
+      "kernel32.dll"
+    ],
+    "CreateFileW": [
+      "kernel32.dll"
+    ],
+    "CreateFontIndirectW": [
+      "gdi32.dll"
+    ],
+    "CreateHardLinkW": [
+      "kernel32.dll"
+    ],
+    "CreateIoCompletionPort": [
+      "kernel32.dll"
+    ],
+    "CreateMutexW": [
+      "kernel32.dll"
+    ],
+    "CreateNamedPipeA": [
+      "kernel32.dll"
+    ],
+    "CreatePopupMenu": [
+      "user32.dll"
+    ],
+    "CreateProcessW": [
+      "kernel32.dll"
+    ],
+    "CreateSemaphoreExW": [
+      "kernel32.dll"
+    ],
+    "CreateSemaphoreW": [
+      "kernel32.dll"
+    ],
+    "CreateServiceW": [
+      "advapi32.dll"
+    ],
+    "CreateThread": [
+      "kernel32.dll"
+    ],
+    "CreateThreadpoolTimer": [
+      "kernel32.dll"
+    ],
+    "CreateToolhelp32Snapshot": [
+      "kernel32.dll"
+    ],
+    "CreateWaitableTimerExW": [
+      "kernel32.dll"
+    ],
+    "CreateWellKnownSid": [
+      "advapi32.dll"
+    ],
+    "CreateWindowExW": [
+      "user32.dll"
+    ],
+    "CryptAcquireContextA": [
+      "advapi32.dll"
+    ],
+    "CryptCreateHash": [
+      "advapi32.dll"
+    ],
+    "CryptDestroyHash": [
+      "advapi32.dll"
+    ],
+    "CryptDestroyKey": [
+      "advapi32.dll"
+    ],
+    "CryptGetHashParam": [
+      "advapi32.dll"
+    ],
+    "CryptHashData": [
+      "advapi32.dll"
+    ],
+    "CryptReleaseContext": [
+      "advapi32.dll"
+    ],
+    "CryptVerifySignatureA": [
+      "advapi32.dll"
+    ],
+    "DeactivateActCtx": [
+      "kernel32.dll"
+    ],
+    "DebugBreak": [
+      "kernel32.dll"
+    ],
+    "DecodePointer": [
+      "kernel32.dll"
+    ],
+    "DefSubclassProc": [
+      "comctl32.dll"
+    ],
+    "DefWindowProcW": [
+      "user32.dll"
+    ],
+    "DeleteCriticalSection": [
+      "kernel32.dll"
+    ],
+    "DeleteFileW": [
+      "kernel32.dll"
+    ],
+    "DeleteObject": [
+      "gdi32.dll"
+    ],
+    "DeregisterEventSource": [
+      "advapi32.dll"
+    ],
+    "DestroyWindow": [
+      "user32.dll"
+    ],
+    "DeviceIoControl": [
+      "kernel32.dll"
+    ],
+    "DialogBoxParamW": [
+      "user32.dll"
+    ],
+    "DisableThreadLibraryCalls": [
+      "kernel32.dll"
+    ],
+    "DisconnectNamedPipe": [
+      "kernel32.dll"
+    ],
+    "DispatchMessageW": [
+      "user32.dll"
+    ],
+    "DrawTextW": [
+      "user32.dll"
+    ],
+    "DuplicateHandle": [
+      "kernel32.dll"
+    ],
+    "EmptyClipboard": [
+      "user32.dll"
+    ],
+    "EnableMenuItem": [
+      "user32.dll"
+    ],
+    "EnableWindow": [
+      "user32.dll"
+    ],
+    "EncodePointer": [
+      "kernel32.dll"
+    ],
+    "EndDialog": [
+      "user32.dll"
+    ],
+    "EndPaint": [
+      "user32.dll"
+    ],
+    "EnterCriticalSection": [
+      "kernel32.dll"
+    ],
+    "EqualSid": [
+      "advapi32.dll"
+    ],
+    "ExitProcess": [
+      "kernel32.dll"
+    ],
+    "ExitThread": [
+      "kernel32.dll"
+    ],
+    "ExitWindowsEx": [
+      "user32.dll"
+    ],
+    "ExpandEnvironmentStringsW": [
+      "kernel32.dll"
+    ],
+    "FileTimeToSystemTime": [
+      "kernel32.dll"
+    ],
+    "FillRect": [
+      "user32.dll"
+    ],
+    "FindClose": [
+      "kernel32.dll"
+    ],
+    "FindFirstFileExW": [
+      "kernel32.dll"
+    ],
+    "FindFirstFileW": [
+      "kernel32.dll"
+    ],
+    "FindNextFileW": [
+      "kernel32.dll"
+    ],
+    "FindWindowExW": [
+      "user32.dll"
+    ],
+    "FlsAlloc": [
+      "kernel32.dll"
+    ],
+    "FlsFree": [
+      "kernel32.dll"
+    ],
+    "FlsGetValue": [
+      "kernel32.dll"
+    ],
+    "FlsSetValue": [
+      "kernel32.dll"
+    ],
+    "FlushFileBuffers": [
+      "kernel32.dll"
+    ],
+    "FlushInstructionCache": [
+      "kernel32.dll"
+    ],
+    "FlushProcessWriteBuffers": [
+      "kernel32.dll"
+    ],
+    "FlushViewOfFile": [
+      "kernel32.dll"
+    ],
+    "FormatMessageA": [
+      "kernel32.dll"
+    ],
+    "FormatMessageW": [
+      "kernel32.dll"
+    ],
+    "FreeEnvironmentStringsW": [
+      "kernel32.dll"
+    ],
+    "FreeLibrary": [
+      "kernel32.dll"
+    ],
+    "FreeLibraryAndExitThread": [
+      "kernel32.dll"
+    ],
+    "FreeSid": [
+      "advapi32.dll"
+    ],
+    "GetACP": [
+      "kernel32.dll"
+    ],
+    "GetAce": [
+      "advapi32.dll"
+    ],
+    "GetCPInfo": [
+      "kernel32.dll"
+    ],
+    "GetClassInfoW": [
+      "user32.dll"
+    ],
+    "GetClientRect": [
+      "user32.dll"
+    ],
+    "GetCommandLineA": [
+      "kernel32.dll"
+    ],
+    "GetCommandLineW": [
+      "kernel32.dll"
+    ],
+    "GetConsoleMode": [
+      "kernel32.dll"
+    ],
+    "GetConsoleOutputCP": [
+      "kernel32.dll"
+    ],
+    "GetConsoleScreenBufferInfo": [
+      "kernel32.dll"
+    ],
+    "GetCurrentDirectoryW": [
+      "kernel32.dll"
+    ],
+    "GetCurrentProcess": [
+      "kernel32.dll"
+    ],
+    "GetCurrentProcessId": [
+      "kernel32.dll"
+    ],
+    "GetCurrentProcessorNumber": [
+      "kernel32.dll"
+    ],
+    "GetCurrentThread": [
+      "kernel32.dll"
+    ],
+    "GetCurrentThreadId": [
+      "kernel32.dll"
+    ],
+    "GetDC": [
+      "user32.dll"
+    ],
+    "GetDesktopWindow": [
+      "user32.dll"
+    ],
+    "GetDeviceCaps": [
+      "gdi32.dll"
+    ],
+    "GetDiskFreeSpaceExW": [
+      "kernel32.dll"
+    ],
+    "GetDiskFreeSpaceW": [
+      "kernel32.dll"
+    ],
+    "GetDlgItem": [
+      "user32.dll"
+    ],
+    "GetDlgItemTextW": [
+      "user32.dll"
+    ],
+    "GetDriveTypeW": [
+      "kernel32.dll"
+    ],
+    "GetEnvironmentStringsW": [
+      "kernel32.dll"
+    ],
+    "GetEnvironmentVariableA": [
+      "kernel32.dll"
+    ],
+    "GetEnvironmentVariableW": [
+      "kernel32.dll"
+    ],
+    "GetExitCodeProcess": [
+      "kernel32.dll"
+    ],
+    "GetExitCodeThread": [
+      "kernel32.dll"
+    ],
+    "GetFileAttributesExW": [
+      "kernel32.dll"
+    ],
+    "GetFileAttributesW": [
+      "kernel32.dll"
+    ],
+    "GetFileInformationByHandle": [
+      "kernel32.dll"
+    ],
+    "GetFileSize": [
+      "kernel32.dll"
+    ],
+    "GetFileSizeEx": [
+      "kernel32.dll"
+    ],
+    "GetFileType": [
+      "kernel32.dll"
+    ],
+    "GetFileVersionInfoSizeW": [
+      "version.dll"
+    ],
+    "GetFileVersionInfoW": [
+      "version.dll"
+    ],
+    "GetFocus": [
+      "user32.dll"
+    ],
+    "GetFullPathNameW": [
+      "kernel32.dll"
+    ],
+    "GetLastError": [
+      "kernel32.dll"
+    ],
+    "GetLengthSid": [
+      "advapi32.dll"
+    ],
+    "GetLocaleInfoEx": [
+      "kernel32.dll"
+    ],
+    "GetLocaleInfoW": [
+      "kernel32.dll"
+    ],
+    "GetLogicalProcessorInformationEx": [
+      "kernel32.dll"
+    ],
+    "GetLongPathNameW": [
+      "kernel32.dll"
+    ],
+    "GetMessagePos": [
+      "user32.dll"
+    ],
+    "GetMessageW": [
+      "user32.dll"
+    ],
+    "GetModuleFileNameW": [
+      "kernel32.dll"
+    ],
+    "GetModuleHandleA": [
+      "kernel32.dll"
+    ],
+    "GetModuleHandleExW": [
+      "kernel32.dll"
+    ],
+    "GetModuleHandleW": [
+      "kernel32.dll"
+    ],
+    "GetNativeSystemInfo": [
+      "kernel32.dll"
+    ],
+    "GetOEMCP": [
+      "kernel32.dll"
+    ],
+    "GetOverlappedResult": [
+      "kernel32.dll"
+    ],
+    "GetParent": [
+      "user32.dll"
+    ],
+    "GetPrivateProfileStringW": [
+      "kernel32.dll"
+    ],
+    "GetProcAddress": [
+      "kernel32.dll"
+    ],
+    "GetProcessHeap": [
+      "kernel32.dll"
+    ],
+    "GetProcessId": [
+      "kernel32.dll"
+    ],
+    "GetProcessTimes": [
+      "kernel32.dll"
+    ],
+    "GetProcessWindowStation": [
+      "user32.dll"
+    ],
+    "GetQueuedCompletionStatus": [
+      "kernel32.dll"
+    ],
+    "GetSecurityDescriptorDacl": [
+      "advapi32.dll"
+    ],
+    "GetShortPathNameW": [
+      "kernel32.dll"
+    ],
+    "GetSidSubAuthority": [
+      "advapi32.dll"
+    ],
+    "GetSidSubAuthorityCount": [
+      "advapi32.dll"
+    ],
+    "GetStartupInfoW": [
+      "kernel32.dll"
+    ],
+    "GetStdHandle": [
+      "kernel32.dll"
+    ],
+    "GetSysColor": [
+      "user32.dll"
+    ],
+    "GetSystemDirectoryW": [
+      "kernel32.dll"
+    ],
+    "GetSystemInfo": [
+      "kernel32.dll"
+    ],
+    "GetSystemMenu": [
+      "user32.dll"
+    ],
+    "GetSystemMetrics": [
+      "user32.dll"
+    ],
+    "GetSystemTime": [
+      "kernel32.dll"
+    ],
+    "GetSystemTimeAsFileTime": [
+      "kernel32.dll"
+    ],
+    "GetSystemTimePreciseAsFileTime": [
+      "kernel32.dll"
+    ],
+    "GetTempFileNameW": [
+      "kernel32.dll"
+    ],
+    "GetTempPathW": [
+      "kernel32.dll"
+    ],
+    "GetThreadContext": [
+      "kernel32.dll"
+    ],
+    "GetThreadId": [
+      "kernel32.dll"
+    ],
+    "GetTickCount": [
+      "kernel32.dll"
+    ],
+    "GetTickCount64": [
+      "kernel32.dll"
+    ],
+    "GetTimeZoneInformation": [
+      "kernel32.dll"
+    ],
+    "GetTokenInformation": [
+      "advapi32.dll"
+    ],
+    "GetUserDefaultLCID": [
+      "kernel32.dll"
+    ],
+    "GetUserDefaultLangID": [
+      "kernel32.dll"
+    ],
+    "GetUserDefaultLocaleName": [
+      "kernel32.dll"
+    ],
+    "GetUserObjectInformationW": [
+      "user32.dll"
+    ],
+    "GetUserPreferredUILanguages": [
+      "kernel32.dll"
+    ],
+    "GetVersion": [
+      "kernel32.dll"
+    ],
+    "GetVersionExW": [
+      "kernel32.dll"
+    ],
+    "GetWindowLongPtrW": [
+      "user32.dll"
+    ],
+    "GetWindowLongW": [
+      "user32.dll"
+    ],
+    "GetWindowRect": [
+      "user32.dll"
+    ],
+    "GetWindowTextLengthW": [
+      "user32.dll"
+    ],
+    "GetWindowTextW": [
+      "user32.dll"
+    ],
+    "GetWindowsDirectoryW": [
+      "kernel32.dll"
+    ],
+    "GlobalAlloc": [
+      "kernel32.dll"
+    ],
+    "GlobalFree": [
+      "kernel32.dll"
+    ],
+    "GlobalLock": [
+      "kernel32.dll"
+    ],
+    "GlobalMemoryStatusEx": [
+      "kernel32.dll"
+    ],
+    "GlobalUnlock": [
+      "kernel32.dll"
+    ],
+    "HeapAlloc": [
+      "kernel32.dll"
+    ],
+    "HeapDestroy": [
+      "kernel32.dll"
+    ],
+    "HeapFree": [
+      "kernel32.dll"
+    ],
+    "HeapReAlloc": [
+      "kernel32.dll"
+    ],
+    "HeapSetInformation": [
+      "kernel32.dll"
+    ],
+    "HeapSize": [
+      "kernel32.dll"
+    ],
+    "IIDFromString": [
+      "ole32.dll"
+    ],
+    "ImageList_AddMasked": [
+      "comctl32.dll"
+    ],
+    "ImageList_Create": [
+      "comctl32.dll"
+    ],
+    "ImageList_Destroy": [
+      "comctl32.dll"
+    ],
+    "InitCommonControlsEx": [
+      "comctl32.dll"
+    ],
+    "InitOnceExecuteOnce": [
+      "kernel32.dll"
+    ],
+    "InitializeAcl": [
+      "advapi32.dll"
+    ],
+    "InitializeCriticalSection": [
+      "kernel32.dll"
+    ],
+    "InitializeCriticalSectionEx": [
+      "kernel32.dll"
+    ],
+    "InitializeSListHead": [
+      "kernel32.dll"
+    ],
+    "InitializeSRWLock": [
+      "kernel32.dll"
+    ],
+    "InitializeSecurityDescriptor": [
+      "advapi32.dll"
+    ],
+    "InterlockedFlushSList": [
+      "kernel32.dll"
+    ],
+    "InterlockedPushEntrySList": [
+      "kernel32.dll"
+    ],
+    "InvalidateRect": [
+      "user32.dll"
+    ],
+    "IsDebuggerPresent": [
+      "kernel32.dll"
+    ],
+    "IsDialogMessageW": [
+      "user32.dll"
+    ],
+    "IsProcessInJob": [
+      "kernel32.dll"
+    ],
+    "IsProcessorFeaturePresent": [
+      "kernel32.dll"
+    ],
+    "IsValidCodePage": [
+      "kernel32.dll"
+    ],
+    "IsValidLocale": [
+      "kernel32.dll"
+    ],
+    "IsValidSid": [
+      "advapi32.dll"
+    ],
+    "IsWindow": [
+      "user32.dll"
+    ],
+    "IsWindowEnabled": [
+      "user32.dll"
+    ],
+    "IsWindowVisible": [
+      "user32.dll"
+    ],
+    "IsWow64Process": [
+      "kernel32.dll"
+    ],
+    "K32EnumProcessModules": [
+      "kernel32.dll"
+    ],
+    "LeaveCriticalSection": [
+      "kernel32.dll"
+    ],
+    "LoadCursorW": [
+      "user32.dll"
+    ],
+    "LoadIconW": [
+      "user32.dll"
+    ],
+    "LoadImageW": [
+      "user32.dll"
+    ],
+    "LoadLibraryA": [
+      "kernel32.dll"
+    ],
+    "LoadLibraryExA": [
+      "kernel32.dll"
+    ],
+    "LoadLibraryExW": [
+      "kernel32.dll"
+    ],
+    "LoadLibraryW": [
+      "kernel32.dll"
+    ],
+    "LocalAlloc": [
+      "kernel32.dll"
+    ],
+    "LocalFree": [
+      "kernel32.dll"
+    ],
+    "LockFile": [
+      "kernel32.dll"
+    ],
+    "LockFileEx": [
+      "kernel32.dll"
+    ],
+    "LookupPrivilegeValueW": [
+      "advapi32.dll"
+    ],
+    "MapViewOfFile": [
+      "kernel32.dll"
+    ],
+    "MessageBoxIndirectW": [
+      "user32.dll"
+    ],
+    "MessageBoxW": [
+      "user32.dll"
+    ],
+    "MoveFileExW": [
+      "kernel32.dll"
+    ],
+    "MoveFileW": [
+      "kernel32.dll"
+    ],
+    "MulDiv": [
+      "kernel32.dll"
+    ],
+    "MultiByteToWideChar": [
+      "kernel32.dll"
+    ],
+    "NtQueryInformationProcess": [
+      "ntdll.dll"
+    ],
+    "OffsetRect": [
+      "user32.dll"
+    ],
+    "OleInitialize": [
+      "ole32.dll"
+    ],
+    "OleUninitialize": [
+      "ole32.dll"
+    ],
+    "OpenClipboard": [
+      "user32.dll"
+    ],
+    "OpenEventW": [
+      "kernel32.dll"
+    ],
+    "OpenProcess": [
+      "kernel32.dll"
+    ],
+    "OpenProcessToken": [
+      "advapi32.dll"
+    ],
+    "OpenSCManagerW": [
+      "advapi32.dll"
+    ],
+    "OpenServiceW": [
+      "advapi32.dll"
+    ],
+    "OpenThreadToken": [
+      "advapi32.dll"
+    ],
+    "PathAppendW": [
+      "shlwapi.dll"
+    ],
+    "PathCanonicalizeW": [
+      "shlwapi.dll"
+    ],
+    "PeekMessageW": [
+      "user32.dll"
+    ],
+    "PeekNamedPipe": [
+      "kernel32.dll"
+    ],
+    "PostQueuedCompletionStatus": [
+      "kernel32.dll"
+    ],
+    "PostQuitMessage": [
+      "user32.dll"
+    ],
+    "Process32FirstW": [
+      "kernel32.dll"
+    ],
+    "Process32NextW": [
+      "kernel32.dll"
+    ],
+    "ProcessPrng": [
+      "bcryptprimitives.dll"
+    ],
+    "QueryFullProcessImageNameW": [
+      "kernel32.dll"
+    ],
+    "QueryInformationJobObject": [
+      "kernel32.dll"
+    ],
+    "QueryPerformanceCounter": [
+      "kernel32.dll"
+    ],
+    "QueryPerformanceFrequency": [
+      "kernel32.dll"
+    ],
+    "QueryServiceStatus": [
+      "advapi32.dll"
+    ],
+    "QueryUnbiasedInterruptTime": [
+      "kernel32.dll"
+    ],
+    "QueryUnbiasedInterruptTimePrecise": [
+      "kernel32.dll"
+    ],
+    "RaiseException": [
+      "kernel32.dll"
+    ],
+    "ReadConsoleW": [
+      "kernel32.dll"
+    ],
+    "ReadFile": [
+      "kernel32.dll"
+    ],
+    "ReadProcessMemory": [
+      "kernel32.dll"
+    ],
+    "RegCloseKey": [
+      "advapi32.dll"
+    ],
+    "RegCreateKeyExW": [
+      "advapi32.dll"
+    ],
+    "RegDeleteKeyW": [
+      "advapi32.dll"
+    ],
+    "RegDeleteValueW": [
+      "advapi32.dll"
+    ],
+    "RegEnumKeyExW": [
+      "advapi32.dll"
+    ],
+    "RegEnumKeyW": [
+      "advapi32.dll"
+    ],
+    "RegEnumValueW": [
+      "advapi32.dll"
+    ],
+    "RegOpenKeyExW": [
+      "advapi32.dll"
+    ],
+    "RegQueryInfoKeyW": [
+      "advapi32.dll"
+    ],
+    "RegQueryValueExW": [
+      "advapi32.dll"
+    ],
+    "RegSetValueExW": [
+      "advapi32.dll"
+    ],
+    "RegisterClassW": [
+      "user32.dll"
+    ],
+    "RegisterEventSourceW": [
+      "advapi32.dll"
+    ],
+    "RegisterServiceCtrlHandlerW": [
+      "advapi32.dll"
+    ],
+    "ReleaseDC": [
+      "user32.dll"
+    ],
+    "ReleaseMutex": [
+      "kernel32.dll"
+    ],
+    "ReleaseSRWLockExclusive": [
+      "kernel32.dll"
+    ],
+    "ReleaseSRWLockShared": [
+      "kernel32.dll"
+    ],
+    "ReleaseSemaphore": [
+      "kernel32.dll"
+    ],
+    "RemoveDirectoryW": [
+      "kernel32.dll"
+    ],
+    "RemoveVectoredExceptionHandler": [
+      "kernel32.dll"
+    ],
+    "ReportEventW": [
+      "advapi32.dll"
+    ],
+    "ResetEvent": [
+      "kernel32.dll"
+    ],
+    "ResumeThread": [
+      "kernel32.dll"
+    ],
+    "RevertToSelf": [
+      "advapi32.dll"
+    ],
+    "RoGetActivationFactory": [
+      "ole32.dll"
+    ],
+    "RtlAddFunctionTable": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "RtlCaptureContext": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "RtlLookupFunctionEntry": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "RtlNtStatusToDosError": [
+      "ntdll.dll"
+    ],
+    "RtlPcToFileHeader": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "RtlUnwind": [
+      "ntdll.dll"
+    ],
+    "RtlUnwindEx": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "RtlVirtualUnwind": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "SHBrowseForFolderW": [
+      "shell32.dll"
+    ],
+    "SHFileOperationW": [
+      "shell32.dll"
+    ],
+    "SHGetFileInfoW": [
+      "shell32.dll"
+    ],
+    "SHGetFolderPathW": [
+      "shell32.dll"
+    ],
+    "SHGetKnownFolderPath": [
+      "shell32.dll"
+    ],
+    "SHGetPathFromIDListW": [
+      "shell32.dll"
+    ],
+    "SHGetSpecialFolderLocation": [
+      "shell32.dll"
+    ],
+    "ScreenToClient": [
+      "user32.dll"
+    ],
+    "SearchPathW": [
+      "kernel32.dll"
+    ],
+    "SelectObject": [
+      "gdi32.dll"
+    ],
+    "SendMessageTimeoutW": [
+      "user32.dll"
+    ],
+    "SendMessageW": [
+      "user32.dll"
+    ],
+    "SetBkColor": [
+      "gdi32.dll"
+    ],
+    "SetBkMode": [
+      "gdi32.dll"
+    ],
+    "SetClassLongW": [
+      "user32.dll"
+    ],
+    "SetClipboardData": [
+      "user32.dll"
+    ],
+    "SetConsoleMode": [
+      "kernel32.dll"
+    ],
+    "SetConsoleTextAttribute": [
+      "kernel32.dll"
+    ],
+    "SetCurrentDirectoryW": [
+      "kernel32.dll"
+    ],
+    "SetCursor": [
+      "user32.dll"
+    ],
+    "SetDefaultDllDirectories": [
+      "kernel32.dll"
+    ],
+    "SetDlgItemTextW": [
+      "user32.dll"
+    ],
+    "SetDllDirectoryW": [
+      "kernel32.dll"
+    ],
+    "SetEndOfFile": [
+      "kernel32.dll"
+    ],
+    "SetEnvironmentVariableW": [
+      "kernel32.dll"
+    ],
+    "SetErrorMode": [
+      "kernel32.dll"
+    ],
+    "SetEvent": [
+      "kernel32.dll"
+    ],
+    "SetFileAttributesW": [
+      "kernel32.dll"
+    ],
+    "SetFilePointer": [
+      "kernel32.dll"
+    ],
+    "SetFilePointerEx": [
+      "kernel32.dll"
+    ],
+    "SetFileSecurityW": [
+      "advapi32.dll"
+    ],
+    "SetFileTime": [
+      "kernel32.dll"
+    ],
+    "SetForegroundWindow": [
+      "user32.dll"
+    ],
+    "SetHandleInformation": [
+      "kernel32.dll"
+    ],
+    "SetKernelObjectSecurity": [
+      "advapi32.dll"
+    ],
+    "SetLastError": [
+      "kernel32.dll"
+    ],
+    "SetSecurityDescriptorDacl": [
+      "advapi32.dll"
+    ],
+    "SetSecurityDescriptorGroup": [
+      "advapi32.dll"
+    ],
+    "SetSecurityDescriptorOwner": [
+      "advapi32.dll"
+    ],
+    "SetServiceStatus": [
+      "advapi32.dll"
+    ],
+    "SetStdHandle": [
+      "kernel32.dll"
+    ],
+    "SetTextColor": [
+      "gdi32.dll"
+    ],
+    "SetThreadAffinityMask": [
+      "kernel32.dll"
+    ],
+    "SetThreadErrorMode": [
+      "kernel32.dll"
+    ],
+    "SetThreadStackGuarantee": [
+      "kernel32.dll"
+    ],
+    "SetThreadToken": [
+      "advapi32.dll"
+    ],
+    "SetThreadpoolTimer": [
+      "kernel32.dll"
+    ],
+    "SetTimer": [
+      "user32.dll"
+    ],
+    "SetTokenInformation": [
+      "advapi32.dll"
+    ],
+    "SetUnhandledExceptionFilter": [
+      "kernel32.dll"
+    ],
+    "SetWaitableTimer": [
+      "kernel32.dll"
+    ],
+    "SetWindowLongPtrW": [
+      "user32.dll"
+    ],
+    "SetWindowPos": [
+      "user32.dll"
+    ],
+    "SetWindowSubclass": [
+      "comctl32.dll"
+    ],
+    "SetWindowTextW": [
+      "user32.dll"
+    ],
+    "ShellExecuteExW": [
+      "shell32.dll"
+    ],
+    "ShowWindow": [
+      "user32.dll"
+    ],
+    "Sleep": [
+      "kernel32.dll"
+    ],
+    "SleepConditionVariableSRW": [
+      "kernel32.dll"
+    ],
+    "SleepEx": [
+      "kernel32.dll"
+    ],
+    "StartServiceCtrlDispatcherW": [
+      "advapi32.dll"
+    ],
+    "StartServiceW": [
+      "advapi32.dll"
+    ],
+    "SuspendThread": [
+      "kernel32.dll"
+    ],
+    "SwitchToThread": [
+      "kernel32.dll"
+    ],
+    "SystemParametersInfoW": [
+      "user32.dll"
+    ],
+    "SystemTimeToFileTime": [
+      "kernel32.dll"
+    ],
+    "SystemTimeToTzSpecificLocalTime": [
+      "kernel32.dll"
+    ],
+    "TerminateProcess": [
+      "kernel32.dll"
+    ],
+    "TlsGetValue": [
+      "kernel32.dll"
+    ],
+    "TlsSetValue": [
+      "kernel32.dll"
+    ],
+    "TrackPopupMenu": [
+      "user32.dll"
+    ],
+    "TranslateMessage": [
+      "user32.dll"
+    ],
+    "TryAcquireSRWLockExclusive": [
+      "kernel32.dll"
+    ],
+    "TryAcquireSRWLockShared": [
+      "kernel32.dll"
+    ],
+    "TryEnterCriticalSection": [
+      "kernel32.dll"
+    ],
+    "UnhandledExceptionFilter": [
+      "kernel32.dll"
+    ],
+    "UnlockFile": [
+      "kernel32.dll"
+    ],
+    "UnlockFileEx": [
+      "kernel32.dll"
+    ],
+    "UnmapViewOfFile": [
+      "kernel32.dll"
+    ],
+    "UpdateWindow": [
+      "user32.dll"
+    ],
+    "VerQueryValueW": [
+      "version.dll"
+    ],
+    "VerSetConditionMask": [
+      "kernel32.dll",
+      "ntdll.dll"
+    ],
+    "VerifyVersionInfoW": [
+      "kernel32.dll"
+    ],
+    "VirtualAlloc": [
+      "kernel32.dll"
+    ],
+    "VirtualFree": [
+      "kernel32.dll"
+    ],
+    "VirtualLock": [
+      "kernel32.dll"
+    ],
+    "VirtualProtect": [
+      "kernel32.dll"
+    ],
+    "VirtualQuery": [
+      "kernel32.dll"
+    ],
+    "VirtualUnlock": [
+      "kernel32.dll"
+    ],
+    "WaitForInputIdle": [
+      "user32.dll"
+    ],
+    "WaitForMultipleObjects": [
+      "kernel32.dll"
+    ],
+    "WaitForSingleObject": [
+      "kernel32.dll"
+    ],
+    "WaitForSingleObjectEx": [
+      "kernel32.dll"
+    ],
+    "WaitForThreadpoolTimerCallbacks": [
+      "kernel32.dll"
+    ],
+    "WakeAllConditionVariable": [
+      "kernel32.dll"
+    ],
+    "WakeConditionVariable": [
+      "kernel32.dll"
+    ],
+    "WerRegisterRuntimeExceptionModule": [
+      "kernel32.dll"
+    ],
+    "WerUnregisterRuntimeExceptionModule": [
+      "kernel32.dll"
+    ],
+    "WideCharToMultiByte": [
+      "kernel32.dll"
+    ],
+    "WriteConsoleW": [
+      "kernel32.dll"
+    ],
+    "WriteFile": [
+      "kernel32.dll"
+    ],
+    "WritePrivateProfileStringW": [
+      "kernel32.dll"
+    ],
+    "_CxxThrowException": [
+      "msvcrt.dll"
+    ],
+    "__C_specific_handler": [
+      "msvcrt.dll"
+    ],
+    "__CxxFrameHandler3": [
+      "msvcrt.dll"
+    ],
+    "__setusermatherr": [
+      "msvcrt.dll"
+    ],
+    "_beginthreadex": [
+      "msvcrt.dll"
+    ],
+    "_c_exit": [
+      "msvcrt.dll"
+    ],
+    "_callnewh": [
+      "msvcrt.dll"
+    ],
+    "_cexit": [
+      "msvcrt.dll"
+    ],
+    "_endthreadex": [
+      "msvcrt.dll"
+    ],
+    "_errno": [
+      "msvcrt.dll"
+    ],
+    "_exit": [
+      "msvcrt.dll"
+    ],
+    "_fileno": [
+      "msvcrt.dll"
+    ],
+    "_get_osfhandle": [
+      "msvcrt.dll"
+    ],
+    "_initterm": [
+      "msvcrt.dll"
+    ],
+    "_initterm_e": [
+      "msvcrt.dll"
+    ],
+    "_purecall": [
+      "msvcrt.dll"
+    ],
+    "_splitpath_s": [
+      "msvcrt.dll"
+    ],
+    "_stricmp": [
+      "msvcrt.dll"
+    ],
+    "_time64": [
+      "msvcrt.dll"
+    ],
+    "abort": [
+      "msvcrt.dll"
+    ],
+    "calloc": [
+      "msvcrt.dll"
+    ],
+    "exit": [
+      "msvcrt.dll"
+    ],
+    "fclose": [
+      "msvcrt.dll"
+    ],
+    "fflush": [
+      "msvcrt.dll"
+    ],
+    "fgetc": [
+      "msvcrt.dll"
+    ],
+    "fgets": [
+      "msvcrt.dll"
+    ],
+    "fputc": [
+      "msvcrt.dll"
+    ],
+    "fputs": [
+      "msvcrt.dll"
+    ],
+    "free": [
+      "msvcrt.dll"
+    ],
+    "islower": [
+      "msvcrt.dll"
+    ],
+    "isupper": [
+      "msvcrt.dll"
+    ],
+    "isxdigit": [
+      "msvcrt.dll"
+    ],
+    "lstrcatW": [
+      "kernel32.dll"
+    ],
+    "lstrcmpW": [
+      "kernel32.dll"
+    ],
+    "lstrcmpiA": [
+      "kernel32.dll"
+    ],
+    "lstrcmpiW": [
+      "kernel32.dll"
+    ],
+    "lstrcpyA": [
+      "kernel32.dll"
+    ],
+    "lstrcpynW": [
+      "kernel32.dll"
+    ],
+    "lstrlenA": [
+      "kernel32.dll"
+    ],
+    "lstrlenW": [
+      "kernel32.dll"
+    ],
+    "malloc": [
+      "msvcrt.dll"
+    ],
+    "memcmp": [
+      "msvcrt.dll"
+    ],
+    "memcpy": [
+      "msvcrt.dll"
+    ],
+    "memmove": [
+      "msvcrt.dll"
+    ],
+    "memset": [
+      "msvcrt.dll"
+    ],
+    "realloc": [
+      "msvcrt.dll"
+    ],
+    "strchr": [
+      "msvcrt.dll"
+    ],
+    "strcmp": [
+      "msvcrt.dll"
+    ],
+    "strcpy": [
+      "msvcrt.dll"
+    ],
+    "strcpy_s": [
+      "msvcrt.dll"
+    ],
+    "strcspn": [
+      "msvcrt.dll"
+    ],
+    "strlen": [
+      "msvcrt.dll"
+    ],
+    "strncmp": [
+      "msvcrt.dll"
+    ],
+    "strncpy": [
+      "msvcrt.dll"
+    ],
+    "strncpy_s": [
+      "msvcrt.dll"
+    ],
+    "strrchr": [
+      "msvcrt.dll"
+    ],
+    "strstr": [
+      "msvcrt.dll"
+    ],
+    "tolower": [
+      "msvcrt.dll"
+    ],
+    "wcscmp": [
+      "msvcrt.dll"
+    ],
+    "wcscpy": [
+      "msvcrt.dll"
+    ],
+    "wcslen": [
+      "msvcrt.dll"
+    ],
+    "wcsncpy": [
+      "msvcrt.dll"
+    ],
+    "wsprintfA": [
+      "user32.dll"
+    ],
+    "wsprintfW": [
+      "user32.dll"
+    ]
+  },
+  "runtime": "7d627b01c4668295fd980527b5199597811517ed52bce7e026337d33cab5a5b1",
+  "providers": [
+    "",
+    "kernel32.dll",
+    "msvcrt.dll",
+    "oleaut32.dll",
+    "user32.dll",
+    "advapi32.dll",
+    "comctl32.dll",
+    "comdlg32.dll",
+    "gdi32.dll",
+    "ole32.dll",
+    "shell32.dll",
+    "mpr.dll",
+    "bcrypt.dll",
+    "crypt32.dll",
+    "dbghelp.dll",
+    "dwmapi.dll",
+    "gdiplus.dll",
+    "imm32.dll",
+    "msimg32.dll",
+    "sensapi.dll",
+    "shlwapi.dll",
+    "uiautomationcore.dll",
+    "urlmon.dll",
+    "uxtheme.dll",
+    "version.dll",
+    "wininet.dll",
+    "winspool.drv",
+    "wintrust.dll",
+    "activeds.dll",
+    "netapi32.dll",
+    "ntdll.dll",
+    "wtsapi32.dll",
+    "winmm.dll",
+    "winhvplatform.dll",
+    "engacergpu.dll",
+    "d3d9.dll",
+    "bcryptprimitives.dll",
+    "ws2_32.dll",
+    "pdh.dll",
+    "mswsock.dll",
+    "psapi.dll",
+    "iphlpapi.dll",
+    "powrprof.dll",
+    "secur32.dll"
+  ],
+  "table": 1150,
+  "data": {
+    "core/crashhelper.exe": {
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "CancelIoEx",
+            "CloseHandle",
+            "ConnectNamedPipe",
+            "CreateDirectoryW",
+            "CreateEventA",
+            "CreateEventW",
+            "CreateFileW",
+            "CreateIoCompletionPort",
+            "CreateMutexW",
+            "CreateNamedPipeA",
+            "CreateSemaphoreW",
+            "CreateThread",
+            "DeleteCriticalSection",
+            "DisconnectNamedPipe",
+            "DuplicateHandle",
+            "EnterCriticalSection",
+            "FindClose",
+            "FindFirstFileExW",
+            "FormatMessageW",
+            "FreeLibrary",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetCurrentDirectoryW",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetEnvironmentVariableW",
+            "GetFileInformationByHandle",
+            "GetFullPathNameW",
+            "GetLastError",
+            "GetModuleFileNameW",
+            "GetModuleHandleW",
+            "GetOverlappedResult",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetProcessId",
+            "GetProcessTimes",
+            "GetQueuedCompletionStatus",
+            "GetStdHandle",
+            "GetSystemTimeAsFileTime",
+            "GetSystemTimePreciseAsFileTime",
+            "GetThreadContext",
+            "GetThreadId",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "InitializeCriticalSection",
+            "InitializeSListHead",
+            "K32EnumProcessModules",
+            "LeaveCriticalSection",
+            "LoadLibraryA",
+            "LoadLibraryW",
+            "MultiByteToWideChar",
+            "OpenProcess",
+            "QueryFullProcessImageNameW",
+            "QueryPerformanceCounter",
+            "ReadFile",
+            "ReadProcessMemory",
+            "ReleaseMutex",
+            "ReleaseSemaphore",
+            "RemoveVectoredExceptionHandler",
+            "ResetEvent",
+            "ResumeThread",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlVirtualUnwind",
+            "SetEvent",
+            "SetFilePointerEx",
+            "SetFileTime",
+            "SetLastError",
+            "SetUnhandledExceptionFilter",
+            "Sleep",
+            "SuspendThread",
+            "TryEnterCriticalSection",
+            "WaitForMultipleObjects",
+            "WaitForSingleObject",
+            "WaitForSingleObjectEx",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "WriteFile",
+            "lstrlenW"
+          ],
+          "name-absent-from-runtime": [
+            "CreateMutexA",
+            "GetOverlappedResultEx",
+            "K32GetModuleBaseNameW",
+            "K32GetModuleInformation",
+            "RegisterWaitForSingleObject",
+            "SetFileInformationByHandle",
+            "UnregisterWait",
+            "UnregisterWaitEx"
+          ],
+          "explicit-guard": [
+            "GetFileInformationByHandleEx",
+            "OpenThread"
+          ]
+        }
+      },
+      "Import mozglue.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??2@YAPEAX_K@Z",
+            "??3@YAXPEAX@Z",
+            "??3@YAXPEAX_K@Z",
+            "??_U@YAPEAX_K@Z",
+            "??_V@YAXPEAX@Z",
+            "IsPHCAllocation",
+            "free",
+            "moz_xmalloc"
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Xlength_error@std@@YAXPEBD@Z"
+          ]
+        }
+      },
+      "Import dbghelp.dll": {
+        "provider": 14,
+        "status": {
+          "name-absent-from-runtime": [
+            "MiniDumpWriteDump"
+          ]
+        }
+      },
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "registered": [
+            "GetLengthSid",
+            "GetTokenInformation",
+            "OpenProcessToken",
+            "RegCloseKey",
+            "RegEnumKeyExW",
+            "RegOpenKeyExW",
+            "RegQueryInfoKeyW"
+          ],
+          "explicit-guard": [
+            "RegGetValueW"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtWriteFile"
+          ],
+          "registered": [
+            "RtlNtStatusToDosError"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WaitOnAddress",
+            "WakeByAddressAll",
+            "WakeByAddressSingle"
+          ]
+        }
+      },
+      "Import bcryptprimitives.dll": {
+        "provider": 36,
+        "status": {
+          "registered": [
+            "ProcessPrng"
+          ]
+        }
+      },
+      "Import shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "SHGetKnownFolderPath"
+          ]
+        }
+      },
+      "Import combase.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoTaskMemFree"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__CxxFrameHandler3",
+            "__current_exception",
+            "__current_exception_context",
+            "_set_purecall_handler",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "_set_fmode"
+          ],
+          "name-absent-from-runtime": [
+            "__stdio_common_vswprintf_s"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___wargv",
+            "_c_exit",
+            "_cexit",
+            "_configure_wide_argv",
+            "_crt_atexit",
+            "_errno",
+            "_exit",
+            "_get_initial_wide_environment",
+            "_initialize_onexit_table",
+            "_initialize_wide_environment",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ],
+          "name-absent-from-runtime": [
+            "_set_invalid_parameter_handler"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-convert-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "_i64tow_s",
+            "wcstol",
+            "wcstoull"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "wcscpy_s",
+            "wcslen"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode"
+          ]
+        }
+      }
+    },
+    "core/crashreporter.exe": {
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AddVectoredExceptionHandler",
+            "CloseHandle",
+            "CreateDirectoryW",
+            "CreateEventW",
+            "CreateFileMappingW",
+            "CreateFileW",
+            "CreateProcessW",
+            "CreateThread",
+            "CreateWaitableTimerExW",
+            "DeleteFileW",
+            "DuplicateHandle",
+            "ExitProcess",
+            "FindClose",
+            "FindFirstFileExW",
+            "FindNextFileW",
+            "FlushFileBuffers",
+            "FormatMessageW",
+            "FreeEnvironmentStringsW",
+            "FreeLibrary",
+            "GetCommandLineW",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetConsoleScreenBufferInfo",
+            "GetCurrentDirectoryW",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetEnvironmentStringsW",
+            "GetEnvironmentVariableW",
+            "GetExitCodeProcess",
+            "GetFileAttributesW",
+            "GetFileInformationByHandle",
+            "GetFullPathNameW",
+            "GetLastError",
+            "GetModuleFileNameW",
+            "GetModuleHandleA",
+            "GetModuleHandleW",
+            "GetNativeSystemInfo",
+            "GetOverlappedResult",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetStdHandle",
+            "GetSystemDirectoryW",
+            "GetSystemInfo",
+            "GetSystemTimeAsFileTime",
+            "GetSystemTimePreciseAsFileTime",
+            "GetTempPathW",
+            "GetUserPreferredUILanguages",
+            "GetVersionExW",
+            "GetWindowsDirectoryW",
+            "GlobalMemoryStatusEx",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "InitializeSListHead",
+            "LoadLibraryA",
+            "LoadLibraryExA",
+            "LoadLibraryExW",
+            "LockFileEx",
+            "MapViewOfFile",
+            "MoveFileExW",
+            "MultiByteToWideChar",
+            "QueryPerformanceCounter",
+            "QueryPerformanceFrequency",
+            "QueryUnbiasedInterruptTime",
+            "ReadConsoleW",
+            "ReadFile",
+            "ReleaseMutex",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlVirtualUnwind",
+            "SetConsoleMode",
+            "SetConsoleTextAttribute",
+            "SetFilePointerEx",
+            "SetFileTime",
+            "SetLastError",
+            "SetThreadErrorMode",
+            "SetThreadStackGuarantee",
+            "SetUnhandledExceptionFilter",
+            "SetWaitableTimer",
+            "Sleep",
+            "SleepEx",
+            "SwitchToThread",
+            "TerminateProcess",
+            "UnlockFileEx",
+            "UnmapViewOfFile",
+            "VirtualLock",
+            "VirtualProtect",
+            "VirtualUnlock",
+            "WaitForMultipleObjects",
+            "WaitForSingleObject",
+            "WaitForSingleObjectEx",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "lstrlenW"
+          ],
+          "explicit-guard": [
+            "CancelIo",
+            "CompareStringOrdinal",
+            "CopyFileExW",
+            "GetFileInformationByHandleEx"
+          ],
+          "name-absent-from-runtime": [
+            "CreateMutexA",
+            "GetProcessWorkingSetSize",
+            "GetTimeZoneInformationForYear",
+            "ReadFileEx",
+            "SetFileInformationByHandle",
+            "SetProcessWorkingSetSize",
+            "WriteFileEx"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WaitOnAddress",
+            "WakeByAddressAll",
+            "WakeByAddressSingle"
+          ]
+        }
+      },
+      "Import combase.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoTaskMemFree"
+          ]
+        }
+      },
+      "Import gdi32.dll": {
+        "provider": 8,
+        "status": {
+          "registered": [
+            "CreateFontIndirectW",
+            "DeleteObject",
+            "SelectObject",
+            "SetBkMode",
+            "SetTextColor"
+          ],
+          "explicit-guard": [
+            "GetTextExtentExPointW"
+          ]
+        }
+      },
+      "Import user32.dll": {
+        "provider": 4,
+        "status": {
+          "name-absent-from-runtime": [
+            "CharUpperBuffW",
+            "CreateIconFromResource",
+            "GetDpiForWindow",
+            "PostThreadMessageW",
+            "SetProcessDefaultLayout"
+          ],
+          "registered": [
+            "CreateWindowExW",
+            "DefWindowProcW",
+            "DispatchMessageW",
+            "DrawTextW",
+            "EnableWindow",
+            "GetClientRect",
+            "GetDC",
+            "GetFocus",
+            "GetMessageW",
+            "GetWindowLongPtrW",
+            "GetWindowTextLengthW",
+            "GetWindowTextW",
+            "InvalidateRect",
+            "IsDialogMessageW",
+            "LoadCursorW",
+            "PeekMessageW",
+            "PostQuitMessage",
+            "RegisterClassW",
+            "ReleaseDC",
+            "SendMessageW",
+            "SetWindowLongPtrW",
+            "SetWindowPos",
+            "SetWindowTextW",
+            "ShowWindow",
+            "SystemParametersInfoW",
+            "TranslateMessage",
+            "UpdateWindow"
+          ],
+          "explicit-guard": [
+            "GetAncestor",
+            "GetWindow",
+            "InflateRect"
+          ]
+        }
+      },
+      "Import comctl32.dll": {
+        "provider": 6,
+        "status": {
+          "registered": [
+            "DefSubclassProc",
+            "InitCommonControlsEx",
+            "SetWindowSubclass"
+          ]
+        }
+      },
+      "Import uxtheme.dll": {
+        "provider": 23,
+        "status": {
+          "name-absent-from-runtime": [
+            "GetThemeSysColor",
+            "GetThemeSysFont"
+          ]
+        }
+      },
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "explicit-guard": [
+            "RegGetValueW"
+          ]
+        }
+      },
+      "Import shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "SHGetKnownFolderPath"
+          ]
+        }
+      },
+      "Import crypt32.dll": {
+        "provider": 13,
+        "status": {
+          "explicit-guard": [
+            "CertCloseStore",
+            "CertFindCertificateInStore",
+            "CertFreeCertificateContext",
+            "CertGetNameStringW",
+            "CryptMsgClose",
+            "CryptMsgGetParam",
+            "CryptQueryObject"
+          ],
+          "name-absent-from-runtime": [
+            "CryptBinaryToStringW"
+          ]
+        }
+      },
+      "Import wintrust.dll": {
+        "provider": 27,
+        "status": {
+          "name-absent-from-runtime": [
+            "CryptCATAdminAcquireContext2",
+            "CryptCATAdminCalcHashFromFileHandle2",
+            "CryptCATAdminEnumCatalogFromHash",
+            "CryptCATAdminReleaseCatalogContext",
+            "CryptCATAdminReleaseContext",
+            "CryptCATCatalogInfoFromContext"
+          ],
+          "explicit-guard": [
+            "WinVerifyTrust"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtCreateNamedPipeFile",
+            "NtOpenFile",
+            "NtReadFile",
+            "NtWriteFile"
+          ],
+          "registered": [
+            "RtlNtStatusToDosError"
+          ]
+        }
+      },
+      "Import bcryptprimitives.dll": {
+        "provider": 36,
+        "status": {
+          "registered": [
+            "ProcessPrng"
+          ]
+        }
+      },
+      "Import oleaut32.dll": {
+        "provider": 3,
+        "status": {
+          "other-resolution-not-excluded": [
+            "GetErrorInfo",
+            "SysFreeString",
+            "SysStringLen"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__CxxFrameHandler3",
+            "__current_exception",
+            "__current_exception_context",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "__stdio_common_vsprintf",
+            "_set_fmode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "strncpy_s"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___argv",
+            "_c_exit",
+            "_cexit",
+            "_configure_narrow_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_narrow_environment",
+            "_initialize_narrow_environment",
+            "_initialize_onexit_table",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr",
+            "log",
+            "pow"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode",
+            "free"
+          ]
+        }
+      }
+    },
+    "core/default-browser-agent.exe": {
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "registered": [
+            "DeregisterEventSource",
+            "RegisterEventSourceW",
+            "ReportEventW"
+          ]
+        }
+      },
+      "Import ole32.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoCreateInstance",
+            "CoInitializeEx",
+            "CoUninitialize"
+          ]
+        }
+      },
+      "Import oleaut32.dll": {
+        "provider": 3,
+        "status": {
+          "other-resolution-not-excluded": [
+            "",
+            "",
+            ""
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Xlength_error@std@@YAXPEBD@Z"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "CreateProcessW",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetExitCodeProcess",
+            "GetModuleFileNameW",
+            "GetModuleHandleW",
+            "GetSystemTimeAsFileTime",
+            "InitializeSListHead",
+            "QueryPerformanceCounter",
+            "SetUnhandledExceptionFilter",
+            "WaitForSingleObject"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "_CxxThrowException",
+            "__C_specific_handler",
+            "__current_exception",
+            "__current_exception_context",
+            "__std_exception_copy",
+            "__std_exception_destroy",
+            "memcpy",
+            "memset",
+            "wcschr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "__stdio_common_vsnwprintf_s",
+            "__stdio_common_vswprintf",
+            "_set_fmode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_callnewh",
+            "_set_new_mode",
+            "calloc",
+            "free",
+            "malloc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "wcscmp",
+            "wcscpy",
+            "wcslen",
+            "wcspbrk"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___wargv",
+            "_c_exit",
+            "_cexit",
+            "_configure_wide_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_wide_environment",
+            "_initialize_onexit_table",
+            "_initialize_wide_environment",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      }
+    },
+    "core/desktop-launcher/desktop-launcher.exe": {
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "explicit-guard": [
+            "RegGetValueW"
+          ]
+        }
+      },
+      "Import rpcrt4.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "UuidCreate"
+          ]
+        }
+      },
+      "Import shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "ShellExecuteExW"
+          ]
+        }
+      },
+      "Import winhttp.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WinHttpConnect",
+            "WinHttpOpen",
+            "WinHttpOpenRequest",
+            "WinHttpQueryDataAvailable",
+            "WinHttpQueryHeaders",
+            "WinHttpReadData",
+            "WinHttpReceiveResponse",
+            "WinHttpSendRequest",
+            "WinHttpSetStatusCallback"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "CloseHandle",
+            "CreateEventW",
+            "CreateFileW",
+            "DecodePointer",
+            "DeleteCriticalSection",
+            "EncodePointer",
+            "EnterCriticalSection",
+            "ExitProcess",
+            "FindClose",
+            "FindFirstFileExW",
+            "FindNextFileW",
+            "FlsAlloc",
+            "FlsFree",
+            "FlsGetValue",
+            "FlsSetValue",
+            "FlushFileBuffers",
+            "FreeEnvironmentStringsW",
+            "FreeLibrary",
+            "GetACP",
+            "GetCPInfo",
+            "GetCommandLineA",
+            "GetCommandLineW",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetEnvironmentStringsW",
+            "GetFileSizeEx",
+            "GetFileType",
+            "GetLastError",
+            "GetLocaleInfoW",
+            "GetModuleFileNameW",
+            "GetModuleHandleExW",
+            "GetModuleHandleW",
+            "GetOEMCP",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetStartupInfoW",
+            "GetStdHandle",
+            "GetSystemInfo",
+            "GetSystemTimeAsFileTime",
+            "GetTempPathW",
+            "GetUserDefaultLCID",
+            "GetUserDefaultLocaleName",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "HeapSize",
+            "InitializeCriticalSectionEx",
+            "InitializeSListHead",
+            "IsDebuggerPresent",
+            "IsProcessorFeaturePresent",
+            "IsValidCodePage",
+            "IsValidLocale",
+            "LeaveCriticalSection",
+            "LoadLibraryExW",
+            "MultiByteToWideChar",
+            "QueryPerformanceCounter",
+            "RaiseException",
+            "ReadConsoleW",
+            "ReadFile",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlPcToFileHeader",
+            "RtlUnwindEx",
+            "RtlVirtualUnwind",
+            "SetEnvironmentVariableW",
+            "SetEvent",
+            "SetFilePointerEx",
+            "SetLastError",
+            "SetStdHandle",
+            "SetUnhandledExceptionFilter",
+            "TerminateProcess",
+            "UnhandledExceptionFilter",
+            "VirtualProtect",
+            "WaitForSingleObject",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "WriteFile"
+          ],
+          "explicit-guard": [
+            "CompareStringW",
+            "EnumSystemLocalesW",
+            "GetStringTypeW",
+            "LCMapStringEx",
+            "LCMapStringW",
+            "RtlUnwind"
+          ]
+        }
+      }
+    },
+    "core/firefox.exe": {
+      "Import mozglue.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??0AutoSuppressStackWalking@@QEAA@XZ",
+            "??0PrintfTarget@mozilla@@IEAA@XZ",
+            "??1AutoSuppressStackWalking@@QEAA@XZ",
+            "??1MutexImpl@detail@mozilla@@QEAA@XZ",
+            "??2@YAPEAX_K@Z",
+            "??3@YAXPEAX@Z",
+            "??3@YAXPEAX_K@Z",
+            "??_U@YAPEAX_K@Z",
+            "??_V@YAXPEAX@Z",
+            "?BeginProcessRuntimeInit@detail@mscom@mozilla@@YAAEAW4ProcessInitState@123@XZ",
+            "?CleanupProcessRuntime@mozilla@@YAXXZ",
+            "?CreateAndStorePreXULSkeletonUI@mozilla@@YAXPEAUHINSTANCE__@@HPEAPEAD@Z",
+            "?DllBlocklist_Initialize@@YAXI@Z",
+            "?EnablePreferLoadFromSystem32@mozilla@@YA_NXZ",
+            "?EndProcessRuntimeInit@detail@mscom@mozilla@@YAXXZ",
+            "?GetClearedBufferForMainThreadAddMarker@base_profiler_markers_detail@mozilla@@YAPEAVProfileChunkedBuffer@2@XZ",
+            "?GetOrAddIndex@UniqueJSONStrings@baseprofiler@mozilla@@AEAA?AV?$Maybe@I@3@AEBV?$Span@$$CBD$0?0@3@@Z",
+            "?GetProfilingStack@AutoProfilerLabel@baseprofiler@mozilla@@SAPEAVProfilingStack@23@XZ",
+            "?InvalidArrayIndex_CRASH@detail@mozilla@@YAX_K0@Z",
+            "?IsActiveAndUnpaused@RacyFeatures@detail@baseprofiler@mozilla@@SA_NXZ",
+            "?IsPreferLoadFromSystem32Available@mozilla@@YA_NXZ",
+            "?IsPreferLoadFromSystem32Enabled@mozilla@@YA_NXZ",
+            "?IsWin32kLockedDown@mozilla@@YA_NXZ",
+            "?MapRemoteViewOfFile@mozilla@@YAPEAXPEAX0_K01KK@Z",
+            "?Now@TimeStamp@mozilla@@CA?AV12@_N@Z",
+            "?PollPreXULSkeletonUIEvents@mozilla@@YAXXZ",
+            "?RegisterRuntimeExceptionModule@CrashReporter@@YAXXZ",
+            "?SetGeckoChildID@mozilla@@YAXPEBD@Z",
+            "?SetGeckoProcessType@mozilla@@YAXPEBD@Z",
+            "?SetWin32kLockedDownInPolicy@mozilla@@YAXXZ",
+            "?TagForMarkerTypeFunctions@Streaming@base_profiler_markers_detail@mozilla@@SAEP6AXAEAVProfileBufferEntryReader@3@AEAVSpliceableJSONWriter@baseprofiler@3@@ZP6A?AV?$Span@$$CBD$0?0@3@XZP6A?AVMarkerSchema@3@XZ@Z",
+            "?UnregisterRuntimeExceptionModule@CrashReporter@@YAXXZ",
+            "?WindowsDpiInitialization@mozilla@@YA?AW4WindowsDpiInitializationResult@1@XZ",
+            "?ensureCapacitySlow@ProfilingStack@baseprofiler@mozilla@@AEAAXXZ",
+            "?lock@MutexImpl@detail@mozilla@@IEAAXXZ",
+            "?profiler_active_without_feature@baseprofiler@mozilla@@YA_NI@Z",
+            "?profiler_capture_backtrace_into@baseprofiler@mozilla@@YA_NAEAVProfileChunkedBuffer@2@W4StackCaptureOptions@2@@Z",
+            "?profiler_current_thread_id@baseprofiler@mozilla@@YA?AVBaseProfilerThreadId@12@XZ",
+            "?profiler_get_core_buffer@baseprofiler@mozilla@@YAAEAVProfileChunkedBuffer@2@XZ",
+            "?profiler_init@baseprofiler@mozilla@@YAXPEAX@Z",
+            "?profiler_shutdown@baseprofiler@mozilla@@YAXXZ",
+            "?sChildProcessType@startup@mozilla@@3W4GeckoProcessType@@A",
+            "?unlock@MutexImpl@detail@mozilla@@IEAAXXZ",
+            "?vprint@PrintfTarget@mozilla@@QEAA_NPEBDPEAD@Z",
+            "_wcsdup",
+            "calloc",
+            "free",
+            "malloc",
+            "malloc_good_size",
+            "moz_xmalloc",
+            "mozalloc_abort",
+            "printf_stderr",
+            "realloc",
+            "strdup"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtClose",
+            "NtDuplicateObject",
+            "NtMapViewOfSection",
+            "NtOpenFile",
+            "NtQueryObject",
+            "NtQueryVirtualMemory",
+            "NtReadVirtualMemory",
+            "NtUnmapViewOfSection",
+            "RtlAcquireSRWLockExclusive",
+            "RtlAcquireSRWLockShared",
+            "RtlAllocateHeap",
+            "RtlAnsiStringToUnicodeString",
+            "RtlCaptureStackBackTrace",
+            "RtlCompareUnicodeString",
+            "RtlDuplicateUnicodeString",
+            "RtlEqualUnicodeString",
+            "RtlFreeHeap",
+            "RtlGetLastWin32Error",
+            "RtlQueryPerformanceCounter",
+            "RtlReAllocateHeap",
+            "RtlReleaseSRWLockExclusive",
+            "RtlReleaseSRWLockShared",
+            "RtlRunOnceInitialize",
+            "RtlSetLastWin32Error",
+            "RtlSleepConditionVariableSRW",
+            "RtlWakeAllConditionVariable"
+          ],
+          "registered": [
+            "NtQueryInformationProcess",
+            "RtlAddFunctionTable",
+            "RtlLookupFunctionEntry",
+            "RtlNtStatusToDosError"
+          ],
+          "other-resolution-not-excluded": [
+            "RtlCompareMemory",
+            "RtlFreeUnicodeString",
+            "RtlInitAnsiString",
+            "RtlInitUnicodeString",
+            "RtlRunOnceExecuteOnce",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset"
+          ]
+        }
+      },
+      "Import api-ms-win-core-winrt-string-l1-1-0.dll": {
+        "provider": 9,
+        "status": {
+          "name-absent-from-runtime": [
+            "WindowsCreateStringReference"
+          ]
+        }
+      },
+      "Import api-ms-win-core-winrt-l1-1-0.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "RoGetActivationFactory"
+          ]
+        }
+      },
+      "Import shlwapi.dll": {
+        "provider": 20,
+        "status": {
+          "registered": [
+            "PathAppendW"
+          ],
+          "explicit-guard": [
+            "PathMatchSpecW",
+            "PathRemoveFileSpecW"
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??0?$basic_iostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@@Z",
+            "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+            "??0ios_base@std@@IEAA@XZ",
+            "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+            "??1ios_base@std@@UEAA@XZ",
+            "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@H@Z",
+            "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@I@Z",
+            "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_J@Z",
+            "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+            "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ",
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+            "?_Xlength_error@std@@YAXPEBD@Z",
+            "?_Xout_of_range@std@@YAXPEBD@Z",
+            "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+            "?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ",
+            "?good@ios_base@std@@QEBA_NXZ",
+            "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z",
+            "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+            "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z",
+            "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+            "?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z",
+            "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+            "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+            "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+            "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AcquireSRWLockExclusive",
+            "CloseHandle",
+            "CreateDirectoryW",
+            "CreateEventW",
+            "CreateFileMappingA",
+            "CreateFileMappingW",
+            "CreateFileW",
+            "CreateIoCompletionPort",
+            "CreateMutexW",
+            "CreateProcessW",
+            "CreateThread",
+            "DebugBreak",
+            "DeleteFileW",
+            "DuplicateHandle",
+            "EncodePointer",
+            "EnterCriticalSection",
+            "ExpandEnvironmentStringsW",
+            "FindClose",
+            "FindFirstFileExW",
+            "FindNextFileW",
+            "FlushInstructionCache",
+            "FreeEnvironmentStringsW",
+            "FreeLibrary",
+            "GetCurrentDirectoryW",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentProcessorNumber",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetEnvironmentStringsW",
+            "GetEnvironmentVariableW",
+            "GetExitCodeProcess",
+            "GetFileAttributesW",
+            "GetFileInformationByHandle",
+            "GetFileType",
+            "GetLastError",
+            "GetModuleFileNameW",
+            "GetModuleHandleA",
+            "GetModuleHandleExW",
+            "GetModuleHandleW",
+            "GetNativeSystemInfo",
+            "GetProcAddress",
+            "GetQueuedCompletionStatus",
+            "GetStartupInfoW",
+            "GetStdHandle",
+            "GetSystemDirectoryW",
+            "GetSystemInfo",
+            "GetSystemTimeAsFileTime",
+            "GetTempPathW",
+            "GetThreadId",
+            "GetTickCount",
+            "GetUserDefaultLCID",
+            "GetUserDefaultLangID",
+            "GetUserDefaultLocaleName",
+            "GetVersionExW",
+            "GetWindowsDirectoryW",
+            "HeapDestroy",
+            "HeapSetInformation",
+            "InitOnceExecuteOnce",
+            "InitializeCriticalSectionEx",
+            "InitializeSListHead",
+            "IsDebuggerPresent",
+            "IsWow64Process",
+            "LeaveCriticalSection",
+            "LoadLibraryExA",
+            "LoadLibraryExW",
+            "LoadLibraryW",
+            "LocalFree",
+            "MapViewOfFile",
+            "MultiByteToWideChar",
+            "OpenProcess",
+            "PostQueuedCompletionStatus",
+            "QueryFullProcessImageNameW",
+            "QueryInformationJobObject",
+            "QueryPerformanceCounter",
+            "QueryPerformanceFrequency",
+            "RaiseException",
+            "ReadFile",
+            "ReadProcessMemory",
+            "ReleaseMutex",
+            "ReleaseSRWLockExclusive",
+            "RemoveDirectoryW",
+            "ResumeThread",
+            "SetDefaultDllDirectories",
+            "SetDllDirectoryW",
+            "SetEnvironmentVariableW",
+            "SetEvent",
+            "SetFileAttributesW",
+            "SetFilePointerEx",
+            "SetHandleInformation",
+            "SetLastError",
+            "SetStdHandle",
+            "SetThreadAffinityMask",
+            "SetUnhandledExceptionFilter",
+            "Sleep",
+            "SleepConditionVariableSRW",
+            "TerminateProcess",
+            "TlsGetValue",
+            "TlsSetValue",
+            "TryAcquireSRWLockExclusive",
+            "UnmapViewOfFile",
+            "VirtualAlloc",
+            "VirtualProtect",
+            "VirtualQuery",
+            "WaitForSingleObject",
+            "WakeAllConditionVariable",
+            "WideCharToMultiByte"
+          ],
+          "name-absent-from-runtime": [
+            "AssignProcessToJobObject",
+            "CreateJobObjectW",
+            "CreateRemoteThread",
+            "DeleteProcThreadAttributeList",
+            "EnumSystemLocalesEx",
+            "GetCurrentPackageFullName",
+            "GetProcessHandleCount",
+            "GetProcessHeaps",
+            "GetProcessMitigationPolicy",
+            "InitializeProcThreadAttributeList",
+            "RegisterWaitForSingleObject",
+            "SetInformationJobObject",
+            "SetProcessMitigationPolicy",
+            "SetThreadInformation",
+            "TerminateJobObject",
+            "UnregisterWaitEx",
+            "UpdateProcThreadAttribute",
+            "VirtualAllocEx",
+            "VirtualFreeEx",
+            "VirtualProtectEx",
+            "WriteProcessMemory"
+          ],
+          "explicit-guard": [
+            "AttachConsole",
+            "GetFileInformationByHandleEx",
+            "GetProductInfo"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "_CxxThrowException",
+            "__C_specific_handler",
+            "__current_exception",
+            "__current_exception_context",
+            "__std_terminate",
+            "memchr",
+            "strrchr",
+            "wcschr"
+          ]
+        }
+      },
+      "Import vcruntime140_1.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__CxxFrameHandler4"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__acrt_iob_func",
+            "__p__commode",
+            "__stdio_common_vsnwprintf_s",
+            "__stdio_common_vsprintf",
+            "__stdio_common_vswprintf",
+            "_fileno",
+            "_get_osfhandle",
+            "_set_fmode",
+            "fclose",
+            "fgets"
+          ],
+          "name-absent-from-runtime": [
+            "__stdio_common_vfwprintf_s",
+            "__stdio_common_vsnprintf_s",
+            "_wfopen",
+            "freopen"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-environment-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__environ"
+          ],
+          "name-absent-from-runtime": [
+            "_putenv",
+            "_wgetenv",
+            "getenv"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr",
+            "_dsign",
+            "frexp",
+            "ldexp",
+            "nan"
+          ],
+          "name-absent-from-runtime": [
+            "ceilf",
+            "nanf"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-convert-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_ltoa_s"
+          ],
+          "name-absent-from-runtime": [
+            "wcstoul"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_stricmp",
+            "_wcsnicmp",
+            "strcpy",
+            "strlen",
+            "wcscpy",
+            "wcscpy_s",
+            "wcslen",
+            "wcsncmp",
+            "wcspbrk"
+          ],
+          "name-absent-from-runtime": [
+            "towlower",
+            "wcstok_s"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-filesystem-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "_wfullpath"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___wargv",
+            "_c_exit",
+            "_cexit",
+            "_configure_wide_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_wide_environment",
+            "_initialize_onexit_table",
+            "_initialize_wide_environment",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "abort",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-utility-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "rand_s"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode"
+          ]
+        }
+      },
+      "DelayImport advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "name-absent-from-runtime": [
+            "AccessCheck",
+            "AddMandatoryAce",
+            "CreateProcessAsUserW",
+            "CreateRestrictedToken",
+            "DuplicateTokenEx",
+            "GetSecurityDescriptorGroup",
+            "GetSecurityDescriptorOwner",
+            "GetSecurityDescriptorSacl",
+            "GetSecurityInfo",
+            "IsValidAcl",
+            "IsValidSecurityDescriptor",
+            "MapGenericMask",
+            "RegDisablePredefinedCache",
+            "SetSecurityInfo"
+          ],
+          "registered": [
+            "AddAccessAllowedAce",
+            "AdjustTokenPrivileges",
+            "ConvertStringSidToSidW",
+            "CopySid",
+            "CreateWellKnownSid",
+            "DeregisterEventSource",
+            "EqualSid",
+            "FreeSid",
+            "GetAce",
+            "GetLengthSid",
+            "GetSecurityDescriptorDacl",
+            "GetSidSubAuthority",
+            "GetSidSubAuthorityCount",
+            "GetTokenInformation",
+            "InitializeAcl",
+            "InitializeSecurityDescriptor",
+            "IsValidSid",
+            "OpenProcessToken",
+            "OpenThreadToken",
+            "RegCloseKey",
+            "RegCreateKeyExW",
+            "RegDeleteValueW",
+            "RegOpenKeyExW",
+            "RegQueryValueExW",
+            "RegSetValueExW",
+            "RegisterEventSourceW",
+            "ReportEventW",
+            "RevertToSelf",
+            "SetKernelObjectSecurity",
+            "SetSecurityDescriptorDacl",
+            "SetSecurityDescriptorGroup",
+            "SetSecurityDescriptorOwner",
+            "SetThreadToken",
+            "SetTokenInformation"
+          ],
+          "explicit-guard": [
+            "BuildTrusteeWithSidW",
+            "GetNamedSecurityInfoW",
+            "GetSecurityDescriptorControl",
+            "RegGetValueW",
+            "SetEntriesInAclW",
+            "SetNamedSecurityInfoW"
+          ]
+        }
+      },
+      "DelayImport oleaut32.dll": {
+        "provider": 3,
+        "status": {
+          "other-resolution-not-excluded": [
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      },
+      "DelayImport ole32.dll": {
+        "provider": 9,
+        "status": {
+          "name-absent-from-runtime": [
+            "CoAllowSetForegroundWindow",
+            "CoInitializeSecurity"
+          ],
+          "registered": [
+            "CoCreateInstance",
+            "CoInitializeEx",
+            "CoTaskMemFree",
+            "CoUninitialize"
+          ]
+        }
+      },
+      "DelayImport userenv.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "DeriveAppContainerSidFromAppContainerName"
+          ]
+        }
+      },
+      "DelayImport shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "SHGetFolderPathW",
+            "SHGetKnownFolderPath"
+          ]
+        }
+      },
+      "DelayImport winmm.dll": {
+        "provider": 32,
+        "status": {
+          "other-resolution-not-excluded": [
+            "timeGetTime"
+          ]
+        }
+      },
+      "DelayImport user32.dll": {
+        "provider": 4,
+        "status": {
+          "name-absent-from-runtime": [
+            "CloseDesktop",
+            "CloseWindowStation",
+            "CreateDesktopW",
+            "CreateWindowStationW",
+            "GetThreadDesktop",
+            "SetProcessWindowStation"
+          ],
+          "registered": [
+            "GetProcessWindowStation",
+            "GetUserObjectInformationW",
+            "WaitForInputIdle"
+          ]
+        }
+      }
+    },
+    "core/maintenanceservice.exe": {
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "registered": [
+            "AdjustTokenPrivileges",
+            "CloseServiceHandle",
+            "ControlService",
+            "CreateServiceW",
+            "CreateWellKnownSid",
+            "CryptAcquireContextA",
+            "CryptCreateHash",
+            "CryptDestroyHash",
+            "CryptGetHashParam",
+            "CryptHashData",
+            "CryptReleaseContext",
+            "FreeSid",
+            "GetSecurityDescriptorDacl",
+            "InitializeSecurityDescriptor",
+            "OpenProcessToken",
+            "OpenSCManagerW",
+            "OpenServiceW",
+            "QueryServiceStatus",
+            "RegCloseKey",
+            "RegEnumKeyExW",
+            "RegOpenKeyExW",
+            "RegQueryInfoKeyW",
+            "RegQueryValueExW",
+            "RegSetValueExW",
+            "RegisterServiceCtrlHandlerW",
+            "SetSecurityDescriptorDacl",
+            "SetServiceStatus",
+            "StartServiceCtrlDispatcherW"
+          ],
+          "explicit-guard": [
+            "ChangeServiceConfig2W",
+            "RegGetValueW",
+            "SetEntriesInAclW"
+          ],
+          "name-absent-from-runtime": [
+            "ChangeServiceConfigW",
+            "DeleteService",
+            "LookupPrivilegeValueA",
+            "OpenSCManagerA",
+            "QueryServiceConfigW",
+            "QueryServiceObjectSecurity",
+            "QueryServiceStatusEx",
+            "SetServiceObjectSecurity"
+          ]
+        }
+      },
+      "Import shlwapi.dll": {
+        "provider": 20,
+        "status": {
+          "registered": [
+            "PathAppendW",
+            "PathCanonicalizeW"
+          ],
+          "name-absent-from-runtime": [
+            "PathIsUNCServerShareW",
+            "PathQuoteSpacesW",
+            "PathStripToRootW",
+            "PathUnquoteSpacesW"
+          ],
+          "explicit-guard": [
+            "PathRemoveFileSpecW",
+            "PathStripPathW"
+          ]
+        }
+      },
+      "Import user32.dll": {
+        "provider": 4,
+        "status": {
+          "explicit-guard": [
+            "LoadStringA"
+          ],
+          "registered": [
+            "wsprintfW"
+          ]
+        }
+      },
+      "Import version.dll": {
+        "provider": 24,
+        "status": {
+          "registered": [
+            "GetFileVersionInfoSizeW",
+            "GetFileVersionInfoW",
+            "VerQueryValueW"
+          ]
+        }
+      },
+      "Import rpcrt4.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "RpcStringFreeW",
+            "UuidCreate",
+            "UuidToStringW"
+          ]
+        }
+      },
+      "Import shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "SHGetKnownFolderPath"
+          ]
+        }
+      },
+      "Import ole32.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoTaskMemFree"
+          ]
+        }
+      },
+      "Import crypt32.dll": {
+        "provider": 13,
+        "status": {
+          "explicit-guard": [
+            "CertCloseStore",
+            "CertFindCertificateInStore",
+            "CertFreeCertificateContext",
+            "CertGetNameStringA",
+            "CertGetNameStringW",
+            "CryptMsgClose",
+            "CryptMsgGetParam",
+            "CryptQueryObject"
+          ]
+        }
+      },
+      "Import wintrust.dll": {
+        "provider": 27,
+        "status": {
+          "explicit-guard": [
+            "WinVerifyTrust"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AcquireSRWLockExclusive",
+            "CloseHandle",
+            "CopyFileW",
+            "CreateDirectoryW",
+            "CreateEventW",
+            "CreateFileW",
+            "CreateProcessW",
+            "CreateThread",
+            "CreateToolhelp32Snapshot",
+            "DeleteCriticalSection",
+            "DeleteFileW",
+            "DeviceIoControl",
+            "EncodePointer",
+            "EnterCriticalSection",
+            "ExitProcess",
+            "FindClose",
+            "FindFirstFileExW",
+            "FindNextFileW",
+            "FlsAlloc",
+            "FlsFree",
+            "FlsGetValue",
+            "FlsSetValue",
+            "FlushFileBuffers",
+            "FreeEnvironmentStringsW",
+            "FreeLibrary",
+            "GetACP",
+            "GetCPInfo",
+            "GetCommandLineA",
+            "GetCommandLineW",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetDriveTypeW",
+            "GetEnvironmentStringsW",
+            "GetExitCodeProcess",
+            "GetFileAttributesW",
+            "GetFileSize",
+            "GetFileSizeEx",
+            "GetFileType",
+            "GetFullPathNameW",
+            "GetLastError",
+            "GetLongPathNameW",
+            "GetModuleFileNameW",
+            "GetModuleHandleExW",
+            "GetModuleHandleW",
+            "GetOEMCP",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetStartupInfoW",
+            "GetStdHandle",
+            "GetSystemInfo",
+            "GetSystemTimeAsFileTime",
+            "GetTimeZoneInformation",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "HeapSize",
+            "InitializeCriticalSectionEx",
+            "InitializeSListHead",
+            "IsDebuggerPresent",
+            "IsProcessorFeaturePresent",
+            "IsValidCodePage",
+            "LeaveCriticalSection",
+            "LoadLibraryExW",
+            "LocalAlloc",
+            "LocalFree",
+            "MoveFileExW",
+            "MultiByteToWideChar",
+            "Process32FirstW",
+            "Process32NextW",
+            "QueryPerformanceCounter",
+            "RaiseException",
+            "ReadConsoleW",
+            "ReadFile",
+            "ReleaseSRWLockExclusive",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlPcToFileHeader",
+            "RtlUnwindEx",
+            "RtlVirtualUnwind",
+            "SetEndOfFile",
+            "SetEnvironmentVariableW",
+            "SetEvent",
+            "SetFilePointerEx",
+            "SetLastError",
+            "SetStdHandle",
+            "SetUnhandledExceptionFilter",
+            "Sleep",
+            "SleepConditionVariableSRW",
+            "TerminateProcess",
+            "UnhandledExceptionFilter",
+            "VirtualProtect",
+            "WaitForSingleObject",
+            "WakeAllConditionVariable",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "WriteFile",
+            "lstrcmpiW"
+          ],
+          "explicit-guard": [
+            "CompareStringW",
+            "GetDateFormatW",
+            "GetStringTypeW",
+            "GetTimeFormatW",
+            "LCMapStringW",
+            "RtlUnwind"
+          ]
+        }
+      }
+    },
+    "core/mozglue.dll": {
+      "Import api-ms-win-core-version-l1-1-1.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "GetFileVersionInfoSizeW",
+            "GetFileVersionInfoW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-psapi-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "K32EnumProcessModules"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "AcquireSRWLockExclusive",
+            "AcquireSRWLockShared",
+            "EnterCriticalSection",
+            "InitializeCriticalSection",
+            "InitializeCriticalSectionEx",
+            "InitializeSRWLock",
+            "LeaveCriticalSection",
+            "ReleaseSRWLockExclusive",
+            "ReleaseSRWLockShared",
+            "TryAcquireSRWLockExclusive",
+            "TryAcquireSRWLockShared",
+            "WaitForSingleObject"
+          ],
+          "name-absent-from-runtime": [
+            "SetWaitableTimerEx"
+          ]
+        }
+      },
+      "Import api-ms-win-core-version-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "VerQueryValueW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "InitOnceExecuteOnce",
+            "Sleep",
+            "SleepConditionVariableSRW",
+            "WakeAllConditionVariable"
+          ],
+          "name-absent-from-runtime": [
+            "WaitOnAddress",
+            "WakeByAddressAll",
+            "WakeByAddressSingle"
+          ]
+        }
+      },
+      "Import api-ms-win-security-base-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "AddAccessAllowedAce",
+            "CreateWellKnownSid",
+            "GetTokenInformation",
+            "InitializeAcl",
+            "InitializeSecurityDescriptor",
+            "SetSecurityDescriptorDacl",
+            "SetSecurityDescriptorGroup",
+            "SetSecurityDescriptorOwner"
+          ]
+        }
+      },
+      "Import api-ms-win-core-errorhandling-l1-1-1.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "AddVectoredExceptionHandler",
+            "RemoveVectoredExceptionHandler"
+          ]
+        }
+      },
+      "Import api-ms-win-core-handle-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "CloseHandle",
+            "DuplicateHandle"
+          ]
+        }
+      },
+      "Import api-ms-win-core-memory-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "CreateFileMappingW",
+            "MapViewOfFile",
+            "UnmapViewOfFile",
+            "VirtualAlloc",
+            "VirtualFree",
+            "VirtualProtect",
+            "VirtualQuery"
+          ]
+        }
+      },
+      "Import api-ms-win-core-file-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "CreateFileW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-processthreads-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "CreateThread",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetProcessTimes",
+            "GetThreadId",
+            "OpenProcessToken",
+            "ResumeThread",
+            "SuspendThread",
+            "TerminateProcess"
+          ]
+        }
+      },
+      "Import api-ms-win-core-util-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "EncodePointer"
+          ]
+        }
+      },
+      "Import api-ms-win-core-processthreads-l1-1-1.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "FlushInstructionCache",
+            "GetThreadContext"
+          ]
+        }
+      },
+      "Import api-ms-win-core-localization-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "FormatMessageA"
+          ]
+        }
+      },
+      "Import api-ms-win-core-libraryloader-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "DisableThreadLibraryCalls",
+            "FreeLibrary",
+            "GetModuleFileNameW",
+            "GetModuleHandleW",
+            "GetProcAddress",
+            "LoadLibraryExA",
+            "LoadLibraryExW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-processenvironment-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "GetEnvironmentVariableA",
+            "SearchPathW",
+            "SetEnvironmentVariableW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-errorhandling-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "GetLastError",
+            "RaiseException",
+            "SetLastError"
+          ]
+        }
+      },
+      "Import api-ms-win-core-sysinfo-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "GetSystemInfo",
+            "GetSystemTime",
+            "GetSystemTimeAsFileTime",
+            "GetTickCount64"
+          ]
+        }
+      },
+      "Import api-ms-win-core-debug-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "IsDebuggerPresent"
+          ],
+          "name-absent-from-runtime": [
+            "OutputDebugStringA"
+          ]
+        }
+      },
+      "Import api-ms-win-core-libraryloader-l1-2-1.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "LoadLibraryW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-heap-l2-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "LocalFree"
+          ]
+        }
+      },
+      "Import api-ms-win-core-profile-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "QueryPerformanceCounter",
+            "QueryPerformanceFrequency"
+          ]
+        }
+      },
+      "Import api-ms-win-core-realtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "QueryUnbiasedInterruptTime"
+          ]
+        }
+      },
+      "Import api-ms-win-core-realtime-l1-1-1.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "QueryUnbiasedInterruptTimePrecise"
+          ]
+        }
+      },
+      "Import api-ms-win-core-registry-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "RegCloseKey",
+            "RegCreateKeyExW",
+            "RegOpenKeyExW",
+            "RegQueryValueExW",
+            "RegSetValueExW"
+          ],
+          "name-absent-from-runtime": [
+            "RegGetValueW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-rtlsupport-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "RtlAddFunctionTable",
+            "RtlCaptureContext",
+            "RtlCompareMemory",
+            "RtlLookupFunctionEntry",
+            "RtlVirtualUnwind"
+          ],
+          "name-absent-from-runtime": [
+            "RtlCaptureStackBackTrace"
+          ]
+        }
+      },
+      "Import api-ms-win-core-timezone-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "SystemTimeToFileTime"
+          ]
+        }
+      },
+      "Import api-ms-win-core-sysinfo-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "VerSetConditionMask"
+          ]
+        }
+      },
+      "Import api-ms-win-core-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "WideCharToMultiByte"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtClose",
+            "NtQueryVirtualMemory",
+            "RtlAllocateHeap",
+            "RtlDuplicateUnicodeString",
+            "RtlFreeHeap",
+            "RtlReAllocateHeap",
+            "RtlSetLastWin32Error"
+          ],
+          "other-resolution-not-excluded": [
+            "RtlFreeUnicodeString"
+          ],
+          "registered": [
+            "RtlNtStatusToDosError"
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+            "??0_Lockit@std@@QEAA@H@Z",
+            "??0ios_base@std@@IEAA@XZ",
+            "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+            "??1_Lockit@std@@QEAA@XZ",
+            "??1ios_base@std@@UEAA@XZ",
+            "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+            "?_Fiopen@std@@YAPEAU_iobuf@@PEB_WHH@Z",
+            "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+            "?_Getcat@?$ctype@D@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+            "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+            "?_Id_cnt@id@locale@std@@0HA",
+            "?_Ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAA_N_N@Z",
+            "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ",
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Xbad_alloc@std@@YAXXZ",
+            "?_Xbad_function_call@std@@YAXXZ",
+            "?_Xlength_error@std@@YAXPEBD@Z",
+            "?_Xout_of_range@std@@YAXPEBD@Z",
+            "?classic@locale@std@@SAAEBV12@XZ",
+            "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+            "?fail@ios_base@std@@QEBA_NXZ",
+            "?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ",
+            "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+            "?good@ios_base@std@@QEBA_NXZ",
+            "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+            "?id@?$ctype@D@std@@2V0locale@2@A",
+            "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+            "?sbumpc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+            "?sgetc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+            "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+            "?snextc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHXZ",
+            "?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z",
+            "?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QEBADD@Z",
+            "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+            "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z",
+            "_Query_perf_counter",
+            "_Query_perf_frequency"
+          ]
+        }
+      },
+      "Import api-ms-win-core-interlocked-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "InitializeSListHead"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "name-absent-from-runtime": [
+            "CreateWaitableTimerExA",
+            "IsBadReadPtr"
+          ],
+          "registered": [
+            "VerifyVersionInfoW",
+            "WerRegisterRuntimeExceptionModule",
+            "WerUnregisterRuntimeExceptionModule"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__std_terminate",
+            "__std_type_info_destroy_list",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset",
+            "strchr",
+            "strstr",
+            "wcsrchr"
+          ]
+        }
+      },
+      "Import vcruntime140_1.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__CxxFrameHandler4"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__acrt_iob_func",
+            "__stdio_common_vfprintf",
+            "__stdio_common_vsprintf",
+            "__stdio_common_vsprintf_s",
+            "__stdio_common_vswprintf",
+            "_fileno",
+            "_fseeki64",
+            "_get_stream_buffer_pointers",
+            "_write",
+            "fclose",
+            "fflush",
+            "fgetc",
+            "fgetpos",
+            "fputc",
+            "fputs",
+            "fread",
+            "fsetpos",
+            "fwrite",
+            "setvbuf",
+            "ungetc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_beginthreadex",
+            "_cexit",
+            "_configure_narrow_argv",
+            "_crt_atexit",
+            "_errno",
+            "_execute_onexit_table",
+            "_getpid",
+            "_initialize_narrow_environment",
+            "_initialize_onexit_table",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_seh_filter_dll",
+            "abort",
+            "exit"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_dsign",
+            "ceil",
+            "floor",
+            "ldexp",
+            "log10",
+            "pow"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-filesystem-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_lock_file",
+            "_unlock_file"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-convert-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_ltoa_s",
+            "_strtoui64",
+            "atoi",
+            "strtol"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_stricmp",
+            "_wcsupr_s",
+            "islower",
+            "isxdigit",
+            "strcmp",
+            "strlen",
+            "strncmp",
+            "strncpy",
+            "strnlen",
+            "tolower",
+            "wcscat_s",
+            "wcscmp",
+            "wcscpy_s",
+            "wcslen",
+            "wcsncpy"
+          ],
+          "name-absent-from-runtime": [
+            "wcsncpy_s"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-time-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_time64"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "calloc",
+            "free",
+            "malloc",
+            "realloc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-environment-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "getenv"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-utility-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "rand_s"
+          ]
+        }
+      },
+      "DelayImport dbghelp.dll": {
+        "provider": 14,
+        "status": {
+          "name-absent-from-runtime": [
+            "EnumerateLoadedModules64",
+            "SymFromAddr",
+            "SymGetLineFromAddr64",
+            "SymGetModuleInfo64",
+            "SymInitializeW",
+            "SymLoadModule64",
+            "SymSetOptions"
+          ]
+        }
+      },
+      "DelayImport oleaut32.dll": {
+        "provider": 3,
+        "status": {
+          "other-resolution-not-excluded": [
+            ""
+          ]
+        }
+      },
+      "DelayImport ole32.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoCreateInstance",
+            "CoInitializeEx",
+            "CoUninitialize"
+          ],
+          "name-absent-from-runtime": [
+            "CoInitializeSecurity"
+          ]
+        }
+      },
+      "DelayImport crypt32.dll": {
+        "provider": 13,
+        "status": {
+          "explicit-guard": [
+            "CertCloseStore",
+            "CertFindCertificateInStore",
+            "CertFreeCertificateContext",
+            "CertGetNameStringW",
+            "CryptMsgClose",
+            "CryptMsgGetParam",
+            "CryptQueryObject"
+          ],
+          "name-absent-from-runtime": [
+            "CertOpenStore",
+            "CryptBinaryToStringW",
+            "CryptMsgOpenToDecode",
+            "CryptMsgUpdate"
+          ]
+        }
+      },
+      "DelayImport user32.dll": {
+        "provider": 4,
+        "status": {
+          "registered": [
+            "DefWindowProcW",
+            "PeekMessageW"
+          ]
+        }
+      },
+      "DelayImport winmm.dll": {
+        "provider": 32,
+        "status": {
+          "other-resolution-not-excluded": [
+            "timeBeginPeriod",
+            "timeEndPeriod"
+          ]
+        }
+      }
+    },
+    "core/msvcp140.dll": {
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__current_exception_context",
+            "__C_specific_handler",
+            "__uncaught_exceptions",
+            "__uncaught_exception",
+            "memchr",
+            "memcmp",
+            "memmove",
+            "__std_terminate",
+            "_purecall",
+            "memset",
+            "memcpy",
+            "_CxxThrowException",
+            "__AdjustPointer",
+            "__current_exception",
+            "__std_exception_destroy",
+            "__std_type_info_destroy_list",
+            "__std_exception_copy"
+          ]
+        }
+      },
+      "Import vcruntime140_1.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__CxxFrameHandler4"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "calloc",
+            "realloc",
+            "free",
+            "_callnewh",
+            "malloc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_endthreadex",
+            "_beginthreadex",
+            "_set_new_handler",
+            "_initialize_narrow_environment",
+            "_initialize_onexit_table",
+            "_register_onexit_function",
+            "abort",
+            "_execute_onexit_table",
+            "_seh_filter_dll",
+            "_crt_atexit",
+            "_initterm_e",
+            "_errno",
+            "_initterm",
+            "terminate",
+            "_configure_narrow_argv",
+            "_cexit"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "tolower",
+            "isupper",
+            "__strncnt",
+            "wcsnlen",
+            "isspace",
+            "islower",
+            "_wcsdup",
+            "wcscpy_s",
+            "strcspn"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "localeconv",
+            "___lc_locale_name_func",
+            "___mb_cur_max_func",
+            "___lc_codepage_func",
+            "___lc_collate_cp_func",
+            "__pctype_func",
+            "setlocale",
+            "_lock_locales",
+            "_unlock_locales",
+            "_wsetlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "fseek",
+            "_wfsopen",
+            "__stdio_common_vsprintf_s",
+            "ungetwc",
+            "fputwc",
+            "__acrt_iob_func",
+            "_get_stream_buffer_pointers",
+            "fclose",
+            "fflush",
+            "fgetc",
+            "fgetpos",
+            "fgetwc",
+            "_fsopen",
+            "fputs",
+            "ungetc",
+            "setvbuf",
+            "fwrite",
+            "_fseeki64",
+            "fsetpos",
+            "fread",
+            "fputc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-filesystem-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_unlock_file",
+            "_wchdir",
+            "_wrmdir",
+            "_wrename",
+            "_wremove",
+            "_lock_file"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-time-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_Strftime",
+            "_W_Getmonths",
+            "_W_Getdays",
+            "_Getmonths",
+            "_Getdays",
+            "_W_Gettnames",
+            "_Wcsftime",
+            "_Gettnames"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-environment-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_wgetcwd"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_fdsign",
+            "pow",
+            "frexp",
+            "lgammal",
+            "lgammaf",
+            "lgamma",
+            "copysign",
+            "_fdclass",
+            "powf",
+            "_dsign",
+            "_dclass"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-convert-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "strtof",
+            "wcstod",
+            "wcstof",
+            "strtod"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-utility-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "rand_s"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "explicit-guard": [
+            "CloseThreadpoolWork",
+            "CompareStringEx",
+            "LCMapStringEx",
+            "GetStringTypeW",
+            "SubmitThreadpoolWork",
+            "CreateThreadpoolWork",
+            "FreeLibraryWhenCallbackReturns",
+            "GetFileInformationByHandleEx"
+          ],
+          "registered": [
+            "RaiseException",
+            "MultiByteToWideChar",
+            "GetCPInfo",
+            "InitializeSListHead",
+            "WideCharToMultiByte",
+            "GetLocaleInfoEx",
+            "ReleaseSRWLockExclusive",
+            "AcquireSRWLockExclusive",
+            "CreateDirectoryW",
+            "FindClose",
+            "FindFirstFileExW",
+            "FindNextFileW",
+            "GetDiskFreeSpaceExW",
+            "GetFileAttributesExW",
+            "GetFileInformationByHandle",
+            "GetSystemTimeAsFileTime",
+            "GetCurrentProcessId",
+            "GetProcAddress",
+            "GetModuleHandleW",
+            "CloseThreadpoolTimer",
+            "WaitForThreadpoolTimerCallbacks",
+            "SetThreadpoolTimer",
+            "CreateThreadpoolTimer",
+            "GetTickCount64",
+            "GetCurrentProcessorNumber",
+            "FlushProcessWriteBuffers",
+            "CreateSemaphoreExW",
+            "GetTempPathW",
+            "InitOnceExecuteOnce",
+            "DeleteCriticalSection",
+            "InitializeCriticalSectionEx",
+            "LeaveCriticalSection",
+            "EnterCriticalSection",
+            "GetSystemTimePreciseAsFileTime",
+            "QueryPerformanceFrequency",
+            "QueryPerformanceCounter",
+            "GetModuleHandleExW",
+            "RtlPcToFileHeader",
+            "TryAcquireSRWLockExclusive",
+            "GetLogicalProcessorInformationEx",
+            "GetExitCodeThread",
+            "SwitchToThread",
+            "Sleep",
+            "WaitForSingleObjectEx",
+            "GetCurrentThreadId",
+            "SleepConditionVariableSRW",
+            "WakeAllConditionVariable",
+            "WakeConditionVariable",
+            "FormatMessageA",
+            "LocalFree",
+            "DecodePointer",
+            "EncodePointer",
+            "CreateHardLinkW",
+            "GetLastError",
+            "CloseHandle",
+            "AreFileApisANSI",
+            "SetFileTime",
+            "SetFileAttributesW"
+          ],
+          "name-absent-from-runtime": [
+            "CloseThreadpoolWait",
+            "SetThreadpoolWait",
+            "CreateThreadpoolWait",
+            "CreateEventExW",
+            "RtlCaptureStackBackTrace",
+            "CreateSymbolicLinkW",
+            "CopyFile2",
+            "CreateFile2",
+            "SetFileInformationByHandle"
+          ]
+        }
+      }
+    },
+    "core/msvcp140_atomic_wait.dll": {
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "_Thrd_hardware_concurrency",
+            "??1_Init_locks@std@@QEAA@XZ",
+            "??0_Init_locks@std@@QEAA@XZ",
+            "?_Xlength_error@std@@YAXPEBD@Z",
+            "?_Xbad_alloc@std@@YAXXZ"
+          ]
+        }
+      },
+      "Import vcruntime140_1.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__CxxFrameHandler4"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "_CxxThrowException",
+            "__std_exception_destroy",
+            "__std_exception_copy",
+            "__std_type_info_destroy_list",
+            "__std_terminate",
+            "memset",
+            "memcpy",
+            "__C_specific_handler"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "calloc",
+            "_callnewh",
+            "free",
+            "malloc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "___lc_codepage_func"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_initialize_onexit_table",
+            "_register_onexit_function",
+            "_execute_onexit_table",
+            "_initialize_narrow_environment",
+            "_cexit",
+            "_initterm",
+            "_initterm_e",
+            "_configure_narrow_argv",
+            "_seh_filter_dll",
+            "_crt_atexit"
+          ]
+        }
+      },
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "registered": [
+            "RegOpenKeyExW",
+            "RegCloseKey",
+            "RegQueryValueExW"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WakeByAddressAll",
+            "WakeByAddressSingle",
+            "WaitOnAddress"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "QueryPerformanceCounter",
+            "WideCharToMultiByte",
+            "MultiByteToWideChar",
+            "AreFileApisANSI",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetSystemTimeAsFileTime",
+            "InitializeSListHead",
+            "SleepConditionVariableSRW",
+            "DisableThreadLibraryCalls",
+            "LoadLibraryExW",
+            "GetProcAddress",
+            "SetLastError",
+            "ReleaseSRWLockExclusive",
+            "AcquireSRWLockExclusive",
+            "WakeAllConditionVariable",
+            "GetTickCount64",
+            "GetLastError"
+          ],
+          "explicit-guard": [
+            "CloseThreadpoolWork",
+            "CreateThreadpoolWork",
+            "SubmitThreadpoolWork"
+          ],
+          "name-absent-from-runtime": [
+            "WaitForThreadpoolWorkCallbacks"
+          ]
+        }
+      }
+    },
+    "core/nmhproxy.exe": {
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AddVectoredExceptionHandler",
+            "CloseHandle",
+            "CreateFileW",
+            "CreateProcessW",
+            "CreateThread",
+            "DuplicateHandle",
+            "FindClose",
+            "FindFirstFileExW",
+            "FormatMessageW",
+            "FreeEnvironmentStringsW",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetCurrentDirectoryW",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetEnvironmentStringsW",
+            "GetEnvironmentVariableW",
+            "GetFileAttributesW",
+            "GetFileInformationByHandle",
+            "GetFullPathNameW",
+            "GetLastError",
+            "GetModuleFileNameW",
+            "GetModuleHandleA",
+            "GetModuleHandleW",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetStdHandle",
+            "GetSystemDirectoryW",
+            "GetSystemTimeAsFileTime",
+            "GetWindowsDirectoryW",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "InitializeSListHead",
+            "LoadLibraryA",
+            "MultiByteToWideChar",
+            "QueryPerformanceCounter",
+            "ReadConsoleW",
+            "ReleaseMutex",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlVirtualUnwind",
+            "SetFilePointerEx",
+            "SetFileTime",
+            "SetLastError",
+            "SetThreadStackGuarantee",
+            "SetUnhandledExceptionFilter",
+            "SleepEx",
+            "WaitForSingleObject",
+            "WaitForSingleObjectEx",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "lstrlenW"
+          ],
+          "explicit-guard": [
+            "CompareStringOrdinal",
+            "GetFileInformationByHandleEx"
+          ],
+          "name-absent-from-runtime": [
+            "CreateMutexA",
+            "ReadFileEx",
+            "SetFileInformationByHandle",
+            "WriteFileEx"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtCreateNamedPipeFile",
+            "NtOpenFile",
+            "NtReadFile",
+            "NtWriteFile"
+          ],
+          "registered": [
+            "RtlNtStatusToDosError"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WaitOnAddress",
+            "WakeByAddressAll",
+            "WakeByAddressSingle"
+          ]
+        }
+      },
+      "Import shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "SHGetKnownFolderPath"
+          ]
+        }
+      },
+      "Import ole32.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoTaskMemFree"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__CxxFrameHandler3",
+            "__current_exception",
+            "__current_exception_context",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___argv",
+            "_c_exit",
+            "_cexit",
+            "_configure_narrow_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_narrow_environment",
+            "_initialize_narrow_environment",
+            "_initialize_onexit_table",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "_set_fmode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode",
+            "free"
+          ]
+        }
+      }
+    },
+    "core/notification-helper.exe": {
+      "Import bcryptprimitives.dll": {
+        "provider": 36,
+        "status": {
+          "registered": [
+            "ProcessPrng"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AddVectoredExceptionHandler",
+            "CloseHandle",
+            "CreateEventW",
+            "CreateFileW",
+            "CreateMutexW",
+            "CreateProcessW",
+            "CreateThread",
+            "CreateWaitableTimerExW",
+            "DeleteFileW",
+            "DuplicateHandle",
+            "ExitProcess",
+            "FindClose",
+            "FindFirstFileExW",
+            "FormatMessageW",
+            "FreeEnvironmentStringsW",
+            "GetCommandLineW",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetCurrentDirectoryW",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetEnvironmentStringsW",
+            "GetEnvironmentVariableW",
+            "GetFileAttributesW",
+            "GetFileInformationByHandle",
+            "GetFullPathNameW",
+            "GetLastError",
+            "GetModuleFileNameW",
+            "GetModuleHandleA",
+            "GetModuleHandleW",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetStdHandle",
+            "GetSystemDirectoryW",
+            "GetSystemTimeAsFileTime",
+            "GetWindowsDirectoryW",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "InitializeSListHead",
+            "LoadLibraryA",
+            "LocalFree",
+            "MoveFileExW",
+            "MultiByteToWideChar",
+            "OpenEventW",
+            "QueryPerformanceCounter",
+            "QueryPerformanceFrequency",
+            "ReleaseMutex",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlVirtualUnwind",
+            "SetEvent",
+            "SetFileTime",
+            "SetLastError",
+            "SetThreadStackGuarantee",
+            "SetUnhandledExceptionFilter",
+            "SetWaitableTimer",
+            "Sleep",
+            "SleepEx",
+            "WaitForMultipleObjects",
+            "WaitForSingleObject",
+            "WaitForSingleObjectEx",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "lstrlenW"
+          ],
+          "explicit-guard": [
+            "CompareStringOrdinal",
+            "GetFileInformationByHandleEx",
+            "GetFinalPathNameByHandleW"
+          ],
+          "name-absent-from-runtime": [
+            "CreateEventExW",
+            "CreateMutexA",
+            "ReadFileEx",
+            "SetFileInformationByHandle",
+            "WriteFileEx"
+          ]
+        }
+      },
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "explicit-guard": [
+            "ConvertStringSecurityDescriptorToSecurityDescriptorW"
+          ]
+        }
+      },
+      "Import winhttp.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WinHttpCloseHandle",
+            "WinHttpConnect",
+            "WinHttpOpen",
+            "WinHttpOpenRequest",
+            "WinHttpReceiveResponse",
+            "WinHttpSendRequest",
+            "WinHttpSetOption",
+            "WinHttpWebSocketClose",
+            "WinHttpWebSocketCompleteUpgrade",
+            "WinHttpWebSocketReceive",
+            "WinHttpWebSocketSend"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtCreateNamedPipeFile",
+            "NtOpenFile",
+            "NtReadFile",
+            "NtWriteFile"
+          ],
+          "registered": [
+            "RtlNtStatusToDosError"
+          ]
+        }
+      },
+      "Import api-ms-win-core-synch-l1-2-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "WaitOnAddress",
+            "WakeByAddressAll",
+            "WakeByAddressSingle"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__CxxFrameHandler3",
+            "__current_exception",
+            "__current_exception_context",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___argv",
+            "_c_exit",
+            "_cexit",
+            "_configure_narrow_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_narrow_environment",
+            "_initialize_narrow_environment",
+            "_initialize_onexit_table",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "_set_fmode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode",
+            "free"
+          ]
+        }
+      }
+    },
+    "core/pingsender.exe": {
+      "Import mozglue.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??2@YAPEAX_K@Z",
+            "??3@YAXPEAX@Z",
+            "??3@YAXPEAX_K@Z",
+            "free",
+            "malloc"
+          ]
+        }
+      },
+      "Import wininet.dll": {
+        "provider": 25,
+        "status": {
+          "name-absent-from-runtime": [
+            "HttpOpenRequestA",
+            "HttpQueryInfoA",
+            "InternetConnectA",
+            "InternetCrackUrlA",
+            "InternetOpenA",
+            "InternetSetOptionA"
+          ],
+          "explicit-guard": [
+            "HttpSendRequestA",
+            "InternetCloseHandle"
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+            "??0_Lockit@std@@QEAA@H@Z",
+            "??0ios_base@std@@IEAA@XZ",
+            "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+            "??1_Lockit@std@@QEAA@XZ",
+            "??1ios_base@std@@UEAA@XZ",
+            "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+            "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+            "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+            "?_Id_cnt@id@locale@std@@0HA",
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Xbad_alloc@std@@YAXXZ",
+            "?_Xlength_error@std@@YAXPEBD@Z",
+            "?bad@ios_base@std@@QEBA_NXZ",
+            "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+            "?eof@ios_base@std@@QEBA_NXZ",
+            "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+            "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+            "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+            "?read@?$basic_istream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@PEAD_J@Z",
+            "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+            "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+            "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AcquireSRWLockExclusive",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetModuleHandleW",
+            "GetSystemTimeAsFileTime",
+            "InitializeSListHead",
+            "QueryPerformanceCounter",
+            "ReleaseSRWLockExclusive",
+            "SetUnhandledExceptionFilter",
+            "SleepConditionVariableSRW",
+            "WakeAllConditionVariable"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__current_exception",
+            "__current_exception_context",
+            "memcmp",
+            "memcpy",
+            "memmove",
+            "memset"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-filesystem-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "_chdir",
+            "_fullpath",
+            "_makepath_s"
+          ],
+          "other-resolution-not-excluded": [
+            "_lock_file",
+            "_splitpath_s",
+            "_unlock_file",
+            "remove"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "_fseeki64",
+            "_get_stream_buffer_pointers",
+            "_set_fmode",
+            "fclose",
+            "fflush",
+            "fgetc",
+            "fgetpos",
+            "fputc",
+            "fread",
+            "fsetpos",
+            "fwrite",
+            "setvbuf",
+            "ungetc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-time-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "_gmtime64",
+            "strftime"
+          ],
+          "other-resolution-not-excluded": [
+            "_time64"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___argv",
+            "_c_exit",
+            "_cexit",
+            "_configure_narrow_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_narrow_environment",
+            "_initialize_narrow_environment",
+            "_initialize_onexit_table",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "strlen"
+          ]
+        }
+      }
+    },
+    "core/plugin-container.exe": {
+      "Import mozglue.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??0AutoSuppressStackWalking@@QEAA@XZ",
+            "??1AutoSuppressStackWalking@@QEAA@XZ",
+            "??2@YAPEAX_K@Z",
+            "??3@YAXPEAX@Z",
+            "??3@YAXPEAX_K@Z",
+            "??_U@YAPEAX_K@Z",
+            "??_V@YAXPEAX@Z",
+            "?DllBlocklist_Initialize@@YAXI@Z",
+            "?InvalidArrayIndex_CRASH@detail@mozilla@@YAX_K0@Z",
+            "?IsWin32kLockedDown@mozilla@@YA_NXZ",
+            "?RegisterRuntimeExceptionModule@CrashReporter@@YAXXZ",
+            "?SetGeckoChildID@mozilla@@YAXPEBD@Z",
+            "?SetGeckoProcessType@mozilla@@YAXPEBD@Z",
+            "?UnregisterRuntimeExceptionModule@CrashReporter@@YAXXZ",
+            "?sChildProcessType@startup@mozilla@@3W4GeckoProcessType@@A",
+            "calloc",
+            "free",
+            "malloc",
+            "moz_xmalloc",
+            "mozalloc_abort",
+            "realloc",
+            "strdup"
+          ]
+        }
+      },
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "name-absent-from-runtime": [
+            "AddMandatoryAce",
+            "GetSecurityDescriptorGroup",
+            "GetSecurityDescriptorOwner",
+            "GetSecurityDescriptorSacl",
+            "GetSecurityInfo",
+            "IsValidAcl",
+            "IsValidSecurityDescriptor",
+            "RegDisablePredefinedCache",
+            "SetSecurityInfo"
+          ],
+          "registered": [
+            "GetAce",
+            "GetLengthSid",
+            "GetSecurityDescriptorDacl",
+            "InitializeAcl",
+            "IsValidSid",
+            "OpenProcessToken",
+            "RegCloseKey",
+            "RegOpenKeyExW",
+            "RevertToSelf",
+            "SetKernelObjectSecurity",
+            "SetTokenInformation"
+          ],
+          "explicit-guard": [
+            "GetSecurityDescriptorControl"
+          ]
+        }
+      },
+      "Import ntdll.dll": {
+        "provider": 30,
+        "status": {
+          "name-absent-from-runtime": [
+            "NtQueryVirtualMemory",
+            "RtlSetLastWin32Error"
+          ],
+          "registered": [
+            "RtlAddFunctionTable",
+            "RtlLookupFunctionEntry",
+            "RtlNtStatusToDosError"
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "??0?$basic_iostream@DU?$char_traits@D@std@@@std@@QEAA@PEAV?$basic_streambuf@DU?$char_traits@D@std@@@1@@Z",
+            "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+            "??0ios_base@std@@IEAA@XZ",
+            "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+            "??1ios_base@std@@UEAA@XZ",
+            "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@H@Z",
+            "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@I@Z",
+            "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+            "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ",
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+            "?_Xlength_error@std@@YAXPEBD@Z",
+            "?_Xout_of_range@std@@YAXPEBD@Z",
+            "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+            "?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ",
+            "?good@ios_base@std@@QEBA_NXZ",
+            "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z",
+            "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+            "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z",
+            "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+            "?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z",
+            "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+            "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+            "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+            "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AcquireSRWLockExclusive",
+            "CloseHandle",
+            "CreateEventW",
+            "DuplicateHandle",
+            "EncodePointer",
+            "EnterCriticalSection",
+            "ExpandEnvironmentStringsW",
+            "FlushInstructionCache",
+            "FreeLibrary",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentProcessorNumber",
+            "GetCurrentThread",
+            "GetCurrentThreadId",
+            "GetEnvironmentVariableW",
+            "GetLastError",
+            "GetModuleHandleA",
+            "GetModuleHandleW",
+            "GetNativeSystemInfo",
+            "GetProcAddress",
+            "GetSystemInfo",
+            "GetSystemTimeAsFileTime",
+            "GetThreadId",
+            "GetUserDefaultLCID",
+            "GetUserDefaultLangID",
+            "GetUserDefaultLocaleName",
+            "GetVersionExW",
+            "HeapDestroy",
+            "HeapSetInformation",
+            "InitOnceExecuteOnce",
+            "InitializeCriticalSectionEx",
+            "InitializeSListHead",
+            "IsWow64Process",
+            "LeaveCriticalSection",
+            "LoadLibraryExA",
+            "LoadLibraryW",
+            "LocalFree",
+            "QueryPerformanceCounter",
+            "RaiseException",
+            "ReleaseSRWLockExclusive",
+            "SetDefaultDllDirectories",
+            "SetDllDirectoryW",
+            "SetEnvironmentVariableW",
+            "SetHandleInformation",
+            "SetLastError",
+            "SetThreadAffinityMask",
+            "SetUnhandledExceptionFilter",
+            "SleepConditionVariableSRW",
+            "TerminateProcess",
+            "TlsGetValue",
+            "TlsSetValue",
+            "TryAcquireSRWLockExclusive",
+            "VirtualAlloc",
+            "VirtualProtect",
+            "VirtualQuery",
+            "WakeAllConditionVariable",
+            "WideCharToMultiByte"
+          ],
+          "name-absent-from-runtime": [
+            "EnumSystemLocalesEx",
+            "GetProcessHandleCount",
+            "GetProcessHeaps",
+            "SetProcessMitigationPolicy"
+          ],
+          "explicit-guard": [
+            "GetProductInfo"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "__C_specific_handler",
+            "__current_exception",
+            "__current_exception_context",
+            "memchr",
+            "memcpy",
+            "memmove",
+            "memset",
+            "strrchr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "__stdio_common_vsprintf",
+            "_set_fmode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr",
+            "_dsign",
+            "frexp",
+            "ldexp",
+            "nan"
+          ],
+          "name-absent-from-runtime": [
+            "ceilf",
+            "nanf"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_wcsnicmp",
+            "strlen",
+            "wcslen",
+            "wcsncmp"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-utility-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "rand_s"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p___argc",
+            "__p___wargv",
+            "_c_exit",
+            "_cexit",
+            "_configure_wide_argv",
+            "_crt_atexit",
+            "_exit",
+            "_get_initial_wide_environment",
+            "_initialize_onexit_table",
+            "_initialize_wide_environment",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_set_new_mode"
+          ]
+        }
+      },
+      "DelayImport xul.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "XRE_GetBootstrap"
+          ]
+        }
+      }
+    },
+    "core/private_browsing.exe": {
+      "Import shlwapi.dll": {
+        "provider": 20,
+        "status": {
+          "registered": [
+            "PathAppendW"
+          ],
+          "explicit-guard": [
+            "PathRemoveFileSpecW"
+          ]
+        }
+      },
+      "Import user32.dll": {
+        "provider": 4,
+        "status": {
+          "registered": [
+            "MessageBoxW"
+          ]
+        }
+      },
+      "Import msvcp140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+            "?_Xlength_error@std@@YAXPEBD@Z"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "CloseHandle",
+            "CreateProcessW",
+            "FormatMessageW",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetLastError",
+            "GetModuleFileNameW",
+            "GetModuleHandleW",
+            "GetStartupInfoW",
+            "GetSystemTimeAsFileTime",
+            "InitializeSListHead",
+            "QueryPerformanceCounter",
+            "SetUnhandledExceptionFilter"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "_CxxThrowException",
+            "__C_specific_handler",
+            "__current_exception",
+            "__current_exception_context",
+            "__std_exception_copy",
+            "__std_exception_destroy",
+            "memcpy",
+            "memmove"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "wcslen"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__p__commode",
+            "_set_fmode"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-math-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__setusermatherr"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_c_exit",
+            "_cexit",
+            "_configure_wide_argv",
+            "_crt_atexit",
+            "_exit",
+            "_initialize_onexit_table",
+            "_initialize_wide_environment",
+            "_initterm",
+            "_initterm_e",
+            "_register_onexit_function",
+            "_register_thread_local_exe_atexit_callback",
+            "_seh_filter_exe",
+            "_set_app_type",
+            "exit",
+            "terminate"
+          ],
+          "name-absent-from-runtime": [
+            "_get_wide_winmain_command_line"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_callnewh",
+            "_set_new_mode",
+            "free",
+            "malloc"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-locale-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "_configthreadlocale"
+          ]
+        }
+      }
+    },
+    "core/updater.exe": {
+      "Import advapi32.dll": {
+        "provider": 5,
+        "status": {
+          "registered": [
+            "AdjustTokenPrivileges",
+            "CheckTokenMembership",
+            "CloseServiceHandle",
+            "CreateWellKnownSid",
+            "CryptAcquireContextA",
+            "CryptCreateHash",
+            "CryptDestroyHash",
+            "CryptDestroyKey",
+            "CryptGetHashParam",
+            "CryptHashData",
+            "CryptReleaseContext",
+            "CryptVerifySignatureA",
+            "GetTokenInformation",
+            "OpenProcessToken",
+            "OpenServiceW",
+            "RegCloseKey",
+            "RegCreateKeyExW",
+            "RegEnumKeyExW",
+            "RegOpenKeyExW",
+            "RegQueryInfoKeyW",
+            "RegQueryValueExW",
+            "RegSetValueExW",
+            "StartServiceW"
+          ],
+          "name-absent-from-runtime": [
+            "LookupPrivilegeValueA",
+            "OpenSCManagerA",
+            "QueryServiceConfigW",
+            "QueryServiceStatusEx"
+          ],
+          "explicit-guard": [
+            "RegGetValueW"
+          ]
+        }
+      },
+      "Import shell32.dll": {
+        "provider": 10,
+        "status": {
+          "registered": [
+            "SHGetKnownFolderPath",
+            "ShellExecuteExW"
+          ]
+        }
+      },
+      "Import shlwapi.dll": {
+        "provider": 20,
+        "status": {
+          "registered": [
+            "PathAppendW",
+            "PathCanonicalizeW"
+          ],
+          "name-absent-from-runtime": [
+            "PathCommonPrefixW",
+            "PathIsUNCServerShareW",
+            "PathStripToRootW",
+            "PathUnquoteSpacesW"
+          ],
+          "explicit-guard": [
+            "PathMatchSpecW",
+            "PathRemoveFileSpecW",
+            "PathStripPathW"
+          ]
+        }
+      },
+      "Import user32.dll": {
+        "provider": 4,
+        "status": {
+          "name-absent-from-runtime": [
+            "CopyRect"
+          ],
+          "registered": [
+            "DialogBoxParamW",
+            "DrawTextW",
+            "EndDialog",
+            "GetClientRect",
+            "GetDC",
+            "GetDesktopWindow",
+            "GetDlgItem",
+            "GetParent",
+            "GetWindowLongPtrW",
+            "GetWindowRect",
+            "LoadIconW",
+            "OffsetRect",
+            "ReleaseDC",
+            "ScreenToClient",
+            "SendMessageW",
+            "SetTimer",
+            "SetWindowLongPtrW",
+            "SetWindowPos",
+            "SetWindowTextW",
+            "WaitForInputIdle",
+            "wsprintfW"
+          ]
+        }
+      },
+      "Import ws2_32.dll": {
+        "provider": 37,
+        "status": {
+          "other-resolution-not-excluded": [
+            ""
+          ]
+        }
+      },
+      "Import gdi32.dll": {
+        "provider": 8,
+        "status": {
+          "registered": [
+            "SelectObject"
+          ]
+        }
+      },
+      "Import rpcrt4.dll": {
+        "provider": null,
+        "status": {
+          "name-absent-from-runtime": [
+            "RpcStringFreeW",
+            "UuidCreate",
+            "UuidToStringW"
+          ]
+        }
+      },
+      "Import ole32.dll": {
+        "provider": 9,
+        "status": {
+          "registered": [
+            "CoTaskMemFree"
+          ]
+        }
+      },
+      "Import wintrust.dll": {
+        "provider": 27,
+        "status": {
+          "explicit-guard": [
+            "WinVerifyTrust"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "AcquireSRWLockExclusive",
+            "ActivateActCtx",
+            "AreFileApisANSI",
+            "CloseHandle",
+            "CopyFileW",
+            "CreateActCtxW",
+            "CreateDirectoryW",
+            "CreateFileMappingW",
+            "CreateFileW",
+            "CreateProcessW",
+            "CreateThread",
+            "DeactivateActCtx",
+            "DecodePointer",
+            "DeleteCriticalSection",
+            "DeleteFileW",
+            "DeviceIoControl",
+            "DuplicateHandle",
+            "EncodePointer",
+            "EnterCriticalSection",
+            "ExitProcess",
+            "ExitThread",
+            "FileTimeToSystemTime",
+            "FindClose",
+            "FindFirstFileExW",
+            "FindFirstFileW",
+            "FindNextFileW",
+            "FlsAlloc",
+            "FlsFree",
+            "FlsGetValue",
+            "FlsSetValue",
+            "FlushFileBuffers",
+            "FlushViewOfFile",
+            "FormatMessageA",
+            "FormatMessageW",
+            "FreeEnvironmentStringsW",
+            "FreeLibrary",
+            "FreeLibraryAndExitThread",
+            "GetACP",
+            "GetCPInfo",
+            "GetCommandLineA",
+            "GetCommandLineW",
+            "GetConsoleMode",
+            "GetConsoleOutputCP",
+            "GetCurrentDirectoryW",
+            "GetCurrentProcess",
+            "GetCurrentProcessId",
+            "GetCurrentThreadId",
+            "GetDriveTypeW",
+            "GetEnvironmentStringsW",
+            "GetFileAttributesExW",
+            "GetFileAttributesW",
+            "GetFileInformationByHandle",
+            "GetFileSizeEx",
+            "GetFileType",
+            "GetFullPathNameW",
+            "GetLastError",
+            "GetLocaleInfoEx",
+            "GetLocaleInfoW",
+            "GetLongPathNameW",
+            "GetModuleFileNameW",
+            "GetModuleHandleExW",
+            "GetModuleHandleW",
+            "GetNativeSystemInfo",
+            "GetOEMCP",
+            "GetPrivateProfileStringW",
+            "GetProcAddress",
+            "GetProcessHeap",
+            "GetStartupInfoW",
+            "GetStdHandle",
+            "GetSystemDirectoryW",
+            "GetSystemInfo",
+            "GetSystemTimeAsFileTime",
+            "GetSystemTimePreciseAsFileTime",
+            "GetTickCount",
+            "GetTimeZoneInformation",
+            "GetUserDefaultLCID",
+            "HeapAlloc",
+            "HeapFree",
+            "HeapReAlloc",
+            "HeapSize",
+            "InitializeCriticalSectionEx",
+            "InitializeSListHead",
+            "IsDebuggerPresent",
+            "IsProcessInJob",
+            "IsProcessorFeaturePresent",
+            "IsValidCodePage",
+            "IsValidLocale",
+            "LeaveCriticalSection",
+            "LoadLibraryExA",
+            "LoadLibraryExW",
+            "LocalAlloc",
+            "LocalFree",
+            "LockFile",
+            "MapViewOfFile",
+            "MoveFileExW",
+            "MultiByteToWideChar",
+            "OpenProcess",
+            "PeekNamedPipe",
+            "QueryInformationJobObject",
+            "QueryPerformanceCounter",
+            "RaiseException",
+            "ReadConsoleW",
+            "ReadFile",
+            "ReleaseSRWLockExclusive",
+            "RemoveDirectoryW",
+            "RtlCaptureContext",
+            "RtlLookupFunctionEntry",
+            "RtlPcToFileHeader",
+            "RtlUnwindEx",
+            "RtlVirtualUnwind",
+            "SetCurrentDirectoryW",
+            "SetDllDirectoryW",
+            "SetEndOfFile",
+            "SetEnvironmentVariableW",
+            "SetFileAttributesW",
+            "SetFilePointer",
+            "SetFilePointerEx",
+            "SetLastError",
+            "SetStdHandle",
+            "SetUnhandledExceptionFilter",
+            "Sleep",
+            "SleepConditionVariableSRW",
+            "SystemTimeToTzSpecificLocalTime",
+            "TerminateProcess",
+            "UnhandledExceptionFilter",
+            "UnlockFile",
+            "UnmapViewOfFile",
+            "VirtualProtect",
+            "VirtualQuery",
+            "WaitForSingleObject",
+            "WakeAllConditionVariable",
+            "WideCharToMultiByte",
+            "WriteConsoleW",
+            "WriteFile"
+          ],
+          "explicit-guard": [
+            "CompareStringW",
+            "EnumSystemLocalesW",
+            "GetDateFormatW",
+            "GetFileInformationByHandleEx",
+            "GetStringTypeW",
+            "GetTimeFormatW",
+            "LCMapStringEx",
+            "LCMapStringW",
+            "RtlUnwind"
+          ],
+          "name-absent-from-runtime": [
+            "CreateFile2",
+            "SetFileInformationByHandle"
+          ]
+        }
+      },
+      "DelayImport crypt32.dll": {
+        "provider": 13,
+        "status": {
+          "explicit-guard": [
+            "CertCloseStore",
+            "CertFindCertificateInStore",
+            "CertFreeCertificateContext",
+            "CertGetNameStringA",
+            "CertGetNameStringW",
+            "CryptMsgClose",
+            "CryptMsgGetParam",
+            "CryptQueryObject"
+          ],
+          "name-absent-from-runtime": [
+            "CryptImportPublicKeyInfo"
+          ]
+        }
+      },
+      "DelayImport comctl32.dll": {
+        "provider": 6,
+        "status": {
+          "registered": [
+            "InitCommonControlsEx"
+          ]
+        }
+      }
+    },
+    "core/vcruntime140.dll": {
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "terminate",
+            "abort"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "calloc",
+            "malloc",
+            "free"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "strcpy_s",
+            "strncmp"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-stdio-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "__stdio_common_vsprintf_s",
+            "__stdio_common_vsprintf"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-convert-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "atol"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "EnterCriticalSection",
+            "GetSystemTimeAsFileTime",
+            "GetCurrentThreadId",
+            "GetCurrentProcessId",
+            "QueryPerformanceCounter",
+            "RtlLookupFunctionEntry",
+            "RtlUnwindEx",
+            "LoadLibraryExW",
+            "GetModuleHandleW",
+            "GetModuleFileNameW",
+            "FlsFree",
+            "FlsSetValue",
+            "FlsGetValue",
+            "FlsAlloc",
+            "EncodePointer",
+            "RaiseException",
+            "RtlPcToFileHeader",
+            "InterlockedPushEntrySList",
+            "InterlockedFlushSList",
+            "GetLastError",
+            "LeaveCriticalSection",
+            "InitializeCriticalSectionEx",
+            "DeleteCriticalSection",
+            "SetLastError"
+          ],
+          "explicit-guard": [
+            "RtlUnwind"
+          ]
+        }
+      }
+    },
+    "core/vcruntime140_1.dll": {
+      "Import api-ms-win-crt-runtime-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "terminate",
+            "abort"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-heap-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "malloc",
+            "calloc",
+            "free"
+          ]
+        }
+      },
+      "Import api-ms-win-crt-string-l1-1-0.dll": {
+        "provider": null,
+        "status": {
+          "other-resolution-not-excluded": [
+            "strcpy_s"
+          ]
+        }
+      },
+      "Import vcruntime140.dll": {
+        "provider": null,
+        "status": {
+          "package-dependency": [
+            "memcpy",
+            "__processing_throw",
+            "__C_specific_handler",
+            "memmove",
+            "__current_exception"
+          ]
+        }
+      },
+      "Import kernel32.dll": {
+        "provider": 1,
+        "status": {
+          "registered": [
+            "RaiseException",
+            "GetSystemTimeAsFileTime",
+            "GetCurrentThreadId",
+            "GetCurrentProcessId",
+            "QueryPerformanceCounter",
+            "RtlUnwindEx",
+            "FlsFree",
+            "FlsSetValue",
+            "FlsGetValue",
+            "FlsAlloc",
+            "SetLastError",
+            "GetLastError",
+            "DeleteCriticalSection",
+            "InitializeCriticalSectionEx",
+            "EncodePointer",
+            "RtlPcToFileHeader"
+          ]
+        }
+      }
+    }
+  }
+}
