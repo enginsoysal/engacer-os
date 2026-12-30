@@ -3472,6 +3472,7 @@ static int MS crt_env_init36(void){
 static char **MS crt_initial_env36(void){return initenv8;}
 static char ***MS crt_env_addr36(void){return &env8;}
 
+#include "crt-wide36.inc"
 #include "crt-output36.inc"
 #include "crt-locale36.inc"
 #include "crt-calendar36.inc"
@@ -3663,6 +3664,13 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_crt_atexit"))return crt_atexit36;
   if(equal8(name,"_initialize_narrow_environment"))return crt_env_init36;
   if(equal8(name,"_get_initial_narrow_environment"))return crt_initial_env36;
+  if(equal8(name,"_configure_wide_argv"))return crt_wargv_init36;
+  if(equal8(name,"__p___wargv"))return crt_wargv_addr36;
+  if(equal8(name,"_initialize_wide_environment"))return crt_wenv_init36;
+  if(equal8(name,"_get_initial_wide_environment"))return crt_initial_wenv36;
+  if(equal8(name,"_getpid"))return f_GetCurrentProcessId;
+  if(equal8(name,"_query_app_type"))return crt_query_app36;
+  if(equal8(name,"_set_app_type"))return f___set_app_type;
   if(equal8(name,"_configure_narrow_argv"))return crt_argv_init36;
   if(equal8(name,"__p___argc"))return crt_argc_addr36;
   if(equal8(name,"__p___argv"))return crt_argv_addr36;
