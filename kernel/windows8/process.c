@@ -3164,6 +3164,10 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_INFO:
 #ifdef ENGINE_M14
+  if(a==W8_INFO_APPX36){
+   if(c||d||e)return -87;
+   return current_manifest36(b);
+  }
   if(a==W8_INFO_VOLUME36){
    if(c||d||e)return -87;
    v6_volume *v=m6_volume();

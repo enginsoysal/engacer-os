@@ -95,3 +95,41 @@ static int64_t dependency_library1412(uint64_t address,uint64_t output,unsigned 
  if(!selected)return -2;
  return user8(output,(void *)selected,length8(selected)+1,1)?-998:0;
 }
+
+/* Only a committed package journal for the calling installation can
+ * identify an AppX process. A loose XML file never establishes identity. */
+static int64_t current_manifest36(uint64_t output){
+ private_space142 *space=spaces142[active_space142];
+ if(!space||!space->app_admission1410||!space->app_generation1410)return 0;
+ if(!app_context_matches1410(space,0))return -5;
+ char journal[256];
+ if(!win_product_make147(journal,sizeof(journal),space->app_id1410)||
+    !equal8(journal,input8.product_root))return 0;
+ path_append143(journal,"/product.bin",sizeof(journal));
+ const v6_entry *entry=find8(journal);
+ if(!entry)return 0;
+ win_tx_header147 header;
+ if(entry->kind!=1||entry->size<sizeof(header)||entry->size>WIN_TX_LIMIT147||
+    exact8(journal,0,&header,sizeof(header))||
+    !win_tx_header_shape147(&header,(unsigned)entry->size)||
+    !win_tx_bound147(&header,input8.product_root,input8.user_root,0)||
+    !win_tx_generation147(&header,space->app_generation1410))return -13;
+ unsigned stride=sizeof(win_tx_record147)+sizeof(win_tx_file147);
+ if(header.records!=header.files||header.bytes!=sizeof(header)+header.files*stride)return 0;
+ if(v6_verify(m6_volume(),journal))return -1117;
+ unsigned caches=0,manifests=0;
+ uint8_t digest[32];
+ uint64_t bytes=0;
+ for(unsigned at=sizeof(header);at<header.bytes;at+=stride){
+  win_tx_file147 file;
+  if(!appx_record1412(journal,&header,at,&file))return 0;
+  if(file.flags==WIN_TX_APPX_CACHE1412)++caches;
+  if(equal8(file.path,"Package/AppxManifest.xml")){
+   ++manifests;bytes=file.bytes;
+   memcpy(digest,file.sha,32);
+  }
+ }
+ if(!caches)return 0;
+ if(caches!=1||manifests!=1||!bytes||bytes>1024*1024)return -13;
+ return user8(output,digest,sizeof(digest),1)?-998:(int64_t)bytes;
+}
