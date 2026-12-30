@@ -3435,6 +3435,9 @@ typedef struct {const char*name;void*address;unsigned provider;} api8;
 #ifdef ENGINE_M14
 #include "ansi-kernel36.inc"
 #endif
+#ifdef ENGINE_M14
+#include "symbols36.inc"
+#endif
 #define API8(name,provider) {#name,(void*)(uintptr_t)&f_##name,provider}
 /* Case-sensitive UTF-16 ordering. Locale-specific collation remains
  * outside this runtime's invariant string subset. */
@@ -3586,6 +3589,7 @@ static const api8 api8_table[]={
  API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtDeviceIoControlFile,30),API8(NtQueryInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
+ API8(SymInitialize,14),API8(SymFromAddr,14),API8(SymCleanup,14),
  API8(RtlCaptureStackBackTrace,30),API8(RtlCaptureStackBackTrace,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
  API8(MsgWaitForMultipleObjectsEx,4),

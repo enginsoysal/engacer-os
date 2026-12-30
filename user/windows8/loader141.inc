@@ -3584,6 +3584,65 @@ unsigned pe8_module_handle1411(const char *name,uint64_t address,unsigned flags,
  lock_leave142(&loader_lock142);
  return error;
 }
+#ifdef ENGINE_M14
+static const uint8_t *symbol_bytes36(module141 *m,unsigned offset,uint64_t length){
+ if(!offset||offset>=m->size||length>m->size-offset||
+    sys8(W8_SYS_ACCESS,(uintptr_t)m->base+offset,length,1,0,0))return 0;
+ return (const uint8_t *)m->base+offset;
+}
+static unsigned nearest_export36(module141 *m,uint64_t address,uint64_t *symbol,
+                                  char *out,unsigned capacity,unsigned *length){
+ if(m->export_size<40)return 126;
+ const uint8_t *header=symbol_bytes36(m,m->exports,40);
+ if(!header)return 193;
+ unsigned count=u32(header+20),names=u32(header+24);
+ if(!count||!names)return 126;
+ const uint8_t *entries=symbol_bytes36(m,u32(header+28),(uint64_t)count*4);
+ const uint8_t *strings=symbol_bytes36(m,u32(header+32),(uint64_t)names*4);
+ const uint8_t *ordinals=symbol_bytes36(m,u32(header+36),(uint64_t)names*2);
+ if(!entries||!strings||!ordinals)return 193;
+ uint64_t relative=address-(uintptr_t)m->base;
+ unsigned best=0,rva=0;
+ for(unsigned i=0;i<names;i++){
+  unsigned ordinal=u16(ordinals+i*2);
+  if(ordinal>=count)return 193;
+  unsigned pos=u32(entries+ordinal*4);
+  if(!pos||pos>relative||pos<=best||(pos>=m->exports&&pos-m->exports<m->export_size))continue;
+  best=pos;rva=u32(strings+i*4);
+ }
+ if(!best)return 126;
+ if(!rva||rva>=m->size)return 193;
+ unsigned n=0;
+ while(n<m->size-rva){
+  const uint8_t *b=symbol_bytes36(m,rva+n,1);
+  if(!b)return 193;
+  if(!*b){
+   if(!n)return 193;
+   if(n>=capacity)return 122;
+   memcpy(out,m->base+rva,n+1);
+   *length=n;*symbol=(uintptr_t)m->base+best;
+   return 0;
+  }
+  ++n;
+ }
+ return 193;
+}
+unsigned pe8_export_name36(uint64_t address,uint64_t *base,uint64_t *symbol,
+                           char *out,unsigned capacity,unsigned *length){
+ lock_enter142(&loader_lock142);
+ unsigned error=126;
+ for(unsigned i=0;i<MODULES141;++i){
+  module141 *m=modules141+i;
+  if(m->state!=2||m->subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413||
+     address<(uintptr_t)m->base||address-(uintptr_t)m->base>=m->size)continue;
+  *base=(uintptr_t)m->base;
+  error=nearest_export36(m,address,symbol,out,capacity,length);
+  break;
+ }
+ lock_leave142(&loader_lock142);
+ return error;
+}
+#endif
 unsigned pe8_disable_thread_notifications(uint64_t base){
  lock_enter142(&loader_lock142);
  int index=slot141(base);
