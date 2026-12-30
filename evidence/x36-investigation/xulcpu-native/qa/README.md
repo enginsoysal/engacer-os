@@ -1,0 +1,2 @@
+# AMD64 CPU and session view
+Replay with python -B verify.py. GetSystemInfo and GetProcessAffinityMask must both see one processor and mask 1. The first call sizes the CPU set record. Three undersized buffers must reject without overwriting guards. Exact and larger buffers with pseudo and NULL process handles must agree including opaque ID. Unsupported flags and invalid handles are refused. The active session must match the test process session. This tests the single Windows scheduler view, without establishing SMP.
