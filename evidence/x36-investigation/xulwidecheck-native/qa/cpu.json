@@ -1,0 +1,11 @@
+{
+  "input_sha256": "111d28402cb2bba5c4f029434dcb359659b657fa04dd4ccaf165bc5d9ab7e0a5",
+  "bytes": 1179,
+  "records": [
+    {
+      "ip": "0x11003b9c0",
+      "cs": "CS =001b 0000000000000000 ffffffff 00affa00 DPL=3 CS64 [-R-]",
+      "cpl": 3
+    }
+  ]
+}
