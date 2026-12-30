@@ -3823,6 +3823,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "crt-fs36.inc"
 #include "pathcch36.inc"
 #include "props36.inc"
+#include "wic36.inc"
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
@@ -3833,6 +3834,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"SysStringLen"))return f_SysStringLen;
  }
  if(name&&!case8(dll,"ole32.dll")&&equal8(name,"PropVariantClear"))return pv_clear36;
+ if(name&&!case8(dll,"WindowsCodecs.dll")&&equal8(name,"WICConvertBitmapSource"))return wic_convert36;
  if(name&&!case8(dll,"propsys.dll")){
   if(equal8(name,"PSCreateMemoryPropertyStore"))return store_create36;
   if(equal8(name,"PropVariantToString"))return pv_text36;
