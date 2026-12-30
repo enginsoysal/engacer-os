@@ -159,8 +159,8 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  unsigned inherit=(flags&W8_FILE_OPEN_INHERIT1411)!=0;
  unsigned asynchronous=(flags&W8_FILE_OPEN_OVERLAPPED1413)!=0;
  flags&=~(W8_FILE_OPEN_INHERIT1411|W8_FILE_OPEN_OVERLAPPED1413);
- if(access&~(31u|W8_FILE_EXECUTE1411)||share&~7u||creation<1||creation>5)return -87;
- if(!path_content1410(path)||((access&22)&&!path8(path,1)))return -5;
+ if(access&~(31u|W8_FILE_EXECUTE1411|W8_FILE_READ_CONTROL36|W8_FILE_WRITE_DAC36)||share&~7u||creation<1||creation>5)return -87;
+ if(!path_content1410(path)||((access&(22|W8_FILE_WRITE_DAC36))&&!path8(path,1)))return -5;
 #ifdef ENGINE_M14
  if(((access&22)||creation==2||creation==5)&&exe_image_pinned148(path))return -32;
 #endif

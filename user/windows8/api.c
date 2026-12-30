@@ -1101,7 +1101,7 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
   last8(50);return UINT64_MAX;
 #endif
  }
- if(access&~0xe00301a0u||share&~7u){last8(87);return UINT64_MAX;}
+ if(access&~0xe00701a0u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
  unsigned usb_access=((access>>31)&1u)|((access>>29)&2u);
  int64_t usb=pe8_usb_open1413(name,usb_access,creation,flags,inherit);
@@ -1128,6 +1128,10 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
  w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040001a7u};
+#ifdef ENGINE_M14
+ if(access&0xe0020000u)request.access|=W8_FILE_READ_CONTROL36;
+ if(access&0x40000u)request.access|=W8_FILE_WRITE_DAC36;
+#endif
  if(access&0x20000000u)request.access|=W8_FILE_EXECUTE1411|8u;
  if(access&0x20u)request.access|=W8_FILE_EXECUTE1411;
  if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
@@ -3828,6 +3832,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "pathcch36.inc"
 #include "props36.inc"
 #include "ktm36.inc"
+#include "handle-dacl36.inc"
 #include "wic36.inc"
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
@@ -3840,6 +3845,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"ole32.dll")&&equal8(name,"PropVariantClear"))return pv_clear36;
  if(name&&!case8(dll,"WindowsCodecs.dll")&&equal8(name,"WICConvertBitmapSource"))return wic_convert36;
+ if(name&&!case8(dll,"advapi32.dll")){
+  if(equal8(name,"GetSecurityInfo"))return handle_get_dacl36;
+  if(equal8(name,"SetSecurityInfo"))return handle_set_dacl36;
+ }
  if(name&&!case8(dll,"ktmw32.dll")){
   if(equal8(name,"CreateTransaction"))return tx_create36;
   if(equal8(name,"CommitTransaction"))return tx_commit36;

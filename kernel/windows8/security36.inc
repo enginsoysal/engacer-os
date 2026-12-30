@@ -53,12 +53,8 @@ static unsigned encode_dacl36(unsigned mask,uint64_t out,unsigned capacity,uint6
  if(capacity<bytes)return 122;
  return user8(out,sd,bytes,1)?998:0;
 }
-static unsigned file_security36(unsigned change,uint64_t name,uint64_t descriptor,
-                                unsigned capacity,uint64_t needed,unsigned narrow){
- w8_path_result143 resolved;
- int64_t result=path_user_resolve1410(name,0,&resolved,0);
- if(result)return (unsigned)-result;
- const char *path=resolved.native;
+static unsigned file_dacl36(unsigned change,const char *path,uint64_t descriptor,
+                            unsigned capacity,uint64_t needed,unsigned narrow){
  if(!path_content1410(path)||(change&&!path8(path,1)))return 5;
  const v6_entry *file=find8(path);
  if(!file)return 2;
@@ -82,4 +78,22 @@ static unsigned file_security36(unsigned change,uint64_t name,uint64_t descripto
  if(status==V6_BUSY)return 32;
  if(status==V6_IO)return 1117;
  return 87;
+}
+
+static unsigned file_security36(unsigned change,uint64_t name,uint64_t descriptor,
+                                unsigned capacity,uint64_t needed,unsigned narrow){
+ w8_path_result143 resolved;
+ int64_t result=path_user_resolve1410(name,0,&resolved,0);
+ if(result)return (unsigned)-result;
+ const char *path=resolved.native;
+ return file_dacl36(change,path,descriptor,capacity,needed,narrow);
+}
+static unsigned grant_dacl36(file8 *grant,file_object143 *object,unsigned change,
+                             uint64_t descriptor,uint64_t capacity,uint64_t needed){
+ if(!(grant->access&(change?W8_FILE_WRITE_DAC36:W8_FILE_READ_CONTROL36)))return 5;
+ if(object->installation&&(object->installation!=file_installation35(object->path)||
+    !app_context_current1410(spaces142[active_space142])))return 5;
+ if(object->delete_pending)return 303;
+ if(capacity>UINT32_MAX||(change&&(capacity||needed)))return 87;
+ return file_dacl36(change,object->path,descriptor,(unsigned)capacity,needed,0);
 }
