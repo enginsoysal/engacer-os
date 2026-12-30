@@ -156,7 +156,16 @@ static const char *MS crt_error_text36(int error){
   "Too many open files","Inappropriate I/O control operation",0,"File too large","No space left on device",
   "Invalid seek","Read-only file system","Too many links","Broken pipe","Domain error","Result too large",
   0,"Resource deadlock avoided",0,"Filename too long","No locks available","Function not implemented",
-  "Directory not empty","Illegal byte sequence"
+  "Directory not empty","Illegal byte sequence",
+  [100]="address in use","address not available","address family not supported",
+  "connection already in progress","bad message","operation canceled","connection aborted",
+  "connection refused","connection reset","destination address required","host unreachable",
+  "identifier removed","operation in progress","already connected","too many symbolic link levels",
+  "message size","network down","network reset","network unreachable","no buffer space",
+  "no message available","no link","no message","no protocol option","no stream resources",
+  "not a stream","not connected","state not recoverable","not a socket","not supported",
+  "operation not supported",0,"value too large","owner dead","protocol error","protocol not supported",
+  "wrong protocol type","stream timeout","timed out","text file busy","operation would block"
  };
  return (unsigned)error<sizeof(msg)/sizeof(msg[0])&&msg[error]?msg[error]:"Unknown error";
 }

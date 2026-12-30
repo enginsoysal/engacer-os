@@ -2962,11 +2962,24 @@ static uintptr_t *thread_signals36(void){
  if(s->owner!=id){memset(s,0,sizeof(*s));s->owner=id;}
  return s->actions;
 }
-static uintptr_t MS f_signal(unsigned sig,uintptr_t fn){
+/* Hardware signals are local to the faulting thread. Software signal
+ * dispositions belong to the process and reset before callback entry. */
+static uintptr_t software_signals36[4];
+static uintptr_t *signal_action36(unsigned sig){
  unsigned slot=signal_slot36(sig);
- if(slot>=3||fn==UINTPTR_MAX){*f__errno()=22;last8(87);return UINTPTR_MAX;}
- uintptr_t *actions=thread_signals36(),old=actions[slot];
- actions[slot]=fn;return old;
+ if(slot<3)return thread_signals36()+slot;
+ switch(sig){
+  case 2:return software_signals36;
+  case 21:return software_signals36+1;
+  case 15:return software_signals36+2;
+  case 6:case 22:return software_signals36+3;
+  default:return 0;
+ }
+}
+static uintptr_t MS f_signal(unsigned sig,uintptr_t fn){
+ uintptr_t *action=signal_action36(sig);
+ if(!action||fn==UINTPTR_MAX){*f__errno()=22;last8(87);return UINTPTR_MAX;}
+ return __atomic_exchange_n(action,fn,__ATOMIC_ACQ_REL);
 }
 static int MS f__XcptFilter(unsigned code,void *pointers){
  (void)pointers;
@@ -3616,6 +3629,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-calendar36.inc"
 #include "crt-utils36.inc"
 #include "crt-statclock36.inc"
+#include "crt-runtime36.inc"
 #include "crt-int36.inc"
 #include "crt-float36.inc"
 #include "crt-scan36.inc"
@@ -3843,6 +3857,15 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
   if(equal8(name,"strerror"))return crt_error_text36;
+  if(equal8(name,"_control87"))return crt_control87_36;
+  if(equal8(name,"fegetround"))return crt_rounding36;
+  if(equal8(name,"_set_invalid_parameter_handler"))return crt_set_invalid36;
+  if(equal8(name,"_invalid_parameter_noinfo"))return crt_invalid36;
+  if(equal8(name,"_wassert"))return crt_wassert36;
+  if(equal8(name,"perror"))return crt_perror36;
+  if(equal8(name,"strerror_s"))return crt_errmsg36;
+  if(equal8(name,"signal"))return f_signal;
+  if(equal8(name,"raise"))return crt_raise36;
   if(equal8(name,"_set_abort_behavior"))return crt_abort_flags36;
   if(equal8(name,"abort"))return crt_abort36;
   if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;
