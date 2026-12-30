@@ -20,7 +20,11 @@ void entry(void){
  check147(VerQueryValueW(data,L"\\VarFileInfo\\Translation",&value,&bytes)&&bytes==4&&*(uint32_t*)value==0x409u,107);
  check147(VerQueryValueW(data,L"\\StringFileInfo\\04090000\\FileVersion",&value,&bytes)&&bytes==8,108);const uint16_t*text=value;const uint16_t expected[]=L"6.0.2.0";for(unsigned i=0;i<8;++i)check147(text[i]==expected[i],109);
  value=(void*)(uintptr_t)99;bytes=99;check147(!VerQueryValueW(data,L"\\Missing",&value,&bytes)&&!value&&!bytes,110);
- uint8_t first=data[0];for(unsigned i=0;i<16;++i)data[i]=0x9b;check147(GetFileVersionInfoW(L"C:\\Program Files\\7-Zip\\wix147.dll",0,1,data)&&data[0]==first,111);for(unsigned i=1;i<16;++i)check147(data[i]==0x9b,112);
+ for(unsigned i=0;i<16;++i)data[i]=0x9b;
+ for(unsigned cap=1;cap<=16;++cap){
+  check147(!GetFileVersionInfoW(L"C:\\Program Files\\7-Zip\\wix147.dll",0,cap,data)&&GetLastError()==122,111);
+  for(unsigned i=0;i<16;++i)check147(data[i]==0x9b,112);
+ }
  check147(HeapFree(GetProcessHeap(),0,data),113);handle=99;check147(!GetFileVersionInfoSizeW(L"C:\\Program Files\\7-Zip\\missing147.dll",&handle)&&handle==0&&GetLastError()==2,114);
  static const char output[]="M147_NATIVE_ORIGINAL_VERSION_RESOURCE_BYTES_PASS\n";unsigned done=0;check147(WriteFile(GetStdHandle((unsigned)-11),output,sizeof(output)-1,&done,0)&&done==sizeof(output)-1,115);ExitProcess(0);
 }

@@ -48,7 +48,17 @@ static unsigned VER_CALL36 f_GetFileVersionInfoSizeW(const uint16_t*name,unsigne
  if(handle){if(version_bad36((uintptr_t)handle,4,2)){version_error36(87);return 0;}*handle=0;}uint8_t*data=0;unsigned bytes=0;if(!version_blob147(name,&data,&bytes))return 0;version_free36(data);return bytes;
 }
 static int VER_CALL36 f_GetFileVersionInfoW(const uint16_t*name,unsigned handle,unsigned capacity,void*out){
- (void)handle;if(!capacity||!out||version_bad36((uintptr_t)out,capacity,2)){version_error36(87);return 0;}uint8_t*data=0;unsigned bytes=0;if(!version_blob147(name,&data,&bytes))return 0;unsigned copy=bytes<capacity?bytes:capacity;version_copy36(out,data,copy);version_free36(data);return 1;
+ (void)handle;
+ if(!capacity||!out||version_bad36((uintptr_t)out,capacity,2)){version_error36(87);return 0;}
+ uint8_t*data=0;unsigned bytes=0;
+ if(!version_blob147(name,&data,&bytes))return 0;
+ /* Never advertise a prefix shorter than the root value as version data.
+  * The validated node includes the UTF-16 key and DWORD alignment. */
+ ver_node147 root;
+ if(!ver_root147(data,bytes,&root)){version_free36(data);version_error36(13);return 0;}
+ if(capacity<root.value+root.value_bytes){version_free36(data);version_error36(122);return 0;}
+ unsigned copy=bytes<capacity?bytes:capacity;
+ version_copy36(out,data,copy);version_free36(data);return 1;
 }
 static int VER_CALL36 f_VerQueryValueW(const void*block,const uint16_t*path,void**out,unsigned*length){
  if(!block||!path||!out||!length||version_bad36((uintptr_t)out,sizeof(*out),2)||version_bad36((uintptr_t)length,4,2)){version_error36(87);return 0;}*out=0;*length=0;

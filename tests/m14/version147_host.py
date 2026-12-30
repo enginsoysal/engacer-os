@@ -27,7 +27,10 @@ def main():
    if wanted and (count.value!=expected_count.value or c.string_at(actual,count.value*2)!=c.string_at(expect,count.value*2)):
     print('Version value mismatch',path.name,query,count.value,expected_count.value)
    if wanted:check(count.value==expected_count.value and c.string_at(actual,count.value*2)==c.string_at(expect,count.value*2));values[query]=c.wstring_at(actual,count.value)
-  tiny=(c.c_ubyte*17)(*([0x9b]*17));check(lib.info147(1,tiny)==1 and bytes(tiny)[:1]==bytes(blob)[:1] and bytes(tiny)[1:]==b'\x9b'*16)
+  tiny=(c.c_ubyte*96)(*([0x9b]*96))
+  for capacity in (1,8,16,39):
+   check(not lib.info147(capacity,tiny) and lib.error_get147()==122 and bytes(tiny)==b'\x9b'*96)
+   check(lib.live_get147()==0 and not lib.opens_get147())
   actual=P(99);count=U(99);check(lib.query147(blob,'\\Missing',c.byref(actual),c.byref(count))==0 and not actual.value and count.value==0);check(lib.query147(blob,'no-leading-slash',c.byref(actual),c.byref(count))==0 and lib.error_get147()==87)
   packages.append(dict(file=path.name,sha256=hashlib.sha256(data).hexdigest(),resource_bytes=n,reference_buffer_bytes=reference_bytes,values=values))
  # Deterministic truncation/mutation checks never read outside callback input or declared block bounds.
