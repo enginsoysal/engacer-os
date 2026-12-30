@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        13,
+        "deferred",
+        "kernel32.dll!CopyFileExW"
+      ]
+    ]
+  }
+}
