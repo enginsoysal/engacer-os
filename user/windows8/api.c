@@ -3671,6 +3671,19 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
   return f__set_new_handler;
  if(name&&!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")){
+  if(equal8(name,"_stricmp"))return f__stricmp;
+  if(equal8(name,"isxdigit"))return f_isxdigit;
+  if(equal8(name,"strcmp"))return f_strcmp;
+  if(equal8(name,"strlen"))return f_strlen;
+  if(equal8(name,"strncpy"))return f_strncpy;
+  if(equal8(name,"wcscmp"))return f_wcscmp;
+  if(equal8(name,"wcscpy"))return f_wcscpy;
+  if(equal8(name,"wcslen"))return f_wcslen;
+  if(equal8(name,"wcsncpy"))return f_wcsncpy;
+  if(equal8(name,"strnlen"))return crt_strncnt36;
+  if(equal8(name,"wcspbrk"))return crt_wcspbrk36;
+  if(equal8(name,"_wcsupr_s"))return crt_wcsupr_s36;
+  if(equal8(name,"wcscat_s"))return crt_wcscat_s36;
   if(equal8(name,"__strncnt"))return crt_strncnt36;
   if(equal8(name,"wcsnlen"))return crt_wcsnlen36;
   if(equal8(name,"_wcsdup"))return crt_wcsdup36;

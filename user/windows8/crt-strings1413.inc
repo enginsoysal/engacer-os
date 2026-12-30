@@ -112,6 +112,30 @@ static WCHAR *MS crt_wcsdup36(const WCHAR *text){
  if(!copy){*f__errno()=12;return 0;}
  memcpy(copy,text,bytes);return copy;
 }
+static WCHAR *MS crt_wcspbrk36(const WCHAR *text,const WCHAR *set){
+ for(;*text;++text)
+  for(const WCHAR *p=set;*p;++p)if(*p==*text)return (WCHAR*)text;
+ return 0;
+}
+static int MS crt_wcsupr_s36(WCHAR *text,size_t cap){
+ if(!text||!cap||crt_wcsnlen36(text,cap)==cap){
+  if(text&&cap)*text=0;
+  *f__errno()=22;return 22;
+ }
+ /* C locale conversion does not change non-ASCII UTF-16 units. */
+ for(;*text;++text)if(*text>='a'&&*text<='z')*text-='a'-'A';
+ return 0;
+}
+static int MS crt_wcscat_s36(WCHAR *out,size_t cap,const WCHAR *text){
+ if(!out||!cap||!text){if(out&&cap)*out=0;*f__errno()=22;return 22;}
+ size_t n=crt_wcsnlen36(out,cap);
+ if(n==cap){*out=0;*f__errno()=22;return 22;}
+ while(n<cap){
+  out[n++]=*text;
+  if(!*text++)return 0;
+ }
+ *out=0;*f__errno()=34;return 34;
+}
 static int MS crt_wcscpy_s36(WCHAR *out,size_t cap,const WCHAR *text){
  if(!out||!cap||!text){
   if(out&&cap)*out=0;
