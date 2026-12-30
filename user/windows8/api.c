@@ -3790,6 +3790,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_query_new_mode"))return crt_new_query36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-locale-l1-1-0.dll")){
+  if(equal8(name,"_configthreadlocale"))return crt_config_thread36;
   if(equal8(name,"localeconv"))return crt_localeconv36;
   if(equal8(name,"___lc_locale_name_func"))return crt_lc_names36;
   if(equal8(name,"___mb_cur_max_func"))return crt_mb_max36;

@@ -18,6 +18,17 @@ typedef struct {
 } crt_locale36;
 static lock142 crt_locale_lock36;
 static crt_locale36 crt_c_locale36;
+/* Only the C locale is currently supported. Give a thread that opts out
+ * of shared locale updates a private copy, including classification and
+ * lconv storage. A reused thread slot must never inherit the old mode. */
+typedef struct {uint32_t owner;int local;crt_locale36 data;} crt_local_state36;
+static crt_local_state36 crt_thread_locale36[256];
+static crt_local_state36 *crt_locale_slot36(void){
+ uint32_t id=tid142();
+ crt_local_state36 *slot=crt_thread_locale36+(id&255);
+ if(slot->owner!=id){slot->owner=id;slot->local=0;}
+ return slot;
+}
 static const WCHAR crt_point36[]={'.',0},crt_empty36[]={0};
 static void MS crt_locales_enter36(void){lock_enter142(&crt_locale_lock36);}
 static void MS crt_locales_leave36(void){lock_leave142(&crt_locale_lock36);}
@@ -39,8 +50,21 @@ static crt_locale36 *crt_locale_data36(void){
    crt_point36,crt_empty36,crt_empty36,crt_empty36,crt_empty36,
    crt_empty36,crt_empty36,crt_empty36};
  }
+ crt_local_state36 *state=crt_locale_slot36();
+ if(state->local)v=&state->data;
  crt_locales_leave36();
  return v;
+}
+static int MS crt_config_thread36(int mode){
+ if(mode<0||mode>2){*f__errno()=22;return -1;}
+ crt_locale36 *current=crt_locale_data36();
+ crt_locales_enter36();
+ crt_local_state36 *slot=crt_locale_slot36();
+ int previous=slot->local?1:2;
+ if(mode==1&&!slot->local){slot->data=*current;slot->local=1;}
+ if(mode==2)slot->local=0;
+ crt_locales_leave36();
+ return previous;
 }
 static const char *MS crt_setlocale36(int category,const char *name){
  if((unsigned)category>5){*f__errno()=22;return 0;}
