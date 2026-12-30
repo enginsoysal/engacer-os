@@ -485,3 +485,5 @@ GetDateFormatA
 GetDateFormatEx
 GetTimeFormatA
 GetTimeFormatEx
+GetNumberFormatEx
+GetCurrencyFormatEx
