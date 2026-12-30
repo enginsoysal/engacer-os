@@ -1,0 +1,2 @@
+# AMD64 volume information
+Replay with python -B verify.py. Two QEMU boots on a disposable disk. Compare the first DWORD of the Engine Data GPT unique GUID with the first DWORD of the install record at offset 56. This fixture has equal prefixes and cannot distinguish which of these is used by the guest API. Verify the partition array and installation record CRCs, record build tag, serial, supplied C root and default root, label, file system, component limit, flags and output guards. Also exercise insufficient buffers and missing Q drive.
