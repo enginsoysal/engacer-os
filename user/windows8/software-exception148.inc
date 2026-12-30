@@ -87,6 +87,12 @@ static uint8_t MS f_RtlInstallFunctionTableCallback(uint64_t id,uint64_t base,un
 static uint8_t MS f_RtlDeleteFunctionTable(const void *id){
  return pe8_delete_unwind1411((uintptr_t)id);
 }
+static unsigned MS nt_add_grow36(uint64_t *out,const uint8_t *table,unsigned n,unsigned maximum,
+                                uint64_t base,uint64_t limit){
+ return pe8_register_grow36(out,table,n,maximum,base,limit);
+}
+static void MS nt_grow36(uint64_t handle,unsigned n){pe8_update_grow36(handle,n,0);}
+static void MS nt_drop_grow36(uint64_t handle){pe8_update_grow36(handle,0,1);}
 static uint8_t MS f_RtlAddFunctionTable(const uint8_t *table,unsigned count,uint64_t base){
  return pe8_add_unwind_table1411(table,count,base);
 }

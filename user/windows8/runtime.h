@@ -148,6 +148,8 @@ unsigned pe8_register_unwind1411(uint64_t,uint64_t,unsigned,
                                  const void *(MS *)(uint64_t,void *),void *);
 unsigned pe8_delete_unwind1411(uint64_t);
 unsigned pe8_add_unwind_table1411(const uint8_t*,unsigned,uint64_t);
+unsigned pe8_register_grow36(uint64_t *,const uint8_t *,unsigned,unsigned,uint64_t,uint64_t);
+void pe8_update_grow36(uint64_t,unsigned,unsigned);
 void msi8_execute(void);
 #ifdef ENGINE_M14
 unsigned exe148_source(const char*);

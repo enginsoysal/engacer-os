@@ -60,3 +60,6 @@ NtOpenFile
 NtQueryObject
 NtOpenDirectoryObject
 NtQueryDirectoryObject
+RtlAddGrowableFunctionTable
+RtlGrowFunctionTable
+RtlDeleteGrowableFunctionTable

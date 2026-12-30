@@ -88,7 +88,7 @@ typedef struct {
  uint64_t id,base,bytes;
  unwind_callback1411 callback;
  void *context;
- unsigned entries;
+ unsigned entries,maximum;
 } unwind_registration1411;
 static unwind_registration1411 unwind_tables1411[64];
 static lock142 unwind_tables_lock1411;
@@ -111,7 +111,7 @@ unsigned pe8_register_unwind1411(uint64_t id,uint64_t base,unsigned bytes,
                                  unwind_callback1411 callback,void *context){
  if((id&3)!=3||!bytes||base<W8_BASE||base>=W8_LIMIT||bytes>W8_LIMIT-base||
     !callback||sys8(W8_SYS_ACCESS,(uintptr_t)callback,1,5,0,0))return 0;
- return register_unwind1411((unwind_registration1411){id,base,bytes,callback,context,0});
+ return register_unwind1411((unwind_registration1411){id,base,bytes,callback,context,0,0});
 }
 unsigned pe8_add_unwind_table1411(const uint8_t *table,unsigned count,uint64_t base){
  if(!table||((uintptr_t)table&3u)||!count||count>262144||base<W8_BASE||base>=W8_LIMIT||
@@ -124,13 +124,61 @@ unsigned pe8_add_unwind_table1411(const uint8_t *table,unsigned count,uint64_t b
      (unwind&3u)||unwind>W8_LIMIT-base-4)return 0;
   end=next;
  }
- return register_unwind1411((unwind_registration1411){(uintptr_t)table,base,end,0,(void *)table,count});
+ return register_unwind1411((unwind_registration1411){(uintptr_t)table,base,end,0,(void *)table,count,0});
+}
+static uint64_t grow_serial36;
+static unsigned grow_valid36(const uint8_t *table,unsigned count,uint64_t base,uint64_t limit){
+ if(!table||((uintptr_t)table&3)||base<W8_BASE||limit<=base||limit>W8_LIMIT||
+    limit-base<4||(count&&sys8(W8_SYS_ACCESS,(uintptr_t)table,(uint64_t)count*12,1,0,0)))return 0;
+ uint32_t previous=0;
+ for(unsigned i=0;i<count;i++){
+  const uint8_t *entry=table+(uint64_t)i*12;
+  unsigned begin=u32(entry),end=u32(entry+4),info=u32(entry+8);
+  if(begin<previous||begin>=end||end>limit-base||(info&3)||info>W8_LIMIT-base-4)return 0;
+  previous=end;
+ }
+ return 1;
+}
+unsigned pe8_register_grow36(uint64_t *out,const uint8_t *table,unsigned count,unsigned maximum,
+                             uint64_t base,uint64_t limit){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,8,2,0,0))return 0xc0000005u;
+ if(!maximum||count>maximum||!grow_valid36(table,count,base,limit))return 0xc000000du;
+ lock_enter142(&unwind_tables_lock1411);
+ unsigned slot=64;
+ for(unsigned i=0;i<64;i++){
+  const unwind_registration1411 *other=unwind_tables1411+i;
+  if(!other->id){if(slot==64)slot=i;continue;}
+  if(other->base<limit&&base<other->base+other->bytes){
+   lock_leave142(&unwind_tables_lock1411);return 0xc0000018u;
+  }
+ }
+ if(slot==64||grow_serial36==UINT64_C(0x3fffffffffff)){
+  lock_leave142(&unwind_tables_lock1411);return 0xc000009au;
+ }
+ uint64_t id=UINT64_C(0x4752000000000001)|(++grow_serial36<<2);
+ unwind_tables1411[slot]=(unwind_registration1411){id,base,limit-base,0,(void *)table,count,maximum};
+ lock_leave142(&unwind_tables_lock1411);
+ *out=id;
+ return 0;
+}
+void pe8_update_grow36(uint64_t id,unsigned count,unsigned remove){
+ lock_enter142(&unwind_tables_lock1411);
+ for(unsigned i=0;i<64;i++){
+  unwind_registration1411 *t=unwind_tables1411+i;
+  if(t->id!=id||!t->maximum)continue;
+  if(remove)*t=(unwind_registration1411){0};
+  else if(count>t->entries&&count<=t->maximum&&
+          grow_valid36(t->context,count,t->base,t->base+t->bytes))t->entries=count;
+  break;
+ }
+ lock_leave142(&unwind_tables_lock1411);
 }
 unsigned pe8_delete_unwind1411(uint64_t id){
  if(!id)return 0;
  lock_enter142(&unwind_tables_lock1411);
  unsigned i=0;
  while(i<64&&unwind_tables1411[i].id!=id)++i;
+ if(i<64&&unwind_tables1411[i].maximum)i=64;
  if(i<64)unwind_tables1411[i]=(unwind_registration1411){0};
  lock_leave142(&unwind_tables_lock1411);
  return i<64;
@@ -193,11 +241,11 @@ const void *pe8_lookup_function1411(uint64_t pc,uint64_t *base){
  unwind_registration1411 table=lookup_unwind_table1411(pc);
  if(!table.id)return 0;
  const void *function=0;
- if(table.entries){
+ if(table.entries||table.maximum){
   unsigned low=0,high=table.entries;
   while(low<high){
    unsigned middle=low+(high-low)/2;
-   const uint8_t *entry=(const uint8_t *)table.context+12u*middle;
+   const uint8_t *entry=(const uint8_t *)table.context+(uint64_t)12*middle;
    if(sys8(W8_SYS_ACCESS,(uintptr_t)entry,12,1,0,0))return 0;
    if(pc-table.base<u32(entry))high=middle;
    else if(pc-table.base>=u32(entry+4))low=middle+1;
