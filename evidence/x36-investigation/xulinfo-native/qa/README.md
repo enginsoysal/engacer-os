@@ -1,0 +1,2 @@
+# AMD64 file information and end of file
+Replay with python -B verify.py. A new V6 file changes from 12037 to 4075 and then 16509 bytes while position stays 8081. Compare guest readback and the full V6 bytes after close against the fresh challenge and zero tail. Standard, tag and name checks include lengths, guards and odd byte boundaries. A read-only reopen cannot resize. Separate hostcheck.py records Windows length and error behavior against its own script and an isolated temporary file. The expected attribute is ARCHIVE, with no reparse tag.
