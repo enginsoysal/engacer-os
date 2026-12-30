@@ -291,3 +291,62 @@ static int MS f_RegDeleteKeyValueW(HANDLE root,const WCHAR *sub,const WCHAR *nam
  return registry_change_value36(root,sub,name,0,0,0,1);
 }
 #endif
+
+#ifdef ENGINE_M14
+/* Traverse by relative name, keeping one temporary grant at a time.
+ * The registry key record permits 767 UTF-8 bytes. Opening every node
+ * through its original root preserves view, ownership and grant checks. */
+static int MS f_RegDeleteTreeW(HANDLE root,const WCHAR *sub){
+ WCHAR path[768],name[768];
+ unsigned length=0;
+ if(sub){
+  for(;;){
+   if(length==768)return 206;
+   if(sys8(W8_SYS_ACCESS,(uintptr_t)(sub+length),2,1,0,0))return 998;
+   if(!(path[length]=sub[length]))break;
+   ++length;
+  }
+ }else path[0]=0;
+ unsigned base=length;
+ /* Do not interpret an empty name on a predefined root as permission
+  * to remove the entire user or machine hive. */
+ if(!base&&(registry_predefined143(root,0x80000001u)||
+            registry_predefined143(root,0x80000002u)))return 5;
+ for(;;){
+  HANDLE node=0;
+  int status=f_RegOpenKeyExW(root,path,0,0x1000bu,&node);
+  if(status)return status;
+  unsigned count=768;
+  status=f_RegEnumKeyExW(node,0,name,&count,0,0,0,0);
+  if(!status){
+   int closed=f_RegCloseKey(node);
+   if(closed)return closed;
+   if(!count)return 13;
+   if(length+!!length+count>=768)return 206;
+   if(length)path[length++]='\\';
+   memcpy(path+length,name,count*2);length+=count;path[length]=0;
+   continue;
+  }
+  if(status!=259){f_RegCloseKey(node);return status;}
+  if(!length){
+   /* NULL subkey keeps the key itself, including its current handles. */
+   for(;;){
+    count=768;
+    status=f_RegEnumValueW(node,0,name,&count,0,0,0,0);
+    if(status)break;
+    status=f_RegDeleteValueW(node,name);
+    if(status)break;
+   }
+   int closed=f_RegCloseKey(node);
+   return status==259?closed:status;
+  }
+  status=f_RegCloseKey(node);
+  if(status)return status;
+  status=f_RegDeleteKeyW(root,path);
+  if(status||length==base)return status;
+  while(length>base&&path[length-1]!='\\')--length;
+  if(length>base)--length;
+  path[length]=0;
+ }
+}
+#endif
