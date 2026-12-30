@@ -3467,6 +3467,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 
 #include "crt-output36.inc"
 #include "crt-locale36.inc"
+#include "crt-calendar36.inc"
 #include "crt-float36.inc"
 #endif
 #ifdef ENGINE_M14
@@ -3676,6 +3677,15 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"copysign"))return crt_copysign36;
   if(equal8(name,"pow"))return crt_pow36;
   if(equal8(name,"powf"))return crt_powf36;
+ }
+ if(name&&!case8(dll,"api-ms-win-crt-time-l1-1-0.dll")){
+  if(equal8(name,"_Getmonths"))return crt_months36;
+  if(equal8(name,"_W_Getmonths"))return crt_wmonths36;
+  if(equal8(name,"_Getdays"))return crt_days36;
+  if(equal8(name,"_W_Getdays"))return crt_wdays36;
+  if(equal8(name,"_W_Gettnames")||equal8(name,"_Gettnames"))return crt_tnames36;
+  if(equal8(name,"_Strftime"))return crt_strftime36;
+  if(equal8(name,"_Wcsftime"))return crt_wcsftime36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-locale-l1-1-0.dll")){
   if(equal8(name,"localeconv"))return crt_localeconv36;
