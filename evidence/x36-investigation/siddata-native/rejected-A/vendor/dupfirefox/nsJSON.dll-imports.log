@@ -1,0 +1,71 @@
+Origin: /Applications/Windows/{ED1B3C3B-BA09-4CF3-B37F-31EADC43BBBF}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/nsa0002.TMP/nsJSON.dll
+SHA-256: 705f4947fb94254c4e5084e6a962045f6a4e790dfc1ecf59cd0fc3feb38bcbbf
+Bytes: 34752
+LLVM (http://llvm.org/):
+llvm-readobj --coff-imports UAC.dll
+
+File: nsJSON.dll
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+Import {
+  Name: WININET.dll
+  ImportLookupTableRVA: 0x5B24
+  ImportAddressTableRVA: 0x5094
+  Symbol: HttpQueryInfoW (125)
+  Symbol: HttpSendRequestW (129)
+  Symbol: HttpAddRequestHeadersW (109)
+  Symbol: HttpOpenRequestW (120)
+  Symbol: InternetSetOptionW (222)
+  Symbol: InternetQueryDataAvailable (201)
+  Symbol: InternetReadFile (205)
+  Symbol: InternetConnectW (155)
+  Symbol: InternetCloseHandle (148)
+  Symbol: InternetOpenW (200)
+  Symbol: InternetCrackUrlW (158)
+}
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x5A90
+  ImportAddressTableRVA: 0x5000
+  Symbol: lstrcpyW (1577)
+  Symbol: GetModuleHandleA (622)
+  Symbol: CreateProcessW (227)
+  Symbol: CreateThread (240)
+  Symbol: GetExitCodeProcess (566)
+  Symbol: WaitForSingleObject (1479)
+  Symbol: CreatePipe (219)
+  Symbol: SetHandleInformation (1311)
+  Symbol: lstrcpynW (1580)
+  Symbol: lstrcatW (1568)
+  Symbol: FormatMessageW (419)
+  Symbol: CreateFileW (201)
+  Symbol: GetFileSize (581)
+  Symbol: ReadFile (1125)
+  Symbol: WriteFile (1541)
+  Symbol: CloseHandle (133)
+  Symbol: GetLastError (602)
+  Symbol: SetLastError (1315)
+  Symbol: GlobalAlloc (805)
+  Symbol: GlobalReAlloc (819)
+  Symbol: GlobalFree (812)
+  Symbol: lstrcmpW (1571)
+  Symbol: lstrcmpiW (1574)
+  Symbol: WideCharToMultiByte (1521)
+  Symbol: lstrlenA (1582)
+  Symbol: lstrlenW (1583)
+  Symbol: MultiByteToWideChar (994)
+  Symbol: LocalFree (963)
+}
+Import {
+  Name: USER32.dll
+  ImportLookupTableRVA: 0x5B04
+  ImportAddressTableRVA: 0x5074
+  Symbol: wsprintfW (970)
+  Symbol: IsCharAlphaNumericW (528)
+  Symbol: TranslateMessage (909)
+  Symbol: DispatchMessageW (185)
+  Symbol: PeekMessageW (668)
+  Symbol: PostMessageW (672)
+  Symbol: MsgWaitForMultipleObjectsEx (645)
+}

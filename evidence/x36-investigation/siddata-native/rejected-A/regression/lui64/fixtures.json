@@ -1,0 +1,11 @@
+{
+  "luiqa": {
+    "product": "{D725D361-9CDD-4BC7-B399-FC4E39127052}",
+    "arch": "x64;1033",
+    "files": {
+      "luiqa.exe": "773c5e26dfcd40af518c98eae0bf25073d65128091b035b8b991dc2a9dbccd86"
+    },
+    "sha256": "db7870132530f5e99cf2d93f61838de5319ee2715ea219e9b3e16f130742095d"
+  },
+  "challenge": "5aa0b77c72d6e0a5c125bcdf061fb8812bb61c63eaca152dcdb3e6375f8bc3ca"
+}

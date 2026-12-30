@@ -1,0 +1,11 @@
+{
+  "sdvqa": {
+    "product": "{A3A11B16-407F-4C00-84E3-5FB2AD99D10A}",
+    "arch": "Intel;1033",
+    "files": {
+      "sdvqa.exe": "4a0bb3df400f7e2fe931d3a254c31baa920b6496a5db1234abd871a26ece5fcc"
+    },
+    "sha256": "f03230fc32b2d865de1a0e5fe9d60c5ad6edc48a224edf3b0ede43f15d5b2e0a"
+  },
+  "challenge": "4e24967d6df4c71d226ed4d005afb77eee3858660a91fe41a46fa7aff39a9744"
+}

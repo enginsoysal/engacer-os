@@ -1,0 +1,44 @@
+{
+  "source": "cdc2c0fb0abb249f65471c73f4b5d3089220f34b",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/stagefault-native/.gitattributes",
+    "evidence/x36-investigation/stagefault-native/README.md",
+    "evidence/x36-investigation/stagefault-native/msi/SHA256SUMS",
+    "evidence/x36-investigation/stagefault-native/msi/base.py",
+    "evidence/x36-investigation/stagefault-native/msi/downloads.png",
+    "evidence/x36-investigation/stagefault-native/msi/expected.json",
+    "evidence/x36-investigation/stagefault-native/msi/guest.log.gz",
+    "evidence/x36-investigation/stagefault-native/msi/launch.png",
+    "evidence/x36-investigation/stagefault-native/msi/measure.py",
+    "evidence/x36-investigation/stagefault-native/msi/native.py",
+    "evidence/x36-investigation/stagefault-native/msi/observation.json",
+    "evidence/x36-investigation/stagefault-native/msi/pending.jsonl",
+    "evidence/x36-investigation/stagefault-native/msi/pending.py",
+    "evidence/x36-investigation/stagefault-native/msi/pin.json",
+    "evidence/x36-investigation/stagefault-native/msi/reference.json",
+    "evidence/x36-investigation/stagefault-native/msi/reference_archive.py",
+    "evidence/x36-investigation/stagefault-native/msi/review.png",
+    "evidence/x36-investigation/stagefault-native/msi/samples.jsonl",
+    "evidence/x36-investigation/stagefault-native/msi/stage.png",
+    "evidence/x36-investigation/stagefault-native/msi/verify.py",
+    "evidence/x36-investigation/stagefault-native/msi/verify_files.py",
+    "evidence/x36-investigation/siddata-native/exports.log",
+    "evidence/x36-investigation/siddata-native/frontier.py"
+  ],
+  "build": "cf3feb4e9c4d10a6d32fa7eba759a12c",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "267b405454de110264de5e54b5fb70b59c9af65666ce07237363ded64a8fd649",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "c9b987fe26a737bb66f4db23cbc6498625edc6127584f9227463997b5bafc24f",
+    "INIT.BIN": "68cbfde6c61d823af3f906aa59b163a609b34af7336ca72e91153a1acfbfd071",
+    "KERNEL.ELF": "8192f6e180bf3283090f6cee1391b1fccaf0fa91330907093723a1488e93593a",
+    "kernel.map": "9c558651c17d3d0a1f7ab59d2a2b4dc16ce74e1ed35b8385706289a6beac8b32"
+  },
+  "esp_trimmed": "7f7dac6cf68a5af779afde5857fdfb538c1cd3974407648fbe411ce74db85407",
+  "build_confirmation": "Development ESP b'cf3feb4e9c4d10a6d32fa7eba759a12c' 10240 36e7451a1bdb05e40a47570364b20c31be4ab13c4d0116ba0677c7ef05ad595c",
+  "profile": "distros/engacer-m14-api10.json",
+  "profile_sha256": "6531d3be7544d453dbe7d3f23fd883d8d9dd0a50bf57563500f25484aa413c78"
+}

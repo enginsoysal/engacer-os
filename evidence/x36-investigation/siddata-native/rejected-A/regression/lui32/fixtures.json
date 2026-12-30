@@ -1,0 +1,11 @@
+{
+  "luiqa": {
+    "product": "{31F1E958-30D4-409E-9C9F-F22C5F9D4D30}",
+    "arch": "Intel;1033",
+    "files": {
+      "luiqa.exe": "97297003bb19b21b9eed12be2a982b6088cf48a81280ce5d622fc6fbbba1ac59"
+    },
+    "sha256": "f2862ee0d48beafd1e60e5bd368cc4588e7fa3912def5f01c598f2c769199fec"
+  },
+  "challenge": "5aa0b77c72d6e0a5c125bcdf061fb8812bb61c63eaca152dcdb3e6375f8bc3ca"
+}

@@ -1,0 +1,11 @@
+{
+  "sdvqa": {
+    "product": "{68DE170C-322E-4F72-9E3E-7BFFFE1C4C95}",
+    "arch": "x64;1033",
+    "files": {
+      "sdvqa.exe": "5433180952b5aea52010d7baf86da642f7e7e6e59c5f720a510345da86e1dd55"
+    },
+    "sha256": "a0dd801bf68150d639b26c9587256e9770a169b785e1904cf43065837828a349"
+  },
+  "challenge": "4e24967d6df4c71d226ed4d005afb77eee3858660a91fe41a46fa7aff39a9744"
+}
