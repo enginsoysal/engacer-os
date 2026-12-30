@@ -1,0 +1,11 @@
+{
+  "mwtqa": {
+    "product": "{580F0FAE-8F84-488B-A1CD-02ED4D9B59BA}",
+    "arch": "Intel;1033",
+    "files": {
+      "mwtqa.exe": "f98d58e34cdb59d503efc5b6735e8c0ed537cb21e4a3cd2e9ad2379ab263025b"
+    },
+    "sha256": "12c90575198486bebc00a164d826033d0628c1d36b57f1cff116ff51194ec562"
+  },
+  "challenge": "aa9c1a45be7dbcd229313702d50a3d50f906b6c44d1e0e52a7a20b920e4afa6d"
+}

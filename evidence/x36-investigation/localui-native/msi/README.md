@@ -1,0 +1,7 @@
+# Original Firefox 160.0.1 x64 MSI · failed installation
+
+This separate full MSI trial used the same development ESP as the isolated probes. Files opened the original MSI via double-click in Downloads. The review-only worker reports 50 and exposes the stage action. The verified wrapped EXE was staged and explicitly run. Original MSI SHA-256 6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681. The clean baseline is an installed test disk paired with the development ESP and matching runtime. This is not a boot from a newly published ISO.
+
+The host independently extracted a reference inventory with an archive reader for comparison only. The guest ran the original binaries. measure.py read the live sparse disk without writing to it, retaining samples only when the catalog generation matched before and after the read. All 76 expected relative paths were observed with the reference size and SHA-256 across the samples. They need not all have been present in the same generation. The parent created an i386 child, which exited with code 2. The parent exited zero but the installation job failed with code 2. No installed product remained. The final disk retained six new paths, including the installation generation. See observation.json for the complete difference.
+
+Run python -B verify.py for replay and ten negative checks. native.py and measure.py use the project QA environment with a private original MSI and installed disk. reference_archive.py regenerates expected.json from the original embedded executable. Supplier binaries are not included.

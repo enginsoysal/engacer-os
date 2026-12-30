@@ -1,0 +1,113 @@
+Origin: /Applications/Windows/{ED1B3C3B-BA09-4CF3-B37F-31EADC43BBBF}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/nsw0002.TMP/UAC.dll
+SHA-256: ec6a56d981892bf251df1439bea425a5f6c7e1c7312d44bedd5e2957f270338c
+Bytes: 29120
+LLVM (http://llvm.org/):
+llvm-readobj --coff-imports UAC.dll
+
+File: UAC.dll
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x3B4C
+  ImportAddressTableRVA: 0x1024
+  Symbol: GlobalAlloc (494)
+  Symbol: lstrlenW (960)
+  Symbol: lstrcpynW (957)
+  Symbol: GetVersionExW (480)
+  Symbol: lstrcmpiW (951)
+  Symbol: GetCurrentThreadId (318)
+  Symbol: LoadLibraryW (587)
+  Symbol: FreeLibrary (239)
+  Symbol: GetProcAddress (408)
+  Symbol: CreateProcessW (99)
+  Symbol: GetExitCodeProcess (338)
+  Symbol: WaitForSingleObject (901)
+  Symbol: DuplicateHandle (140)
+  Symbol: Sleep (841)
+  Symbol: GetCurrentProcessId (315)
+  Symbol: CreateThread (105)
+  Symbol: GetCommandLineW (265)
+  Symbol: OpenProcess (636)
+  Symbol: GetLastError (361)
+  Symbol: FormatMessageW (235)
+  Symbol: LocalFree (594)
+  Symbol: GlobalFree (501)
+  Symbol: CloseHandle (46)
+  Symbol: SetLastError (797)
+  Symbol: GetModuleFileNameW (374)
+  Symbol: GetPrivateProfileIntW (399)
+  Symbol: GetPrivateProfileStringW (405)
+  Symbol: LoadLibraryA (584)
+  Symbol: GetModuleHandleW (378)
+}
+Import {
+  Name: USER32.dll
+  ImportLookupTableRVA: 0x3BCC
+  ImportAddressTableRVA: 0x10A4
+  Symbol: DialogBoxParamW (159)
+  Symbol: CharNextW (44)
+  Symbol: UnhookWindowsHookEx (685)
+  Symbol: CallNextHookEx (26)
+  Symbol: GetClassNameW (253)
+  Symbol: SetWindowsHookExW (650)
+  Symbol: SendMessageTimeoutW (574)
+  Symbol: WaitForInputIdle (716)
+  Symbol: DefWindowProcW (143)
+  Symbol: PostMessageW (514)
+  Symbol: GetLastActivePopup (296)
+  Symbol: PostQuitMessage (515)
+  Symbol: SetForegroundWindow (598)
+  Symbol: DispatchMessageW (162)
+  Symbol: GetMessageW (318)
+  Symbol: CreateWindowExW (97)
+  Symbol: RegisterClassW (536)
+  Symbol: UnregisterClassW (691)
+  Symbol: GetWindowTextW (378)
+  Symbol: TranslateMessage (681)
+  Symbol: IsDialogMessageW (418)
+  Symbol: PeekMessageW (512)
+  Symbol: MsgWaitForMultipleObjects (492)
+  Symbol: IsWindow (429)
+  Symbol: GetWindowThreadProcessId (379)
+  Symbol: MessageBoxW (485)
+  Symbol: SetWindowLongW (640)
+  Symbol: LoadImageW (448)
+  Symbol: DestroyWindow (153)
+  Symbol: GetWindowLongW (367)
+  Symbol: EnableWindow (196)
+  Symbol: ShowWindow (657)
+  Symbol: SetWindowTextW (646)
+  Symbol: wsprintfW (726)
+  Symbol: GetDlgItem (273)
+  Symbol: SendMessageW (575)
+  Symbol: LoadStringW (459)
+  Symbol: EndDialog (198)
+}
+Import {
+  Name: ADVAPI32.dll
+  ImportLookupTableRVA: 0x3B28
+  ImportAddressTableRVA: 0x1000
+  Symbol: RegCloseKey (457)
+  Symbol: QueryServiceStatus (449)
+  Symbol: OpenServiceW (430)
+  Symbol: CloseServiceHandle (62)
+  Symbol: OpenSCManagerW (428)
+  Symbol: OpenProcessToken (426)
+  Symbol: RegQueryValueExW (493)
+  Symbol: RegOpenKeyExW (483)
+}
+Import {
+  Name: SHELL32.dll
+  ImportLookupTableRVA: 0x3BC4
+  ImportAddressTableRVA: 0x109C
+  Symbol: ShellExecuteExW (266)
+}
+Import {
+  Name: ole32.dll
+  ImportLookupTableRVA: 0x3C68
+  ImportAddressTableRVA: 0x1140
+  Symbol: CoInitialize (58)
+  Symbol: CoUninitialize (104)
+}

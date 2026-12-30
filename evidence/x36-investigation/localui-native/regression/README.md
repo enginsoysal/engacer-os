@@ -1,0 +1,1 @@
+QEMU X36 MsgWaitForMultipleObjects. Manual-reset event, elapsed unsignalled wait, reset, private post with seeded payload and a physical QMP X keystroke after a visible progress signal. Check stale and missing handles independently on each start. The verifier checks the measured elapsed interval with tolerance; mutations exclude measured elapsed and PID. No installation claim.
