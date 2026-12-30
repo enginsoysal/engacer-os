@@ -1,6 +1,6 @@
 /* Compare UTF-16 code units, including embedded NULs when counted.
  * No locale, multi-character expansions or surrogate pair folding.
- * Reversible Unicode 15 BMP casing can differ from older NLS tables. */
+ * Reversible Unicode 5.1 simple casing is separate from path folding. */
 #include "ordinal-map36.inc"
 static unsigned ordinal_upper36(unsigned unit){
  if(unit<128)return unit>='a'&&unit<='z'?unit-32:unit;
