@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        57,
+        "deferred",
+        "advapi32.dll!RegDeleteTreeW"
+      ]
+    ]
+  }
+}
