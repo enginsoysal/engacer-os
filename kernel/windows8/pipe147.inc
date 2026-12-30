@@ -12,7 +12,7 @@ typedef struct {unsigned head,count,payload;uint8_t data[1536];} named_ring1411;
 typedef struct {
  char name[256],owner[256];
  unsigned server_pid36,server,client,connected,access,message,max_instances,overlapped,connect_space;
- uint64_t connect_request,connect_event;
+ uint64_t connect_request,connect_event,connect_thread36;
  named_ring1411 rings[2];
 } named_pipe1411;
 static named_pipe1411 *named_pipes1411[PIPE_OBJECTS147];
@@ -34,9 +34,10 @@ static void pipe_complete_connect1411(named_pipe1411 *pipe,unsigned error){
  if(!pipe->connect_request)return;
  unsigned caller=active_space142;
  active_space142=pipe->connect_space;
- uint64_t result[2]={error?(0xc0070000u|error):0,0};
+ uint64_t result[2]={error==995?0xc0000120u:error?(0xc0070000u|error):0,0};
  uint64_t request=pipe->connect_request,event=pipe->connect_event;
  pipe->connect_request=0;
+ pipe->connect_thread36=0;
  pipe->connect_event=0;
  if(spaces142[active_space142]){
   user8(request,result,sizeof(result),1);
@@ -116,6 +117,7 @@ static int64_t pipe_call147(uint64_t operation,uint64_t a,uint64_t b,uint64_t c,
  pipe_cap147*cap=pipe_find147(process,a);if(!cap)return -6;
  if(operation==WPIPE_CLOSE147)return b||c?-87:-(int64_t)pipe_close147(process,a);
  if(operation==WPIPE_QUERY147)return b||c?-87:(int64_t)cap->inherit;
+ if(operation==WPIPE_NAMED_CANCEL1411&&cap->kind!=3)return -1168;
  if(cap->kind>=3)return named_pipe_io1411(cap,(unsigned)operation,b,c,f);
  if(operation==WPIPE_NAMED_MODE1411||operation==WPIPE_NAMED_TRANSACTION_CHECK1411)return -6;
  if(operation==WPIPE_FLAGS147){if(b&~1u||c&~1u)return -87;cap->inherit=(cap->inherit&~(unsigned)b)|((unsigned)c&(unsigned)b);return 0;}

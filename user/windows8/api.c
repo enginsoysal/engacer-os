@@ -1062,8 +1062,9 @@ static int file_overlapped1411(HANDLE handle,void *buffer,unsigned size,unsigned
  return 1;
 }
 
-static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlapped,
-                                     unsigned *transferred,int wait){
+static unsigned MS f_WaitForSingleObjectEx(HANDLE,unsigned,int);
+static int MS f_GetOverlappedResultEx(HANDLE handle,const volatile overlapped143 *overlapped,
+                                      unsigned *transferred,unsigned timeout,int alertable){
  if(!overlapped||!transferred){last8(87);return 0;}
  if(sys8(W8_SYS_ACCESS,(uintptr_t)overlapped,sizeof(*overlapped),1,0,0)||
     sys8(W8_SYS_ACCESS,(uintptr_t)transferred,sizeof(*transferred),2,0,0)){
@@ -1075,16 +1076,22 @@ static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlappe
   if(pe8_usb_query_file1413(handle)<0){last8(6);return 0;}
  }else if(file_api143(handle,4,0,0)<0)return 0;
  unsigned status=(unsigned)overlapped->internal;
- if(status==0x103&&wait){
+ if(status==0x103&&timeout){
   HANDLE event=overlapped->event&~UINT64_C(1);
   if(!event){last8(50);return 0;}
-  if(f_WaitForSingleObject(event,UINT32_MAX)!=0)return 0;
+  unsigned result=f_WaitForSingleObjectEx(event,timeout,alertable);
+  if(result){if(result!=UINT32_MAX)last8(result);return 0;}
   status=(unsigned)overlapped->internal;
  }
  if(status==0x103){last8(996);return 0;}
  *transferred=(unsigned)overlapped->high;
+ if(status==0xc0000120u){last8(995);return 0;}
  if(status){last8((status>>16)==0xc007?status&0xffff:31);return 0;}
  return 1;
+}
+static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlapped,
+                                     unsigned *transferred,int wait){
+ return f_GetOverlappedResultEx(handle,overlapped,transferred,wait?UINT32_MAX:0,0);
 }
 #endif
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
@@ -1189,6 +1196,29 @@ static int MS f_CancelIoEx(HANDLE handle,const overlapped143 *overlapped){
  // The current file operations complete inline, leaving no pending request.
  last8(1168);
  return 0;
+}
+static int MS f_CancelIo(HANDLE handle){
+ unsigned saved=f_GetLastError();
+ if(pipe_handle147(handle)){
+  if(pipe_api147(WPIPE_NAMED_CANCEL1411,handle,0,1)<0&&f_GetLastError()!=1168)return 0;
+ }else{
+  // Socket and USB queues do not yet retain the issuing thread.
+  if((handle>>48)==0x9357||usb_file_handle1413(handle)){last8(50);return 0;}
+  if(file_api143(handle,4,0,0)<0)return 0;
+ }
+ last8(saved);return 1;
+}
+static unsigned MS nt_cancel_io36(HANDLE handle,const void *request,uint64_t *result){
+ if(!result||sys8(W8_SYS_ACCESS,(uintptr_t)result,16,2,0,0))return 0xc0000005u;
+ unsigned saved=f_GetLastError(),status=0;
+ if((handle>>48)==0x9357||usb_file_handle1413(handle))return 0xc00000bbu;
+ if(!f_CancelIoEx(handle,request)){
+  unsigned error=f_GetLastError();
+  status=error==1168?0xc0000225u:error==6?0xc0000008u:0xc000000du;
+ }
+ last8(saved);
+ result[0]=status;result[1]=0;
+ return status;
 }
 #endif
 static unsigned MS f_SetFilePointer(HANDLE h,int32_t low,int32_t*high,unsigned method){
@@ -3460,7 +3490,7 @@ static const api8 api8_table[]={
  API8(LCIDToLocaleName,1),API8(LocaleNameToLCID,1),API8(GetLocaleInfoEx,1),API8(GetLocaleInfoW,1),API8(ResolveLocaleName,1),API8(GetUserDefaultLocaleName,1),API8(GetUserPreferredUILanguages,1),
  API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
- API8(GetOverlappedResult,1),
+ API8(GetOverlappedResult,1),API8(GetOverlappedResultEx,1),API8(CancelIo,1),
  API8(SetThreadContext,1),API8(GetThreadContext,1),API8(GetEnabledXStateFeatures,1),
  API8(InitializeContext,1),API8(LocateXStateFeature,1),API8(SetXStateFeaturesMask,1),API8(GetXStateFeaturesMask,1),
  API8(CopyContext,1),
@@ -3910,6 +3940,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-core-path-l1-1-0.dll")&&equal8(name,"PathCchCanonicalize"))return path_canon36;
  if(name&&!case8(dll,"ntdll.dll")){
+  if(equal8(name,"NtCancelIoFileEx"))return nt_cancel_io36;
   if(equal8(name,"RtlInitUnicodeString"))return nt_init_text36;
   if(equal8(name,"RtlFreeUnicodeString"))return nt_free_text36;
   if(equal8(name,"RtlDosPathNameToNtPathName_U_WithStatus"))return nt_dospath36;

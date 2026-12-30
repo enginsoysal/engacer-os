@@ -71,7 +71,9 @@ static int64_t named_pipe_io1411(pipe_cap147 *cap,unsigned operation,
   return pipe->connected?0:-233;
  }
  if(operation==WPIPE_NAMED_CANCEL1411){
-  if(cap->kind!=3||bytes)return -87;
+  if(cap->kind!=3||bytes>1)return -87;
+  if(pipe->connect_space!=active_space142||
+     (bytes&&pipe->connect_thread36!=thread_token142(current142)))return -1168;
   if(!pipe->connect_request||(buffer&&buffer!=pipe->connect_request))return -1168;
   pipe_complete_connect1411(pipe,995);
   return 0;
@@ -92,6 +94,7 @@ static int64_t named_pipe_io1411(pipe_cap147 *cap,unsigned operation,
    if(user8(buffer,pending,sizeof(pending),1))return -998;
    pipe->connect_space=active_space142;
    pipe->connect_request=buffer;
+   pipe->connect_thread36=thread_token142(current142);
    pipe->connect_event=event;
    return -997;
   }

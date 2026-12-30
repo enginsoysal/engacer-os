@@ -53,3 +53,4 @@ RtlFreeUnicodeString
 RtlDosPathNameToNtPathName_U_WithStatus
 RtlFreeHeap
 NtClose
+NtCancelIoFileEx
