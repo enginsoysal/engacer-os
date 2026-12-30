@@ -3460,6 +3460,7 @@ static char **MS crt_initial_env36(void){return initenv8;}
 static char ***MS crt_env_addr36(void){return &env8;}
 
 #include "crt-output36.inc"
+#include "crt-locale36.inc"
 #endif
 #ifdef ENGINE_M14
 #include "print1413.inc"
@@ -3658,6 +3659,18 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_wcsdup"))return crt_wcsdup36;
   if(equal8(name,"wcscpy_s"))return crt_wcscpy_s36;
   if(equal8(name,"isspace"))return crt_space36;
+ }
+ if(name&&!case8(dll,"api-ms-win-crt-locale-l1-1-0.dll")){
+  if(equal8(name,"localeconv"))return crt_localeconv36;
+  if(equal8(name,"___lc_locale_name_func"))return crt_lc_names36;
+  if(equal8(name,"___mb_cur_max_func"))return crt_mb_max36;
+  if(equal8(name,"___lc_codepage_func"))return crt_lc_cp36;
+  if(equal8(name,"___lc_collate_cp_func"))return crt_collate_cp36;
+  if(equal8(name,"__pctype_func"))return crt_pctype36;
+  if(equal8(name,"setlocale"))return crt_setlocale36;
+  if(equal8(name,"_wsetlocale"))return crt_wsetlocale36;
+  if(equal8(name,"_lock_locales"))return crt_locales_enter36;
+  if(equal8(name,"_unlock_locales"))return crt_locales_leave36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
   if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
