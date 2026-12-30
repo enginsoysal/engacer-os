@@ -2896,6 +2896,28 @@ static int MS legacy_RegCloseKey(HANDLE h){if(h<0x4000||h>=0x4010||!registry_han
 /* Default terminate invokes abort. This profile has no installed SIGABRT
  * handler or error-reporting service. Do not run normal CRT exit callbacks. */
 static NORETURN void MS f_abort(void){exit8(3);}
+/* The UCRT reporting bit records a local process failure. No remote WER service. */
+static unsigned abort_flags36=2;
+static unsigned MS crt_abort_flags36(unsigned flags,unsigned mask){
+ unsigned old=__atomic_load_n(&abort_flags36,__ATOMIC_ACQUIRE);
+ for(;;){
+  unsigned next=(old&~mask)|(flags&mask);
+  if(__atomic_compare_exchange_n(&abort_flags36,&old,next,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))return old;
+ }
+}
+static NORETURN void MS crt_abort36(void){
+ unsigned flags=__atomic_load_n(&abort_flags36,__ATOMIC_ACQUIRE);
+ if(flags&1){
+  static const char message[]="\nThis application has requested the Runtime to terminate it in an unusual way.\n";
+  unsigned written=0;
+  if(!f_WriteFile(f_GetStdHandle((unsigned)-12),message,sizeof(message)-1,&written,0))print8(message);
+ }
+ if(flags&2){
+  copy8(job8->message,"Abnormal program termination (SIGABRT).",sizeof(job8->message));
+  print8("\nAbnormal program termination (SIGABRT).\n");
+ }
+ exit8(3);
+}
 /* Windows long stays 32 bits on AMD64. */
 static int32_t MS crt_atol36(const char *text){
  int64_t value=f__atoi64(text);
@@ -3800,6 +3822,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
   if(equal8(name,"strerror"))return crt_error_text36;
+  if(equal8(name,"_set_abort_behavior"))return crt_abort_flags36;
+  if(equal8(name,"abort"))return crt_abort36;
   if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;
   if(equal8(name,"_seh_filter_exe"))return f__XcptFilter;
   if(equal8(name,"_initialize_onexit_table"))return crt_table_init36;
@@ -4021,6 +4045,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"fgetc"))return f_fgetc;
   if(equal8(name,"fflush"))return f_fflush;
   if(equal8(name,"_fileno"))return f__fileno;
+  if(equal8(name,"__stdio_common_vfscanf"))return crt_filescan36;
   if(equal8(name,"__stdio_common_vsscanf"))return crt_scan36;
   if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
   if(equal8(name,"__stdio_common_vsprintf_s"))return crt_vsprintf_s36;

@@ -14,20 +14,75 @@ static int scan_set36(const char **format,uint8_t set[256]){
  if(!*p)return 0;
  *format=(const char *)(p+1);return 1;
 }
-static int MS crt_scan36(uint64_t options,const char *input,size_t count,const char *fmt,
-                         void *locale,__builtin_ms_va_list args){
- if(!input||!fmt||locale||(options&~UINT64_C(7))){*f__errno()=22;return -1;}
- const unsigned char *src=(const unsigned char*)input;
- size_t pos=0;int assigned=0;
-#define INPUT36 (pos<count?src[pos]:0)
+/* Retain only the current field and one lookahead character. */
+typedef struct {
+ crt_stream1413 *file;
+ const unsigned char *text;
+ size_t count,pos,start,used,capacity;
+ unsigned char *buf;
+ int error;
+} scan_source36;
+static int scan_peek36(scan_source36 *in,size_t at){
+ if(at>=in->count)return -1;
+ if(!in->file)return in->text[at]?in->text[at]:-1;
+ while(at-in->start>=in->used){
+  if(in->used==in->capacity){
+   size_t n=in->capacity?in->capacity*2:128;
+   unsigned char *buf=n>in->capacity?f_realloc(in->buf,n):0;
+   if(!buf){in->error=12;return -1;}
+   in->buf=buf;in->capacity=n;
+  }
+  int ch=crt_stream_get1413(in->file);
+  if(ch<0){in->count=in->start+in->used;return -1;}
+  in->buf[in->used++]=(uint8_t)ch;
+ }
+ return in->buf[at-in->start];
+}
+static void scan_drop36(scan_source36 *in){
+ if(!in->file)return;
+ size_t n=in->pos-in->start;
+ if(n&&n<=in->used){
+  in->used-=n;
+  if(in->used)memmove(in->buf,in->buf+n,in->used);
+  in->start=in->pos;
+ }
+}
+static size_t scan_float_token36(scan_source36 *in,size_t limit){
+ size_t i=0;
+#define PEEK36 (i<limit?scan_peek36(in,in->pos+i):-1)
+ if(PEEK36=='+'||PEEK36=='-')++i;
+ if((PEEK36|32)=='i'||(PEEK36|32)=='n'){
+  const char *word=(PEEK36|32)=='i'?"infinity":"nan";
+  while(*word&&(PEEK36|32)==*word){++i;++word;}
+  return i;
+ }
+ int hex=0;
+ if(PEEK36=='0'){++i;if((PEEK36|32)=='x'){++i;hex=1;}}
+ unsigned base=hex?16:10;
+ while(parse_digit36(PEEK36)<base)++i;
+ if(PEEK36=='.'){++i;while(parse_digit36(PEEK36)<base)++i;}
+ if((PEEK36|32)==(hex?'p':'e')){
+  ++i;
+  if(PEEK36=='+'||PEEK36=='-')++i;
+  while(parse_digit36(PEEK36)<10)++i;
+ }
+#undef PEEK36
+ return i;
+}
+static int scan_core36(uint64_t options,scan_source36 *in,const char *fmt,
+                       void *locale,__builtin_ms_va_list args){
+ if(!fmt||locale||(options&~UINT64_C(7))){*f__errno()=22;return -1;}
+ int assigned=0;
+#define INPUT36 scan_peek36(in,in->pos)
  while(*fmt){
+  scan_drop36(in);
   unsigned c=(unsigned char)*fmt++;
-  if(scan_space36(c)){while(scan_space36(INPUT36))++pos;continue;}
+  if(scan_space36(c)){while(scan_space36(INPUT36)){++in->pos;scan_drop36(in);}continue;}
   if(c!='%'||*fmt=='%'){
    if(c=='%')++fmt;
-   if(!INPUT36)goto exhausted;
-   if(INPUT36!=c)break;
-   ++pos;continue;
+   if(INPUT36<0)goto exhausted;
+   if((unsigned)INPUT36!=c)break;
+   ++in->pos;continue;
   }
   int skip=*fmt=='*';fmt+=skip;
   size_t width=0;
@@ -48,48 +103,52 @@ static int MS crt_scan36(uint64_t options,const char *input,size_t count,const c
   c=(unsigned char)*fmt++;
   if(!c)goto invalid;
   if(c=='n'){
-   if(!skip){void *out=__builtin_va_arg(args,void *);if(!out)goto invalid;memcpy(out,&pos,len);}
+   if(!skip){void *out=__builtin_va_arg(args,void *);if(!out)goto invalid;memcpy(out,&in->pos,len);}
    continue;
   }
-  if(c!='c'&&c!='C'&&c!='[')while(scan_space36(INPUT36))++pos;
-  if(!INPUT36)goto exhausted;
-  size_t limit=count-pos;
+  if(c!='c'&&c!='C'&&c!='[')while(scan_space36(INPUT36)){++in->pos;scan_drop36(in);}
+  if(INPUT36<0)goto exhausted;
+  size_t limit=in->count-in->pos;
   if(width&&width<limit)limit=width;
-  size_t start=pos;
+  size_t start=in->pos;
   if(c=='s'||c=='S'||c=='c'||c=='C'||c=='['){
    int chars=c=='c'||c=='C';
    if((c=='S'||c=='C')&&!shortform)wide=1;
    uint8_t set[256];
    if(c=='['&&!scan_set36(&fmt,set))goto invalid;
    if(chars&&!width)limit=1;
-   while(pos-start<limit&&INPUT36){
+   void *out=skip?0:__builtin_va_arg(args,void *);
+   if(!skip&&!out)goto invalid;
+   size_t cap=(!skip&&(options&1))?__builtin_va_arg(args,unsigned):SIZE_MAX;
+   if(!cap){*f__errno()=12;return assigned;}
+   while(in->pos-start<limit&&INPUT36>=0){
     if(c=='['?!set[INPUT36]:!chars&&scan_space36(INPUT36))break;
-    ++pos;
+    ++in->pos;
+    if(in->pos-start>cap-(unsigned)!chars)break;
    }
-   size_t n=pos-start;
+   size_t n=in->pos-start;
+   const unsigned char *src=in->file?in->buf:in->text+start;
    if(!n)break;
    if(!skip){
-    void *out=__builtin_va_arg(args,void *);if(!out)goto invalid;
     if(options&1){
-     unsigned cap=__builtin_va_arg(args,unsigned);
      if(!cap||n+(unsigned)!chars>cap){
       if(cap){
        size_t copied=cap-(unsigned)!chars;
-       if(wide){for(size_t i=0;i<copied;i++)((WCHAR*)out)[i]=src[start+i];}
-       else memcpy(out,src+start,copied);
+       if(wide){for(size_t i=0;i<copied;i++)((WCHAR*)out)[i]=src[i];}
+       else memcpy(out,src,copied);
        memset(out,0,wide?2:1);
       }
       *f__errno()=12;
-      pos=start+(size_t)cap+!!chars;
-      return !assigned&&!INPUT36?-1:assigned;
+      in->pos=start+(size_t)cap+!!chars;
+      return !assigned&&INPUT36<0?-1:assigned;
      }
     }
     if(wide){
      WCHAR *w=out;
-     for(size_t i=0;i<n;++i)w[i]=src[start+i];
+     for(size_t i=0;i<n;++i)w[i]=src[i];
      if(!chars)w[n]=0;
     }else{
-     memcpy(out,src+start,n);
+     memcpy(out,src,n);
      if(!chars)((char*)out)[n]=0;
     }
     ++assigned;
@@ -99,29 +158,31 @@ static int MS crt_scan36(uint64_t options,const char *input,size_t count,const c
   uint64_t value=0;
   unsigned lower=c|32;
   if(lower=='e'||lower=='f'||lower=='a'||lower=='g'){
-   size_t n=0;value=parse_value36(src+pos,0,&n,!wide,limit);
+   if(in->file)limit=scan_float_token36(in,limit);
+   size_t n=0;value=parse_value36(in->file?in->buf:in->text+in->pos,0,&n,!wide,limit);
+   if(in->file&&n!=limit){in->pos+=limit;break;}
    if(!n)break;
-   pos+=n;len=wide?8:4;
+   in->pos+=n;len=wide?8:4;
   }else{
    unsigned base=c=='o'?8:lower=='x'||c=='p'?16:c=='i'?0:c=='d'||c=='u'?10:99;
    if(base==99)goto invalid;
    if(c=='p')len=8;
    int neg=INPUT36=='-';
-   if(neg||INPUT36=='+')++pos;
-   if(pos-start>=limit)break;
+   if(neg||INPUT36=='+')++in->pos;
+   if(in->pos-start>=limit)break;
    if((!base||base==16)&&INPUT36=='0'){
-    if(limit-(pos-start)>=2&&(src[pos+1]|32)=='x'){pos+=2;base=16;}
+    if(limit-(in->pos-start)>=2&&(scan_peek36(in,in->pos+1)|32)=='x'){in->pos+=2;base=16;}
     else if(!base)base=8;
    }
    if(!base)base=10;
-   size_t first=pos;int overflow=0;
-   while(pos-start<limit){
+   size_t first=in->pos;int overflow=0;
+   while(in->pos-start<limit){
     unsigned d=parse_digit36(INPUT36);
     if(d>=base)break;
     if(value>(UINT64_MAX-d)/base)overflow=1;
-    value=value*base+d;++pos;
+    value=value*base+d;++in->pos;
    }
-   if(pos==first)break;
+   if(in->pos==first)break;
    if(overflow){value=UINT64_MAX;*f__errno()=34;}
    else if(neg)value=0-value;
   }
@@ -135,4 +196,29 @@ static int MS crt_scan36(uint64_t options,const char *input,size_t count,const c
  return assigned;
 exhausted:return assigned?assigned:-1;
 invalid:*f__errno()=22;return assigned;
+}
+
+static int MS crt_scan36(uint64_t options,const char *input,size_t count,const char *fmt,
+                         void *locale,__builtin_ms_va_list args){
+ if(!input){*f__errno()=22;return -1;}
+ scan_source36 in={.text=(const unsigned char*)input,.count=count};
+ return scan_core36(options,&in,fmt,locale,args);
+}
+static int MS crt_filescan36(uint64_t options,crt_file8 *file,const char *fmt,
+                             void *locale,__builtin_ms_va_list args){
+ crt_stream1413 *s=crt_stream_lookup1413(file);
+ if(!s){*f__errno()=22;return -1;}
+ lock_enter142(&s->lock);
+ scan_source36 in={.file=s,.count=SIZE_MAX};
+ int result=scan_core36(options,&in,fmt,locale,args);
+ scan_drop36(&in);
+ if(in.used){
+  if(in.used==1&&s->pushed<sizeof(s->push)){
+   s->push[s->pushed++]=in.buf[0];file->flags&=~CRT_EOF8;
+  }else in.error=5;
+ }
+ if(in.buf)free8(in.buf);
+ if(in.error){*f__errno()=in.error;file->flags|=CRT_ERROR8;result=-1;}
+ lock_leave142(&s->lock);
+ return result;
 }
