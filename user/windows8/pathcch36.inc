@@ -23,7 +23,8 @@ static unsigned MS path_canon36(WCHAR *out,size_t cap,const WCHAR *input){
   buf[n++]=*s++;
   if(*s=='\\'&&n==1)buf[n++]=*s++;
  }
- size_t root=n;
+ size_t root=n,peak=n;
+ buf[n]=0;
  while(*s){
   const WCHAR *part=s;
   while(*s&&*s!='\\')++s;
@@ -37,16 +38,22 @@ static unsigned MS path_canon36(WCHAR *out,size_t cap,const WCHAR *input){
     if(!*s&&n>root)--n;
     else if(!*s&&n==2&&root==2)--n;
    }else if(!*s&&n>root)--n;
+   buf[n]=0;
    if(*s)++s;
    continue;
   }
   memcpy(buf+n,part,count*sizeof(WCHAR));n+=count;
   if(*s)buf[n++]=*s++;
+  buf[n]=0;
+  if(n>peak)peak=n;
+  if(n>=cap){hr=0x8007007au;break;}
  }
- while(n&&buf[n-1]=='.'&&(n<2||buf[n-2]!='*'))--n;
- if(!n||(n==2&&path_drive36(buf)))buf[n++]='\\';
- if(!hr){
-  size_t copied=n<cap?n:cap-1;
+ while(n&&buf[n-1]=='.'&&(n<2||buf[n-2]!='*'))buf[--n]=0;
+ if(!n||(n==2&&cap>3&&path_drive36(buf)))buf[n++]='\\';
+ buf[n]=0;
+ if(n>peak)peak=n;
+ if(!hr||hr==0x8007007au){
+  size_t copied=peak<cap?peak:cap-1;
   memcpy(out,buf,copied*sizeof(WCHAR));out[copied]=0;
   if(n>=cap)hr=0x8007007au;
  }

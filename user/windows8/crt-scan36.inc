@@ -165,6 +165,9 @@ static int scan_core36(uint64_t options,scan_source36 *in,const WCHAR *fmt,
      }else memcpy(out,src,n);
      if(!chars)((char*)out)[n]=0;
     }
+    /* A partial character field writes its input but does not count
+     * as an assignment unless legacy partial matching is requested. */
+    if(chars&&n<width&&!(options&4))goto exhausted;
     ++assigned;
    }
    continue;
