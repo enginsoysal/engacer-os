@@ -469,7 +469,7 @@ unsigned v6_replace36(v6_volume*v,const char*const*names,const char*const*meta,
  if(names[2]){
   int b=data[2]<0?data[1]:data[2];
   v6_entry *backup=v->pending+b;
-  *backup=*dest;zero(backup->path,sizeof(backup->path));
+  copy(backup,dest,sizeof(*backup));zero(backup->path,sizeof(backup->path));
   for(unsigned z=0;names[2][z];z++)backup->path[z]=names[2][z];
  }
  const v6_entry *fresh=v->entries+data[1];
