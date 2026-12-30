@@ -1,0 +1,34 @@
+{
+  "nss3.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        1,
+        "deferred",
+        "KERNEL32.dll!CancelIo"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        5,
+        "deferred",
+        "kernel32.dll!CancelIo"
+      ],
+      [
+        3,
+        110,
+        "deferred",
+        "kernel32.dll!GetOverlappedResultEx"
+      ],
+      [
+        5,
+        0,
+        "deferred",
+        "ntdll.dll!NtCancelIoFileEx"
+      ]
+    ]
+  }
+}
