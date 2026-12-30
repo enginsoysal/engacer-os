@@ -56,7 +56,7 @@ static int MS crt_setvbuf36(crt_file8 *file,char *buffer,int mode,size_t size){
   if(bytes&&!next)error=12;
   else{
    if(s->owned&&s->owned!=next)free8(s->owned);
-   s->owned=buffer?0:next;
+   s->configured=1;s->owned=buffer?0:next;
    file->ptr=file->base=(uintptr_t)next;file->bufsiz=bytes;file->count=0;
   }
  }

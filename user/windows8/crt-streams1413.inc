@@ -7,7 +7,7 @@ typedef struct {
  HANDLE handle;
  unsigned modes,append,commit;
  int pending;
- unsigned pushed,direction;
+ unsigned pushed,direction,configured;
  void *owned;
  uint8_t push[2];
 } crt_stream1413;
@@ -73,7 +73,7 @@ static crt_file8 *crt_attach36(const char *path,const WCHAR *wide,unsigned acces
  stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
  stream->append=operation=='a';
  stream->commit=commit<0?commode8!=0:(unsigned)commit;
- stream->pending=-1;stream->pushed=0;
+ stream->pending=-1;stream->pushed=0;stream->configured=0;
  stream->handle=handle;
  lock_leave142(&stream->lock);
  lock_leave142(&crt_stream_table1413);
@@ -172,6 +172,18 @@ static int MS f__fileno(crt_file8 *file){
 
 static int crt_stream_raw_get1413(crt_stream1413 *stream){
  if(stream->pending>=0){int byte=stream->pending;stream->pending=-1;return byte;}
+ /* The default text reader needs an actual input buffer for ftell cookies.
+  * Leave explicit setvbuf requests, pipes and console reads untouched. */
+ if(!stream->configured&&(stream->modes&CRT_TEXT1413)){
+  stream->configured=1;
+  if(f_GetFileType(stream->handle)==1){
+   stream->owned=alloc8(4096);
+   if(stream->owned){
+    stream->record->ptr=stream->record->base=(uintptr_t)stream->owned;
+    stream->record->count=0;stream->record->bufsiz=4096;
+   }
+  }
+ }
  if(stream->record->bufsiz)return crt_buffered_byte36(stream);
  uint8_t byte;
  unsigned got=0;

@@ -70,7 +70,18 @@ static int MS crt_ftellfd36(crt_file8 *f){
  if(!s->handle)*f__errno()=9;
  else if(!f_SetFilePointerEx(s->handle,0,&pos,1))*f__errno()=crt_file_error1413(f_GetLastError());
  else{
-  if(s->direction==1)pos-=f->count;
+  if(s->direction==1){
+   /* On the final text block the CRT reconstructs a seek cookie from
+    * logical unread characters, allowing two physical bytes for each LF.
+    * CRLF pairs still in our raw buffer already occupy both bytes. */
+   uint64_t size;
+   if((s->modes&CRT_TEXT1413)&&f_GetFileSizeEx(s->handle,&size)&&size==(uint64_t)pos){
+    const uint8_t *p=(const uint8_t *)(uintptr_t)f->ptr;
+    for(unsigned i=0;i<f->count;i++)if(p[i]=='\n'&&(!i||p[i-1]!='\r'))--pos;
+    for(unsigned i=0;i<s->pushed;i++)if(s->push[i]=='\n')--pos;
+   }
+   pos-=f->count;
+  }
   pos-=s->pushed+(s->pending>=0);
   uint64_t buffered=s->direction==2?f->ptr-f->base:0;
   if(pos<0||pos>INT32_MAX||buffered>(uint64_t)(INT32_MAX-pos))*f__errno()=34;

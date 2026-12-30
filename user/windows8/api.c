@@ -2912,6 +2912,11 @@ static NORETURN void MS crt_abort36(void){
   unsigned written=0;
   if(!f_WriteFile(f_GetStdHandle((unsigned)-12),message,sizeof(message)-1,&written,0))print8(message);
  }
+ /* Commit redirected writes without running normal CRT exit callbacks. */
+ for(int i=-11;i>=-12;--i){
+  HANDLE h=f_GetStdHandle(i);
+  if(h&&h!=UINT64_MAX&&f_GetFileType(h)==1)f_FlushFileBuffers(h);
+ }
  if(flags&2){
   copy8(job8->message,"Abnormal program termination (SIGABRT).",sizeof(job8->message));
   print8("\nAbnormal program termination (SIGABRT).\n");
