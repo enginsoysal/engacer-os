@@ -37,3 +37,27 @@ static int MS f_EnumDisplayDevicesW(const WCHAR *device,unsigned index,display_d
  }
  return 1;
 }
+
+/* Win32 applications currently run in the logical coordinate space.
+ * Do not turn logical pixels into a fabricated physical monitor size. */
+static unsigned MS monitor_dpi36(HANDLE monitor,unsigned type,unsigned *x,unsigned *y){
+ if(monitor!=MONITOR_HANDLE148||type>2||!x||!y)return 0x80070057u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)x,4,2,0,0)||sys8(W8_SYS_ACCESS,(uintptr_t)y,4,2,0,0))
+  return 0x80004003u;
+ wui_metrics144 metrics;
+ if(!window_metrics144(&metrics))return 0x80004005u;
+ if(type!=0)return 0x80070032u;
+ int dx,dy;
+ if(!display_cap36(&metrics,88,&dx)||!display_cap36(&metrics,90,&dy))return 0x80004005u;
+ *x=(unsigned)dx;*y=(unsigned)dy;
+ return 0;
+}
+static unsigned MS monitor_scale36(HANDLE monitor,unsigned *out){
+ if(!out)return 0x80070057u;
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,4,2,0,0))return 0x80004003u;
+ *out=100;
+ wui_metrics144 metrics;
+ if(!window_metrics144(&metrics)||metrics.scale<2||metrics.scale>4)return 0x80004005u;
+ *out=metrics.scale*50;
+ return monitor==MONITOR_HANDLE148?0:0x80070057u;
+}

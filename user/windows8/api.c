@@ -3825,6 +3825,10 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&(!case8(dll,"api-ms-win-shcore-scaling-l1-1-1.dll")||!case8(dll,"shcore.dll"))){
+  if(equal8(name,"GetDpiForMonitor"))return monitor_dpi36;
+  if(equal8(name,"GetScaleFactorForMonitor"))return monitor_scale36;
+ }
  if(name&&!case8(dll,"api-ms-win-core-path-l1-1-0.dll")&&equal8(name,"PathCchCanonicalize"))return path_canon36;
  if(name&&!case8(dll,"ntdll.dll")){
   if(equal8(name,"memset"))return f_memset;
