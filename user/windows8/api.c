@@ -3720,6 +3720,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"memmove"))return f_memmove;
   if(equal8(name,"memcmp"))return f_memcmp;
   if(equal8(name,"RtlCompareMemory"))return rtl_prefix36;
+  if(equal8(name,"RtlRunOnceInitialize"))return f_InitOnceInitialize;
+  if(equal8(name,"RtlRunOnceExecuteOnce"))return rtl_run_once36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
   if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;

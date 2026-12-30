@@ -75,3 +75,31 @@ int MS f_InitOnceExecuteOnce(uint64_t *once,once_callback148 callback,void *argu
  if(out)*out=context;
  return 1;
 }
+
+/* The native interface passes the caller's context pointer straight through,
+ * including NULL. Return NTSTATUS and preserve callback changes to LastError. */
+static int32_t MS rtl_run_once36(uint64_t *once,once_callback148 callback,
+                                  void *argument,void **out){
+ const int32_t invalid=(int32_t)0xc000000du,failed=(int32_t)0xc0000001u;
+ if(!once||!callback||((uintptr_t)once&7))return invalid;
+ unsigned saved=f_GetLastError();
+ int pending;
+ if(!f_InitOnceBeginInitialize(once,0,&pending,out)){
+  unsigned error=f_GetLastError();last8(saved);
+  return error==87?invalid:failed;
+ }
+ if(!pending)return 0;
+ int ok=callback(once,argument,out);
+ saved=f_GetLastError();
+ if(!ok){
+  f_InitOnceComplete(once,once_failed,0);
+  last8(saved);
+  return failed;
+ }
+ if(!f_InitOnceComplete(once,0,out?*out:0)){
+  f_InitOnceComplete(once,once_failed,0);
+  last8(saved);
+  return invalid;
+ }
+ return 0;
+}
