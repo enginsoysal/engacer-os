@@ -1,0 +1,11 @@
+{
+  "ifiqa": {
+    "product": "{9D8985A7-91CF-4586-8520-B0FEC4E59577}",
+    "arch": "x64;1033",
+    "files": {
+      "ifiqa.exe": "5ae9301487fe611621a8aa7eef5b6720d43ce8f213d7c3c2898a1d67cc091571"
+    },
+    "sha256": "77e69d5ecf03dba1815a246e9543a6a595284818e65239afa12c1527f1c7dc38"
+  },
+  "challenge": "6ab5911cb5f7294531ea542c5cb5861c96a16f1b1ce333ac109d3a5ff46cc5e8"
+}

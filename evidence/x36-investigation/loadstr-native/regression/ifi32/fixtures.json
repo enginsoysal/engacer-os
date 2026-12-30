@@ -1,0 +1,11 @@
+{
+  "ifiqa": {
+    "product": "{2542B069-AA3D-453D-8984-90C1598DC5C8}",
+    "arch": "Intel;1033",
+    "files": {
+      "ifiqa.exe": "baca605cdfcef74b335a74106f8caf4e6df4f78604d562373536c6dffa0a442b"
+    },
+    "sha256": "c62c40c32fc0e48ccc515ee9b4cdb9b8d5e38b61ae1843c263ace3f2ccbfd27e"
+  },
+  "challenge": "6ab5911cb5f7294531ea542c5cb5861c96a16f1b1ce333ac109d3a5ff46cc5e8"
+}

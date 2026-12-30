@@ -1,0 +1,12 @@
+{
+  "lstqa": {
+    "product": "{30DCEA59-7226-4E48-A108-2D22063C6EA4}",
+    "arch": "x64;1033",
+    "files": {
+      "lstqa.exe": "b9978b994370ec6f45bfa6de12858cecea8096dac4eff79744cd864b84397eb7",
+      "leaf.dll": "386df65cb0aadb51db06e33f6bedd7d59254d9dbd77aa3a06fbe6ca46fed7f88"
+    },
+    "sha256": "801e8d54cbee328594ef9a74cf57c1a467e6a1e6011d774b452a8a31d0c24fba"
+  },
+  "challenge": "a69e53e0ad95ff35e6e0a4c2d9c08b421f97cc2c164799457b9cc8fcff24ef8f"
+}

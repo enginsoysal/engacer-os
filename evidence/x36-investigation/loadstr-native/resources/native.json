@@ -1,0 +1,34 @@
+{
+  "source": "15d4325bad83f1c8d9390964694c792ccb8ff433",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/iniint-native/README.md",
+    "evidence/x36-investigation/iniint-native/dllinventory.log",
+    "evidence/x36-investigation/iniint-native/dllinventory.py",
+    "evidence/x36-investigation/iniint-native/exports.log",
+    "evidence/x36-investigation/iniint-native/frontier.py",
+    "evidence/x36-investigation/iniint-native/inihost.log",
+    "evidence/x36-investigation/iniint-native/layout.log",
+    "evidence/x36-investigation/iniint-native/x21again.log",
+    "evidence/x36-investigation/loadstr-native/dllinventory.log",
+    "evidence/x36-investigation/loadstr-native/dllinventory.py",
+    "evidence/x36-investigation/loadstr-native/exports.log",
+    "evidence/x36-investigation/loadstr-native/frontier.py",
+    "evidence/x36-investigation/loadstr-native/layout.log"
+  ],
+  "build": "f71977c5d087ef3934cc9fb992d2f216",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "5127ae9643a078286f9ec8b44c777fbb17fa1ff036cd141068ac4cb282da30eb",
+    "/System/Windows/Installer/msi.dll": "87e3aba196eff76f1df368e0c137d825097cbd8c2bd7fb09130fbebbde834428",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "7e71b2632d60f15c3c9c0f9c7a8e4862a2aa5043718c8cd767ea7f5fbb45ce68",
+    "INIT.BIN": "8782baba3edc78788cc8a483b1704d8781a844b14d7c4796b5ad14b64a701bce",
+    "KERNEL.ELF": "33f1f69c6d7d90a9c25f45369be93fbee34ad8fb515b4686fba533f596ea10b8",
+    "kernel.map": "15cf1f004b5091de7048ea0b15365eb94400aee9ab41ac73c1a6f2194d2cfaf4"
+  },
+  "esp_trimmed": "1b9030ce92c9c75a16ebd2e69871a3a25fc7c91c8610555db70babc0a8fbb6a7",
+  "build_confirmation": "Development ESP b'f71977c5d087ef3934cc9fb992d2f216' 10240 4c08c3b65a0bdd0bbd063d3452c37983a06b9664ca0269e87a79ab77be8af1cf",
+  "profile": "distros/engacer-m14-api10.json",
+  "profile_sha256": "6531d3be7544d453dbe7d3f23fd883d8d9dd0a50bf57563500f25484aa413c78"
+}
