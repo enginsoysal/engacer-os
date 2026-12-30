@@ -1,0 +1,28 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        6,
+        30,
+        "deferred",
+        "KERNEL32.dll!GetCurrentPackageFullName"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        66,
+        "deferred",
+        "kernel32.dll!GetCurrentApplicationUserModelId"
+      ],
+      [
+        3,
+        68,
+        "deferred",
+        "kernel32.dll!GetCurrentPackageFullName"
+      ]
+    ]
+  }
+}
