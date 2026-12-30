@@ -1,0 +1,2 @@
+# Query-only access to the caller's own process in a disposable AMD64 guest
+Run python -B verify.py. The app statically imports OpenProcessToken via the process-threads API contract. It requests TOKEN_QUERY for itself twice, closing both handles. Strict negative cases cover duplicate closure, invalid process handle, and missing output. No token data is read, altered, or collected. The verifier checks the installed executable and report on V6, CPU entry, serial outcome, build and rejection of altered observations.

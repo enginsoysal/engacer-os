@@ -1,0 +1,5 @@
+# X36.11 — two compiled native system DLLs on AMD64
+
+Source 95f916a600d94415de37db2e0e3d6ef00c705c8a, development ESP 29e5257a5902561b7b96c7852b1084f4. The same QEMU guest mapped kernel32.dll and ntdll.dll. The independent program compared headers, code bytes, section permissions and lookup results for all 454 and 50 names and matching ordinals. It called three imports from each library. The kernel32 entry points transfer to existing Engacer functions. Binding coverage does not demonstrate behavior of every export. A separate program checked the process API contract on the caller's own process and the invalid handle case.
+
+The isolated test observed user-mode execution and exit 255 with 35 original PE files. No process fault was reported. The previous missing dynamic lookup does not establish a cause. No observed 1117. Use python -B qa/verify.py, python -B query/verify.py and python -B isolated/verify.py. The independent checks rejected 3269 mutations. The original MSI still requires separate testing.
