@@ -59,3 +59,12 @@ static double MS FP36 crt_log1036(double x){
  __asm__ volatile("fldlg2; fldl %1; fyl2x; fstpl %0":"=m"(out):"m"(x):"memory");
  return out;
 }
+
+static float MS FP36 crt_ceilf36(float f){
+ uint32_t bits=crt_fbits36(f);
+ if(!(bits&0x7f800000u)&&(bits&0x7fffffu))return bits>>31?-0.0f:1.0f;
+ return (float)crt_ceil36((double)f);
+}
+/* Windows UCRT ignores the optional payload. */
+static double MS FP36 crt_nan36(const char *tag){(void)tag;return __builtin_nan("");}
+static float MS FP36 crt_nanf36(const char *tag){(void)tag;return __builtin_nanf("");}

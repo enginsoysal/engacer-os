@@ -3751,6 +3751,11 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"wcscpy"))return f_wcscpy;
   if(equal8(name,"wcslen"))return f_wcslen;
   if(equal8(name,"wcsncpy"))return f_wcsncpy;
+  if(equal8(name,"strcpy"))return f_strcpy;
+  if(equal8(name,"towlower"))return crt_lower36;
+  if(equal8(name,"_wcsnicmp"))return crt_wcsnicmp36;
+  if(equal8(name,"wcsncmp"))return crt_wcsncmp36;
+  if(equal8(name,"wcstok_s"))return crt_wcstok_s36;
   if(equal8(name,"strnlen"))return crt_strncnt36;
   if(equal8(name,"wcspbrk"))return crt_wcspbrk36;
   if(equal8(name,"_wcsupr_s"))return crt_wcsupr_s36;
@@ -3764,6 +3769,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-crt-math-l1-1-0.dll")){
   if(equal8(name,"floor"))return crt_floor36;
+  if(equal8(name,"ceilf"))return crt_ceilf36;
+  if(equal8(name,"nan"))return crt_nan36;
+  if(equal8(name,"nanf"))return crt_nanf36;
   if(equal8(name,"ceil"))return crt_ceil36;
   if(equal8(name,"ldexp"))return crt_ldexp36;
   if(equal8(name,"log10"))return crt_log1036;
