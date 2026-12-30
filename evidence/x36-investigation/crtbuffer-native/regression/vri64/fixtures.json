@@ -1,0 +1,11 @@
+{
+  "vriqa": {
+    "product": "{C5CDE839-0BD6-4EBE-9478-F2581300312E}",
+    "arch": "x64;1033",
+    "files": {
+      "vriqa.exe": "e5d02d480a2dfc81e2f7461e002dcd317f1ed157fa8c2e1919361066b9b424d3"
+    },
+    "sha256": "d5d8518022950eddb7240e7ab273ddbc3e2f150743422fbec1f520a6328f6240"
+  },
+  "challenge": "0432b702f1712c0dff80e914db9c66a6d029a7788ff93b2465ea65ff2a11a95f"
+}
