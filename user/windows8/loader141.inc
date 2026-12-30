@@ -2242,6 +2242,19 @@ static void* rva141(module141*m,uint64_t rva,uint64_t bytes){if(!range141(rva,by
 static const char* name141(module141*m,uint64_t rva){const char*p=rva141(m,rva,1);for(unsigned i=0;i<512&&i<m->size-rva;++i)if(!p[i])return p;fail8("The Windows image contains an unterminated name.");}
 static const char* basename141(const char*p){const char*last=p;for(unsigned i=0;p[i];++i)if(p[i]=='/'||p[i]=='\\')last=p+i+1;return last;}
 static int slot141(uint64_t base){for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&(uint64_t)(uintptr_t)modules141[i].base==base)return (int)i;return -1;}
+/* Snapshot the calling process's mapped PE images under the loader lock.
+ * Built-in providers are not mapped PE images. */
+unsigned pe8_snapshot36(uint64_t *handles,unsigned capacity){
+ uint64_t bases[MODULES141];
+ unsigned count=0;
+ lock_enter142(&loader_lock142);
+ for(unsigned i=0;i<MODULES141;++i)
+  if(modules141[i].state==2)bases[count++]=(uintptr_t)modules141[i].base;
+ lock_leave142(&loader_lock142);
+ if(capacity>count)capacity=count;
+ if(capacity)memcpy(handles,bases,capacity*sizeof(*handles));
+ return count;
+}
 uint64_t pe8_main(void){return modules141[0].state?(uint64_t)(uintptr_t)modules141[0].base:0;}
 uint64_t pe8_module(const char *name){
  const char *leaf=basename141(name);

@@ -3,6 +3,10 @@ static const char *api_set_target1411(const char *dll,const char *name){
  /* Match the contract AND the exported spelling. A provider with an
   * unrelated symbol of the same name is not a fallback. */
  if(name){
+  if((!case8(dll,"api-ms-win-core-psapi-l1-1-0.dll")&&equal8(name,"K32EnumProcessModules"))||
+     (!case8(dll,"api-ms-win-core-realtime-l1-1-0.dll")&&equal8(name,"QueryUnbiasedInterruptTime"))||
+     (!case8(dll,"api-ms-win-core-realtime-l1-1-1.dll")&&equal8(name,"QueryUnbiasedInterruptTimePrecise")))
+   return "kernel32.dll";
   if((!case8(dll,"api-ms-win-core-version-l1-1-0.dll")&&equal8(name,"VerQueryValueW"))||
      (!case8(dll,"api-ms-win-core-version-l1-1-1.dll")&&
       (equal8(name,"GetFileVersionInfoSizeW")||equal8(name,"GetFileVersionInfoW"))))

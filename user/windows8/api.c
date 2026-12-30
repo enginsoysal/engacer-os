@@ -569,6 +569,29 @@ static HANDLE MS f_GetStdHandle(int32_t kind){
 }
 static uint32_t MS f_GetTickCount(void){return (uint32_t)sys8(W8_SYS_TIME,0,0,0,0,0);}
 #ifdef ENGINE_M14
+/* HPET starts at zero at boot. Engacer currently has no suspend state. */
+static int MS f_QueryUnbiasedInterruptTime(uint64_t *out){
+ if(!out){last8(87);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
+ *out=sys8(W8_SYS_TIME,0,0,0,0,0)*UINT64_C(10000);
+ return 1;
+}
+static void MS f_QueryUnbiasedInterruptTimePrecise(uint64_t *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return;}
+ uint64_t hz=0,ticks=sys8(W8_SYS_TIME,2,(uintptr_t)&hz,0,0,0);
+ if(!hz||hz>UINT64_MAX/10000000){last8(50);return;}
+ *out=(ticks/hz)*10000000+(ticks%hz)*10000000/hz;
+}
+static int MS f_K32EnumProcessModules(HANDLE process,uint64_t *modules,unsigned bytes,unsigned *needed){
+ if(process!=UINT64_MAX){last8(process?50:6);return 0;}
+ unsigned capacity=bytes/sizeof(*modules);
+ if(!needed||sys8(W8_SYS_ACCESS,(uintptr_t)needed,sizeof(*needed),2,0,0)||
+    (capacity&&(!modules||sys8(W8_SYS_ACCESS,(uintptr_t)modules,capacity*sizeof(*modules),2,0,0)))){
+  last8(998);return 0;
+ }
+ *needed=pe8_snapshot36(modules,capacity)*sizeof(*modules);
+ return 1;
+}
 static uint64_t MS f_GetTickCount64(void){return sys8(W8_SYS_TIME,0,0,0,0,0);}
 #endif
 static int32_t MS f_clock(void){
@@ -3384,6 +3407,8 @@ static const api8 api8_table[]={
  {"_CxxThrowException",guard_throw146,2},
 #endif
 #ifdef ENGINE_M14
+ API8(QueryUnbiasedInterruptTime,1),API8(QueryUnbiasedInterruptTimePrecise,1),
+ API8(K32EnumProcessModules,1),
  {"__CxxFrameHandler",f___CxxFrameHandler3,2},
 #else
  {"__CxxFrameHandler",guard_frame146,2},
