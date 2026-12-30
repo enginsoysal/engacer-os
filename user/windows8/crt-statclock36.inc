@@ -42,7 +42,12 @@ _Static_assert(sizeof(stat_record36)==48,"_stat64i32 layout");
 static int64_t stat_seconds36(uint64_t ticks){
  return ticks?(int64_t)(ticks/10000000)-INT64_C(11644473600):0;
 }
-static int MS crt_wstat36(const WCHAR *name,stat_record36 *out){
+typedef struct {
+ uint32_t dev;uint16_t ino,mode;int16_t links,uid,gid,pad;
+ uint32_t rdev;int64_t size,access,modified,created;
+} stat_record64_36;
+_Static_assert(sizeof(stat_record64_36)==56,"_stat64 layout");
+static int MS crt_wstat64_36(const WCHAR *name,stat_record64_36 *out){
  if(!name||!out){*f__errno()=22;return -1;}
  w8_file_info info={0};
  if(!file_path_api143(15,name,&info,0)){*f__errno()=crt_file_error1413(f_GetLastError());return -1;}
@@ -58,9 +63,17 @@ static int MS crt_wstat36(const WCHAR *name,stat_record36 *out){
   unsigned ext=((unsigned)dot[1]<<16)|((unsigned)dot[2]<<8)|dot[3]|0x202020;
   exec|=ext==0x657865||ext==0x626174||ext==0x636d64||ext==0x636f6d;
  }
- *out=(stat_record36){.dev=drive,.rdev=drive,.links=1,.size=dir?0:(int32_t)info.size,
+ *out=(stat_record64_36){.dev=drive,.rdev=drive,.links=1,.size=dir?0:(int64_t)info.size,
   .mode=(dir?0040000:0100000)|0444|((info.attributes&1)?0:0222)|(exec?0111:0),
   .access=stat_seconds36(info.time[1]),.modified=stat_seconds36(info.time[2]),.created=stat_seconds36(info.time[0])};
+ return 0;
+}
+static int MS crt_wstat36(const WCHAR *name,stat_record36 *out){
+ if(!out){*f__errno()=22;return -1;}
+ stat_record64_36 v;
+ if(crt_wstat64_36(name,&v))return -1;
+ *out=(stat_record36){.dev=v.dev,.mode=v.mode,.links=v.links,.rdev=v.rdev,.size=(int32_t)v.size,
+  .access=v.access,.modified=v.modified,.created=v.created};
  return 0;
 }
 static const unsigned char *MS mb_next36(const unsigned char *p){

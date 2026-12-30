@@ -3800,6 +3800,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #endif
 #ifdef ENGINE_M14
 #include "crt-text36.inc"
+#include "crt-fs36.inc"
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
@@ -3860,6 +3861,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"__p___argv"))return crt_argv_addr36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-environment-l1-1-0.dll")){
+  if(equal8(name,"_putenv_s"))return env_set36;
+  if(equal8(name,"_wgetdcwd"))return env_drive36;
+  if(equal8(name,"getenv_s"))return env_get36;
   if(equal8(name,"_putenv"))return crt_putenv36;
   if(equal8(name,"_wgetenv"))return crt_wgetenv36;
  }
@@ -4059,6 +4063,13 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_unlock_locales"))return crt_locales_leave36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-filesystem-l1-1-0.dll")){
+  if(equal8(name,"_fstat64i32"))return fs_fstat36;
+  if(equal8(name,"_fullpath"))return fs_path36;
+  if(equal8(name,"_getdrives"))return f_GetLogicalDrives;
+  if(equal8(name,"_mkdir"))return fs_mkdir36;
+  if(equal8(name,"_wchmod"))return fs_wchmod36;
+  if(equal8(name,"_wstat64"))return crt_wstat64_36;
+  if(equal8(name,"remove"))return fs_remove36;
   if(equal8(name,"_wstat64i32"))return crt_wstat36;
   if(equal8(name,"_access"))return crt_accessfd36;
   if(equal8(name,"_waccess"))return crt_waccessfd36;
