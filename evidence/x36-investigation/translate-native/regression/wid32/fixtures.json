@@ -1,0 +1,11 @@
+{
+  "widqa": {
+    "product": "{A6DE1E16-1B54-4A7F-AC5C-007B3B952C4B}",
+    "arch": "Intel;1033",
+    "files": {
+      "widqa.exe": "0ae7168169bad4ad82ac3fc79f1131da1a6c90ba6def8fd961e38e7eeb9857d0"
+    },
+    "sha256": "5959d89ef9983ef8256ecfa51a1ccc2a2b806ed727259ad4e417cb9d19e2c35a"
+  },
+  "challenge": "b1192733205de88df9bbc1d5fe4668da7ce59cad7922e524f8f6ff14f6769ab9"
+}

@@ -1,0 +1,11 @@
+{
+  "trnqa": {
+    "product": "{16257A64-3358-4CED-A738-95AA02DE099E}",
+    "arch": "Intel;1033",
+    "files": {
+      "trnqa.exe": "03abdcf839e7d9f70a833ce9c68459585942e9894fd6fa720591554d2fc54092"
+    },
+    "sha256": "ae1a77c2d6b7cc79aa6905253fbb6c69628583d7e5a47cbd0c4ae0dfaffe4340"
+  },
+  "challenge": "bb710ef5b5cf6cc432223342e5d8933b8228a563ba65f906eec2028ffad05079"
+}

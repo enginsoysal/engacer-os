@@ -1,0 +1,11 @@
+{
+  "trnqa": {
+    "product": "{9201052C-6952-4179-8C92-C9ABF8F6EA4C}",
+    "arch": "x64;1033",
+    "files": {
+      "trnqa.exe": "b97039820e2ec9f5652ffd55cc2aeaccbec1f5ddbfab78c37753b3d524bb0c69"
+    },
+    "sha256": "1aa5dbb2eafd98102fdeddea5d758f869b79f37e8c1318abefc89241a9db8bc7"
+  },
+  "challenge": "bb710ef5b5cf6cc432223342e5d8933b8228a563ba65f906eec2028ffad05079"
+}
