@@ -468,3 +468,5 @@ QueryDosDeviceW
 GetVolumePathNameW
 K32GetProcessImageFileNameW
 GetFinalPathNameByHandleW
+GetFileInformationByHandleEx
+SetFileInformationByHandle

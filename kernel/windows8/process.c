@@ -2678,6 +2678,18 @@ static int64_t dispatch8(trap_frame*f){
    case 7:return -(int64_t)close8((unsigned)slot,1);
    case W8_FILE_HANDLE_INFO36:return file_handle_info36(object,c);
 #ifdef ENGINE_M14
+   case W8_FILE_STANDARD36:{
+    if(d||e)return -87;
+    /* V6 commits ordinary files in complete pages. Count the space
+     * needed for the live size, including a not-yet-flushed tail. */
+    uint64_t data[3]={(object->size+V6_PAGE-1)&~(uint64_t)(V6_PAGE-1),object->size,
+                      1u|((uint64_t)!!object->delete_pending<<32)};
+    return user8(c,data,sizeof(data),1)?-998:0;
+   }
+   case W8_FILE_RESIZE36:
+    if((int64_t)c<0||d||e)return -87;
+    if(!(grant->access&2))return -5;
+    return -(int64_t)file_resize143(object,c);
    case W8_FILE_FINAL_PATH36:{
     if(d||e)return -87;
     char path[256]={0};
