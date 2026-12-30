@@ -1,0 +1,6 @@
+# AMD64 memory property store
+Run python -B verify.py for replay. Windows reference in oracle.py builds the same probe as an isolated native Windows DLL with clang and lld and checks all output fields against the captured values. Two independently created IPropertyStore instances share a key identifier, but do not share data. The test checks IUnknown identity, rejected interfaces, key counts, access by index, overwrite, repeated commits, VT_EMPTY, retained values after freeing strings, and release. UTF-16 content, return values, signed comparisons and buffer guards are included. No persistent store or unrelated COM classes are claimed.
+
+## Rejected build
+The original verifier rejects this capture. Run python -B rejected.py for exact replay of all differences. First observed differences, reported as tuples of zero-based index, guest result, and Windows result are [(13, '0x1', '0x0')].
+Field 13 compares the IPropertyStore address to its IUnknown pointer. Windows returned distinct pointers, while Engacer returned one address. COM permits both layouts. The strict byte comparison records this difference. This probe does not check IUnknown pointer identity across multiple QueryInterface calls. The CPU check uses the actual entrypoint from the probe PE header, 0x140002600.
