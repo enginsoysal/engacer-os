@@ -1,0 +1,2 @@
+# AMD64 narrow text input
+Run python -B verify.py for replay. To independently recheck the C locale reference run python -B oracle.py on Windows. The guest uses a real variadic call to the statically imported UCRT contract. Each recorded result contains the return code, errno and all 96 destination bytes including guard ranges. The 32 ordinary and 35 secure inputs include explicit count bounds, widths, suppressed fields, scansets, integers and floating-point values. The last three secure cases use insufficient destination sizes.
