@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** The isolated browser still exits 1. Of 1,793 primary XUL imports, 109 were missing and 120 rejected on call after the RPCRT4 change. Binding alone does not establish functionality. No X36 ISO. X35 remains the public download.
+**X36.11 · Native API development.** The isolated browser start on the first conversion build failed. XUL had 51 missing imports and 120 unavailable on call, down by 58 missing slots. The corrections and ten filesystem and environment functions have separate guest tests. Full installation remains open. No X36 ISO. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -201,6 +201,9 @@ Each row links to tested development code. The string-copy report includes a rep
 | [Stream and abort retest](https://github.com/enginsoysal/engacer-os/tree/792e939473d3c76a529b692c6b7b7ddd32ff901e/evidence/x36-investigation/crtstream-gk-native) | n/a | Two earlier rejections preserved. Repeated 88 file operations and four child terminations. |
 | [XUL import inventory](https://github.com/enginsoysal/engacer-os/tree/44e0d3a8e799974b9d47d27ec7d5e44d48819a34/evidence/x36-investigation/xulimports-native) | n/a | All 1793 static imports enumerated. 114 missing and 120 rejected on call. |
 | [RPCRT4 UUID exports](https://github.com/enginsoysal/engacer-os/tree/9f7437edcc04b2e7600edfa466b75653ccfe6e06/evidence/x36-investigation/rpcuuid-native) | n/a | All six exports checked. Exactly five fewer rejected XUL slots. No RPC transport claim. |
+| [XUL math](https://github.com/enginsoysal/engacer-os/tree/55f73a0005266a1ca5e351cba52d1f2fc456a46b/evidence/x36-investigation/xulmath-native) | n/a | 3200 independent calls, 85 rejected mutations. No errno discrepancies. |
+| [XUL conversions](https://github.com/enginsoysal/engacer-os/tree/0b13ec87f540efd6fa963f51482d837c79cdb996/evidence/x36-investigation/xulconvert-native) | n/a | Four failed comparisons retained. Same MSI after correction matched all 4151 fields. 828 negative controls. |
+| [Files and environment](https://github.com/enginsoysal/engacer-os/tree/f388a245560b1490544a93065525b2cb9766fd54/evidence/x36-investigation/xulfs-native) | n/a | 457 fields matched, 461 mutations rejected, independent on-disk content check. |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
