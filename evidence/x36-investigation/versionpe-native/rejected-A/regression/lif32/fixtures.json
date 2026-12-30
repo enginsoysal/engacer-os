@@ -1,0 +1,12 @@
+{
+  "lifqa": {
+    "product": "{CF539220-4F69-43FF-9C2E-9EC5798DE6FF}",
+    "arch": "Intel;1033",
+    "files": {
+      "lifqa.exe": "2092371abd9a869c57ca0784812c47381c8a3076a2be1fba7169aeaa57b47e69",
+      "child.exe": "7523626e8f93660242e4d5dc664e8d75612253189abd7712e03f279439347ee6"
+    },
+    "sha256": "1720ab6f57a5ca785422cf767bcd56957fdd5d9c5797d1ac588e8538bd44e19d"
+  },
+  "challenge": "26c3ebb2d9d7cf0446845498de2720297bb156fbbb5c820b3ee4ca5c951a146a"
+}

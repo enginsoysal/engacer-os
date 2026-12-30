@@ -1,0 +1,12 @@
+{
+  "lifqa": {
+    "product": "{1C556EAA-BDE5-4BB5-8CDB-D6D43BF57BAB}",
+    "arch": "x64;1033",
+    "files": {
+      "lifqa.exe": "196372d6a098f53dd244ab3fb0ee35bbe1fb91d3e3c6771e41d20006152c95e1",
+      "child.exe": "adbac5c44d44eabab93450e6dc994a44e06df5c517a58c458b5f5a009dd9c1d1"
+    },
+    "sha256": "e53672c927be3ae9815cdc22bd7a1f38ad8652911a3db348497c3a692c81240d"
+  },
+  "challenge": "26c3ebb2d9d7cf0446845498de2720297bb156fbbb5c820b3ee4ca5c951a146a"
+}

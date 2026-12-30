@@ -1,0 +1,13 @@
+{
+  "vriqa": {
+    "product": "{849CB7B0-D92D-4FE8-8C55-20A2B907CE8F}",
+    "arch": "Intel;1033",
+    "files": {
+      "vriqa.exe": "7c0a140dc9b9fe3354a31e8c09b0073d5bbdab6e08f1e3b86c3702affeabf305",
+      "plain.exe": "05ea42850fb1464c78804e0b5b13ff9eb57e6dc48a666794c14c349f130f123a",
+      "bad.exe": "c792aa37174215cc15953a649532e7e0528b49b5bbb3a7ae5d10152b4a8d570b"
+    },
+    "sha256": "95b48e44abe77f3aa4801396da23ab4d397226e44d827af0bd8f2fdaf66e4a52"
+  },
+  "challenge": "c8646694581ffb66ec01801d0cff246ab16c917b89d450a1d4ccc2ca048f3bb0"
+}
