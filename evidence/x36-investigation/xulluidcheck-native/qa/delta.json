@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        2,
+        "deferred",
+        "advapi32.dll!AllocateLocallyUniqueId"
+      ],
+      [
+        4,
+        6,
+        "deferred",
+        "advapi32.dll!ConvertSidToStringSidA"
+      ]
+    ]
+  }
+}
