@@ -1,0 +1,3 @@
+# AMD64 identity, unpackaged MSI control
+Replay with python -B verify.py. A clean application installed via MSI asks for its own package and application identity using a size query, a short buffer and a large buffer. Neither identifier should exist. An ordinary Windows host process returned 15700 and 15703 with unchanged lengths and buffers. Review of the signed MSIX on this profile without a test publisher pin must not present install or confirmation controls or alter any files.
+The pre-review snapshot is taken between closing the picker and starting review, since file-dialogs12.bin may change when the user selects a file.

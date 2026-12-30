@@ -1,0 +1,9 @@
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10">
+  <Identity Name="Engacer.IndependentProbe" Publisher="CN=Engacer" Version="3.5.17.91" ProcessorArchitecture="x64"/>
+  <Properties><DisplayName>Native Review</DisplayName><PublisherDisplayName>Engacer</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
+  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0"/></Dependencies>
+<Applications><Application Id="Desk42" Executable="vriqa.exe" EntryPoint="Windows.FullTrustApplication">
+    <uap:VisualElements xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" DisplayName="Private Desktop"
+      Description="Private Desktop" BackgroundColor="transparent" Square150x150Logo="Logo.png" Square44x44Logo="Logo.png"/>
+  </Application></Applications>
+  <Capabilities><rescap:Capability xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" Name="runFullTrust"/></Capabilities></Package>
