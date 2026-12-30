@@ -3721,6 +3721,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"memcmp"))return f_memcmp;
   if(equal8(name,"RtlCompareMemory"))return rtl_prefix36;
   if(equal8(name,"NtQueryVirtualMemory"))return nt_query_vm36;
+  if(equal8(name,"RtlGetLastWin32Error"))return f_GetLastError;
+  if(equal8(name,"RtlSetLastWin32Error"))return f_SetLastError;
+  if(equal8(name,"RtlQueryPerformanceCounter"))return f_QueryPerformanceCounter;
+  if(equal8(name,"RtlQueryPerformanceFrequency"))return f_QueryPerformanceFrequency;
   if(equal8(name,"RtlRunOnceInitialize"))return f_InitOnceInitialize;
   if(equal8(name,"RtlRunOnceExecuteOnce"))return rtl_run_once36;
   if(equal8(name,"RtlInitializeSRWLock"))return f_InitializeSRWLock;
