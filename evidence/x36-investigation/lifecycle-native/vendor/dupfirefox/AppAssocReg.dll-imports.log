@@ -1,0 +1,33 @@
+Origin: /Applications/Windows/{ED1B3C3B-BA09-4CF3-B37F-31EADC43BBBF}/.Engacer/Temp/0c137590566279cf9aa0d442a1c7fd09/nsw0002.TMP/AppAssocReg.dll
+SHA-256: eeed86addbf5989fe54e862e68e9a287eeaad11b209c26de67ab660b21445e15
+Bytes: 15296
+LLVM (http://llvm.org/):
+llvm-readobj --coff-imports UAC.dll
+
+File: AppAssocReg.dll
+Format: COFF-i386
+Arch: i386
+AddressSize: 32bit
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x209C
+  ImportAddressTableRVA: 0x2000
+  Symbol: lstrcmpiW (768)
+  Symbol: GlobalFree (392)
+  Symbol: lstrcpyW (771)
+  Symbol: lstrcpynW (774)
+  Symbol: GlobalAlloc (385)
+}
+Import {
+  Name: USER32.dll
+  ImportLookupTableRVA: 0x20B4
+  ImportAddressTableRVA: 0x2018
+  Symbol: wsprintfW (685)
+}
+Import {
+  Name: ole32.dll
+  ImportLookupTableRVA: 0x20BC
+  ImportAddressTableRVA: 0x2020
+  Symbol: CoCreateInstance (13)
+  Symbol: CoTaskMemFree (79)
+}
