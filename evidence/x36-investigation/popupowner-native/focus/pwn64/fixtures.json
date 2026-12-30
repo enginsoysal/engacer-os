@@ -1,0 +1,11 @@
+{
+  "pwnqa": {
+    "product": "{035A7D48-25B0-4A97-9F94-3353CFAAD5ED}",
+    "arch": "x64;1033",
+    "files": {
+      "pwnqa.exe": "1dd7fe3742e0f1a50244d557b46d7fc94de4d36ca482e66df21a6be80087e090"
+    },
+    "sha256": "d485e72c88eaf6aa811ced2fc9c1ec64ac1b44292dc43ed966d9e68254cdb326"
+  },
+  "challenge": "66c3bba833bd0018fef9083d694b93fa2b23d5dd0ad5cf90f3dfd11f66f2189c"
+}

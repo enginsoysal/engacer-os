@@ -1,0 +1,11 @@
+{
+  "pwnqa": {
+    "product": "{E072B887-8464-49A0-8446-D5A95D3C56D3}",
+    "arch": "Intel;1033",
+    "files": {
+      "pwnqa.exe": "d04e0c0f473a1ecb2a95cf74e4ddb172c7d2c8d8609ed8926defe4a2e737641a"
+    },
+    "sha256": "53bdf30a643f980cabc94473825c2fe53d72ce11cf7f4d49cc2c226a5879e24b"
+  },
+  "challenge": "66c3bba833bd0018fef9083d694b93fa2b23d5dd0ad5cf90f3dfd11f66f2189c"
+}
