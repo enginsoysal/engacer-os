@@ -83,7 +83,10 @@ static int MS f_CoCreateInstance(const void*clsid,void*outer,unsigned context,co
  if(!shell_access148(out,8,1))return(int)0x80004003u;*out=0;if(!shell_access148(clsid,16,0)||!shell_access148(iid,16,0))return(int)0x80004003u;
  if(outer)return(int)0x80040110u;if(!(context&5u)||(context&~0x17u))return(int)0x80040154u;
  lock_enter142(&apartment_lock144);apartment144 *apartment=apartment_find144(tid142());
- unsigned initialized=apartment!=0,model=initialized?apartment->model:0;
+ unsigned initialized=apartment!=0,model=apartment?apartment->model:0;
+#ifdef ENGINE_M14
+ if(!initialized)initialized=implicit_mta36();
+#endif
  lock_leave142(&apartment_lock144);if(!initialized)return(int)0x800401f0u;
  if(memcmp(clsid,shell_clsid148,16)||!(context&1u))
   return com_private_create1411(clsid,iid,out,model,context);

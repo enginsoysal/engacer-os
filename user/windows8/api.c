@@ -3136,6 +3136,9 @@ static unsigned MS f_GetWindowThreadProcessId(HANDLE window,unsigned *pid){
 #include "route36.inc"
 #include "task-dialog1413.inc"
 #include "com144.inc"
+#ifdef ENGINE_M14
+#include "agile36.inc"
+#endif
 #include "shell-link148.inc"
 #ifdef ENGINE_M14
 #include "com-marshal1411.inc"
@@ -3363,6 +3366,7 @@ static const api8 api8_table[]={
  API8(StartServiceW,5),API8(StartServiceCtrlDispatcherW,5),
  API8(QueryServiceStatus,5),API8(ControlService,5),API8(RegisterServiceCtrlHandlerW,5),API8(RegisterServiceCtrlHandlerExW,5),API8(SetServiceStatus,5),
  API8(WindowsCreateString,9),API8(WindowsGetStringRawBuffer,9),API8(WindowsDeleteString,9),
+ API8(CoIncrementMTAUsage,9),API8(CoDecrementMTAUsage,9),API8(CoGetApartmentType,9),API8(RoGetAgileReference,9),
  API8(RoInitialize,9),API8(RoUninitialize,9),API8(RoGetActivationFactory,9),API8(RoActivateInstance,9),
 #endif
 #ifdef ENGINE_M14
