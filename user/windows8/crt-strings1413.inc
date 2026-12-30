@@ -212,12 +212,20 @@ static int MS f__itoa_s(int32_t value,char *destination,size_t capacity,int radi
   return crt_string_error1413(destination,capacity,CRT_INVALID_STRING1413);
  unsigned negative=value<0&&radix==10;
  uint32_t magnitude=negative?0u-(uint32_t)value:(uint32_t)value;
- char reverse[32];
- unsigned digits=crt_unsigned_digits1413(magnitude,(unsigned)radix,reverse);
- if(digits+negative>=capacity)return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
- if(negative)*destination++='-';
- for(unsigned i=0;i<digits;++i)destination[i]=reverse[digits-i-1];
- destination[digits]=0;
+ /* Generate digits from the least significant end directly in the
+  * caller buffer. A range error clears the first byte only. */
+ size_t used=0;
+ if(negative)destination[used++]='-';
+ do{
+  unsigned digit=magnitude%(unsigned)radix;
+  destination[used++]=(char)(digit<10?'0'+digit:'a'+digit-10);
+  magnitude/=(unsigned)radix;
+  if(used==capacity)return crt_string_error1413(destination,capacity,CRT_STRING_RANGE1413);
+ }while(magnitude);
+ destination[used]=0;
+ for(size_t left=negative,right=used-1;left<right;++left,--right){
+  char tmp=destination[left];destination[left]=destination[right];destination[right]=tmp;
+ }
  return 0;
 }
 
