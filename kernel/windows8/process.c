@@ -32,7 +32,7 @@ extern void *memmove(void*,const void*,size_t);
 #define OWN8 (ENGINE_PHYSICAL_PAGE_WORDS*64u)
 #define WRITE8_PAGES 2048u
 #define TRAP8 (KERNEL_STACK+0x80000)
-typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared,mode;} file8;
+typedef struct {char path[256];uint64_t position,size;unsigned live,write,object,access,share,generation,legacy,inherit,shared,mode,token_serial;} file8;
 #define THREADS142 16u
 #define THREAD_APCS1411 16u
 #ifdef ENGINE_M14
@@ -2676,6 +2676,11 @@ static int64_t dispatch8(trap_frame*f){
    case 6:return !(grant->access&2)?-5:-(int64_t)file_flush143(object);
    case 7:return -(int64_t)close8((unsigned)slot,1);
    case W8_FILE_HANDLE_INFO36:return file_handle_info36(object,c);
+#ifdef ENGINE_M14
+   case W8_FILE_DUPLICATE36:
+    if(c>1||d||e)return -87;
+    return file_duplicate36(grant,(unsigned)c);
+#endif
    case W8_FILE_GET_TIMES:
     if(d||e)return -87;
     /* FILE_READ_ATTRIBUTES is part of the generic read grant. */

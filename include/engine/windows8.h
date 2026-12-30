@@ -182,6 +182,7 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_QUERY_MODE1413 32u
 #define W8_FILE_GET_TIMES 33u
 #define W8_FILE_HANDLE_INFO36 34u
+#define W8_FILE_DUPLICATE36 35u
 #define W8_FILE_OPEN_OVERLAPPED1413 UINT32_C(0x40000000)
 typedef struct {
  uint64_t input,output,overlapped;

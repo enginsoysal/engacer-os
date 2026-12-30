@@ -9,6 +9,12 @@ _Static_assert((WPIPE_TAG147>>62)!=1,"Pipe handles must not enter USB dispatch")
 _Static_assert((W8_THREAD_DUP_TAG1411>>62)!=1,"Thread handles must not enter USB dispatch");
 static int MS f_DuplicateHandle(HANDLE source_process,HANDLE source,HANDLE target_process,HANDLE*out,unsigned access,int inherit,unsigned flags){if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}*out=0;
 #ifdef ENGINE_M14
+ if((source&UINT64_C(0xfffffffff0000000))==W8_FILE_TAG143){
+  if(source_process!=UINT64_MAX||target_process!=UINT64_MAX||flags!=2){last8(50);return 0;}
+  int64_t token=(int64_t)sys8(W8_SYS_FILE_OP143,source,W8_FILE_DUPLICATE36,!!inherit,0,0);
+  if(token<0){last8((unsigned)-token);return 0;}
+  *out=(HANDLE)token;return 1;
+ }
  if(source==UINT64_MAX||(source&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG){
   if(source_process!=UINT64_MAX||target_process!=UINT64_MAX||inherit){last8(50);return 0;}
   int64_t h=(int64_t)sys8(W8_SYS_PROCESSES148,source,W8_PROCESS_DUPLICATE36,access,flags,0);

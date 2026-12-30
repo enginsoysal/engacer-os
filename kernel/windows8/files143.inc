@@ -193,14 +193,14 @@ static int64_t file_open143(const char*path,unsigned access,unsigned share,unsig
  if(!exists){value->dirty=1;value->staged=legacy!=0;if(!legacy)error=file_flush143(value);}
  if(!error&&(creation==2||creation==5))error=file_resize143(value,0);
  if(error){if(allocated){if(!exists&&!legacy&&value->existed&&v6_remove(m6_volume(),path))error=1117;file_clear_dirty143(value);file_objects143[object]=0;file_free_page143((uint64_t)(uintptr_t)value);}return -(int64_t)error;}
- file8*grant=files8+slot;memset(grant,0,sizeof(*grant));grant->live=1;grant->write=(access&2)!=0;grant->access=access;grant->share=share;grant->object=object;grant->generation=++file_generation143;
+ file8*grant=files8+slot;memset(grant,0,sizeof(*grant));grant->live=1;grant->write=(access&2)!=0;grant->access=access;grant->share=share;grant->object=object;grant->token_serial=grant->generation=++file_generation143;
  grant->size=value->size;grant->legacy=legacy;copy8(grant->path,path,256);++value->refs;if(flags&0x04000000u)value->delete_pending=1;
  grant->inherit=inherit;
  grant->mode=(asynchronous?0:0x20u)|(flags&0x04000000u?0x1000u:0);
  return slot;
 }
-static uint64_t file_token143(unsigned slot){return W8_FILE_TAG143|((uint64_t)files8[slot].generation<<5)|slot;}
-static int file_handle143(uint64_t handle){unsigned slot=(unsigned)(handle&31);return (handle&UINT64_C(0xfffffffff0000000))==W8_FILE_TAG143&&files8[slot].live&&!files8[slot].legacy&&files8[slot].generation==((handle&0x0fffffffu)>>5)?(int)slot:-1;}
+static uint64_t file_token143(unsigned slot){return W8_FILE_TAG143|((uint64_t)files8[slot].token_serial<<5)|slot;}
+static int file_handle143(uint64_t handle){unsigned slot=(unsigned)(handle&31);return (handle&UINT64_C(0xfffffffff0000000))==W8_FILE_TAG143&&files8[slot].live&&!files8[slot].legacy&&files8[slot].token_serial==((handle&0x0fffffffu)>>5)?(int)slot:-1;}
 static uint64_t *file_position143(file8 *grant){
  if(grant->shared){
   for(unsigned p=0;p<SPACES142;++p)if(spaces142[p])
@@ -212,6 +212,25 @@ static uint64_t *file_position143(file8 *grant){
  return &grant->position;
 }
 #ifdef ENGINE_M14
+/* generation identifies the open description (offset and locks). Each
+ * independent handle has its own token so reuse cannot revive a closed one. */
+static int64_t file_duplicate36(file8 *source,unsigned inherit){
+ unsigned i=0;
+ while(i<32&&files8[i].live)++i;
+ if(i==32||file_generation143==0x7fffffu)return -4;
+ file_object143 *object=file_objects143[source->object];
+ if(object->installation&&(object->installation!=file_installation35(object->path)||
+    !app_context_current1410(spaces142[active_space142])))return -5;
+ uint64_t position=*file_position143(source);
+ source->shared=1;
+ file8 *out=files8+i;
+ *out=*source;
+ out->position=position;
+ out->inherit=inherit;
+ out->token_serial=++file_generation143;
+ ++object->refs;
+ return (int64_t)file_token143(i);
+}
 static void file_inherit1411(unsigned caller,unsigned target){
  for(unsigned i=0;i<32;++i){
   file8 *source=spaces142[caller]->files+i;

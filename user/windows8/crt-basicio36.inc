@@ -65,6 +65,19 @@ static int MS crt_wtemp36(WCHAR *w,size_t cap){return crt_temp_name36(0,w,cap);}
 static void MS crt_setbuf36(crt_file8 *file,char *buffer){
  crt_setvbuf36(file,buffer,buffer?0:4,buffer?512:0);
 }
+static int crt_adopt36(unsigned i,HANDLE handle,unsigned modes,unsigned append,unsigned commit){
+ int fd=(int)i+3;
+ crt_stream1413 *s=crt_streams1413+i;
+ lock_enter142(&s->lock);
+ s->record=&s->file;
+ s->file=(crt_file8){.flags=0x80,.file=fd};
+ s->modes=modes;
+ s->append=append;s->commit=commit;
+ s->pending=-1;s->pushed=0;s->direction=0;s->configured=0;
+ s->handle=handle;
+ lock_leave142(&s->lock);
+ return fd;
+}
 /* Transfer ownership on success. Underlying access stays with the kernel
  * object, including for handles opened with read-only or write-only access. */
 static int MS crt_takehandle36(HANDLE handle,unsigned flags){
@@ -84,16 +97,27 @@ static int MS crt_takehandle36(HANDLE handle,unsigned flags){
   int error=crt_file_error1413(f_GetLastError());
   lock_leave142(&crt_stream_table1413);*f__errno()=error;return -1;
  }
- int fd=(int)i+3;
- crt_stream1413 *s=crt_streams1413+i;
- lock_enter142(&s->lock);
- s->record=&s->file;
- s->file=(crt_file8){.flags=0x80,.file=fd};
- s->modes=3|((flags&CRT_TEXT1413)?CRT_TEXT1413:CRT_BINARY1413);
- s->append=(flags&8)!=0;s->commit=commode8!=0;
- s->pending=-1;s->pushed=0;s->direction=0;s->configured=0;
- s->handle=handle;
- lock_leave142(&s->lock);
+ int fd=crt_adopt36(i,handle,3|((flags&CRT_TEXT1413)?CRT_TEXT1413:CRT_BINARY1413),
+                     (flags&8)!=0,commode8!=0);
  lock_leave142(&crt_stream_table1413);
  return fd;
+}
+static int MS crt_dup36(int fd){
+ if(fd<0||fd>=3+CRT_STREAMS1413){*f__errno()=9;return -1;}
+ crt_stream1413 *src=fd<3?crt_standard1413+fd:crt_streams1413+(fd-3);
+ lock_enter142(&crt_stream_table1413);
+ lock_enter142(&src->lock);
+ unsigned i=0;
+ while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
+ int error=0,result=-1;
+ HANDLE copy=0;
+ if(!src->handle)error=9;
+ else if(i==CRT_STREAMS1413)error=24;
+ else if(!f_DuplicateHandle(UINT64_MAX,src->handle,UINT64_MAX,&copy,0,0,2))
+  error=crt_file_error1413(f_GetLastError());
+ else result=crt_adopt36(i,copy,src->modes,src->append,src->commit);
+ lock_leave142(&src->lock);
+ lock_leave142(&crt_stream_table1413);
+ if(error)*f__errno()=error;
+ return result;
 }

@@ -4105,6 +4105,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"__stdio_common_vfwprintf"))return crt_vfwprintf_s36;
   if(equal8(name,"__stdio_common_vswprintf_s"))return crt_vswprintf_s36;
   if(equal8(name,"_open_osfhandle"))return crt_takehandle36;
+  if(equal8(name,"_dup"))return crt_dup36;
   if(equal8(name,"setbuf"))return crt_setbuf36;
   if(equal8(name,"ferror"))return crt_ferror36;
   if(equal8(name,"putchar"))return crt_putchar36;
