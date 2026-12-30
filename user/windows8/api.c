@@ -3703,8 +3703,24 @@ void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
  return (void *)(uintptr_t)target_guard145;
 }
 #endif
+/* RtlCompareMemory returns the matching prefix length, unlike memcmp. */
+#ifdef ENGINE_M14
+static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
+ const unsigned char *a=left,*b=right;
+ size_t i=0;
+ while(i<bytes&&a[i]==b[i])++i;
+ return i;
+}
+#endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"ntdll.dll")){
+  if(equal8(name,"memset"))return f_memset;
+  if(equal8(name,"memcpy"))return f_memcpy;
+  if(equal8(name,"memmove"))return f_memmove;
+  if(equal8(name,"memcmp"))return f_memcmp;
+  if(equal8(name,"RtlCompareMemory"))return rtl_prefix36;
+ }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
   if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;
   if(equal8(name,"_seh_filter_exe"))return f__XcptFilter;
