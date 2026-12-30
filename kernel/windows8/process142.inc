@@ -257,6 +257,34 @@ static unsigned setup_source_read1412(void *context,uint64_t offset,void *out,un
 }
 
 static const char setup_standalone_marker1412[]="/.Engacer/Standalone.bin";
+static unsigned setup_image31(const char *,unsigned *);
+/* A wrapped application must leave an executable in its private drive.
+ * Logs, the cached installer, and registry writes alone do not qualify.
+ * This is a minimum output check, not a launch or compatibility verdict. */
+static unsigned setup_application36(const v6_entry *entry){
+ const char *path=entry->path;
+ unsigned length=length8(path),i386;
+ if(length<5||!pe32_name_equal1410(path+length-4,".exe")||
+    setup_image31(path,&i386))return 0;
+ if(i386)return 1;
+ uint32_t offset=0,entrypoint=0;
+ uint16_t sections=0,optional=0,flags=0;
+ if(exact8(path,60,&offset,4)||
+    exact8(path,(uint64_t)offset+6,&sections,2)||
+    exact8(path,(uint64_t)offset+20,&optional,2)||
+    exact8(path,(uint64_t)offset+22,&flags,2)||!(flags&2)||
+    exact8(path,(uint64_t)offset+40,&entrypoint,4)||!entrypoint)return 0;
+ uint64_t table=(uint64_t)offset+24+optional;
+ if(table+(uint64_t)sections*40>entry->size)return 0;
+ for(unsigned i=0;i<sections;i++){
+  uint32_t section[10];
+  if(exact8(path,table+40u*i,section,sizeof(section)))return 0;
+  if((section[9]&0x20000000u)&&entrypoint>=section[3]&&
+     entrypoint-section[3]<section[4]&&
+     (uint64_t)section[5]+section[4]<=entry->size)return 1;
+ }
+ return 0;
+}
 static unsigned finish_setup_capture1412(void){
  const char *stage=setup_capture1412.stage;
  if(!stage[0])return V6_OK;
@@ -268,6 +296,7 @@ static unsigned finish_setup_capture1412(void){
     path_append143(path,"/review.bin",sizeof(path)))status=V6_INVALID;
  if(!status&&!root_info142->status&&find8(drive)){
   engine_sha256_context hash;engine_sha256_init(&hash);
+  unsigned application=0;
   const unsigned length=length8(stage);
   const v6_volume *volume=m6_volume();
   for(unsigned i=0;i<V6_ENTRIES&&!status;++i){
@@ -284,8 +313,14 @@ static unsigned finish_setup_capture1412(void){
    status=hash_file8(entry->path,entry->size,digest);
    if(status)break;
    engine_sha256_update(&hash,digest,sizeof(digest));
+   if(in_drive&&setup_capture1412.wrapper36&&!application)
+    application=setup_application36(entry);
    if(in_drive){++receipt->drive_files;receipt->drive_bytes+=entry->size;}
    else ++receipt->registry_files;
+  }
+  if(!status&&setup_capture1412.wrapper36&&!application){
+   serial_text("W8_SETUP_REJECT missing executable output\n");
+   status=V6_INVALID;
   }
   if(!status&&receipt->drive_files){
    engine_sha256_final(&hash,receipt->stage_digest);
