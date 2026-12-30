@@ -7,7 +7,8 @@ typedef struct {
  HANDLE handle;
  unsigned modes,append;
  int pending;
- unsigned pushed;
+ unsigned pushed,direction;
+ void *owned;
  uint8_t push[2];
 } crt_stream1413;
 static crt_stream1413 crt_streams1413[CRT_STREAMS1413],crt_standard1413[3];
@@ -40,6 +41,8 @@ static crt_stream1413 *crt_stream_lookup1413(crt_file8 *file){
  for(unsigned i=0;i<CRT_STREAMS1413;++i)if(file==&crt_streams1413[i].file)return &crt_streams1413[i];
  return 0;
 }
+
+#include "crt-buffer36.inc"
 
 static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode,int sharing){
  unsigned share;
@@ -113,9 +116,16 @@ static int MS f_fclose(crt_file8 *file){
   lock_leave142(&stream->lock);lock_leave142(&crt_stream_table1413);
   *f__errno()=9;return -1;
  }
+ if(stream->direction==2&&!crt_sync_buffer36(stream)){
+  lock_leave142(&stream->lock);lock_leave142(&crt_stream_table1413);return -1;
+ }
  int ok=f_CloseHandle(stream->handle);
  int error=ok?0:crt_file_error1413(f_GetLastError());
- if(ok){stream->handle=0;stream->file=(crt_file8){0};}
+ if(ok){
+  if(stream->owned)free8(stream->owned);
+  stream->owned=0;stream->direction=0;
+  stream->handle=0;stream->file=(crt_file8){0};
+ }
  lock_leave142(&stream->lock);
  lock_leave142(&crt_stream_table1413);
  if(error)*f__errno()=error;
@@ -135,6 +145,7 @@ static int MS f__fileno(crt_file8 *file){
 
 static int crt_stream_raw_get1413(crt_stream1413 *stream){
  if(stream->pending>=0){int byte=stream->pending;stream->pending=-1;return byte;}
+ if(stream->record->bufsiz)return crt_buffered_byte36(stream);
  uint8_t byte;
  unsigned got=0;
  if(!f_ReadFile(stream->handle,&byte,1,&got,0)){
@@ -212,7 +223,10 @@ static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size)
    payload=translated;
   }
   unsigned written=0;
-  if(stream->append){
+  if(file->bufsiz){
+   if(!crt_queue36(stream,payload,provided))error=*f__errno();
+   else written=provided;
+  }else if(stream->append){
    int64_t result=file_api143(stream->handle,W8_FILE_APPEND1413,(uintptr_t)payload,provided);
    if(result>=0)written=(unsigned)result;
    else error=crt_file_error1413(f_GetLastError());
@@ -234,6 +248,7 @@ static int MS f__setmode(int fd,int mode){
  if(!stream->handle||stream->handle==UINT64_MAX){
   lock_leave142(&stream->lock);*f__errno()=9;return -1;
  }
+ if(!crt_sync_buffer36(stream)){lock_leave142(&stream->lock);return -1;}
  int previous=(int)(stream->modes&(CRT_TEXT1413|CRT_BINARY1413));
  stream->modes=(stream->modes&~(CRT_TEXT1413|CRT_BINARY1413))|(unsigned)mode;
  lock_leave142(&stream->lock);
@@ -255,6 +270,7 @@ static int crt_stream_flush1413(crt_file8 *file){
  if(!stream){*f__errno()=22;return -1;}
  lock_enter142(&stream->lock);
  int error=!stream->handle?9:0;
+ if(!error&&!crt_sync_buffer36(stream))error=*f__errno();
  if(!error&&(stream->modes&2)&&!f_FlushFileBuffers(stream->handle))
   error=crt_file_error1413(f_GetLastError());
  lock_leave142(&stream->lock);
@@ -264,10 +280,17 @@ static int crt_stream_flush1413(crt_file8 *file){
 
 static int crt_stream_flush_all1413(void){
  int error=0;
+ for(unsigned i=0;i<3;i++){
+  crt_stream1413 *s=crt_standard1413+i;
+  lock_enter142(&s->lock);
+  if(s->direction==2&&!crt_sync_buffer36(s))error=*f__errno();
+  lock_leave142(&s->lock);
+ }
  for(unsigned i=0;i<CRT_STREAMS1413;++i){
   crt_stream1413 *stream=crt_streams1413+i;
   lock_enter142(&stream->lock);
-  if(stream->handle&&(stream->modes&2)&&!f_FlushFileBuffers(stream->handle))
+  if(stream->handle&&stream->direction==2&&!crt_sync_buffer36(stream))error=*f__errno();
+  else if(stream->handle&&(stream->modes&2)&&!f_FlushFileBuffers(stream->handle))
    error=crt_file_error1413(f_GetLastError());
   lock_leave142(&stream->lock);
  }

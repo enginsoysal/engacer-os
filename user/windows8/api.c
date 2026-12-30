@@ -478,8 +478,12 @@ static int MS f_fputs(const char *text,crt_file8 *stream){
  return size>UINT32_MAX?-1:crt_write8(stream,text,(unsigned)size);
 }
 static int MS f_fflush(crt_file8 *stream){
- /* Standard streams are unbuffered here: writes have already reached the handle. */
- if(stream==iob8||stream==iob8+1||stream==iob8+2)return 0;
+ if(stream==iob8||stream==iob8+1||stream==iob8+2){
+#ifdef ENGINE_M14
+  if(stream->bufsiz)return crt_stream_flush1413(stream);
+#endif
+  return 0;
+ }
  if(!stream){
 #ifdef ENGINE_M14
   return crt_stream_flush_all1413();
@@ -3695,7 +3699,12 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-crt-environment-l1-1-0.dll")&&equal8(name,"_wgetcwd"))
   return crt_getcwd36;
+ if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")&&equal8(name,"rand_s"))
+  return crt_rand_s36;
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"setvbuf"))return crt_setvbuf36;
+  if(equal8(name,"_get_stream_buffer_pointers"))return crt_buffer_slots36;
+  if(equal8(name,"fputs"))return f_fputs;
   if(equal8(name,"__acrt_iob_func"))return crt_iob36;
   if(equal8(name,"fread"))return crt_read36;
   if(equal8(name,"fwrite"))return crt_write36;

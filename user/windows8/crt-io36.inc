@@ -8,6 +8,7 @@ static int crt_position36(crt_file8 *file,int64_t delta,unsigned origin,int64_t 
  int error=0;
  int64_t actual=0;
  if(!s->handle)error=9;
+ else if(!crt_sync_buffer36(s))error=*f__errno();
  else if(origin==1&&delta<INT64_MIN+pending)error=22;
  else if(!f_SetFilePointerEx(s->handle,result?0:delta-(origin==1?pending:0),&actual,origin))
   error=crt_file_error1413(f_GetLastError());
@@ -53,7 +54,7 @@ static size_t MS crt_read36(void *out,size_t width,size_t count,crt_file8 *file)
  lock_enter142(&s->lock);
  size_t done=0,total=width*count;uint8_t *dst=out;
  while(done<total){
-  if(!(s->modes&CRT_BINARY1413)||s->pushed||s->pending>=0||!s->handle||!(s->modes&1)){
+  if(file->bufsiz||!(s->modes&CRT_BINARY1413)||s->pushed||s->pending>=0||!s->handle||!(s->modes&1)){
    int c=crt_stream_get1413(s);if(c<0)break;
    dst[done++]=(uint8_t)c;continue;
   }
