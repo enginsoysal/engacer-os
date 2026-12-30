@@ -1,0 +1,6 @@
+RpcStringFreeA
+RpcStringFreeW
+UuidFromStringA
+UuidFromStringW
+UuidToStringA
+UuidToStringW

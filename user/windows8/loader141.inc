@@ -2270,6 +2270,7 @@ const char*pe8_path(uint64_t base){int i=slot141(base);return i<0?0:modules141[i
 #include "ntdll36_image.inc"
 #include "kernel3236_image.inc"
 #include "wsock3236_image.inc"
+#include "rpcrt436_image.inc"
 typedef struct {
  unsigned provider;
  const char *name,*path;
@@ -2278,6 +2279,7 @@ typedef struct {
 } system_image36;
 static const system_image36 builtin36[]={
  {30,"ntdll.dll",SYSTEM_NT_PATH36,ntdll36_image,sizeof(ntdll36_image)},
+ {45,"rpcrt4.dll",SYSTEM_RPC_PATH36,rpcrt436_image,sizeof(rpcrt436_image)},
  {44,"wsock32.dll",SYSTEM_WS_PATH36,wsock3236_image,sizeof(wsock3236_image)},
  {1,"kernel32.dll",SYSTEM_K32_PATH36,kernel3236_image,sizeof(kernel3236_image)}
 };

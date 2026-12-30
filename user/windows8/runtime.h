@@ -102,6 +102,8 @@ uint64_t pe8_main(void);
 #define SYSTEM_K32_WIN36 "C:\\Windows\\System32\\kernel32.dll"
 #define SYSTEM_WS_PATH36 "/System/Windows/System32/wsock32.dll"
 #define SYSTEM_WS_WIN36 "C:\\Windows\\System32\\wsock32.dll"
+#define SYSTEM_RPC_PATH36 "/System/Windows/System32/rpcrt4.dll"
+#define SYSTEM_RPC_WIN36 "C:\\Windows\\System32\\rpcrt4.dll"
 uint64_t pe8_system36(unsigned provider);
 #endif
 int64_t pe8_protect145(uint64_t,uint64_t,unsigned,uint64_t);
