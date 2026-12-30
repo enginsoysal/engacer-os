@@ -3434,6 +3434,7 @@ static const api8 api8_table[]={
 #include "target-guards145.inc"
 #ifdef ENGINE_M14
 #include "api-set1411.inc"
+#include "crt-output36.inc"
 #endif
 #ifdef ENGINE_M14
 #include "print1413.inc"
@@ -3611,6 +3612,10 @@ void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
+  if(equal8(name,"__stdio_common_vsprintf_s"))return crt_vsprintf_s36;
+ }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"terminate"))
   return crt_terminate36;
  if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")&&equal8(name,"atol"))
