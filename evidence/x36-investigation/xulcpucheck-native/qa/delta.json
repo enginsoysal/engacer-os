@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        121,
+        "deferred",
+        "kernel32.dll!GetSystemCpuSetInformation"
+      ],
+      [
+        3,
+        297,
+        "deferred",
+        "kernel32.dll!WTSGetActiveConsoleSessionId"
+      ]
+    ]
+  }
+}
