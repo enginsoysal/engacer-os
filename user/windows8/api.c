@@ -3840,6 +3840,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"__stdio_common_vswprintf"))return crt_vswprintf36;
   if(equal8(name,"__stdio_common_vsnwprintf_s"))return crt_vsnwprintf_s36;
   if(equal8(name,"__stdio_common_vfprintf"))return crt_vfprintf36;
+  if(equal8(name,"_get_osfhandle"))return f__get_osfhandle;
+  if(equal8(name,"_wfopen"))return crt_wfopen36;
+  if(equal8(name,"freopen"))return crt_reopen36;
+  if(equal8(name,"fgets"))return f_fgets;
   if(equal8(name,"_write"))return crt_fd_write36;
   if(equal8(name,"_set_fmode"))return crt_set_fmode36;
   if(equal8(name,"_get_fmode"))return crt_get_fmode36;

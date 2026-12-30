@@ -44,7 +44,7 @@ static crt_stream1413 *crt_stream_lookup1413(crt_file8 *file){
 
 #include "crt-buffer36.inc"
 
-static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode,int sharing){
+static crt_file8 *crt_open_at36(const char *path,const WCHAR *wide,const char *mode,int sharing,int fd){
  unsigned share;
  switch(sharing){
   case 0x10:share=0;break;
@@ -67,10 +67,13 @@ static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode
  unsigned access=((operation=='r'||update)?0x80000000u:0)|((operation!='r'||update)?0x40000000u:0);
  unsigned creation=operation=='r'?3:operation=='a'?4:exclusive?1:2;
  lock_enter142(&crt_stream_table1413);
- unsigned i=0;
- while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
- if(i==CRT_STREAMS1413){lock_leave142(&crt_stream_table1413);*f__errno()=24;return 0;}
- crt_stream1413 *stream=crt_streams1413+i;
+ if(fd<0){
+  unsigned i=0;
+  while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
+  if(i==CRT_STREAMS1413){lock_leave142(&crt_stream_table1413);*f__errno()=24;return 0;}
+  fd=(int)i+3;
+ }
+ crt_stream1413 *stream=fd<3?crt_standard1413+fd:crt_streams1413+(fd-3);
  lock_enter142(&stream->lock);
  HANDLE handle=wide?f_CreateFileW(wide,access,share,0,creation,0x80,0):
                     f_CreateFileA(path,access,share,0,creation,0x80,0);
@@ -81,8 +84,12 @@ static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode
   *f__errno()=error;
   return 0;
  }
- stream->file=(crt_file8){.flags=update?0x80u:operation=='r'?1u:2u,.file=i+3};
- stream->record=&stream->file;
+ stream->record=fd<3?iob8+fd:&stream->file;
+ *stream->record=(crt_file8){.flags=update?0x80u:operation=='r'?1u:2u,.file=fd};
+ if(fd<3){
+  crt_std_handles8[fd]=handle;
+  __atomic_store_n(std_handles147+fd,handle,__ATOMIC_RELEASE);
+ }
  stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
  stream->append=operation=='a';
  stream->commit=commit<0?commode8!=0:(unsigned)commit;
@@ -90,7 +97,10 @@ static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode
  stream->handle=handle;
  lock_leave142(&stream->lock);
  lock_leave142(&crt_stream_table1413);
- return &stream->file;
+ return stream->record;
+}
+static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode,int sharing){
+ return crt_open_at36(path,wide,mode,sharing,-1);
 }
 
 static crt_file8 *MS f_fopen(const char *path,const char *mode){
@@ -112,7 +122,8 @@ static crt_file8 *MS crt_wfsopen36(const WCHAR *path,const WCHAR *mode,int shari
 static int MS f_fclose(crt_file8 *file){
  crt_stream1413 *stream=crt_stream_lookup1413(file);
  if(!stream){*f__errno()=22;return -1;}
- for(unsigned i=0;i<3;++i)if(stream==crt_standard1413+i){*f__errno()=9;return -1;}
+ int standard=-1;
+ for(unsigned i=0;i<3;++i)if(stream==crt_standard1413+i)standard=(int)i;
  lock_enter142(&crt_stream_table1413);
  lock_enter142(&stream->lock);
  if(!stream->handle){
@@ -126,12 +137,17 @@ static int MS f_fclose(crt_file8 *file){
   *f__errno()=crt_file_error1413(f_GetLastError());
   lock_leave142(&stream->lock);lock_leave142(&crt_stream_table1413);return -1;
  }
- int ok=f_CloseHandle(stream->handle);
+ int ok=(standard>=0&&console_slot1411(stream->handle)>=0)||f_CloseHandle(stream->handle);
  int error=ok?0:crt_file_error1413(f_GetLastError());
  if(ok){
   if(stream->owned)free8(stream->owned);
   stream->owned=0;stream->direction=0;
-  stream->handle=0;stream->file=(crt_file8){0};
+  if(standard>=0){
+   crt_std_handles8[standard]=0;
+   HANDLE previous=stream->handle;
+   __atomic_compare_exchange_n(std_handles147+standard,&previous,0,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED);
+  }
+  stream->handle=0;*stream->record=(crt_file8){0};
  }
  lock_leave142(&stream->lock);
  lock_leave142(&crt_stream_table1413);
@@ -322,4 +338,23 @@ static int crt_stream_flush_all1413(void){
  }
  if(error)*f__errno()=error;
  return error?-1:0;
+}
+
+static crt_file8 *MS crt_wfopen36(const WCHAR *path,const WCHAR *mode){
+ return crt_wfsopen36(path,mode,0x40);
+}
+static crt_file8 *MS crt_reopen36(const char *path,const char *mode,crt_file8 *file){
+ crt_stream1413 *stream=crt_stream_lookup1413(file);
+ if(!stream||!path||!*path||!mode||!*mode){*f__errno()=22;return 0;}
+ lock_enter142(&crt_stream_table1413);
+ lock_enter142(&stream->lock);
+ int fd=-1;
+ for(unsigned i=0;i<3;i++)if(stream==crt_standard1413+i)fd=(int)i;
+ if(fd<0)fd=(int)(stream-crt_streams1413)+3;
+ crt_file8 *result=0;
+ if(fd<0||fd>=3+CRT_STREAMS1413||!stream->handle)*f__errno()=9;
+ else if(!f_fclose(file))result=crt_open_at36(path,0,mode,0x40,fd);
+ lock_leave142(&stream->lock);
+ lock_leave142(&crt_stream_table1413);
+ return result;
 }

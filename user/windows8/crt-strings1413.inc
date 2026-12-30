@@ -139,16 +139,7 @@ static int MS crt_wcscat_s36(WCHAR *out,size_t cap,const WCHAR *text){
 /* Single-unit C locale operations. This is ordinal lowercase, not a
  * normalization or a multi-character case fold. */
 static WCHAR MS crt_lower36(WCHAR c){
- if((c>='A'&&c<='Z')||(c>=0xc0&&c<=0xd6)||(c>=0xd8&&c<=0xde)||
-    (c>=0x391&&c<=0x3a1)||(c>=0x3a3&&c<=0x3ab)||(c>=0x410&&c<=0x42f)||
-    (c>=0xff21&&c<=0xff3a))return c+32;
- if(c>=0x400&&c<=0x40f)return c+80;
- if(c>=0x531&&c<=0x556)return c+48;
- if(c==0x178)return 0xff;
- if((!(c&1)&&((c>=0x100&&c<=0x12e)||(c>=0x132&&c<=0x136)||
-     (c>=0x14a&&c<=0x176)||(c>=0x460&&c<=0x480)))||
-    ((c&1)&&((c>=0x139&&c<=0x147)||(c>=0x179&&c<=0x17d))))return c+1;
- return c;
+ return c>='A'&&c<='Z'?(WCHAR)(c+('a'-'A')):c;
 }
 static int MS crt_wcsncmp36(const WCHAR *a,const WCHAR *b,size_t n){
  while(n--){
