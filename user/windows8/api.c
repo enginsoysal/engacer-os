@@ -2765,6 +2765,13 @@ static int MS legacy_RegCloseKey(HANDLE h){if(h<0x4000||h>=0x4010||!registry_han
 /* Default terminate invokes abort. This profile has no installed SIGABRT
  * handler or error-reporting service. Do not run normal CRT exit callbacks. */
 static NORETURN void MS f_abort(void){exit8(3);}
+/* Windows long stays 32 bits on AMD64. */
+static int32_t MS crt_atol36(const char *text){
+ int64_t value=f__atoi64(text);
+ if(value>INT32_MAX){*f__errno()=34;return INT32_MAX;}
+ if(value<INT32_MIN){*f__errno()=34;return INT32_MIN;}
+ return (int32_t)value;
+}
 static NORETURN void MS crt_terminate36(void){f_abort();}
 /* Keep throw calls distinct from language handlers reached by a hardware fault. */
 #ifndef ENGINE_M14
@@ -3579,6 +3586,10 @@ void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"terminate"))
+  return crt_terminate36;
+ if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")&&equal8(name,"atol"))
+  return crt_atol36;
  dll=api_set_target1411(dll,name);
  /* Legacy Winsock ordinals share the named implementations and their state. */
  if(!name&&!case8(dll,"ws2_32.dll")){

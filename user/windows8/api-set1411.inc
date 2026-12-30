@@ -1,5 +1,23 @@
 /* Map known import contracts before resolving the target provider or app DLL. */
 static const char *api_set_target1411(const char *dll,const char *name){
+ /* Match the contract AND the exported spelling. A provider with an
+  * unrelated symbol of the same name is not a fallback. */
+ if(name){
+  if((!case8(dll,"api-ms-win-core-version-l1-1-0.dll")&&equal8(name,"VerQueryValueW"))||
+     (!case8(dll,"api-ms-win-core-version-l1-1-1.dll")&&
+      (equal8(name,"GetFileVersionInfoSizeW")||equal8(name,"GetFileVersionInfoW"))))
+   return "version.dll";
+  if((!case8(dll,"api-ms-win-core-heap-l2-1-0.dll")&&equal8(name,"LocalFree"))||
+     (!case8(dll,"api-ms-win-core-errorhandling-l1-1-1.dll")&&
+      (equal8(name,"AddVectoredExceptionHandler")||equal8(name,"RemoveVectoredExceptionHandler"))))
+   return "kernel32.dll";
+  if((!case8(dll,"api-ms-win-crt-heap-l1-1-0.dll")&&
+      (equal8(name,"malloc")||equal8(name,"calloc")||equal8(name,"free")))||
+     (!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")&&
+      (equal8(name,"strcpy_s")||equal8(name,"strncmp")))||
+     (!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"abort")))
+   return "msvcrt.dll";
+ }
  /* Admit only the implemented exports of these additional contracts. */
  if(name&&((!case8(dll,"api-ms-win-core-string-obsolete-l1-1-0.dll")&&equal8(name,"lstrlenA"))||
            (!case8(dll,"api-ms-win-core-kernel32-legacy-l1-1-0.dll")&&equal8(name,"CreateFileMappingA"))||
