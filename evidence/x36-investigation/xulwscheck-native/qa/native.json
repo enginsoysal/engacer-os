@@ -1,0 +1,52 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "3c0ef215d006735376ecfbee6cd81098ff7e3cdd",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/xulwait-native/.gitattributes",
+    "evidence/x36-investigation/xulwait-native/README.md",
+    "evidence/x36-investigation/xulwait-native/qa/README.md",
+    "evidence/x36-investigation/xulwait-native/qa/SHA256SUMS",
+    "evidence/x36-investigation/xulwait-native/qa/base.json",
+    "evidence/x36-investigation/xulwait-native/qa/base.py",
+    "evidence/x36-investigation/xulwait-native/qa/challenge.bin",
+    "evidence/x36-investigation/xulwait-native/qa/checks.py",
+    "evidence/x36-investigation/xulwait-native/qa/control.py",
+    "evidence/x36-investigation/xulwait-native/qa/diagfiles36.py",
+    "evidence/x36-investigation/xulwait-native/qa/fixtures.py",
+    "evidence/x36-investigation/xulwait-native/qa/native.json",
+    "evidence/x36-investigation/xulwait-native/qa/pin.json",
+    "evidence/x36-investigation/xulwait-native/qa/prefix.h",
+    "evidence/x36-investigation/xulwait-native/qa/probe.c",
+    "evidence/x36-investigation/xulwait-native/qa/reference.py",
+    "evidence/x36-investigation/xulwait-native/qa/seed.h",
+    "evidence/x36-investigation/xulwait-native/qa/summarize.py",
+    "evidence/x36-investigation/xulwait-native/qa/verify.py",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/boot1.log",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/cpu.json",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/fixtures.json",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/headers.log",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/install-vriqa.png",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/observation.json",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/review-vriqa.png",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/run-qmp-000.png",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/run-qmp-001.png",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/run.png",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/vriqa.exe.txt",
+    "evidence/x36-investigation/xulwait-native/qa/vri64/windows.json",
+    "evidence/x36-investigation/xulwait-native/qa/watch.py"
+  ],
+  "build": "9c834a5ead2b28a64c61f6cdf0f973d5",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "096b2b13f4a06c5a69ff1d1e6db668b401cd6dc66a1e106cb6d32ac8a02ef621",
+    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "f69fbcaa222e5ab5fce1e0ad381fdd29af1900fe6b224d3f54b5a8cf793b41a9",
+    "INIT.BIN": "d78543e480b948bae5c2b79e41822df53dbf67c76e4ddd362e0cd9be7aefa6f1",
+    "KERNEL.ELF": "4022b48885eddc6737bceb326644d82d3f8203c93c62a98b76246735d4e88042",
+    "kernel.map": "03c21b55c1783d09ee88ebe2b58ae90e9396e3b6e1feb984a26c933ed88379a7"
+  },
+  "esp_trimmed": "e5ea9c70fdbb917445e035fd0412832a6967750eeb72aaff6beea47a854acf02",
+  "build_confirmation": "Development ESP b'9c834a5ead2b28a64c61f6cdf0f973d5' 10240 1554122cd9a3530841121cb3a137966a9a8b8aedebfcc9c11a5b41eb7a7b3b4c"
+}

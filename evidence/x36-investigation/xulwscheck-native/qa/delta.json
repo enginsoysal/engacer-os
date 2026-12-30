@@ -1,0 +1,70 @@
+{
+  "mozglue.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        3,
+        "deferred",
+        "api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress"
+      ],
+      [
+        4,
+        5,
+        "deferred",
+        "api-ms-win-core-synch-l1-2-0.dll!WakeByAddressAll"
+      ],
+      [
+        4,
+        6,
+        "deferred",
+        "api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        6,
+        11,
+        "deferred",
+        "ws2_32.dll!freeaddrinfo"
+      ],
+      [
+        6,
+        12,
+        "deferred",
+        "ws2_32.dll!getaddrinfo"
+      ],
+      [
+        6,
+        18,
+        "deferred",
+        "ws2_32.dll!inet_ntop"
+      ],
+      [
+        6,
+        19,
+        "deferred",
+        "ws2_32.dll!inet_pton"
+      ],
+      [
+        19,
+        0,
+        "deferred",
+        "api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress"
+      ],
+      [
+        19,
+        1,
+        "deferred",
+        "api-ms-win-core-synch-l1-2-0.dll!WakeByAddressAll"
+      ],
+      [
+        19,
+        2,
+        "deferred",
+        "api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle"
+      ]
+    ]
+  }
+}
