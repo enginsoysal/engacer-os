@@ -1,0 +1,45 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "275fba8640d8365c06456839f84baaf668830a2e",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/xulimports-native/.gitattributes",
+    "evidence/x36-investigation/xulimports-native/README.md",
+    "evidence/x36-investigation/xulimports-native/isolated/README.md",
+    "evidence/x36-investigation/xulimports-native/isolated/SHA256SUMS",
+    "evidence/x36-investigation/xulimports-native/isolated/base.json",
+    "evidence/x36-investigation/xulimports-native/isolated/base.py",
+    "evidence/x36-investigation/xulimports-native/isolated/boot1.log",
+    "evidence/x36-investigation/xulimports-native/isolated/control.py",
+    "evidence/x36-investigation/xulimports-native/isolated/cpu.json",
+    "evidence/x36-investigation/xulimports-native/isolated/fixtures.json",
+    "evidence/x36-investigation/xulimports-native/isolated/llvmcheck.py",
+    "evidence/x36-investigation/xulimports-native/isolated/match.py",
+    "evidence/x36-investigation/xulimports-native/isolated/matched.json",
+    "evidence/x36-investigation/xulimports-native/isolated/native.json",
+    "evidence/x36-investigation/xulimports-native/isolated/observation.json",
+    "evidence/x36-investigation/xulimports-native/isolated/pin.json",
+    "evidence/x36-investigation/xulimports-native/isolated/prepare.py",
+    "evidence/x36-investigation/xulimports-native/isolated/prior.json",
+    "evidence/x36-investigation/xulimports-native/isolated/prior.log",
+    "evidence/x36-investigation/xulimports-native/isolated/reference.json",
+    "evidence/x36-investigation/xulimports-native/isolated/repeat.py",
+    "evidence/x36-investigation/xulimports-native/isolated/slots.json",
+    "evidence/x36-investigation/xulimports-native/isolated/slots.py",
+    "evidence/x36-investigation/xulimports-native/isolated/summarize.py",
+    "evidence/x36-investigation/xulimports-native/isolated/verify.py"
+  ],
+  "build": "a9ea9f81f8e7f9aea57c76400384bcc9",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "ca2d550679aede02935652de3012dea0140d18b54b2007c2952d67a8d3d6c818",
+    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "63d2075118715c32b2a3ce1b1324709f714dd13b8bfad3b6a664975956ca6942",
+    "INIT.BIN": "f2939d5cf82c0a7859879fa20e8ef2c44861a51987498a5b86aeeb111d7ab4a2",
+    "KERNEL.ELF": "91f4fe0e0c42fe6517b1bd3aff29a2df541c5992394552586f2915f923d122d2",
+    "kernel.map": "8901e53814fcdda5aaaf3013df0ab43d7608f6d0fcb3944b2d8bec69e1988656"
+  },
+  "esp_trimmed": "3119a10e34d4d66bb0ebeae63a79f78d88e734eaac5e4e29df4755e539ac8418",
+  "build_confirmation": "Development ESP b'a9ea9f81f8e7f9aea57c76400384bcc9' 10240 9e0a51cd0214955f312bec101fa9ae70c79d69ce88d66d5d5760d6118a7e6528"
+}
