@@ -3345,7 +3345,7 @@ static const api8 api8_table[]={
  API8(PdhValidatePathW,38),API8(PdhExpandWildCardPathW,38),API8(PdhGetCounterInfoW,38),
  API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
  API8(htons,37),API8(htonl,37),API8(ntohs,37),API8(ntohl,37),
- API8(gethostname,37),API8(gethostbyname,37),API8(gethostbyaddr,37),
+ API8(inet_addr,37),API8(inet_ntoa,37),API8(gethostname,37),API8(gethostbyname,37),API8(gethostbyaddr,37),
  API8(getprotobyname,37),API8(getprotobynumber,37),API8(__WSAFDIsSet,37),
  API8(select,37),API8(shutdown,37),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
@@ -3967,7 +3967,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  /* Legacy Winsock ordinals share the named implementations and their state. */
  if(!case8(dll,"wsock32.dll")){
   if(!name){
-   if(ordinal==10||ordinal==11)return 0;
+   if(ordinal==10)return f_inet_addr;
+   if(ordinal==11)return f_inet_ntoa;
    if(ordinal==12)ordinal=10;
   }
   dll="ws2_32.dll";
@@ -3984,6 +3985,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
    case 8:return f_htonl;
    case 9:return f_htons;
    case 10:return f_ioctlsocket;
+   case 11:return f_inet_addr;
+   case 12:return f_inet_ntoa;
    case 13:return f_listen;
    case 14:return f_ntohl;
    case 15:return f_ntohs;

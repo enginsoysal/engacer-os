@@ -7,6 +7,8 @@ getsockname 6
 getsockopt 7
 htonl 8
 htons 9
+inet_addr 10
+inet_ntoa 11
 ioctlsocket 12
 listen 13
 ntohl 14

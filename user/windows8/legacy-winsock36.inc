@@ -7,7 +7,7 @@ typedef struct {
  host36 host;
  protocol36 protocol;
  char *addresses[2],*aliases[1];
- char text[256],protocol_name[8];
+ char text[256],protocol_name[8],address_text[16];
  uint32_t ip;
 } net_result36;
 static net_result36 net_results36[256];
@@ -150,4 +150,52 @@ static int MS f_select(int ignored,fdset36 *readset,fdset36 *writeset,
   }
   sys8(W8_SYS_SLEEP,1,0,0,0,0);
  }
+}
+
+/* BSD numeric IPv4 notation. The final field occupies the remaining octets. */
+static uint32_t MS f_inet_addr(const char *text){
+ if(!text)return UINT32_MAX;
+ unsigned at=0;
+ uint32_t address=0;
+ for(unsigned field=0;field<4;++field){
+  uint32_t value=0;
+  unsigned radix=10,digits=0;
+  if(!access_wsa147(text+at,1,1))return UINT32_MAX;
+  if(text[at]=='0'){
+   ++at;digits=1;radix=8;
+   if(!access_wsa147(text+at,1,1))return UINT32_MAX;
+   if(text[at]=='x'||text[at]=='X'){radix=16;++at;digits=0;}
+  }
+  for(;;){
+   if(!access_wsa147(text+at,1,1))return UINT32_MAX;
+   unsigned c=(unsigned char)text[at],lower=c|32;
+   unsigned d=c>='0'&&c<='9'?c-'0':lower>='a'&&lower<='f'?lower-'a'+10:16;
+   if(d>=radix)break;
+   if(value>(UINT32_MAX-d)/radix||at==UINT32_MAX)return UINT32_MAX;
+   value=value*radix+d;++at;++digits;
+  }
+  if(!digits)return UINT32_MAX;
+  if(text[at]!='.'){
+   unsigned c=(unsigned char)text[at];
+   if(c&&c!=' '&&(c<9||c>13))return UINT32_MAX;
+   if(value>(UINT32_MAX>>(field*8)))return UINT32_MAX;
+   return f_htonl(address|value);
+  }
+  if(value>255||field==3||at==UINT32_MAX)return UINT32_MAX;
+  address|=value<<(24-8*field);++at;
+ }
+ return UINT32_MAX;
+}
+static char *MS f_inet_ntoa(uint32_t address){
+ char *text=net_results36[tid142()&255].address_text;
+ unsigned used=0;
+ for(unsigned i=0;i<4;i++){
+  unsigned value=(address>>(i*8))&255;
+  if(i)text[used++]='.';
+  if(value>=100)text[used++]=(char)('0'+value/100);
+  if(value>=10)text[used++]=(char)('0'+value/10%10);
+  text[used++]=(char)('0'+value%10);
+ }
+ text[used]=0;
+ return text;
 }
