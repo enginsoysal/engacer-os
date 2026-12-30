@@ -1,0 +1,48 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        24,
+        "deferred",
+        "kernel32.dll!CreateMutexA"
+      ],
+      [
+        3,
+        60,
+        "deferred",
+        "kernel32.dll!GetComputerNameExA"
+      ],
+      [
+        3,
+        61,
+        "deferred",
+        "kernel32.dll!GetComputerNameW"
+      ],
+      [
+        3,
+        196,
+        "deferred",
+        "kernel32.dll!OpenEventA"
+      ],
+      [
+        3,
+        197,
+        "deferred",
+        "kernel32.dll!OpenFileMappingA"
+      ],
+      [
+        3,
+        210,
+        "deferred",
+        "kernel32.dll!QueryFullProcessImageNameA"
+      ],
+      [
+        3,
+        302,
+        "deferred",
+        "kernel32.dll!WaitNamedPipeA"
+      ]
+    ]
+  }
+}
