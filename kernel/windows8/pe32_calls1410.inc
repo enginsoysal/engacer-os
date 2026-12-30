@@ -498,10 +498,14 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
   return h<0?pe32_error1410((unsigned)-h,0):PROCESS_TAG27|((unsigned)h&(PROCESS_TAG27-1));
  }
  if(api==X86_DUP_HANDLE36)return duplicate_handle36(args);
- if(api==X86_WOW36||api==X86_MACHINE36){
+ if(api==X86_WOW36||api==X86_MACHINE36||api==X86_TERMINATE36){
   uint32_t token=args[0];
   if(token!=UINT32_MAX&&(token>>29)!=1)return pe32_error1410(6,0);
   uint64_t handle=token==UINT32_MAX?UINT64_MAX:W8_PROCESS_TAG|(token&(PROCESS_TAG27-1));
+  if(api==X86_TERMINATE36){
+   int64_t status=terminate_process142(handle,args[1]);
+   return status<0?pe32_error1410(status==-1?6:(unsigned)-status,0):1;
+  }
   unsigned pair=api==X86_MACHINE36;
   int64_t status=process_machine36(handle,args[1],pair?args[2]:0,pair);
   return status<0?pe32_error1410((unsigned)-status,0):1;

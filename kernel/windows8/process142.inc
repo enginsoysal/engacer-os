@@ -396,7 +396,12 @@ static int64_t terminate_process142(uint64_t handle,unsigned code){
  if(handle==UINT64_MAX){finish8(code);return -1;}
  int h=process_handle_slot142(handle);if(h<0)return -1;process_handle142*cap=spaces142[active_space142]->handles+h;process_object142*o=process_objects142+cap->object;
  if(!(cap->access&1u))return -5;
- if(cap->kind!=1||!o->live||o->slot>=SPACES142||!spaces142[o->slot])return -1;
+ if(cap->kind!=1)return -1;
+ if(!o->live)return -5;
+ if(o->slot>=SPACES142||!spaces142[o->slot])return -1;
+ /* A duplicated current-process handle follows the same exit path as
+  * the pseudo handle, but only after its granted access was checked. */
+ if(o->slot==active_space142){finish8(code);return -1;}
  unsigned caller=active_space142,target=o->slot;active_space142=target;info8.status=code;info8.state=code?3:2;copy8(info8.message,"The Windows process was terminated without application cleanup.",sizeof(info8.message));end_space142(target,code);active_space142=caller;return 0;
 }
 static unsigned child_image142(const char*source){
