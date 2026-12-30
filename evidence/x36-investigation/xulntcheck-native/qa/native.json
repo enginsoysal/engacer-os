@@ -1,0 +1,52 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "b022cba6bba627cd8904fb10d93eea61e41a457a",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/xulansi-native/.gitattributes",
+    "evidence/x36-investigation/xulansi-native/README.md",
+    "evidence/x36-investigation/xulansi-native/qa/README.md",
+    "evidence/x36-investigation/xulansi-native/qa/SHA256SUMS",
+    "evidence/x36-investigation/xulansi-native/qa/base.json",
+    "evidence/x36-investigation/xulansi-native/qa/base.py",
+    "evidence/x36-investigation/xulansi-native/qa/challenge.bin",
+    "evidence/x36-investigation/xulansi-native/qa/checks.py",
+    "evidence/x36-investigation/xulansi-native/qa/control.py",
+    "evidence/x36-investigation/xulansi-native/qa/diagfiles36.py",
+    "evidence/x36-investigation/xulansi-native/qa/fixtures.py",
+    "evidence/x36-investigation/xulansi-native/qa/native.json",
+    "evidence/x36-investigation/xulansi-native/qa/pin.json",
+    "evidence/x36-investigation/xulansi-native/qa/prefix.h",
+    "evidence/x36-investigation/xulansi-native/qa/probe.c",
+    "evidence/x36-investigation/xulansi-native/qa/reference.py",
+    "evidence/x36-investigation/xulansi-native/qa/seed.h",
+    "evidence/x36-investigation/xulansi-native/qa/summarize.py",
+    "evidence/x36-investigation/xulansi-native/qa/verify.py",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/boot1.log",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/cpu.json",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/fixtures.json",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/headers.log",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/install-vriqa.png",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/observation.json",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/review-vriqa.png",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/run-qmp-000.png",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/run-qmp-001.png",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/run.png",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/vriqa.exe.txt",
+    "evidence/x36-investigation/xulansi-native/qa/vri64/windows.json",
+    "evidence/x36-investigation/xulansi-native/qa/watch.py"
+  ],
+  "build": "0c8521ef2d78dceab729cbf8826b119d",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "c676a39a963f8c21ab60ea7b7c60a747597359482f2401059f01873a66cdf77e",
+    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "11c1f6a003578356a70d788638644daaf64d4b6d5e2e79583eff63ff62121734",
+    "INIT.BIN": "22e39a36341a761a21e7b47f91d9e6aa0920f2a57da8f3805513173a272e0936",
+    "KERNEL.ELF": "8627cc508d3e7be14404a7bba43ea82a83ccd3f24b867f270f755392ff54c215",
+    "kernel.map": "03c21b55c1783d09ee88ebe2b58ae90e9396e3b6e1feb984a26c933ed88379a7"
+  },
+  "esp_trimmed": "5a9259efc681668baab1756f16a9f994c0e7122c4ee4903cd28b3864880e5d83",
+  "build_confirmation": "Development ESP b'0c8521ef2d78dceab729cbf8826b119d' 10240 1281bc486addb9d4bfa2231fb4c4d9329a404cd706d8efef072a1a50ebcd675f"
+}

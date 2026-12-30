@@ -1,0 +1,86 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        1,
+        0,
+        "deferred",
+        "ntdll.dll!NtClose"
+      ],
+      [
+        1,
+        19,
+        "deferred",
+        "ntdll.dll!RtlFreeHeap"
+      ],
+      [
+        1,
+        20,
+        "deferred",
+        "ntdll.dll!RtlFreeUnicodeString"
+      ],
+      [
+        1,
+        23,
+        "deferred",
+        "ntdll.dll!RtlInitUnicodeString"
+      ]
+    ]
+  },
+  "mozglue.dll": {
+    "resolved-at-bind": [
+      [
+        29,
+        0,
+        "deferred",
+        "ntdll.dll!NtClose"
+      ],
+      [
+        29,
+        4,
+        "deferred",
+        "ntdll.dll!RtlFreeHeap"
+      ],
+      [
+        29,
+        5,
+        "deferred",
+        "ntdll.dll!RtlFreeUnicodeString"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        5,
+        1,
+        "deferred",
+        "ntdll.dll!NtClose"
+      ],
+      [
+        5,
+        12,
+        "deferred",
+        "ntdll.dll!RtlDosPathNameToNtPathName_U_WithStatus"
+      ],
+      [
+        5,
+        13,
+        "deferred",
+        "ntdll.dll!RtlFreeHeap"
+      ],
+      [
+        5,
+        14,
+        "deferred",
+        "ntdll.dll!RtlFreeUnicodeString"
+      ],
+      [
+        5,
+        15,
+        "deferred",
+        "ntdll.dll!RtlInitUnicodeString"
+      ]
+    ]
+  }
+}
