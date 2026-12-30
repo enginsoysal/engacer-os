@@ -340,7 +340,8 @@ static unsigned pe32_install_thunks1410(void){
   PE32_THUNKS1410+16*X86_READ1410,PE32_THUNKS1410+16*X86_WRITE1410,
   PE32_THUNKS1410+16*X86_MOVEEX36,PE32_THUNKS1410+16*X86_DELETE36,
   PE32_THUNKS1410+16*X86_REG_OPEN1410,PE32_THUNKS1410+16*X86_REG_QUERY1410,
-  PE32_THUNKS1410+16*X86_REG_CLOSE1410,gate_address36(X86_IMAGE_SIZE36),gate_address36(X86_PID1410),gate_address36(X86_BUFFER36),gate_address36(X86_SERVICE_QUERY36),gate_address36(X86_MESSAGE_WAIT36),gate_address36(X86_INPUT_IDLE36)};
+  PE32_THUNKS1410+16*X86_REG_CLOSE1410,gate_address36(X86_IMAGE_SIZE36),gate_address36(X86_PID1410),gate_address36(X86_BUFFER36),gate_address36(X86_SERVICE_QUERY36),gate_address36(X86_MESSAGE_WAIT36),gate_address36(X86_INPUT_IDLE36),
+  gate_address36(X86_LOCAL_ALLOC36),gate_address36(X86_LOCAL_FREE36)};
  unsigned bytes=(sizeof(controls_image36)+4095u)&~4095u;
  if(map8(code,bytes,3)||map8(state,CONTROLS_DATA36,3)||
     user8(state,bridge,sizeof(bridge),1)||user8(code,(void*)controls_image36,sizeof(controls_image36),1))return 1;

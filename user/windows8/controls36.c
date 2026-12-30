@@ -34,6 +34,8 @@ typedef struct {
  int (WINAPI *service)(const u16 *,void *);
  unsigned (WINAPI *message_wait)(unsigned,const unsigned *,int,unsigned,unsigned);
  unsigned (WINAPI *input_idle)(unsigned,unsigned);
+ void *(WINAPI *local_alloc)(unsigned,unsigned);
+ void *(WINAPI *local_free)(void *);
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
@@ -302,6 +304,7 @@ static unsigned WINAPI last_popup36(unsigned id){
 #include "popup36.inc"
 #include "global36.inc"
 #include "scm-client36.inc"
+#include "sid148.inc"
 #include "dialog36.inc"
 #include "route36.inc"
 #include "loadimage36.inc"
@@ -353,5 +356,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
  f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36,translate36,
  f_OpenSCManagerW,f_OpenServiceW,f_QueryServiceStatus,f_CloseServiceHandle,dialog_key36,get_focus36,set_focus36,message_wait36,input_idle36,
- f_SetWindowsHookExW,f_UnhookWindowsHookEx,f_CallNextHookEx};
+ f_SetWindowsHookExW,f_UnhookWindowsHookEx,f_CallNextHookEx,
+ f_AllocateAndInitializeSid,f_IsValidSid,f_GetLengthSid,f_EqualSid,f_CopySid,f_ConvertSidToStringSidW,f_ConvertStringSidToSidW,f_GetSidIdentifierAuthority,f_GetSidSubAuthorityCount,f_GetSidSubAuthority,f_FreeSid};
 

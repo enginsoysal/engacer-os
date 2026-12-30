@@ -44,7 +44,8 @@ def prepare(directory,tools):
            'GetShortPathNameW','SearchPathW',
            'WritePrivateProfileStringW','GetPrivateProfileStringW','StringFromGUID2','CLSIDFromString','IsProcessorFeaturePresent','GetPrivateProfileIntW','LoadStringW','GetClassNameW','GetWindowThreadProcessId','GetLastActivePopup','TranslateMessage',
            'OpenSCManagerW','OpenServiceW','QueryServiceStatus','CloseServiceHandle','IsDialogMessageW','GetFocus','SetFocus','MsgWaitForMultipleObjects','WaitForInputIdle',
-           'SetWindowsHookExW','UnhookWindowsHookEx','CallNextHookEx')
+           'SetWindowsHookExW','UnhookWindowsHookEx','CallNextHookEx',
+           'AllocateAndInitializeSid','IsValidSid','GetLengthSid','EqualSid','CopySid','ConvertSidToStringSidW','ConvertStringSidToSidW','GetSidIdentifierAuthority','GetSidSubAuthorityCount','GetSidSubAuthority','FreeSid')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')
@@ -54,7 +55,8 @@ def prepare(directory,tools):
         lines.append(','.join(map(str,payload[i:i+24]))+',')
     lines+=['};','static const struct {const char *library,*name;uint32_t address;} controls_exports36[]={']
     for name,address in zip(names,offsets):
-        library=('advapi32' if name in ('OpenSCManagerW','OpenServiceW','QueryServiceStatus','CloseServiceHandle') else
+        library=('advapi32' if name in ('OpenSCManagerW','OpenServiceW','QueryServiceStatus','CloseServiceHandle',
+                                          'AllocateAndInitializeSid','IsValidSid','GetLengthSid','EqualSid','CopySid','ConvertSidToStringSidW','ConvertStringSidToSidW','GetSidIdentifierAuthority','GetSidSubAuthorityCount','GetSidSubAuthority','FreeSid') else
                  'ole32' if name in ('StringFromGUID2','CLSIDFromString') else
                  'kernel32' if name.startswith(('Global','lstr','GetTempFileNameW','SetEnvironment','GetEnvironment','ExpandEnvironment','GetShortPathNameW','SearchPathW','WritePrivateProfile','GetPrivateProfile','IsProcessorFeaturePresent')) else
                  'comctl32' if name.startswith(('InitCommonControls','ImageList_')) else
