@@ -2849,6 +2849,13 @@ static int MS f__XcptFilter(unsigned code,void *pointers){
  }
  return -1;
 }
+/* DLL startup filters only dispatch MS C++ exceptions. Hardware
+ * faults must continue to the outer frame without consuming a signal
+ * handler installed by the executable. Zero means continue search. */
+static int MS crt_dll_filter36(unsigned code,void *pointers){
+ if(code!=0xe06d7363u)return 0;
+ return f__XcptFilter(code,pointers);
+}
 static int MS f___C_specific_handler(w8_exception_record142*r,uint64_t frame,w8_context142*c,void*d){return seh_c_specific142(r,frame,c,d);}
 #ifdef ENGINE_M14
 /* Use the CRT fatal-error route for an abstract virtual dispatch.
@@ -3647,6 +3654,8 @@ void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
+  if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;
+  if(equal8(name,"_seh_filter_exe"))return f__XcptFilter;
   if(equal8(name,"_initialize_onexit_table"))return crt_table_init36;
   if(equal8(name,"_register_onexit_function"))return crt_table_register36;
   if(equal8(name,"_execute_onexit_table"))return crt_table_execute36;
