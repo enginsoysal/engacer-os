@@ -67,7 +67,7 @@ static double MS FP36 crt_pow36(double x,double y){
   if(!m&&(b>>63))*f__errno()=34;
   return crt_double36(sign|(((m==inf)^(b>>63))?inf:0));
  }
- if((a>>63)&&!integral){*f__errno()=33;return __builtin_nan("");}
+ if((a>>63)&&!integral){*f__errno()=33;return crt_double36(UINT64_C(0xfff8000000000000));}
  if(m==one)return crt_double36(sign|one);
  double v=magnitude_power36(crt_double36(m),y);
  uint64_t out=crt_bits36(v);
@@ -75,9 +75,17 @@ static double MS FP36 crt_pow36(double x,double y){
  return crt_double36(sign|out);
 }
 static float MS FP36 crt_powf36(float x,float y){
+ int previous=*f__errno();
  double v=crt_pow36(x,y);
  float result=(float)v;
- if(crt_dclass36(v)<0&&(crt_fdclass36(result)==1||!result))*f__errno()=34;
+ /* Narrow underflow preserves errno in the Windows float API, even when
+  * the intermediate double calculation itself underflowed. */
+ if(!result&&x!=0&&crt_fdclass36(x)<0&&crt_fdclass36(y)<0)
+  *f__errno()=previous;
+ /* The binary32 range check is strict. Rounding to infinity at the
+  * exponent boundary itself leaves errno unchanged. */
+ else if(crt_dclass36(v)<0&&(v>0x1p128||v< -0x1p128))
+  *f__errno()=34;
  return result;
 }
 #undef FP36
