@@ -23,12 +23,13 @@ static void scm_copy36(WCHAR *dst,const WCHAR *src,unsigned size){
 #define f_RegCloseKey bridge.regclose
 #define memcpy copy_clip36
 #define widecopy8 scm_copy36
-#define shell_access148(p,n,w) bridge.buffer((uintptr_t)(p),(n),(w))
+static unsigned shell_access148(const void *p,unsigned bytes,unsigned write){
+ return p&&bridge.buffer((uintptr_t)p,bytes,write?2u:1u);
+}
 #define w8_service_status1411 scm_result36
 #include "registry-text36.inc"
 #include "scm-read36.inc"
 #undef w8_service_status1411
-#undef shell_access148
 #undef widecopy8
 #undef memcpy
 #undef f_RegCloseKey
