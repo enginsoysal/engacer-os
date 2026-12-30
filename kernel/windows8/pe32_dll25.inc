@@ -262,7 +262,13 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
   l->loading=1;l->search36=search;
   l->error=load25(l,name,&l->root);
   l->search36=0;
+  /* Development trace also covers child processes. Only report an
+   * ASCII basename and the actual loader status, never a command line. */
+#ifdef ENGINE_TRACE_MODULE_FAILURE
+  if(l->error){
+#else
   if(space->seal_mask36&&l->error){
+#endif
    const char *leaf=name;
    for(const char *p=name;*p;++p)if(*p=='/'||*p=='\\')leaf=p+1;
    unsigned n=0;

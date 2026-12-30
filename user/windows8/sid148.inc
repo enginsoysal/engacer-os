@@ -82,7 +82,7 @@ static int SID_CALL36 f_ConvertSidToStringSidW(const void *pointer,uint16_t **ou
  uint16_t buffer[192],*end=buffer;
  *end++='S';*end++='-';*end++='1';*end++='-';
  if(sid[2]||sid[3]){
-  static const char hex[]="0123456789abcdef";
+  static const char hex[]="0123456789ABCDEF";
   *end++='0';*end++='x';
   uint16_t *digits=end;
   for(unsigned i=0;i<12;++i){
