@@ -1,0 +1,42 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        1,
+        14,
+        "deferred",
+        "ntdll.dll!RtlCaptureStackBackTrace"
+      ]
+    ]
+  },
+  "mozglue.dll": {
+    "resolved-at-bind": [
+      [
+        25,
+        2,
+        "deferred",
+        "api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCaptureStackBackTrace"
+      ]
+    ]
+  },
+  "msvcp140.dll": {
+    "resolved-at-bind": [
+      [
+        13,
+        49,
+        "deferred",
+        "KERNEL32.dll!RtlCaptureStackBackTrace"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        236,
+        "deferred",
+        "kernel32.dll!RtlCaptureStackBackTrace"
+      ]
+    ]
+  }
+}
