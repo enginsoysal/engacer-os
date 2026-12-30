@@ -60,7 +60,7 @@ static int console_slot1411(HANDLE handle){
 #endif
  return -1;
 }
-static unsigned app_type8,exit_count8;static uint64_t exit_callbacks8[64],matherr8;
+static unsigned app_type8;static uint64_t matherr8;
 static uint32_t fmode8,commode8;static char **initenv8;
 typedef struct {uint64_t ptr;uint32_t count,pad;uint64_t base;uint32_t flags,file,charbuf,bufsiz;uint64_t tmp;} crt_file8;
 static crt_file8 iob8[3];
@@ -190,14 +190,19 @@ static WCHAR*MS f_lstrcpyW(WCHAR*destination,const WCHAR*source){
 static int MS f_MultiByteToWideChar(unsigned,unsigned,const char*,int,WCHAR*,int);
 int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
 #include "environment143.inc"
-static void callbacks8(void){while(exit_count8){uint64_t callback=exit_callbacks8[--exit_count8];if(callback)((void(MS*)(void))(uintptr_t)callback)();}}
+#include "crt-exit36.inc"
+static void callbacks8(void){if(crt_table_execute36(&process_exit36))fail8("Invalid CRT callback table.");}
 static int MS f_fflush(crt_file8 *stream);
 static NORETURN void MS f_exit(unsigned code){callbacks8();f_fflush(0);pe8_exit(code);}
 static NORETURN void MS f__exit(unsigned code){pe8_exit(code);}
 static NORETURN void MS f_ExitProcess(unsigned code){pe8_exit(code);}
 static void MS f__cexit(void){callbacks8();f_fflush(0);}
-static void MS f__c_exit(void){exit_count8=0;}
-static uint64_t MS f__onexit(uint64_t fn){if(!fn||exit_count8==64)return 0;exit_callbacks8[exit_count8++]=fn;return fn;}
+static void MS f__c_exit(void){
+ lock_enter142(&crt_exit_lock36);
+ process_exit36.next=process_exit36.first;
+ lock_leave142(&crt_exit_lock36);
+}
+static uint64_t MS f__onexit(uint64_t fn){return crt_atexit36(fn)?0:fn;}
 static uint64_t MS f___dllonexit(uint64_t fn,uint64_t**begin,uint64_t**end){if(!begin||!end)return 0;size_t count=*begin&&*end>=*begin?(size_t)(*end-*begin):0;if(count>=64)return 0;uint64_t*p=realloc8(*begin,(count+1)*8);if(!p)return 0;p[count]=fn;*begin=p;*end=p+count+1;return fn;}
 static void MS f__initterm(uint64_t *begin,uint64_t *end){
  if(begin==end)return;
@@ -3435,6 +3440,25 @@ static const api8 api8_table[]={
 #include "target-guards145.inc"
 #ifdef ENGINE_M14
 #include "api-set1411.inc"
+static char **narrow_argv36;
+static int narrow_argc36;
+static int MS crt_argv_init36(int mode){
+ if(mode!=0&&mode!=1){*f__errno()=22;return 22;}
+ narrow_argv36=mode?argv8:0;
+ narrow_argc36=mode?(int)argc8:0;
+ return 0;
+}
+static int *MS crt_argc_addr36(void){return &narrow_argc36;}
+static char ***MS crt_argv_addr36(void){return &narrow_argv36;}
+static int MS crt_env_init36(void){
+ char **block=environment_crt143();
+ if(!block){*f__errno()=12;return 12;}
+ initenv8=env8=block;
+ return 0;
+}
+static char **MS crt_initial_env36(void){return initenv8;}
+static char ***MS crt_env_addr36(void){return &env8;}
+
 #include "crt-output36.inc"
 #endif
 #ifdef ENGINE_M14
@@ -3613,6 +3637,19 @@ void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
+  if(equal8(name,"_initialize_onexit_table"))return crt_table_init36;
+  if(equal8(name,"_register_onexit_function"))return crt_table_register36;
+  if(equal8(name,"_execute_onexit_table"))return crt_table_execute36;
+  if(equal8(name,"_crt_atexit"))return crt_atexit36;
+  if(equal8(name,"_initialize_narrow_environment"))return crt_env_init36;
+  if(equal8(name,"_get_initial_narrow_environment"))return crt_initial_env36;
+  if(equal8(name,"_configure_narrow_argv"))return crt_argv_init36;
+  if(equal8(name,"__p___argc"))return crt_argc_addr36;
+  if(equal8(name,"__p___argv"))return crt_argv_addr36;
+ }
+ if(name&&!case8(dll,"api-ms-win-crt-environment-l1-1-0.dll")&&equal8(name,"__p__environ"))
+  return crt_env_addr36;
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
   return f__set_new_handler;
  if(name&&!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")){
