@@ -3798,6 +3798,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_Wcsftime"))return crt_wcsftime36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")){
+  if(equal8(name,"wcstoul"))return crt_wcstoul36;
   if(equal8(name,"strtol"))return crt_strtol36;
   if(equal8(name,"_strtoui64"))return crt_strtoui6436;
   if(equal8(name,"atoi"))return crt_atoi36;
@@ -3825,6 +3826,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_unlock_locales"))return crt_locales_leave36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-filesystem-l1-1-0.dll")){
+  if(equal8(name,"_wfullpath"))return crt_fullpath36;
   if(equal8(name,"_wremove"))return crt_remove36;
   if(equal8(name,"_wchdir"))return crt_chdir36;
   if(equal8(name,"_wrmdir"))return crt_rmdir36;

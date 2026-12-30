@@ -43,3 +43,19 @@ static void MS crt_unlock_file36(crt_file8 *file){
  if(!s||s->lock.owner!=tid142()){*f__errno()=22;return;}
  lock_leave142(&s->lock);
 }
+
+static WCHAR *MS crt_fullpath36(WCHAR *out,const WCHAR *path,size_t cap){
+ if(out&&!cap){*f__errno()=22;return 0;}
+ WCHAR buf[512];
+ unsigned n=path&&*path?f_GetFullPathNameW(path,512,buf,0):f_GetCurrentDirectoryW(512,buf);
+ if(!n||n>=512){
+  if(out)*out=0;
+  *f__errno()=n?34:crt_file_error1413(f_GetLastError());return 0;
+ }
+ if(out&&cap<=n){*out=0;*f__errno()=34;return 0;}
+ if(!out){
+  out=alloc8((n+1)*sizeof(*out));
+  if(!out){*f__errno()=12;return 0;}
+ }
+ memcpy(out,buf,(n+1)*sizeof(*out));return out;
+}
