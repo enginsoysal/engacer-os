@@ -7,6 +7,8 @@ typedef struct {
  HANDLE handle;
  unsigned modes,append;
  int pending;
+ unsigned pushed;
+ uint8_t push[2];
 } crt_stream1413;
 static crt_stream1413 crt_streams1413[CRT_STREAMS1413],crt_standard1413[3];
 static lock142 crt_stream_table1413;
@@ -78,7 +80,7 @@ static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode
  stream->record=&stream->file;
  stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
  stream->append=operation=='a';
- stream->pending=-1;
+ stream->pending=-1;stream->pushed=0;
  stream->handle=handle;
  lock_leave142(&stream->lock);
  lock_leave142(&crt_stream_table1413);
@@ -146,6 +148,7 @@ static int crt_stream_get1413(crt_stream1413 *stream){
  if(!stream->handle||!(stream->modes&1)){
   stream->record->flags|=CRT_ERROR8;*f__errno()=9;return -1;
  }
+ if(stream->pushed)return stream->push[--stream->pushed];
  if(stream->record->flags&CRT_EOF8)return -1;
  int byte=crt_stream_raw_get1413(stream);
  if(byte<0){
