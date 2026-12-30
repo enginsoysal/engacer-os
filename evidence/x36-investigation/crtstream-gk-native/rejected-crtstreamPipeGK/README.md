@@ -1,0 +1,5 @@
+# Stream scanning and isolated abort
+Run python -B verify.py for replay. Use python -B oracle.py on Windows to compare stream results and abort flags with the UCRT in the C locale. The host never invokes abort. The same file is read in binary and text modes with normal and secure conversions including width, suppression, signs, CRLF, a failed conversion followed by fgetc, EOF and rewinding. The verifier compares errno, positions, EOF state, all output bytes and guard regions. Two guest processes inherit separate private pipes for stderr with output persisted by the parent process, seed each with a marker, set the flags to zero and one respectively, and abort. The parent records process IDs and exit codes. The file contents verify that only one produces the diagnostic. This does not claim support for Windows remote error reporting.
+
+## Rejected build
+The strict verifier fails. Run python -B rejected.py for the independent reproduction. Both redirected pipes returned the expected bytes. The guest text positions differed in 4 of 44 measurements, with all conversions and guards otherwise identical. The text fixture uses CRLF.
