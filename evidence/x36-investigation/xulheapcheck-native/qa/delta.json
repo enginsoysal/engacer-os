@@ -1,0 +1,24 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        154,
+        "deferred",
+        "kernel32.dll!GlobalReAlloc"
+      ],
+      [
+        3,
+        159,
+        "deferred",
+        "kernel32.dll!HeapLock"
+      ],
+      [
+        3,
+        162,
+        "deferred",
+        "kernel32.dll!HeapUnlock"
+      ]
+    ]
+  }
+}
