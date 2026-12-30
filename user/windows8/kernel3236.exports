@@ -464,3 +464,7 @@ HeapLock
 HeapUnlock
 GetProcessIdOfThread
 GetNamedPipeServerProcessId
+QueryDosDeviceW
+GetVolumePathNameW
+K32GetProcessImageFileNameW
+GetFinalPathNameByHandleW

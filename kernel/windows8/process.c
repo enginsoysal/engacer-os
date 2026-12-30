@@ -2678,6 +2678,12 @@ static int64_t dispatch8(trap_frame*f){
    case 7:return -(int64_t)close8((unsigned)slot,1);
    case W8_FILE_HANDLE_INFO36:return file_handle_info36(object,c);
 #ifdef ENGINE_M14
+   case W8_FILE_FINAL_PATH36:{
+    if(d||e)return -87;
+    char path[256]={0};
+    copy8(path,object->path,sizeof(path));
+    return user8(c,path,sizeof(path),1)?-998:0;
+   }
    case W8_FILE_QUERY_DACL36:case W8_FILE_SET_DACL36:
     return -(int64_t)grant_dacl36(grant,object,b==W8_FILE_SET_DACL36,c,d,e);
    case W8_FILE_DUPLICATE36:

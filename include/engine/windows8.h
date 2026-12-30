@@ -185,6 +185,7 @@ typedef struct {uint64_t offset,length;uint32_t flags,reserved;} w8_file_lock_re
 #define W8_FILE_DUPLICATE36 35u
 #define W8_FILE_QUERY_DACL36 36u
 #define W8_FILE_SET_DACL36 37u
+#define W8_FILE_FINAL_PATH36 38u
 #define W8_FILE_READ_CONTROL36 64u
 #define W8_FILE_WRITE_DAC36 128u
 #define W8_FILE_OPEN_OVERLAPPED1413 UINT32_C(0x40000000)
