@@ -1,21 +1,73 @@
-/* Engacer Win32 currently exposes UTC as its local clock, without DST. */
 static unsigned month_days36(int year,int month){
  static const unsigned days[]={31,28,31,30,31,30,31,31,30,31,30,31};
  return days[month]+(month==1&&year%4==0&&(year%100!=0||year%400==0));
 }
-static int MS clock_local36(calendar_tm36 *t,const int64_t *seconds){
- int64_t n=seconds?*seconds:-1;
- if(!t||n<0||n>INT64_C(32535215999)){
-  if(t)memset(t,0xff,sizeof(*t));
-  *f__errno()=22;return 22;
- }
+static void clock_break36(calendar_tm36 *t,int64_t n){
  int d=(int)(n/86400),year=1970,month=0;
- *t=(calendar_tm36){.second=(int)(n%60),.minute=(int)(n/60%60),.hour=(int)(n/3600%24),.weekday=(4+d)%7};
+ int part=(int)(n%86400);
+ if(part<0){part+=86400;--d;}
+ *t=(calendar_tm36){.second=part%60,.minute=part/60%60,.hour=part/3600,.weekday=(4+d)%7};
+ if(d<0){--year;d+=365;}
  while(d>=337+(int)month_days36(year,1)){d-=337+(int)month_days36(year,1);++year;}
  t->year=year-1900;t->yearday=d;
  while(d>=(int)month_days36(year,month)){d-=(int)month_days36(year,month);++month;}
  t->month=month;t->day=d+1;
+}
+static int clock_dst36(const calendar_tm36 *t,zone36 z){
+ if(!z.names[1][0])return 0;
+ int modern=t->year>=107,begin=modern?2:3,end=modern?10:9;
+ if(t->month<begin||t->month>end)return 0;
+ if(t->month!=begin&&t->month!=end)return 1;
+ int sunday=t->day-t->weekday;
+ int threshold=t->month==begin?(modern?8:1):(modern?1:25);
+ if(sunday<threshold)return t->month==end;
+ int after=t->weekday!=0||t->hour>=(t->month==begin?2:1)||sunday>=threshold+7;
+ return t->month==begin?after:!after;
+}
+static int clock_error36(calendar_tm36 *t){
+ if(t)memset(t,0xff,sizeof(*t));
+ *f__errno()=22;return 22;
+}
+static int MS clock_gmt36(calendar_tm36 *t,const int64_t *seconds){
+ if(!t||!seconds||*seconds< -43200||*seconds>INT64_C(32536850399))return clock_error36(t);
+ clock_break36(t,*seconds);
+ /* CRT computes weekday by division toward zero for the partial day before epoch. */
+ if(*seconds<0)t->weekday=(int)(4+*seconds/86400);
  return 0;
+}
+static int clock_in_zone36(calendar_tm36 *t,int64_t n,zone36 z){
+ if(!t||n<0||n>INT64_C(32536799999))return clock_error36(t);
+ n-=z.west;
+ clock_break36(t,n);
+ if(clock_dst36(t,z)){clock_break36(t,n+3600);t->dst=1;}
+ return 0;
+}
+static int MS clock_local36(calendar_tm36 *t,const int64_t *seconds){
+ return clock_in_zone36(t,seconds?*seconds:-1,zone_read36());
+}
+static calendar_tm36 clock_buffers36[256];
+static calendar_tm36 *MS clock_utcptr36(const int64_t *seconds){
+ calendar_tm36 *t=&clock_buffers36[tid142()&255];
+ return clock_gmt36(t,seconds)?0:t;
+}
+static calendar_tm36 *MS clock_localptr36(const int64_t *seconds){
+ calendar_tm36 *t=&clock_buffers36[tid142()&255];
+ return clock_local36(t,seconds)?0:t;
+}
+typedef struct {int64_t time;uint16_t millis;int16_t timezone,dst;} clock_timeb36;
+static void MS clock_ftime36(clock_timeb36 *out){
+ if(!out){*f__errno()=22;return;}
+ uint64_t ticks=sys8(W8_SYS_TIME,1,0,0,0,0);
+ if(ticks<UINT64_C(116444736000000000)){*f__errno()=22;return;}
+ ticks-=UINT64_C(116444736000000000);
+ zone36 z=zone_read36();
+ calendar_tm36 local;
+ if(clock_in_zone36(&local,ticks/10000000,z))return;
+ out->time=ticks/10000000;out->millis=ticks/10000%1000;
+ out->timezone=(int16_t)(z.west/60);out->dst=(int16_t)local.dst;
+}
+static size_t MS clock_wformat36(WCHAR *dest,size_t cap,const WCHAR *fmt,const calendar_tm36 *t){
+ return crt_wcsftime36(dest,cap,fmt,t,0);
 }
 static int64_t MS clock_make36(calendar_tm36 *t){
  if(!t||t->year<69||t->year>1101){*f__errno()=22;return -1;}
@@ -28,8 +80,15 @@ static int64_t MS clock_make36(calendar_tm36 *t){
  for(int i=1970;i<y;++i)days+=337+month_days36(i,1);
  for(int i=0;i<m;++i)days+=month_days36((int)y,i);
  int64_t n=((days*24+t->hour)*60+t->minute)*60+t->second;
- if(n<0||n>INT64_C(32535215999)){*f__errno()=22;return -1;}
- return clock_local36(t,&n)?-1:n;
+ zone36 z=zone_read36();
+ n+=z.west;
+ if(t->dst>0)n-=3600;
+ else if(t->dst<0&&n>=0&&n<=INT64_C(32536799999)){
+  calendar_tm36 normalized;
+  if(!clock_in_zone36(&normalized,n,z)&&normalized.dst)n-=3600;
+ }
+ if(n<0||n>INT64_C(32536799999)){*f__errno()=22;return -1;}
+ return clock_in_zone36(t,n,z)?-1:n;
 }
 static size_t MS clock_format36(char *dest,size_t cap,const char *format,const calendar_tm36 *t){
  return crt_strftime36(dest,cap,format,t,0);

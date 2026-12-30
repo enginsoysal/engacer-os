@@ -3607,6 +3607,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-output36.inc"
 #include "crt-format36.inc"
 #include "crt-locale36.inc"
+#include "crt-zone36.inc"
 #include "crt-calendar36.inc"
 #include "crt-utils36.inc"
 #include "crt-statclock36.inc"
@@ -4014,6 +4015,14 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  }
  if(name&&!case8(dll,"api-ms-win-crt-time-l1-1-0.dll")){
   if(equal8(name,"_localtime64_s"))return clock_local36;
+  if(equal8(name,"__timezone"))return zone_offset36;
+  if(equal8(name,"__tzname"))return zone_names36;
+  if(equal8(name,"_ftime64"))return clock_ftime36;
+  if(equal8(name,"_gmtime64"))return clock_utcptr36;
+  if(equal8(name,"_gmtime64_s"))return clock_gmt36;
+  if(equal8(name,"_localtime64"))return clock_localptr36;
+  if(equal8(name,"_tzset"))return zone_set36;
+  if(equal8(name,"wcsftime"))return clock_wformat36;
   if(equal8(name,"_mktime64"))return clock_make36;
   if(equal8(name,"strftime"))return clock_format36;
   if(equal8(name,"_time64"))return f_time;

@@ -118,6 +118,18 @@ static void calendar_format36(calendar_out36 *o,const void *format,unsigned wide
    case 'D':sub="%m/%d/%y";break;
    case 'R':sub="%H:%M";break;
    case 'r':sub=names==&calendar_c36?"%I:%M:%S %p":"%T";break;
+   case 'Z':case 'z':{
+    zone36 zone=zone_read36();
+    if(c=='Z')calendar_text36(o,zone.names[t->dst!=0],3);
+    else{
+     int east=(t->dst?3600:0)-zone.west;
+     calendar_put36(o,east<0?'-':'+');
+     unsigned minutes=(unsigned)(east<0?-east:east)/60;
+     calendar_number36(o,minutes/60,2,'0');
+     calendar_number36(o,minutes%60,2,'0');
+    }
+    continue;
+   }
    case 'F':sub="%Y-%m-%d";break;
    default:o->error=22;break;
   }
