@@ -61,7 +61,8 @@ static unsigned MS wic_dpi36(wic_bitmap36 *b,void *x,void *y){
  return b->source->methods->resolution(b->source,x,y);
 }
 static unsigned MS wic_palette36(wic_bitmap36 *b,void *p){
- (void)b;return p?0x88982f45u:0x80070057u;
+ if(!b->from)return b->source->methods->palette(b->source,p);
+ return p?0x88982f45u:0x80070057u;
 }
 static unsigned wic_channel36(unsigned v,unsigned alpha,unsigned from,unsigned to){
  if(!((from^to)&WIC_PRE36))return v;
@@ -72,6 +73,7 @@ static unsigned wic_channel36(unsigned v,unsigned alpha,unsigned from,unsigned t
 }
 static unsigned MS wic_copy36(wic_bitmap36 *b,const wic_rect36 *rect,unsigned stride,unsigned size,uint8_t *out){
  if(!out)return 0x80070057u;
+ if(!b->from)return b->source->methods->copy(b->source,rect,stride,size,out);
  unsigned width=0,height=0,hr=wic_size36(b,&width,&height);
  if(hr&0x80000000u)return hr;
  if(width>INT32_MAX||height>INT32_MAX)return 0x88982f05u;
@@ -110,9 +112,13 @@ static unsigned MS wic_convert36(const uint8_t *format,wic_bitmap36 *source,wic_
  uint8_t actual[16];
  unsigned hr=source->methods->format(source,actual);
  if(hr&0x80000000u)return hr;
- if(!memcmp(actual,format,16)){source->methods->add(source);*out=source;return 0;}
- unsigned from=wic_layout36(actual),to=wic_layout36(format);
- if(!from||to<3)return 0x88982f80u;
+ /* Even an identity conversion has its own COM lifetime. Pass through
+  * the source pixels verbatim, including unused channels and padding. */
+ unsigned from=0,to=0;
+ if(memcmp(actual,format,16)){
+  from=wic_layout36(actual);to=wic_layout36(format);
+  if(!from||to<3)return 0x88982f80u;
+ }
  wic_bitmap36 *b=alloc8(sizeof(*b));
  if(!b)return 0x8007000eu;
  *b=(wic_bitmap36){.methods=&methods,.source=source,.refs=1,.from=from,.to=to};
