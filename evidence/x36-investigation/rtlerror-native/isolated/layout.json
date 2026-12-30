@@ -1,0 +1,24 @@
+{
+  "core/firefox.exe": {
+    "size": 1089536,
+    "reloc_rva": 1085440,
+    "reloc_size": 1208,
+    "code_ranges": [
+      [
+        4096,
+        400127
+      ]
+    ]
+  },
+  "core/mozglue.dll": {
+    "size": 815104,
+    "reloc_rva": 811008,
+    "reloc_size": 1364,
+    "code_ranges": [
+      [
+        4096,
+        654180
+      ]
+    ]
+  }
+}
