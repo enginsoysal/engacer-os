@@ -196,6 +196,24 @@ static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeo
 static int64_t wait_objects142(trap_frame*f,uint64_t address){
  w8_wait_request142 r;if(user8(address,&r,sizeof(r),0))return -87;
 #ifdef ENGINE_M14
+ /* Registration needs a non-consuming validation. A zero-time wait
+  * would consume auto-reset events before a worker can observe them. */
+ if(r.all==32){
+  if(r.count!=1||r.pad||r.timeout)return -87;
+  uint64_t h=r.handles[0];
+  int slot=sync_slot142(h);
+  if(slot>=0){
+   sync_cap142 *cap=spaces142[active_space142]->sync_handles+slot;
+   if(!(cap->access&0x100000))return -5;
+   return sync_object_at142(cap->object)->kind==4?-50:0;
+  }
+  if(thread_slot142(h)>=0)return 0;
+  if(process_handle_slot142(h)>=0){
+   int64_t status=process_status142(h,0,0);
+   return status<0?status:0;
+  }
+  return -6;
+ }
  if(r.all==16){
   if(r.count!=1||r.pad)return -87;
  }else if(r.all&2){

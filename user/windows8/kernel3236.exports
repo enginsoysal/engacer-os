@@ -476,3 +476,7 @@ SetThreadpoolWait
 WaitForThreadpoolWaitCallbacks
 CloseThreadpoolWait
 TrySubmitThreadpoolCallback
+RegisterWaitForSingleObject
+UnregisterWait
+UnregisterWaitEx
+SetWaitableTimerEx
