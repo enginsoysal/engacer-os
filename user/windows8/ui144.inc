@@ -60,7 +60,11 @@ static int64_t send_message144(HANDLE handle,unsigned message,uint64_t wp,int64_
  lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);ui_proc144 proc=w?w->proc:0;unsigned thread=w?w->thread:0;lock_leave142(&ui_lock144);
  if(!proc){last8(1400);return 0;}if(thread!=tid142()){last8(50);return 0;}int64_t result;
 #ifdef ENGINE_M14
+ local_sent36 sent={lp,wp,message,handle};local_deliver36(4,1,&sent);
+ lock_enter142(&ui_lock144);w=ui_window_lookup144(handle);proc=w?w->proc:0;lock_leave142(&ui_lock144);
+ if(!proc){last8(1400);return 0;}
  result=subclass_dispatch148(proc,handle,message,wp,lp);
+ local_done36 done={result,{lp,wp,message,handle}};local_deliver36(12,1,&done);
  if(message==0x82)subclass_release148(handle);
 #else
  result=proc(handle,message,wp,lp);
@@ -111,7 +115,10 @@ static int ui_peek144(ui_msg144*out,HANDLE window,unsigned first,unsigned last,u
 #ifdef ENGINE_M14
  gp_message148(m.message);
 #endif
- }if(!result)return paint_peek144(out,window,first,last,remove);return(int)result;}
+ }
+ if(!result)result=paint_peek144(out,window,first,last,remove);
+ if(result>0)local_deliver36(3,remove,out);
+ return(int)result;}
 static int MS f_PeekMessageW(ui_msg144*out,HANDLE window,unsigned first,unsigned last,unsigned remove){if(remove&~1u){last8(87);return 0;}return ui_peek144(out,window,first,last,remove)>0;}
 static int MS f_GetMessageW(ui_msg144*out,HANDLE window,unsigned first,unsigned last){for(;;){int result=ui_peek144(out,window,first,last,1);if(result<0)return -1;if(result)return out->message!=0x12;wui_filter144 filter={window,first,last,1,0};int64_t status=ui_call144(WUI_WAIT144,0,0,(uint64_t)(uintptr_t)&filter);if(status<0){last8((unsigned)-status);return -1;}}}
 #ifdef ENGINE_M14

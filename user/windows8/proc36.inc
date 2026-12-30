@@ -39,7 +39,11 @@ static int WINAPI default_proc36(unsigned id,unsigned msg,u32 wp,u32 lp){
 static int WINAPI message(unsigned id,unsigned msg,u32 wp,u32 lp){
  window36 *w=lookup(id);if(!w)return fail(1400);
  if(w->thread&&w->thread!=bridge.tid())return fail(50);
- return call_proc36(w->proc?(proc36)w->proc:builtin36,id,msg,wp,lp);
+ local_sent36 sent={lp,wp,msg,id};local_deliver36(4,1,&sent);
+ w=lookup(id);if(!w)return fail(1400);
+ int result=call_proc36(w->proc?(proc36)w->proc:builtin36,id,msg,wp,lp);
+ local_done36 done={result,{lp,wp,msg,id}};local_deliver36(12,1,&done);
+ return result;
 }
 static unsigned WINAPI get_long36(unsigned id,int index){
  window36 *w=lookup(id);if(!w)return fail(1400);

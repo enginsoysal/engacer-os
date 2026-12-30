@@ -156,6 +156,7 @@ static unsigned WINAPI f_GetWindowThreadProcessId(unsigned id,unsigned *pid){
  if(pid)*pid=bridge.pid();
  return w->thread;
 }
+#include "local-dispatch36.inc"
 #include "proc36.inc"
 #include "pos36.inc"
 static int WINAPI info(unsigned instance,const u16 *name,u32 *out){
@@ -351,5 +352,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
  f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36,translate36,
- f_OpenSCManagerW,f_OpenServiceW,f_QueryServiceStatus,f_CloseServiceHandle,dialog_key36,get_focus36,set_focus36,message_wait36,input_idle36};
+ f_OpenSCManagerW,f_OpenServiceW,f_QueryServiceStatus,f_CloseServiceHandle,dialog_key36,get_focus36,set_focus36,message_wait36,input_idle36,
+ f_SetWindowsHookExW,f_UnhookWindowsHookEx,f_CallNextHookEx};
 

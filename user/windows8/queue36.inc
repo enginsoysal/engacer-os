@@ -8,7 +8,7 @@ static int WINAPI post(unsigned id,unsigned msg,u32 wp,u32 lp){
 }
 static unsigned WINAPI message_pos(void){return bridge.call(WUI_MESSAGE_POS36,0,0);}
 static void WINAPI post_quit(int code){bridge.call(WUI_QUIT144,(unsigned)code,0);}
-static int retrieve(msg36 *out,unsigned id,unsigned first,unsigned last,unsigned remove,int block){
+static int retrieve_raw36(msg36 *out,unsigned id,unsigned first,unsigned last,unsigned remove,int block){
  if(!out||remove>1){fail(87);return -1;}
  window36 *w=lookup(id);
  if(id&&id!=UINT32_MAX&&!w){fail(1400);return -1;}
@@ -41,6 +41,11 @@ static int retrieve(msg36 *out,unsigned id,unsigned first,unsigned last,unsigned
   if(!block)return 0;
   if(bridge.call(WUI_WAIT144,(u32)&filter,0)<0)return -1;
  }
+}
+static int retrieve(msg36 *out,unsigned id,unsigned first,unsigned last,unsigned remove,int block){
+ int rc=retrieve_raw36(out,id,first,last,remove,block);
+ if(rc>0)local_deliver36(3,remove,out);
+ return rc;
 }
 static int WINAPI peek(msg36 *out,unsigned id,unsigned first,unsigned last,unsigned remove){
  return retrieve(out,id,first,last,remove,0)>0;
