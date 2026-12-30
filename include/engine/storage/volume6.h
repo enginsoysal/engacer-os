@@ -2,6 +2,7 @@
 #define ENGINE_VOLUME6_H
 #include <stdint.h>
 #define V6_PAGE 4096u
+#define V6_COMPONENT_BYTES36 63u
 #ifdef ENGINE_M14
 /* Fresh desktop volumes. Two 841-page metadata banks plus reserved space. */
 #define V6_VERSION 3u

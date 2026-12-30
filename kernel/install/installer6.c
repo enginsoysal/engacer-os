@@ -82,6 +82,9 @@ unsigned m71_prepare_replace(unsigned disk){m6_cancel();const storage_disk*d=sto
 #endif
 const engine_install_layout *m6_plan(void){return &layout;}
 v6_volume *m6_volume(void){return persistent?&volume:0;}
+/* Low DWORD of the installed data partition GUID. The partition-specific
+ * XOR changes only the final byte, outside this field. */
+uint32_t m6_volume_serial36(void){return r32(record+56);}
 static uint32_t crc_update(uint32_t c,const void*p,unsigned n){const uint8_t*b=p;while(n--){c^=*b++;for(unsigned j=0;j<8;++j)c=(c>>1)^(0xedb88320u&-(c&1));}return c;}
 static void partition(unsigned n,const uint8_t*type,engine_partition part,const char*name){uint8_t*p=page+n*128;memcpy(p,type,16);memcpy(p+16,record+56,16);p[31]^=(uint8_t)(n+1);w64(p+32,part.first);w64(p+40,part.last);for(unsigned i=0;name[i]&&i<36;++i)p[56+i*2]=(uint8_t)name[i];}
 static void header(uint64_t where,uint64_t other,uint64_t table,uint32_t entries_crc){memset(page,0,512);memcpy(page,"EFI PART",8);w32(page+8,0x10000);w32(page+12,92);w64(page+24,where);w64(page+32,other);w64(page+40,34);w64(page+48,layout.sectors-34);memcpy(page+56,record+56,16);w64(page+72,table);w32(page+80,128);w32(page+84,128);w32(page+88,entries_crc);w32(page+16,m4_crc(page,92));}

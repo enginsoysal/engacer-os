@@ -3155,7 +3155,18 @@ static int64_t dispatch8(trap_frame*f){
   if(b){if(!path8(files8[a].path,1)||user8(c,&data,sizeof(data),0))return -1;return file_set_metadata143(object,&data)?-1:0;}
   memcpy(data.time,object->metadata.times,sizeof(data.time));data.attributes=object->metadata.attributes;return user8(c,&data,sizeof(data),1)?-1:0;
  }
- case W8_SYS_INFO:if(a==W8_INFO_PROCESSOR36)return c||d||e?-87:processor_info36(b,0,1);if(a==W8_INFO_AFFINITY36)return e?-87:affinity36(b,c,d,8);if(a==0)return 1;else if(a==1)return (int64_t)(pages_stats().total_pages*4096);else if(a==2)return (int64_t)((pages_stats().total_pages-pages_stats().current_pages)*4096);else if(a==3)return (int64_t)(v6_capacity(m6_volume())-v6_used(m6_volume()));else if(a==4)return (int64_t)v6_capacity(m6_volume());else if(a==5){v6_volume*v=m6_volume();unsigned free=0;if(v)for(unsigned i=0;i<V6_ENTRIES;++i)if(!v->entries[i].kind)++free;return free;}
+ case W8_SYS_INFO:
+#ifdef ENGINE_M14
+  if(a==W8_INFO_VOLUME36){
+   if(c||d||e)return -87;
+   v6_volume *v=m6_volume();
+   if(!v||!v->mounted)return -21;
+   uint32_t values[]={m6_volume_serial36(),V6_COMPONENT_BYTES36,
+                      3u|(v->readonly?0x80000u:0u)};
+   return user8(b,values,sizeof(values),1)?-998:0;
+  }
+#endif
+  if(a==W8_INFO_PROCESSOR36)return c||d||e?-87:processor_info36(b,0,1);if(a==W8_INFO_AFFINITY36)return e?-87:affinity36(b,c,d,8);if(a==0)return 1;else if(a==1)return (int64_t)(pages_stats().total_pages*4096);else if(a==2)return (int64_t)((pages_stats().total_pages-pages_stats().current_pages)*4096);else if(a==3)return (int64_t)(v6_capacity(m6_volume())-v6_used(m6_volume()));else if(a==4)return (int64_t)v6_capacity(m6_volume());else if(a==5){v6_volume*v=m6_volume();unsigned free=0;if(v)for(unsigned i=0;i<V6_ENTRIES;++i)if(!v->entries[i].kind)++free;return free;}
 #ifdef ENGINE_M14
   else if(a==W8_INFO_SYSTEM_TIMES147&&!c&&!d&&!e){
    uint64_t values[3];m3_system_times(values);

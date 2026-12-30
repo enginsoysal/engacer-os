@@ -54,3 +54,32 @@ static unsigned MS f_GetFinalPathNameByHandleW(HANDLE file,WCHAR *out,unsigned c
  if(utf8_to16(windows,path,512)<0){last8(1113);return 0;}
  return device_path36(path,out,capacity,flags,0);
 }
+
+static int MS f_GetVolumeInformationW(const WCHAR *root,WCHAR *label,unsigned label_cap,
+ unsigned *serial,unsigned *component,unsigned *flags,WCHAR *fs,unsigned fs_cap){
+ if(root){
+  for(unsigned i=0;i<4;i++){
+   if(sys8(W8_SYS_ACCESS,(uintptr_t)(root+i),2,1,0,0)){last8(998);return 0;}
+   if(i==0&&root[i]!='C'&&root[i]!='c'){last8(15);return 0;}
+   if((i==1&&root[i]!=':')||(i==2&&root[i]!='\\'&&root[i]!='/')||(i==3&&root[i])){
+    last8(144);return 0;
+   }
+  }
+ }
+ unsigned values[3];
+ int64_t rc=(int64_t)sys8(W8_SYS_INFO,W8_INFO_VOLUME36,(uintptr_t)values,0,0,0);
+ if(rc<0){last8((unsigned)-rc);return 0;}
+ // V6 has no user-defined label and uses byte-counted path components.
+ const WCHAR name[]=u"V6";
+ if((label&&!label_cap)||(fs&&fs_cap<sizeof(name)/sizeof(*name))){last8(234);return 0;}
+ unsigned *outputs[]={serial,component,flags};
+ for(unsigned i=0;i<3;i++){
+  if(outputs[i]&&sys8(W8_SYS_ACCESS,(uintptr_t)outputs[i],4,2,0,0)){last8(998);return 0;}
+ }
+ if((label&&sys8(W8_SYS_ACCESS,(uintptr_t)label,2,2,0,0))||
+    (fs&&sys8(W8_SYS_ACCESS,(uintptr_t)fs,sizeof(name),2,0,0))){last8(998);return 0;}
+ if(label)*label=0;
+ if(fs)memcpy(fs,name,sizeof(name));
+ for(unsigned i=0;i<3;i++)if(outputs[i])*outputs[i]=values[i];
+ return 1;
+}

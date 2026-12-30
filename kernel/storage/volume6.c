@@ -69,7 +69,7 @@ static uint64_t count(uint64_t size){return size/V6_PAGE+(size%V6_PAGE!=0);}
 static unsigned valid_path(const char*p){
  if(!p||p[0]!='/'||!p[1])return 0;unsigned start=1;
  for(unsigned i=1;i<256;++i){unsigned c=(uint8_t)p[i];if(c&&c<32)return 0;if(c=='\\'||c==127)return 0;
-  if(!c||c=='/'){unsigned n=i-start;if(!n||n>63||(n==1&&p[start]=='.')||(n==2&&p[start]=='.'&&p[start+1]=='.'))return 0;if(!c)return 1;start=i+1;}
+  if(!c||c=='/'){unsigned n=i-start;if(!n||n>V6_COMPONENT_BYTES36||(n==1&&p[start]=='.')||(n==2&&p[start]=='.'&&p[start+1]=='.'))return 0;if(!c)return 1;start=i+1;}
  }return 0;
 }
 static int find(const v6_entry*t,const char*p){for(unsigned i=0;i<V6_ENTRIES;++i)if(t[i].kind&&equal(t[i].path,p))return (int)i;return -1;}

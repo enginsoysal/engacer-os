@@ -492,3 +492,4 @@ GetTimeZoneInformationForYear
 GetOverlappedResultEx
 CancelIo
 ReOpenFile
+GetVolumeInformationW

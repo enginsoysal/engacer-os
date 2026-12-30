@@ -32,6 +32,7 @@ unsigned m6_open(void);
 unsigned m6_maintenance_prepare(unsigned,unsigned);
 unsigned m6_maintenance(void);
 v6_volume *m6_volume(void);
+uint32_t m6_volume_serial36(void);
 unsigned m6_settings(m6_preferences*);
 unsigned m6_save_settings(const m6_preferences*);
 void m6_cancel(void);
