@@ -1,0 +1,132 @@
+Mapped PE image: default-browser-agent.exe bytes=49152 source-fnv32=633824944
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/default-browser-agent.exe
+Mapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/msvcp140.dll
+Mapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140.dll
+Mapped PE image: vcruntime140_1.dll bytes=49152 source-fnv32=2512111523
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140_1.dll
+Unavailable on call: KERNEL32.dll!CloseThreadpoolWait
+Unavailable on call: KERNEL32.dll!SetThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateEventExW
+Unavailable on call: KERNEL32.dll!RtlCaptureStackBackTrace
+Unavailable on call: KERNEL32.dll!CreateSymbolicLinkW
+Unavailable on call: KERNEL32.dll!CopyFile2
+Unavailable on call: KERNEL32.dll!CreateFile2
+Unavailable on call: KERNEL32.dll!SetFileInformationByHandle
+Running the Windows executable in a protected process.
+
+Mapped PE image: firefox.exe bytes=1089536 source-fnv32=728256047
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/firefox.exe
+Mapped PE image: mozglue.dll bytes=815104 source-fnv32=1167197081
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/mozglue.dll
+Unavailable on call: api-ms-win-core-synch-l1-1-0.dll!SetWaitableTimerEx
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WaitOnAddress
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressAll
+Unavailable on call: api-ms-win-core-synch-l1-2-0.dll!WakeByAddressSingle
+Unavailable on call: api-ms-win-core-processthreads-l1-1-0.dll!OpenProcessToken
+Unavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCaptureStackBackTrace
+Unavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCompareMemory
+Unavailable on call: ntdll.dll!NtClose
+Unavailable on call: ntdll.dll!NtQueryVirtualMemory
+Unavailable on call: ntdll.dll!RtlAllocateHeap
+Unavailable on call: ntdll.dll!RtlDuplicateUnicodeString
+Unavailable on call: ntdll.dll!RtlFreeHeap
+Unavailable on call: ntdll.dll!RtlFreeUnicodeString
+Unavailable on call: ntdll.dll!RtlReAllocateHeap
+Unavailable on call: ntdll.dll!RtlSetLastWin32Error
+Mapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/msvcp140.dll
+Mapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140.dll
+Mapped PE image: vcruntime140_1.dll bytes=49152 source-fnv32=2512111523
+PE source path: /Applications/Windows/{1294A4C5-9977-480F-9497-C0EA1E630130}/.Engacer/Setup/86f9d50cc0a53550127f34f7a3d7dbda.pending/Drive/Program Files/Mozilla Firefox/vcruntime140_1.dll
+Unavailable on call: KERNEL32.dll!CloseThreadpoolWait
+Unavailable on call: KERNEL32.dll!SetThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateThreadpoolWait
+Unavailable on call: KERNEL32.dll!CreateEventExW
+Unavailable on call: KERNEL32.dll!RtlCaptureStackBackTrace
+Unavailable on call: KERNEL32.dll!CreateSymbolicLinkW
+Unavailable on call: KERNEL32.dll!CopyFile2
+Unavailable on call: KERNEL32.dll!CreateFile2
+Unavailable on call: KERNEL32.dll!SetFileInformationByHandle
+Unavailable on call: KERNEL32.dll!CreateWaitableTimerExA
+Unavailable on call: KERNEL32.dll!IsBadReadPtr
+Unavailable on call: ntdll.dll!NtClose
+Unavailable on call: ntdll.dll!NtDuplicateObject
+Unavailable on call: ntdll.dll!NtMapViewOfSection
+Unavailable on call: ntdll.dll!NtOpenFile
+Unavailable on call: ntdll.dll!NtQueryObject
+Unavailable on call: ntdll.dll!NtQueryVirtualMemory
+Unavailable on call: ntdll.dll!NtReadVirtualMemory
+Unavailable on call: ntdll.dll!NtUnmapViewOfSection
+Unavailable on call: ntdll.dll!RtlAcquireSRWLockExclusive
+Unavailable on call: ntdll.dll!RtlAcquireSRWLockShared
+Unavailable on call: ntdll.dll!RtlAllocateHeap
+Unavailable on call: ntdll.dll!RtlAnsiStringToUnicodeString
+Unavailable on call: ntdll.dll!RtlCaptureStackBackTrace
+Unavailable on call: ntdll.dll!RtlCompareMemory
+Unavailable on call: ntdll.dll!RtlCompareUnicodeString
+Unavailable on call: ntdll.dll!RtlDuplicateUnicodeString
+Unavailable on call: ntdll.dll!RtlEqualUnicodeString
+Unavailable on call: ntdll.dll!RtlFreeHeap
+Unavailable on call: ntdll.dll!RtlFreeUnicodeString
+Unavailable on call: ntdll.dll!RtlGetLastWin32Error
+Unavailable on call: ntdll.dll!RtlInitAnsiString
+Unavailable on call: ntdll.dll!RtlInitUnicodeString
+Unavailable on call: ntdll.dll!RtlQueryPerformanceCounter
+Unavailable on call: ntdll.dll!RtlReAllocateHeap
+Unavailable on call: ntdll.dll!RtlReleaseSRWLockExclusive
+Unavailable on call: ntdll.dll!RtlReleaseSRWLockShared
+Unavailable on call: ntdll.dll!RtlRunOnceExecuteOnce
+Unavailable on call: ntdll.dll!RtlRunOnceInitialize
+Unavailable on call: ntdll.dll!RtlSetLastWin32Error
+Unavailable on call: ntdll.dll!RtlSleepConditionVariableSRW
+Unavailable on call: ntdll.dll!RtlWakeAllConditionVariable
+Unavailable on call: ntdll.dll!memcmp
+Unavailable on call: ntdll.dll!memcpy
+Unavailable on call: ntdll.dll!memmove
+Unavailable on call: ntdll.dll!memset
+Unavailable on call: api-ms-win-core-winrt-string-l1-1-0.dll!WindowsCreateStringReference
+Unavailable on call: KERNEL32.dll!AssignProcessToJobObject
+Unavailable on call: KERNEL32.dll!CreateJobObjectW
+Unavailable on call: KERNEL32.dll!CreateRemoteThread
+Unavailable on call: KERNEL32.dll!DeleteProcThreadAttributeList
+Unavailable on call: KERNEL32.dll!EnumSystemLocalesEx
+Unavailable on call: KERNEL32.dll!GetCurrentPackageFullName
+Unavailable on call: KERNEL32.dll!GetProcessHandleCount
+Unavailable on call: KERNEL32.dll!GetProcessHeaps
+Unavailable on call: KERNEL32.dll!GetProcessMitigationPolicy
+Unavailable on call: KERNEL32.dll!InitializeProcThreadAttributeList
+Unavailable on call: KERNEL32.dll!RegisterWaitForSingleObject
+Unavailable on call: KERNEL32.dll!SetInformationJobObject
+Unavailable on call: KERNEL32.dll!SetProcessMitigationPolicy
+Unavailable on call: KERNEL32.dll!SetThreadInformation
+Unavailable on call: KERNEL32.dll!TerminateJobObject
+Unavailable on call: KERNEL32.dll!UnregisterWaitEx
+Unavailable on call: KERNEL32.dll!UpdateProcThreadAttribute
+Unavailable on call: KERNEL32.dll!VirtualAllocEx
+Unavailable on call: KERNEL32.dll!VirtualFreeEx
+Unavailable on call: KERNEL32.dll!VirtualProtectEx
+Unavailable on call: KERNEL32.dll!WriteProcessMemory
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vfwprintf_s
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!__stdio_common_vsnprintf_s
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!_get_osfhandle
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!_wfopen
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!fgets
+Unsupported import: api-ms-win-crt-stdio-l1-1-0.dll!freopen
+Unsupported import: api-ms-win-crt-environment-l1-1-0.dll!_putenv
+Unsupported import: api-ms-win-crt-environment-l1-1-0.dll!_wgetenv
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!ceilf
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!nan
+Unsupported import: api-ms-win-crt-math-l1-1-0.dll!nanf
+Unsupported import: api-ms-win-crt-convert-l1-1-0.dll!wcstoul
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!_wcsnicmp
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!strcpy
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!towlower
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcsncmp
+Unsupported import: api-ms-win-crt-string-l1-1-0.dll!wcstok_s
+Unsupported import: api-ms-win-crt-filesystem-l1-1-0.dll!_wfullpath
+
+Engacer OS: A required Windows function is not available yet.
