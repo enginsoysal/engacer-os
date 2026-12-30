@@ -1,0 +1,30 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        6,
+        3,
+        "deferred",
+        "ws2_32.dll!WSASendMsg"
+      ],
+      [
+        6,
+        6,
+        "deferred",
+        "ws2_32.dll!WSCEnumProtocols"
+      ],
+      [
+        6,
+        7,
+        "deferred",
+        "ws2_32.dll!WSCGetProviderInfo"
+      ],
+      [
+        6,
+        8,
+        "deferred",
+        "ws2_32.dll!WSCGetProviderPath"
+      ]
+    ]
+  }
+}
