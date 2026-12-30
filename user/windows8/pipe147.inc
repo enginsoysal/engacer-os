@@ -7,6 +7,14 @@ static int64_t pipe_api147(unsigned op,uint64_t a,uint64_t b,uint64_t c){int64_t
 static int MS f_CreatePipe(HANDLE*read,HANDLE*write,pipe_security147*security,unsigned hint){if(!read||!write){last8(87);return 0;}*read=*write=0;if(security&&(security->size!=sizeof(*security)||security->descriptor)){last8(security->descriptor?50:87);return 0;}wpipe_pair147 pair={.hint=hint,.inherit=security&&security->inherit!=0};if(pipe_api147(WPIPE_CREATE147,(uint64_t)(uintptr_t)&pair,0,0)<0)return 0;*read=pair.read;*write=pair.write;last8(0);return 1;}
 _Static_assert((WPIPE_TAG147>>62)!=1,"Pipe handles must not enter USB dispatch");
 _Static_assert((W8_THREAD_DUP_TAG1411>>62)!=1,"Thread handles must not enter USB dispatch");
+#ifdef ENGINE_M14
+static int MS f_GetNamedPipeServerProcessId(HANDLE pipe,unsigned *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return 0;}
+ int64_t value=pipe_api147(WPIPE_NAMED_SERVER_PID36,pipe,0,0);
+ if(value<0)return 0;
+ *out=(unsigned)value;return 1;
+}
+#endif
 static int MS f_DuplicateHandle(HANDLE source_process,HANDLE source,HANDLE target_process,HANDLE*out,unsigned access,int inherit,unsigned flags){if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}*out=0;
 #ifdef ENGINE_M14
  if((source&UINT64_C(0xfffffffff0000000))==W8_FILE_TAG143){

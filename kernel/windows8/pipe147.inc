@@ -11,7 +11,7 @@ static uint64_t pipe_waits147,pipe_wakes147;
 typedef struct {unsigned head,count,payload;uint8_t data[1536];} named_ring1411;
 typedef struct {
  char name[256],owner[256];
- unsigned server,client,connected,access,message,max_instances,overlapped,connect_space;
+ unsigned server_pid36,server,client,connected,access,message,max_instances,overlapped,connect_space;
  uint64_t connect_request,connect_event;
  named_ring1411 rings[2];
 } named_pipe1411;

@@ -462,3 +462,5 @@ QueryFullProcessImageNameA
 GlobalReAlloc
 HeapLock
 HeapUnlock
+GetProcessIdOfThread
+GetNamedPipeServerProcessId

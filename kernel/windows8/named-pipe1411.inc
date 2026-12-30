@@ -26,6 +26,7 @@ static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
   if(!pipe)return -8;
   copy8(pipe->name,request.name,sizeof(pipe->name));
   copy8(pipe->owner,owner,sizeof(pipe->owner));
+  pipe->server_pid36=input8.process_id;
   pipe->access=request.access;
   pipe->max_instances=request.instances;
   pipe->overlapped=request.overlapped;
@@ -55,6 +56,11 @@ static int64_t named_pipe_open1411(unsigned operation,uint64_t argument){
 static int64_t named_pipe_io1411(pipe_cap147 *cap,unsigned operation,
                                  uint64_t buffer,uint64_t bytes,trap_frame *frame){
  named_pipe1411 *pipe=named_pipes1411[cap->object];
+ if(operation==WPIPE_NAMED_SERVER_PID36){
+  if(buffer||bytes)return -87;
+  if(!pipe->server||!pipe->connected)return -233;
+  return (int64_t)pipe->server_pid36;
+ }
  if(operation==WPIPE_NAMED_MODE1411){
   if(bytes||(buffer!=0&&buffer!=2)||(!pipe->message&&buffer))return -87;
   cap->message_read=buffer!=0;

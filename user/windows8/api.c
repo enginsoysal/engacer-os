@@ -1746,6 +1746,13 @@ void driver_worker_join1413(HANDLE worker){
 }
 #endif
 static NORETURN void MS f__endthreadex(unsigned code){f_ExitThread(code);}
+#ifdef ENGINE_M14
+static unsigned MS f_GetProcessIdOfThread(HANDLE thread){
+ int64_t value=(int64_t)sys8(W8_SYS_THREAD_ID,thread,3,0,0,0);
+ if(value<0){last8((unsigned)-value);return 0;}
+ return (unsigned)value;
+}
+#endif
 static unsigned MS f_GetThreadId(HANDLE h){int64_t id=(int64_t)sys8(W8_SYS_THREAD_ID,h,0,0,0,0);if(id<0){last8(6);return 0;}return (unsigned)id;}
 static uint64_t MS f__beginthreadex(void*security,unsigned stack,uint64_t entry,void*arg,unsigned flags,unsigned*id){return f_CreateThread(security,stack,entry,arg,flags,id);}
 static int MS f_GetExitCodeThread(HANDLE h,unsigned*code){if(!code){last8(87);return 0;}int64_t state=(int64_t)sys8(W8_SYS_THREAD_STATUS,h,(uint64_t)(uintptr_t)code,0,0,0);if(state<0){last8(6);return 0;}if(state==259)*code=259;return 1;}
@@ -3525,6 +3532,7 @@ static const api8 api8_table[]={
  API8(WaitNamedPipeW,1),API8(CreateNamedPipeW,1),API8(CreateNamedPipeA,1),API8(ConnectNamedPipe,1),API8(DisconnectNamedPipe,1),
 #endif
  API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(UrlEscapeW,20),API8(CoInternetGetSession,22),API8(CoInternetCreateSecurityManager,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
+ API8(GetProcessIdOfThread,1),API8(GetNamedPipeServerProcessId,1),
  API8(HeapLock,1),API8(HeapUnlock,1),API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),

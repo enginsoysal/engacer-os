@@ -2827,6 +2827,17 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PROCESS_CLOSE:return close_process_handle142(a);
  case W8_SYS_PROCESS_ID:{if(a==UINT64_MAX)return input8.process_id;int h=process_handle_slot142(a);if(h<0||spaces142[active_space142]->handles[h].kind!=1)return -1;return spaces142[active_space142]->handles[h].access&0x1400u?(int64_t)process_objects142[spaces142[active_space142]->handles[h].object].pid:-5;}
  case W8_SYS_THREAD_ID:{
+  if(b==3&&!c&&!d&&!e){
+   int h=process_handle_slot142(a);
+   if(h>=0){
+    process_handle142 *cap=spaces142[active_space142]->handles+h;
+    if(cap->kind!=2)return -6;
+    if(!(cap->access&0x0840u))return -5;
+    return (int64_t)process_objects142[cap->object].pid;
+   }
+   if(a!=UINT64_MAX-1&&thread_slot142(a)<0)return -6;
+   return (int64_t)input8.process_id;
+  }
   if(b==1&&!c&&!d&&!e){
    int target=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
    if(target<0)return -6;
