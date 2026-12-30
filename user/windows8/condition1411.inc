@@ -54,3 +54,30 @@ static int MS f_SleepConditionVariableSRW(uint64_t *condition,uint64_t *lock,
  if(flags)f_AcquireSRWLockShared(lock);else f_AcquireSRWLockExclusive(lock);
  return condition_result1411(status);
 }
+
+/* NT counts signed 100 ns units. Preserve the Win32 last-error slot and
+ * round fractional milliseconds up to the kernel timer granularity. */
+static int32_t MS rtl_sleep_srw36(uint64_t *condition,uint64_t *lock,
+                                  const int64_t *timeout,unsigned flags){
+ uint64_t remaining=0;
+ if(timeout){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)timeout,8,1,0,0))return (int32_t)0xc0000005u;
+  int64_t limit=*timeout;
+  if(limit<0)remaining=0-(uint64_t)limit;
+  else{
+   uint64_t now=0;f_GetSystemTimeAsFileTime(&now);
+   if((uint64_t)limit>now)remaining=(uint64_t)limit-now;
+  }
+  remaining=remaining/10000+(remaining%10000!=0);
+ }
+ unsigned saved=f_GetLastError();
+ for(;;){
+  unsigned wait=!timeout?UINT32_MAX:remaining>=UINT32_MAX?UINT32_MAX-1:(unsigned)remaining;
+  int ok=f_SleepConditionVariableSRW(condition,lock,wait,flags);
+  unsigned error=f_GetLastError();last8(saved);
+  if(ok)return 0;
+  if(error!=1460)return (int32_t)(error==87?0xc000000du:0xc0000005u);
+  if(remaining<=wait)return 258;
+  remaining-=wait;
+ }
+}

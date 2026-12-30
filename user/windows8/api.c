@@ -3722,6 +3722,17 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"RtlCompareMemory"))return rtl_prefix36;
   if(equal8(name,"RtlRunOnceInitialize"))return f_InitOnceInitialize;
   if(equal8(name,"RtlRunOnceExecuteOnce"))return rtl_run_once36;
+  if(equal8(name,"RtlInitializeSRWLock"))return f_InitializeSRWLock;
+  if(equal8(name,"RtlAcquireSRWLockExclusive"))return f_AcquireSRWLockExclusive;
+  if(equal8(name,"RtlAcquireSRWLockShared"))return f_AcquireSRWLockShared;
+  if(equal8(name,"RtlTryAcquireSRWLockExclusive"))return f_TryAcquireSRWLockExclusive;
+  if(equal8(name,"RtlTryAcquireSRWLockShared"))return f_TryAcquireSRWLockShared;
+  if(equal8(name,"RtlReleaseSRWLockExclusive"))return f_ReleaseSRWLockExclusive;
+  if(equal8(name,"RtlReleaseSRWLockShared"))return f_ReleaseSRWLockShared;
+  if(equal8(name,"RtlInitializeConditionVariable"))return f_InitializeConditionVariable;
+  if(equal8(name,"RtlWakeConditionVariable"))return f_WakeConditionVariable;
+  if(equal8(name,"RtlWakeAllConditionVariable"))return f_WakeAllConditionVariable;
+  if(equal8(name,"RtlSleepConditionVariableSRW"))return rtl_sleep_srw36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
   if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;
