@@ -1,0 +1,6 @@
+# Reduced AMD64 Firefox fixture and XUL import boundary
+Run python -B verify.py for replay. To independently rebuild the original import lists, run python -B slots.py MSI 7z followed by python -B llvmcheck.py MSI 7z, supplying the original MSI path and 7-Zip executable. llvm-readobj on PATH checks each ordinary XUL import descriptor and slot. The archived tables contain names, sizes, hashes and positions only. No supplier payload is included.
+
+Guest mode at the original entrypoint and mapping of xul.dll are confirmed. Process exit 1. The original 35 PE files and dependentlibs.list do not constitute a complete installation. The PE parser and LLVM agree on all 1,793 normal static XUL slots across 33 descriptors. The verifier correlates serial rows with image size, descriptor and slot, checks ordering and the first 24 displayed names per module and category. Among XUL slots 9 were missing and 120 marked unavailable on call. For the other 1,664 slots no behavior claim is made. Six modules emitted 209 rejection records. Delayed or dynamic imports are outside this count.
+
+The previous measurement on build 2e2f2b43ce2b002f4c3e8be81cdb4b4a (prior-matched.json) differs by the 13 XUL imports in delta.json. This does not establish their behavior.
