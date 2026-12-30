@@ -184,7 +184,7 @@ static int pv_strings36(const WCHAR *a,const WCHAR *b){
  }
  return !!*a-!!*b;
 }
-static int MS pv_compare36(const pv36 *a,const pv36 *b){
+static int MS __attribute__((target("sse2"))) pv_compare36(const pv36 *a,const pv36 *b){
  if(a->type<=1||b->type<=1)return (a->type>1)-(b->type>1);
  uint64_t x=0,y=0;
  int sx=pv_integer36(a,&x),sy=pv_integer36(b,&y);
