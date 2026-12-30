@@ -1,0 +1,2 @@
+# AMD64 current-process PE symbols
+Replay with python -B verify.py. Two new functions in a QA DLL return seed-dependent results. The verifier compares export RVAs from llvm-readobj with the loaded functions and checks the guest's comparisons with SymFromAddr at zero and nonzero displacements. Cover NUL-terminated names, lengths, guards, base, addresses, an absent address and refusals before SymInitialize and after cleanup. No PDB support claimed.
