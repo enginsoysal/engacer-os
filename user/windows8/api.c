@@ -3047,6 +3047,7 @@ static void MS f_type_info_destructor(void *descriptor){
 #endif
 #include "heap-api144.inc"
 #include "calendar1411.inc"
+#include "format-date36.inc"
 #include "urlmon1411.inc"
 static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsigned flags){
  static const WCHAR long_us[][12]={u"h:mm:ss tt",u"hh:mm:ss tt",u"H:mm:ss",u"HH:mm:ss"};
@@ -3541,7 +3542,7 @@ static const api8 api8_table[]={
  API8(QueryDosDeviceW,1),API8(GetVolumePathNameW,1),
  API8(K32GetProcessImageFileNameW,1),API8(GetFinalPathNameByHandleW,1),
  API8(GetFileInformationByHandleEx,1),API8(SetFileInformationByHandle,1),
- API8(GetProcessIdOfThread,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),
+ API8(GetProcessIdOfThread,1),API8(GetDateFormatA,1),API8(GetDateFormatEx,1),API8(GetTimeFormatA,1),API8(GetTimeFormatEx,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),
  API8(HeapLock,1),API8(HeapUnlock,1),API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),

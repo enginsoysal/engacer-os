@@ -481,3 +481,7 @@ UnregisterWait
 UnregisterWaitEx
 SetWaitableTimerEx
 CompareStringOrdinal
+GetDateFormatA
+GetDateFormatEx
+GetTimeFormatA
+GetTimeFormatEx
