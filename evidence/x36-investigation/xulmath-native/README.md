@@ -1,0 +1,5 @@
+# X36.11 — native AMD64 math, 40 imports
+
+The initial code at ec5eb04fe6304f557c430df4cdeef1ed02fbabe6 failed to link without compiler shift helpers. A host comparison also exposed incorrect rounding of fused multiply-add. The next build used explicit split shifts and a separate rounding bit. On Windows with Clang and LLD, run python tools/m14/fused36.py on the corrected checkout 7ec7c05221e6b4436e8be2c9b02cfc2647015b15. The host test compiles the accumulator and its helpers from source. For the negative control use the same test file with the old crt-round36.inc in a disposable checkout. Old mismatches were 13719 of 56122 for fma and 14982 of 55597 for fmaf. Both corrected counts were zero.
+
+Run python -B qa/verify.py for the separate QEMU probe on boot 1b1752b91bf9794b3d2f8383321c5a4c. 40 imports, 3200 cases compared to Windows, maximum 2 ULP where tolerance was permitted. No errno differences, 85 mutations rejected and no observed 1117. The test samples are not exhaustive IEEE conformance evidence. No claim about XUL startup follows from the numeric probe alone.
