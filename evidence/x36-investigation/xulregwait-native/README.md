@@ -1,0 +1,3 @@
+# X36.11 — native registered waits and extended timer
+
+Development boot 7e122032ac1dab0997125fd84e1d1d68 on 9ef198aeb828e5a8ee92afb0f05f0e449204caab. Independent QEMU test with six callbacks, one-shot and recurring delivery, unregister with outstanding work, timeouts and timer cancellation. 259 mutations rejected. No observed 1117. Only default and single execution flags supported. APC and resume context unsupported. Precheck expected an unused Sleep import. See precheck.py for the failed expectation. The same guest executable and recording passed corrected replay with python -B qa/verify.py.
