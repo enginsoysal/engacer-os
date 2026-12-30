@@ -2483,7 +2483,20 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
  if((search&0x100u)&&(!separator||i<3||text[1]!=':'||(text[2]!='/'&&text[2]!='\\'))){
   last8(87);return 0;
  }
- unsigned id=provider8(text);if(id)return 0x70000000+id*0x10000;char path[256];
+ /* Only the exact native system directory can name an in-memory
+  * system provider. Private absolute paths still require a real file. */
+ const char *provider_name=text;
+ static const char system_dir[]="C:\\Windows\\System32\\";
+ if(separator&&i>sizeof(system_dir)-1){
+  char prefix[sizeof(system_dir)];
+  for(unsigned j=0;j<sizeof(system_dir)-1;j++)
+   prefix[j]=text[j]=='/'?'\\':text[j];
+  prefix[sizeof(system_dir)-1]=0;
+  if(!case8(prefix,system_dir))provider_name+=sizeof(system_dir)-1;
+ }
+ unsigned id=provider8(provider_name);
+ if(id)return 0x70000000+id*0x10000;
+ char path[256];
  unsigned error=126;
  if(!separator){HANDLE found=pe8_named(text,&error,search);if(!found)last8(error);return found;}
  if(!nativepath8(name,path)){last8(126);return 0;}
