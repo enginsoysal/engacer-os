@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        78,
+        "deferred",
+        "kernel32.dll!GetDynamicTimeZoneInformation"
+      ],
+      [
+        3,
+        142,
+        "deferred",
+        "kernel32.dll!GetTimeZoneInformationForYear"
+      ]
+    ]
+  }
+}
