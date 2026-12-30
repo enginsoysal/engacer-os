@@ -50,6 +50,57 @@ static int MS f_RegQueryValueExW(HANDLE handle,const WCHAR*name,unsigned*reserve
  w8_registry_request143 request={.root=view,.name=(uint64_t)(uintptr_t)name,.data=(uint64_t)(uintptr_t)out,.bytes=bytes?*bytes:0};w8_registry_result143 result={0};status=registry_api143(4,&request,&result);
  if(!status||status==234){if(type)*type=result.type;if(bytes)*bytes=result.bytes;}if(view!=handle)f_RegCloseKey(view);return status;
 }
+/* Query a single snapshot through the caller's registry capability. The
+ * kernel record holds 2048 bytes. Leave room for two UTF-16 terminators. */
+static int MS f_RegGetValueW(HANDLE key,const WCHAR *sub,const WCHAR *name,
+                             unsigned flags,unsigned *type,void *out,unsigned *bytes){
+ if(out&&!bytes)return 87;
+ if((bytes&&sys8(W8_SYS_ACCESS,(uintptr_t)bytes,4,3,0,0))||
+    (type&&sys8(W8_SYS_ACCESS,(uintptr_t)type,4,2,0,0)))return 998;
+ unsigned capacity=out?*bytes:0,mask=flags&65535,view=(flags>>16)&3;
+ if(!mask||view==3)return 87;
+ if(sub&&sys8(W8_SYS_ACCESS,(uintptr_t)sub,2,1,0,0))return 998;
+ HANDLE handle=key;
+ int opened=sub&&*sub;
+ int status=opened?f_RegOpenKeyExW(key,sub,0,1|(view<<8),&handle):0;
+ WCHAR raw[1026],*expanded=0;
+ unsigned kind=0,n=sizeof(raw)-4,extra=0;
+ if(!status){
+  status=f_RegQueryValueExW(handle,name,0,&kind,raw,&n);
+  if(opened)f_RegCloseKey(handle);
+  if(type)*type=kind;
+ }
+ if(status)goto done;
+ if(kind==1||kind==2||kind==7){
+  if(n&1){status=13;goto done;}
+  unsigned end=n/2,zeros=kind==7?2:1;
+  for(unsigned i=0;i<zeros;++i)
+   if(end<=i||raw[end-1-i])raw[end++]=0;
+  n=end*2;
+  if(kind==2&&!(flags&0x10000000u)){
+   unsigned units=0;
+   expanded=environment_expanded143(raw,&units);
+   if(!expanded){status=f_GetLastError();if(!status)status=8;goto done;}
+   kind=1;n=units*2;
+  }else if(!out||capacity<n)extra=2;
+ }
+ unsigned bit=kind<=4?1u<<kind:kind==7?32:kind==11?64:0;
+ if(type)*type=kind;
+ if(bytes)*bytes=n+extra;
+ if(mask!=65535&&!(mask&bit))status=1630;
+ else if(out&&capacity<n)status=234;
+ if(out&&capacity>=n&&n){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)out,n,2,0,0)){status=998;goto done;}
+  memcpy(out,expanded?expanded:raw,n);
+ }
+done:
+ if(expanded)free8(expanded);
+ if(status&&(flags&0x20000000u)&&capacity){
+  if(sys8(W8_SYS_ACCESS,(uintptr_t)out,capacity,2,0,0))return 998;
+  memset(out,0,capacity);
+ }
+ return status;
+}
 static int MS f_RegOpenKeyExA(HANDLE root,const char *name,unsigned options,unsigned access,HANDLE *out)
 {
  WCHAR wide[768];
