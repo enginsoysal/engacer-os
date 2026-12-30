@@ -463,9 +463,9 @@ static unsigned environment_validate143(const w8_process_request*request){
  if(!bytes)return request->environment?87:0;
  if(!request->environment||bytes<4||bytes>W8_ENVIRONMENT_LIMIT143||(bytes&1))return 87;
  if(bytes==4){uint16_t empty[2];if(user8(request->environment,empty,4,0))return 998;if(!empty[0]&&!empty[1])return 0;}
- unsigned ended=0,value=0,name_units=0,value_units=0,entries=0,surrogate=0;
+ unsigned ended=0,value=0,name_units=0,value_units=0,surrogate=0;
  for(unsigned offset=0;offset<bytes;offset+=2){uint16_t unit;if(user8(request->environment+offset,&unit,2,0))return 998;
-  if(!unit){if(surrogate)return 1113;if(ended)return offset+2==bytes?0:87;if(!value||!name_units)return 87;if(++entries>64)return 8;ended=1;value=name_units=value_units=0;continue;}
+  if(!unit){if(surrogate)return 1113;if(ended)return offset+2==bytes?0:87;if(!value||!name_units)return 87;ended=1;value=name_units=value_units=0;continue;}
   ended=0;if(surrogate){if(unit<0xdc00||unit>0xdfff)return 1113;surrogate=0;}else if(unit>=0xd800&&unit<=0xdbff)surrogate=1;else if(unit>=0xdc00&&unit<=0xdfff)return 1113;
   if(unit=='='&&!value){if(!name_units)return 87;value=1;continue;}
   if(value){if(++value_units>2047)return 206;}else if(++name_units>255)return 206;

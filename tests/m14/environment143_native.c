@@ -69,8 +69,12 @@ void entry(void){
  W malformed[]={0xd800,0};require(!SetEnvironmentVariableW(malformed,L"x")&&GetLastError()==1113,28);
  require(!SetEnvironmentVariableW(L"a=b",L"x")&&GetLastError()==87,29);
  require(SetEnvironmentVariableW(L"Gone",L"x")&&SetEnvironmentVariableW(L"gONE",0)&&!GetEnvironmentVariableW(L"Gone",buffer,512)&&GetLastError()==203,30);
- unsigned filled=0;for(unsigned n=0;n<65;++n){W name[]=L"Capacity00";name[8]=(W)('0'+n/10);name[9]=(W)('0'+n%10);if(!SetEnvironmentVariableW(name,L"bounded")){require(GetLastError()==8,47);break;}++filled;}require(filled&&filled<64,48);
- W*full=GetEnvironmentStringsW();require(full!=0,49);unsigned entries=0;for(unsigned at=0;full[at];at+=length(full+at)+1)++entries;require(entries==64&&FreeEnvironmentStringsW(full),50);
+ W *before=GetEnvironmentStringsW();require(before!=0,47);
+ unsigned original=0;
+ for(unsigned at=0;before[at];at+=length(before+at)+1)++original;
+ require(FreeEnvironmentStringsW(before),47);
+ unsigned filled=0;for(unsigned n=0;n<83;++n){W name[]=L"Capacity00";name[8]=(W)('0'+n/10);name[9]=(W)('0'+n%10);require(SetEnvironmentVariableW(name,L"bounded"),47);++filled;}require(filled==83,48);
+ W*full=GetEnvironmentStringsW();require(full!=0,49);unsigned entries=0;for(unsigned at=0;full[at];at+=length(full+at)+1)++entries;require(entries==original+83&&FreeEnvironmentStringsW(full),50);
  for(unsigned n=0;n<filled;++n){W name[]=L"Capacity00";name[8]=(W)('0'+n/10);name[9]=(W)('0'+n%10);require(SetEnvironmentVariableW(name,0),51);}
  W*copies[32];for(unsigned n=0;n<32;++n){copies[n]=GetEnvironmentStringsW();require(copies[n]!=0,52);}require(!GetEnvironmentStringsW()&&GetLastError()==8,53);for(unsigned n=0;n<32;++n)require(FreeEnvironmentStringsW(copies[n]),54);
  require(SetEnvironmentVariableW(L"USERPROFILE",L"C:\\Data"),31);U escaped=CreateFileW(L"C:\\Data\\environment-escape.txt",0x40000000u,0,0,2,128,0);require(escaped==~(U)0&&GetLastError()==5&&SetEnvironmentVariableW(L"USERPROFILE",profile),32);

@@ -46,7 +46,7 @@ static unsigned environment_set_locked143(const WCHAR*name,const WCHAR*value){
  if(value&&(error=environment_length143(value,2048,&vn)))return error;
  WCHAR key[256],text[2048];memcpy(key,name,(nn+1)*2);if(value)memcpy(text,value,(vn+1)*2);
  unsigned position=0,old=0;int found=environment_find143(key,nn,&position,&old,0);if(found<0)return (unsigned)-found;if(!found&&!value)return 0;
- unsigned entries=0;for(unsigned i=0;environment143[i];i+=wlen8(environment143+i)+1)++entries;if(!found&&value&&entries==64)return 8;
+ /* Bound the encoded block in environment_reserve143, not the number of names. */
  unsigned added=value?nn+1+vn+1:0,used=environment143[0]?environment_units143:1,needed=used-old+added;if(needed<2)needed=2;
  if((error=environment_reserve143(needed)))return error;
  memmove(environment143+position+added,environment143+position+old,(used-position-old)*2);
@@ -89,8 +89,8 @@ static unsigned environment_ensure143(void){
  if(environment143)return 0;unsigned error=environment_reserve143(2);if(error)return error;environment143[0]=environment143[1]=0;environment_units143=2;
  if(job8->environment_bytes){
   if(job8->environment!=W8_ENVIRONMENT143||job8->environment_bytes>W8_ENVIRONMENT_LIMIT143||(job8->environment_bytes&1)){error=87;goto fail;}
-  const WCHAR*source=(const WCHAR*)(uintptr_t)job8->environment;unsigned total=job8->environment_bytes/2,at=0,entries=0;
-  while(at<total&&source[at]){unsigned n=0;while(at+n<total&&source[at+n]&&source[at+n]!='=')++n;if(!n||n>=256||at+n>=total||source[at+n]!='='||++entries>64){error=87;goto fail;}
+  const WCHAR*source=(const WCHAR*)(uintptr_t)job8->environment;unsigned total=job8->environment_bytes/2,at=0;
+  while(at<total&&source[at]){unsigned n=0;while(at+n<total&&source[at+n]&&source[at+n]!='=')++n;if(!n||n>=256||at+n>=total||source[at+n]!='='){error=87;goto fail;}
    WCHAR key[256];memcpy(key,source+at,n*2);key[n]=0;unsigned value_units=0;error=environment_length143(source+at+n+1,total-at-n-1<2048?total-at-n-1:2048,&value_units);if(error)goto fail;
    error=environment_set_locked143(key,source+at+n+1);if(error)goto fail;at+=n+1+value_units+1;
   }
