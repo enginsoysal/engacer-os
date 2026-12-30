@@ -3095,7 +3095,27 @@ trap_frame *w8_trap(trap_frame*f){
 #ifdef ENGINE_M14
   if(spaces142[active_space142]->compat_x86){
    unsigned api=(uint32_t)f->rax-PE32_GATE_FIRST1410;
+#ifdef ENGINE_TRACE_WIN32
+   /* Development diagnostics: retain numeric outcomes only, never pointer contents. */
+   unsigned slot36=api;
+   if(slot36>=EXT_SELECTOR36&&slot36<EXT_SELECTOR36+256u)slot36=EXT_FIRST36+slot36-EXT_SELECTOR36;
+   unsigned trace36=!spaces142[active_space142]->seal_mask36&&
+     slot36<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410);
+   if(trace36){
+    serial_text("WIN32_ENTER pid=");serial_hex(input8.process_id);
+    serial_text(" api=");serial_text(pe32_kernel1410[slot36].name);serial_text("\n");
+   }
+#endif
    f->rax=dispatch_pe321410(f);
+#ifdef ENGINE_TRACE_WIN32
+   if(trace36){
+    serial_text("WIN32_RETURN pid=");serial_hex(input8.process_id);
+    serial_text(" api=");serial_text(pe32_kernel1410[slot36].name);
+    serial_text(" result=");serial_hex((uint32_t)f->rax);
+    serial_text(" last=");serial_hex(spaces142[active_space142]->compat_error[current142]);
+    serial_text("\n");
+   }
+#endif
    if(spaces142[active_space142]->seal_mask36&&api<sizeof(pe32_kernel1410)/sizeof(*pe32_kernel1410)){
     switch(api){
     case X86_CREATE_FILE1410:case X86_CREATE_A26:case X86_WRITE1410:
