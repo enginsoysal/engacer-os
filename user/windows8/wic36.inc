@@ -67,7 +67,8 @@ static unsigned wic_channel36(unsigned v,unsigned alpha,unsigned from,unsigned t
  if(!((from^to)&WIC_PRE36))return v;
  if(to&WIC_PRE36)return (v*alpha+127)/255;
  if(!alpha)return 0;
- v=(v*255+alpha/2)/alpha;return v>255?255:v;
+ /* Unpremultiplication truncates, unlike the forward conversion. */
+ v=(v*255)/alpha;return v>255?255:v;
 }
 static unsigned MS wic_copy36(wic_bitmap36 *b,const wic_rect36 *rect,unsigned stride,unsigned size,uint8_t *out){
  if(!out)return 0x80070057u;
