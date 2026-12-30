@@ -124,7 +124,6 @@ static int64_t MS f_DispatchMessageW(const ui_msg144*m){if(!m)return 0;if(m->mes
  return result;}
 static int MS f_TranslateMessage(const ui_msg144*m){
  if(!m){last8(87);return 0;}
- if(m->private_&&(m->message==0x100||m->message==0x104))return 1;
  wui_message144 v={.message=m->message,.wparam=m->wp,.lparam=m->lp,.time=m->time,.x=m->x,.y=m->y};
  int64_t rc=ui_call144(WUI_TRANSLATE36,m->window,&v,0);
  if(rc<0){last8((unsigned)-rc);return 0;}
