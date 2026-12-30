@@ -61,3 +61,39 @@ static int crt_temp_name36(char *a,WCHAR *w,size_t cap){
 }
 static int MS crt_temp36(char *a,size_t cap){return crt_temp_name36(a,0,cap);}
 static int MS crt_wtemp36(WCHAR *w,size_t cap){return crt_temp_name36(0,w,cap);}
+
+static void MS crt_setbuf36(crt_file8 *file,char *buffer){
+ crt_setvbuf36(file,buffer,buffer?0:4,buffer?512:0);
+}
+/* Transfer ownership on success. Underlying access stays with the kernel
+ * object, including for handles opened with read-only or write-only access. */
+static int MS crt_takehandle36(HANDLE handle,unsigned flags){
+ if(!handle||handle==UINT64_MAX||!f_GetFileType(handle)){
+  *f__errno()=9;return -1;
+ }
+ if((flags&~0xc08bu)||(flags&3)==3||(flags&0xc000)==0xc000){
+  *f__errno()=22;return -1;
+ }
+ lock_enter142(&crt_stream_table1413);
+ unsigned i=0;
+ while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
+ if(i==CRT_STREAMS1413){
+  lock_leave142(&crt_stream_table1413);*f__errno()=24;return -1;
+ }
+ if((flags&0x80)&&!f_SetHandleInformation(handle,1,0)){
+  int error=crt_file_error1413(f_GetLastError());
+  lock_leave142(&crt_stream_table1413);*f__errno()=error;return -1;
+ }
+ int fd=(int)i+3;
+ crt_stream1413 *s=crt_streams1413+i;
+ lock_enter142(&s->lock);
+ s->record=&s->file;
+ s->file=(crt_file8){.flags=0x80,.file=fd};
+ s->modes=3|((flags&CRT_TEXT1413)?CRT_TEXT1413:CRT_BINARY1413);
+ s->append=(flags&8)!=0;s->commit=commode8!=0;
+ s->pending=-1;s->pushed=0;s->direction=0;s->configured=0;
+ s->handle=handle;
+ lock_leave142(&s->lock);
+ lock_leave142(&crt_stream_table1413);
+ return fd;
+}

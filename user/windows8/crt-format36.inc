@@ -95,3 +95,17 @@ done:
  if(text!=local)free8(text);
  return result;
 }
+
+static int MS crt_vswprintf_s36(uint64_t options,WCHAR *out,size_t cap,const WCHAR *fmt,
+                               void *locale,const uint64_t *args){
+ if(!out||!cap||!fmt||locale||(options&~UINT64_C(7))){
+  if(out&&cap)*out=0;
+  *f__errno()=22;return -1;
+ }
+ int n=crt_wide_render36(out,cap,fmt,args,(options&4)!=0,0);
+ if(n<0){*out=0;return -1;}
+ if((size_t)n>=cap){
+  *out=0;out[cap-1]=0;*f__errno()=34;return -1;
+ }
+ return n;
+}

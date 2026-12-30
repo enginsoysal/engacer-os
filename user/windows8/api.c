@@ -4100,6 +4100,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")&&equal8(name,"rand_s"))
   return crt_rand_s36;
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"__stdio_common_vfwprintf"))return crt_vfwprintf_s36;
+  if(equal8(name,"__stdio_common_vswprintf_s"))return crt_vswprintf_s36;
+  if(equal8(name,"_open_osfhandle"))return crt_takehandle36;
+  if(equal8(name,"setbuf"))return crt_setbuf36;
   if(equal8(name,"ferror"))return crt_ferror36;
   if(equal8(name,"putchar"))return crt_putchar36;
   if(equal8(name,"puts"))return crt_puts36;
