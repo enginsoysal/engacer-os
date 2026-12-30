@@ -3838,6 +3838,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #include "props36.inc"
 #include "ktm36.inc"
 #include "address36.inc"
+#include "nettext36.inc"
 #include "ntstring36.inc"
 #include "handle-dacl36.inc"
 #include "wic36.inc"
@@ -3860,6 +3861,12 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"WaitOnAddress"))return wait_address36;
   if(equal8(name,"WakeByAddressSingle"))return wake_one36;
   if(equal8(name,"WakeByAddressAll"))return wake_all36;
+ }
+ if(name&&!case8(dll,"ws2_32.dll")){
+  if(equal8(name,"getaddrinfo"))return net_lookup36;
+  if(equal8(name,"freeaddrinfo"))return f_FreeAddrInfoW;
+  if(equal8(name,"inet_ntop"))return net_ntop36;
+  if(equal8(name,"inet_pton"))return net_pton36;
  }
  if(name&&!case8(dll,"ktmw32.dll")){
   if(equal8(name,"CreateTransaction"))return tx_create36;
