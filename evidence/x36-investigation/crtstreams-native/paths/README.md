@@ -1,0 +1,9 @@
+# Native AMD64 path, stream and sharing checks
+
+One synthetic test MSI installs a freestanding PE in an isolated Engacer development guest. The PE links fifteen named imports from the CRT filesystem, environment and stdio contracts. No ISO or vendor software is tested in this group.
+
+The program creates its own Documents subdirectory. It checks the wide current directory through a caller buffer, allocated storage, insufficient capacity and a failed directory change. The first wide stream denies sharing. A second open must report EACCES. Two recursive locks are held while the caller writes 128 challenge bytes plus LF, Ctrl-Z and 255, flushes, and starts a second thread. That worker announces its attempt before locking the stream. It must remain in phase 1 through two 175 ms timeout checks separated by the first unlock. Only the second unlock permits the worker to append a challenge byte and return the seed-dependent exit status. Thread IDs are observed and checked against creation.
+
+Two readers must have distinct file descriptors. Sharing allows reading while disallowing a writer. Binary reads include every challenge byte, LF, Ctrl-Z, 255, the worker byte and EOF. The probe then renames the product to Documents/restart.bin and removes the scratch file and directory. This is a filename, not a second boot. Additional refusals include an unsupported share mode and an attempted write outside the guest profile. The host independently reads V6 and checks all 132 result bytes in the completed and stopped guest snapshots, including absence of unwanted paths.
+
+Run python -B verify.py for replay. It checks static imports, MSI identity, actual user-mode execution and the V6 report. Negative controls mutate each report word with recalculated hashes, omit runtime or CPU evidence, inject an artificial 1117, change the worker-written byte in both snapshots with updated checksums and add a residual scratch file.

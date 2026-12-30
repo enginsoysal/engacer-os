@@ -1,0 +1,9 @@
+# Independent C-locale checks on AMD64
+
+One synthetic test MSI installs a PE with ten named static imports from api-ms-win-crt-locale-l1-1-0.dll in an isolated Engacer development guest. No ISO or vendor application is tested here. Run python -B verify.py for replay. On Windows x64, python -B oracle.py independently compares the retained reference to ucrtbase.dll after selecting the C locale explicitly in the reference process.
+
+Words 0–315 record the Windows comparison. The first 257 are the complete ctype masks indexed from EOF through byte 255. They are followed by two codepage identifiers and MB_CUR_MAX, six locale-name null indicators, ten narrow lconv strings, eight monetary rules and eight wide strings. A string field is encoded as 1 for the exact empty string, 2 for the exact decimal point, 0 for missing and 3 for any other value. The final 24 fields check both selection and query with narrow and wide interfaces in all six categories.
+
+The remaining fields cover Engacer-specific refusals of default, named and malformed locale requests, invalid category errno, and retention of C. They do not claim support for Windows named locales. The main thread acquires the lock twice, queries while holding it, starts another thread and waits for that thread to announce its attempt. The worker must stay at phase 1 through two 175 ms timeout checks separated by one unlock. Only the second unlock permits completion. The worker must then report phase 3, a successful C-locale query, the caller's argument, an independent thread ID matching creation and a seed-dependent exit status. IDs are not fixed in advance.
+
+The recheck mutates each of 352 report fields, recomputes the digest and updates both snapshots. It also removes runtime identity, injects a synthetic 1117 and removes CPL3 evidence in separate negative checks.
