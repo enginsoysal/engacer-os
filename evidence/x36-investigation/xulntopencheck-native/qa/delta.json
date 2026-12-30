@@ -1,0 +1,34 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        1,
+        3,
+        "deferred",
+        "ntdll.dll!NtOpenFile"
+      ],
+      [
+        1,
+        5,
+        "deferred",
+        "ntdll.dll!NtQueryObject"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        5,
+        4,
+        "deferred",
+        "ntdll.dll!NtOpenFile"
+      ],
+      [
+        5,
+        7,
+        "deferred",
+        "ntdll.dll!NtQueryObject"
+      ]
+    ]
+  }
+}
