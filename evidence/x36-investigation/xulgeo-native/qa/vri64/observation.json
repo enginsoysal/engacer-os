@@ -1,0 +1,2219 @@
+{
+  "build": "52fd8d2b1805888f5bda5b621db1d18c",
+  "baseline_iso": "12b61e1050da752d45e7e0b3297f7414a6d7a0bd32098b8b63cab83818ff601e",
+  "proof": {
+    "source_sha256": "8547285eb11271cf637c44df70b831bac5f476f81bcc85a8460a5ac5b9bc0b1f",
+    "clone_sha256": "8547285eb11271cf637c44df70b831bac5f476f81bcc85a8460a5ac5b9bc0b1f",
+    "logical_bytes": 2147483648,
+    "allocated_bytes": 18743296
+  },
+  "runtime": {
+    "/System/Windows/runtime8.elf": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c",
+    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "development_record_count": 2,
+  "before": {
+    "generation": 104,
+    "denied": {},
+    "files": [
+      "/Applications",
+      "/Applications/ArchiveManager",
+      "/Applications/ArchiveManager/program.elf",
+      "/Applications/Browser",
+      "/Applications/Browser/program.elf",
+      "/Applications/Calculator",
+      "/Applications/Calculator/program.elf",
+      "/Applications/Calendar",
+      "/Applications/Calendar/program.elf",
+      "/Applications/Clock",
+      "/Applications/Clock/manifest.json",
+      "/Applications/DiskUtility",
+      "/Applications/DiskUtility/manifest.json",
+      "/Applications/Downloads",
+      "/Applications/Downloads/manifest.json",
+      "/Applications/Help",
+      "/Applications/Help/program.elf",
+      "/Applications/ImageViewer",
+      "/Applications/ImageViewer/manifest.json",
+      "/Applications/MediaPlayer",
+      "/Applications/MediaPlayer/manifest.json",
+      "/Applications/Screenshot",
+      "/Applications/Screenshot/manifest.json",
+      "/Applications/SoftwareManager",
+      "/Applications/SoftwareManager/manifest.json",
+      "/Applications/SystemMonitor",
+      "/Applications/SystemMonitor/manifest.json",
+      "/Applications/Terminal",
+      "/Applications/Terminal/manifest.json",
+      "/Applications/TextEditor",
+      "/Applications/TextEditor/program.elf",
+      "/Applications/UpdateRecovery",
+      "/Applications/UpdateRecovery/manifest.json",
+      "/Applications/Windows",
+      "/Applications/WindowsApps",
+      "/Applications/WindowsApps/manifest.json",
+      "/Cache",
+      "/Data",
+      "/Logs",
+      "/System",
+      "/System/Licenses",
+      "/System/Licenses/Inter-OFL.txt",
+      "/System/Licenses/Windows-runtime-LGPL.txt",
+      "/System/Licenses/miniz-MIT.txt",
+      "/System/Packages",
+      "/System/Packages/ArchiveManager.elf",
+      "/System/Packages/Browser.elf",
+      "/System/Packages/Calculator.elf",
+      "/System/Packages/Calendar.elf",
+      "/System/Packages/Clock.json",
+      "/System/Packages/DiskUtility.json",
+      "/System/Packages/Downloads.json",
+      "/System/Packages/Help.elf",
+      "/System/Packages/ImageViewer.json",
+      "/System/Packages/MediaPlayer.json",
+      "/System/Packages/Screenshot.json",
+      "/System/Packages/SoftwareManager.json",
+      "/System/Packages/SystemMonitor.json",
+      "/System/Packages/Terminal.json",
+      "/System/Packages/TextEditor.elf",
+      "/System/Packages/UpdateRecovery.json",
+      "/System/Packages/WindowsApps.json",
+      "/System/Settings",
+      "/System/Settings/appearance11-Owner.bin",
+      "/System/Settings/firstboot11-Owner.bin",
+      "/System/Settings/keyboard10.bin",
+      "/System/Settings/setup.bin",
+      "/System/Windows",
+      "/System/Windows/Installer",
+      "/System/Windows/Installer/msi.dll",
+      "/System/Windows/Installer/msiexec.exe",
+      "/System/Windows/Tools",
+      "/System/Windows/Tools/cmd.exe",
+      "/System/Windows/Tools/xcopy.exe",
+      "/System/Windows/runtime8.elf",
+      "/Temporary",
+      "/Users",
+      "/Users/Owner",
+      "/Users/Owner/AppData",
+      "/Users/Owner/AppData/Local",
+      "/Users/Owner/AppData/Roaming",
+      "/Users/Owner/AppData/Roaming/Microsoft",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
+      "/Users/Owner/AppData/Temp",
+      "/Users/Owner/Desktop",
+      "/Users/Owner/Documents",
+      "/Users/Owner/Documents/Welcome.txt",
+      "/Users/Owner/Documents/challenge.bin",
+      "/Users/Owner/Downloads",
+      "/Users/Owner/Downloads/ArchiveSample.zip",
+      "/Users/Owner/Downloads/vriqa.msi",
+      "/Users/Owner/Music",
+      "/Users/Owner/Music/Chime.wav",
+      "/Users/Owner/Pictures",
+      "/Users/Owner/Pictures/ColorStudy.bmp",
+      "/Volumes"
+    ],
+    "hashes": {
+      "/System/Licenses/Inter-OFL.txt": {
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      "/Users/Owner/Documents/Welcome.txt": {
+        "size": 7656,
+        "sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+      },
+      "/Users/Owner/Downloads/ArchiveSample.zip": {
+        "size": 8254,
+        "sha256": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859"
+      },
+      "/Users/Owner/Pictures/ColorStudy.bmp": {
+        "size": 12342,
+        "sha256": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3"
+      },
+      "/Users/Owner/Music/Chime.wav": {
+        "size": 48044,
+        "sha256": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+      },
+      "/System/Licenses/Windows-runtime-LGPL.txt": {
+        "size": 40677,
+        "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
+      },
+      "/System/Windows/runtime8.elf": {
+        "size": 991364,
+        "sha256": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c"
+      },
+      "/System/Windows/Tools/xcopy.exe": {
+        "size": 8192,
+        "sha256": "388c7756d1769b0575d0b5e34cff9af49aa529487c4a1922e3a9f0f6b9d0fb2f"
+      },
+      "/System/Windows/Tools/cmd.exe": {
+        "size": 9728,
+        "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
+      },
+      "/System/Windows/Installer/msi.dll": {
+        "size": 509440,
+        "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+      },
+      "/System/Windows/Installer/msiexec.exe": {
+        "size": 3072,
+        "sha256": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+      },
+      "/System/Licenses/miniz-MIT.txt": {
+        "size": 1184,
+        "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+      },
+      "/System/Packages/TextEditor.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/TextEditor/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/Calculator.elf": {
+        "size": 12976,
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+      },
+      "/Applications/Calculator/program.elf": {
+        "size": 12976,
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+      },
+      "/System/Packages/Downloads.json": {
+        "size": 157,
+        "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+      },
+      "/Applications/Downloads/manifest.json": {
+        "size": 157,
+        "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+      },
+      "/System/Packages/SystemMonitor.json": {
+        "size": 153,
+        "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+      },
+      "/Applications/SystemMonitor/manifest.json": {
+        "size": 153,
+        "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+      },
+      "/System/Packages/Terminal.json": {
+        "size": 155,
+        "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+      },
+      "/Applications/Terminal/manifest.json": {
+        "size": 155,
+        "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+      },
+      "/System/Packages/Clock.json": {
+        "size": 149,
+        "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+      },
+      "/Applications/Clock/manifest.json": {
+        "size": 149,
+        "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+      },
+      "/System/Packages/Calendar.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/Calendar/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/DiskUtility.json": {
+        "size": 149,
+        "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+      },
+      "/Applications/DiskUtility/manifest.json": {
+        "size": 149,
+        "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+      },
+      "/System/Packages/SoftwareManager.json": {
+        "size": 155,
+        "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+      },
+      "/Applications/SoftwareManager/manifest.json": {
+        "size": 155,
+        "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+      },
+      "/System/Packages/UpdateRecovery.json": {
+        "size": 155,
+        "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+      },
+      "/Applications/UpdateRecovery/manifest.json": {
+        "size": 155,
+        "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+      },
+      "/System/Packages/ArchiveManager.elf": {
+        "size": 17068,
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+      },
+      "/Applications/ArchiveManager/program.elf": {
+        "size": 17068,
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+      },
+      "/System/Packages/ImageViewer.json": {
+        "size": 151,
+        "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+      },
+      "/Applications/ImageViewer/manifest.json": {
+        "size": 151,
+        "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+      },
+      "/System/Packages/Screenshot.json": {
+        "size": 159,
+        "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+      },
+      "/Applications/Screenshot/manifest.json": {
+        "size": 159,
+        "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+      },
+      "/System/Packages/MediaPlayer.json": {
+        "size": 149,
+        "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+      },
+      "/Applications/MediaPlayer/manifest.json": {
+        "size": 149,
+        "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+      },
+      "/System/Packages/Browser.elf": {
+        "size": 12639,
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+      },
+      "/Applications/Browser/program.elf": {
+        "size": 12639,
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+      },
+      "/System/Packages/Help.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/Help/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/WindowsApps.json": {
+        "size": 153,
+        "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+      },
+      "/Applications/WindowsApps/manifest.json": {
+        "size": 153,
+        "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+      },
+      "/System/Settings/keyboard10.bin": {
+        "size": 8,
+        "sha256": "b0d5192694326206a2fb32a52e224a30b29b01559871848d7a58d5b377a8a299"
+      },
+      "/System/Settings/appearance11-Owner.bin": {
+        "size": 352,
+        "sha256": "7f7d363d58d7645fdf5b77193df6ea4bf9b08da88a092eec60bfd8fe97055081"
+      },
+      "/System/Settings/firstboot11-Owner.bin": {
+        "size": 12,
+        "sha256": "6acef55afdd7b3f910f7f9c4fab5c1fe1010a6350b0e8eadebffae7ff1e6afc0"
+      },
+      "/System/Settings/setup.bin": {
+        "size": 40,
+        "sha256": "7f3158629a9f389044a7e610b9aa7c59ac4216439163f22b6cc5a072178cede2"
+      },
+      "/Users/Owner/Downloads/vriqa.msi": {
+        "size": 69632,
+        "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+      },
+      "/Users/Owner/Documents/challenge.bin": {
+        "size": 128,
+        "sha256": "183668d178537aeaedf5ec24de61e2c85a72468508c95532275a4733d6ca4399",
+        "hex": "335229aa6685c40791923780c0939437fb299047f7ea716b5171bf23569369cde7b58e6423e4f6d53135adaf7078ccb5793ea3b89b234125dae8dc5750b046c85ed85e5d2ba380b9f73a93d2b57ccfeedfe02f78af7f559696a91745c47c696430e9076f1f8bbc1803f15c24bfd45499453fbf5024bfe51d9e66a4da075741cb"
+      }
+    }
+  },
+  "cpus": [
+    {
+      "props": {
+        "core-id": 0,
+        "thread-id": 0,
+        "socket-id": 0
+      },
+      "qom-path": "/machine/unattached/device[0]",
+      "cpu-index": 0,
+      "target": "x86_64",
+      "apic": 0
+    },
+    {
+      "props": {
+        "core-id": 1,
+        "thread-id": 0,
+        "socket-id": 0
+      },
+      "qom-path": "/machine/unattached/device[2]",
+      "cpu-index": 1,
+      "target": "x86_64",
+      "apic": 1
+    }
+  ],
+  "boot1-begin": {
+    "generation": 104,
+    "denied": {},
+    "files": [
+      "/Applications",
+      "/Applications/ArchiveManager",
+      "/Applications/ArchiveManager/program.elf",
+      "/Applications/Browser",
+      "/Applications/Browser/program.elf",
+      "/Applications/Calculator",
+      "/Applications/Calculator/program.elf",
+      "/Applications/Calendar",
+      "/Applications/Calendar/program.elf",
+      "/Applications/Clock",
+      "/Applications/Clock/manifest.json",
+      "/Applications/DiskUtility",
+      "/Applications/DiskUtility/manifest.json",
+      "/Applications/Downloads",
+      "/Applications/Downloads/manifest.json",
+      "/Applications/Help",
+      "/Applications/Help/program.elf",
+      "/Applications/ImageViewer",
+      "/Applications/ImageViewer/manifest.json",
+      "/Applications/MediaPlayer",
+      "/Applications/MediaPlayer/manifest.json",
+      "/Applications/Screenshot",
+      "/Applications/Screenshot/manifest.json",
+      "/Applications/SoftwareManager",
+      "/Applications/SoftwareManager/manifest.json",
+      "/Applications/SystemMonitor",
+      "/Applications/SystemMonitor/manifest.json",
+      "/Applications/Terminal",
+      "/Applications/Terminal/manifest.json",
+      "/Applications/TextEditor",
+      "/Applications/TextEditor/program.elf",
+      "/Applications/UpdateRecovery",
+      "/Applications/UpdateRecovery/manifest.json",
+      "/Applications/Windows",
+      "/Applications/WindowsApps",
+      "/Applications/WindowsApps/manifest.json",
+      "/Cache",
+      "/Data",
+      "/Logs",
+      "/System",
+      "/System/Licenses",
+      "/System/Licenses/Inter-OFL.txt",
+      "/System/Licenses/Windows-runtime-LGPL.txt",
+      "/System/Licenses/miniz-MIT.txt",
+      "/System/Packages",
+      "/System/Packages/ArchiveManager.elf",
+      "/System/Packages/Browser.elf",
+      "/System/Packages/Calculator.elf",
+      "/System/Packages/Calendar.elf",
+      "/System/Packages/Clock.json",
+      "/System/Packages/DiskUtility.json",
+      "/System/Packages/Downloads.json",
+      "/System/Packages/Help.elf",
+      "/System/Packages/ImageViewer.json",
+      "/System/Packages/MediaPlayer.json",
+      "/System/Packages/Screenshot.json",
+      "/System/Packages/SoftwareManager.json",
+      "/System/Packages/SystemMonitor.json",
+      "/System/Packages/Terminal.json",
+      "/System/Packages/TextEditor.elf",
+      "/System/Packages/UpdateRecovery.json",
+      "/System/Packages/WindowsApps.json",
+      "/System/Settings",
+      "/System/Settings/appearance11-Owner.bin",
+      "/System/Settings/firstboot11-Owner.bin",
+      "/System/Settings/keyboard10.bin",
+      "/System/Settings/setup.bin",
+      "/System/Windows",
+      "/System/Windows/Installer",
+      "/System/Windows/Installer/msi.dll",
+      "/System/Windows/Installer/msiexec.exe",
+      "/System/Windows/Tools",
+      "/System/Windows/Tools/cmd.exe",
+      "/System/Windows/Tools/xcopy.exe",
+      "/System/Windows/runtime8.elf",
+      "/Temporary",
+      "/Users",
+      "/Users/Owner",
+      "/Users/Owner/AppData",
+      "/Users/Owner/AppData/Local",
+      "/Users/Owner/AppData/Roaming",
+      "/Users/Owner/AppData/Roaming/Microsoft",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
+      "/Users/Owner/AppData/Temp",
+      "/Users/Owner/Desktop",
+      "/Users/Owner/Documents",
+      "/Users/Owner/Documents/Welcome.txt",
+      "/Users/Owner/Documents/challenge.bin",
+      "/Users/Owner/Downloads",
+      "/Users/Owner/Downloads/ArchiveSample.zip",
+      "/Users/Owner/Downloads/vriqa.msi",
+      "/Users/Owner/Music",
+      "/Users/Owner/Music/Chime.wav",
+      "/Users/Owner/Pictures",
+      "/Users/Owner/Pictures/ColorStudy.bmp",
+      "/Volumes"
+    ],
+    "hashes": {
+      "/System/Licenses/Inter-OFL.txt": {
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      "/Users/Owner/Documents/Welcome.txt": {
+        "size": 7656,
+        "sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+      },
+      "/Users/Owner/Downloads/ArchiveSample.zip": {
+        "size": 8254,
+        "sha256": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859"
+      },
+      "/Users/Owner/Pictures/ColorStudy.bmp": {
+        "size": 12342,
+        "sha256": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3"
+      },
+      "/Users/Owner/Music/Chime.wav": {
+        "size": 48044,
+        "sha256": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+      },
+      "/System/Licenses/Windows-runtime-LGPL.txt": {
+        "size": 40677,
+        "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
+      },
+      "/System/Windows/runtime8.elf": {
+        "size": 991364,
+        "sha256": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c"
+      },
+      "/System/Windows/Tools/xcopy.exe": {
+        "size": 8192,
+        "sha256": "388c7756d1769b0575d0b5e34cff9af49aa529487c4a1922e3a9f0f6b9d0fb2f"
+      },
+      "/System/Windows/Tools/cmd.exe": {
+        "size": 9728,
+        "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
+      },
+      "/System/Windows/Installer/msi.dll": {
+        "size": 509440,
+        "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+      },
+      "/System/Windows/Installer/msiexec.exe": {
+        "size": 3072,
+        "sha256": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+      },
+      "/System/Licenses/miniz-MIT.txt": {
+        "size": 1184,
+        "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+      },
+      "/System/Packages/TextEditor.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/TextEditor/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/Calculator.elf": {
+        "size": 12976,
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+      },
+      "/Applications/Calculator/program.elf": {
+        "size": 12976,
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+      },
+      "/System/Packages/Downloads.json": {
+        "size": 157,
+        "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+      },
+      "/Applications/Downloads/manifest.json": {
+        "size": 157,
+        "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+      },
+      "/System/Packages/SystemMonitor.json": {
+        "size": 153,
+        "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+      },
+      "/Applications/SystemMonitor/manifest.json": {
+        "size": 153,
+        "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+      },
+      "/System/Packages/Terminal.json": {
+        "size": 155,
+        "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+      },
+      "/Applications/Terminal/manifest.json": {
+        "size": 155,
+        "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+      },
+      "/System/Packages/Clock.json": {
+        "size": 149,
+        "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+      },
+      "/Applications/Clock/manifest.json": {
+        "size": 149,
+        "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+      },
+      "/System/Packages/Calendar.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/Calendar/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/DiskUtility.json": {
+        "size": 149,
+        "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+      },
+      "/Applications/DiskUtility/manifest.json": {
+        "size": 149,
+        "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+      },
+      "/System/Packages/SoftwareManager.json": {
+        "size": 155,
+        "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+      },
+      "/Applications/SoftwareManager/manifest.json": {
+        "size": 155,
+        "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+      },
+      "/System/Packages/UpdateRecovery.json": {
+        "size": 155,
+        "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+      },
+      "/Applications/UpdateRecovery/manifest.json": {
+        "size": 155,
+        "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+      },
+      "/System/Packages/ArchiveManager.elf": {
+        "size": 17068,
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+      },
+      "/Applications/ArchiveManager/program.elf": {
+        "size": 17068,
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+      },
+      "/System/Packages/ImageViewer.json": {
+        "size": 151,
+        "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+      },
+      "/Applications/ImageViewer/manifest.json": {
+        "size": 151,
+        "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+      },
+      "/System/Packages/Screenshot.json": {
+        "size": 159,
+        "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+      },
+      "/Applications/Screenshot/manifest.json": {
+        "size": 159,
+        "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+      },
+      "/System/Packages/MediaPlayer.json": {
+        "size": 149,
+        "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+      },
+      "/Applications/MediaPlayer/manifest.json": {
+        "size": 149,
+        "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+      },
+      "/System/Packages/Browser.elf": {
+        "size": 12639,
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+      },
+      "/Applications/Browser/program.elf": {
+        "size": 12639,
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+      },
+      "/System/Packages/Help.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/Help/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/WindowsApps.json": {
+        "size": 153,
+        "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+      },
+      "/Applications/WindowsApps/manifest.json": {
+        "size": 153,
+        "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+      },
+      "/System/Settings/keyboard10.bin": {
+        "size": 8,
+        "sha256": "b0d5192694326206a2fb32a52e224a30b29b01559871848d7a58d5b377a8a299"
+      },
+      "/System/Settings/appearance11-Owner.bin": {
+        "size": 352,
+        "sha256": "7f7d363d58d7645fdf5b77193df6ea4bf9b08da88a092eec60bfd8fe97055081"
+      },
+      "/System/Settings/firstboot11-Owner.bin": {
+        "size": 12,
+        "sha256": "6acef55afdd7b3f910f7f9c4fab5c1fe1010a6350b0e8eadebffae7ff1e6afc0"
+      },
+      "/System/Settings/setup.bin": {
+        "size": 40,
+        "sha256": "7f3158629a9f389044a7e610b9aa7c59ac4216439163f22b6cc5a072178cede2"
+      },
+      "/Users/Owner/Downloads/vriqa.msi": {
+        "size": 69632,
+        "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+      },
+      "/Users/Owner/Documents/challenge.bin": {
+        "size": 128,
+        "sha256": "183668d178537aeaedf5ec24de61e2c85a72468508c95532275a4733d6ca4399",
+        "hex": "335229aa6685c40791923780c0939437fb299047f7ea716b5171bf23569369cde7b58e6423e4f6d53135adaf7078ccb5793ea3b89b234125dae8dc5750b046c85ed85e5d2ba380b9f73a93d2b57ccfeedfe02f78af7f559696a91745c47c696430e9076f1f8bbc1803f15c24bfd45499453fbf5024bfe51d9e66a4da075741cb"
+      }
+    }
+  },
+  "review-vriqa": {
+    "host_nanoseconds": 1397144100,
+    "boot": 1,
+    "start": 10504,
+    "end": 12265,
+    "args": "",
+    "worker": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=593920 source-fnv32=1188479929\nPE source path: /System/Windows/Installer/msi.dll\nMapped PE image: kernel32.dll bytes=53248 source-fnv32=2099883381\nPE source path: /System/Windows/System32/kernel32.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI original product: PosQA\nSelected original files: 1 bytes: 4096\nAuthored registry entries: 0 shortcuts: 0\nMSI execute actions: 12 custom-action metadata: 0\nM147_NATIVE_MSI_READ_ONLY_PLAN_PASS\n",
+    "disk": {
+      "generation": 105,
+      "denied": {},
+      "files": [
+        "/Applications",
+        "/Applications/ArchiveManager",
+        "/Applications/ArchiveManager/program.elf",
+        "/Applications/Browser",
+        "/Applications/Browser/program.elf",
+        "/Applications/Calculator",
+        "/Applications/Calculator/program.elf",
+        "/Applications/Calendar",
+        "/Applications/Calendar/program.elf",
+        "/Applications/Clock",
+        "/Applications/Clock/manifest.json",
+        "/Applications/DiskUtility",
+        "/Applications/DiskUtility/manifest.json",
+        "/Applications/Downloads",
+        "/Applications/Downloads/manifest.json",
+        "/Applications/Help",
+        "/Applications/Help/program.elf",
+        "/Applications/ImageViewer",
+        "/Applications/ImageViewer/manifest.json",
+        "/Applications/MediaPlayer",
+        "/Applications/MediaPlayer/manifest.json",
+        "/Applications/Screenshot",
+        "/Applications/Screenshot/manifest.json",
+        "/Applications/SoftwareManager",
+        "/Applications/SoftwareManager/manifest.json",
+        "/Applications/SystemMonitor",
+        "/Applications/SystemMonitor/manifest.json",
+        "/Applications/Terminal",
+        "/Applications/Terminal/manifest.json",
+        "/Applications/TextEditor",
+        "/Applications/TextEditor/program.elf",
+        "/Applications/UpdateRecovery",
+        "/Applications/UpdateRecovery/manifest.json",
+        "/Applications/Windows",
+        "/Applications/WindowsApps",
+        "/Applications/WindowsApps/manifest.json",
+        "/Cache",
+        "/Data",
+        "/Logs",
+        "/System",
+        "/System/Licenses",
+        "/System/Licenses/Inter-OFL.txt",
+        "/System/Licenses/Windows-runtime-LGPL.txt",
+        "/System/Licenses/miniz-MIT.txt",
+        "/System/Packages",
+        "/System/Packages/ArchiveManager.elf",
+        "/System/Packages/Browser.elf",
+        "/System/Packages/Calculator.elf",
+        "/System/Packages/Calendar.elf",
+        "/System/Packages/Clock.json",
+        "/System/Packages/DiskUtility.json",
+        "/System/Packages/Downloads.json",
+        "/System/Packages/Help.elf",
+        "/System/Packages/ImageViewer.json",
+        "/System/Packages/MediaPlayer.json",
+        "/System/Packages/Screenshot.json",
+        "/System/Packages/SoftwareManager.json",
+        "/System/Packages/SystemMonitor.json",
+        "/System/Packages/Terminal.json",
+        "/System/Packages/TextEditor.elf",
+        "/System/Packages/UpdateRecovery.json",
+        "/System/Packages/WindowsApps.json",
+        "/System/Settings",
+        "/System/Settings/appearance11-Owner.bin",
+        "/System/Settings/firstboot11-Owner.bin",
+        "/System/Settings/keyboard10.bin",
+        "/System/Settings/setup.bin",
+        "/System/Windows",
+        "/System/Windows/Installer",
+        "/System/Windows/Installer/msi.dll",
+        "/System/Windows/Installer/msiexec.exe",
+        "/System/Windows/Tools",
+        "/System/Windows/Tools/cmd.exe",
+        "/System/Windows/Tools/xcopy.exe",
+        "/System/Windows/runtime8.elf",
+        "/Temporary",
+        "/Users",
+        "/Users/Owner",
+        "/Users/Owner/AppData",
+        "/Users/Owner/AppData/Local",
+        "/Users/Owner/AppData/Roaming",
+        "/Users/Owner/AppData/Roaming/Microsoft",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
+        "/Users/Owner/AppData/Temp",
+        "/Users/Owner/Desktop",
+        "/Users/Owner/Documents",
+        "/Users/Owner/Documents/Welcome.txt",
+        "/Users/Owner/Documents/challenge.bin",
+        "/Users/Owner/Downloads",
+        "/Users/Owner/Downloads/ArchiveSample.zip",
+        "/Users/Owner/Downloads/vriqa.msi",
+        "/Users/Owner/Music",
+        "/Users/Owner/Music/Chime.wav",
+        "/Users/Owner/Pictures",
+        "/Users/Owner/Pictures/ColorStudy.bmp",
+        "/Volumes"
+      ],
+      "hashes": {
+        "/System/Licenses/Inter-OFL.txt": {
+          "size": 4377,
+          "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+        },
+        "/Users/Owner/Documents/Welcome.txt": {
+          "size": 7656,
+          "sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+        },
+        "/Users/Owner/Downloads/ArchiveSample.zip": {
+          "size": 8254,
+          "sha256": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859"
+        },
+        "/Users/Owner/Pictures/ColorStudy.bmp": {
+          "size": 12342,
+          "sha256": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3"
+        },
+        "/Users/Owner/Music/Chime.wav": {
+          "size": 48044,
+          "sha256": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+        },
+        "/System/Licenses/Windows-runtime-LGPL.txt": {
+          "size": 40677,
+          "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
+        },
+        "/System/Windows/runtime8.elf": {
+          "size": 991364,
+          "sha256": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c"
+        },
+        "/System/Windows/Tools/xcopy.exe": {
+          "size": 8192,
+          "sha256": "388c7756d1769b0575d0b5e34cff9af49aa529487c4a1922e3a9f0f6b9d0fb2f"
+        },
+        "/System/Windows/Tools/cmd.exe": {
+          "size": 9728,
+          "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
+        },
+        "/System/Windows/Installer/msi.dll": {
+          "size": 509440,
+          "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+        },
+        "/System/Windows/Installer/msiexec.exe": {
+          "size": 3072,
+          "sha256": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+        },
+        "/System/Licenses/miniz-MIT.txt": {
+          "size": 1184,
+          "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+        },
+        "/System/Packages/TextEditor.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/TextEditor/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/Calculator.elf": {
+          "size": 12976,
+          "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+        },
+        "/Applications/Calculator/program.elf": {
+          "size": 12976,
+          "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+        },
+        "/System/Packages/Downloads.json": {
+          "size": 157,
+          "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+        },
+        "/Applications/Downloads/manifest.json": {
+          "size": 157,
+          "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+        },
+        "/System/Packages/SystemMonitor.json": {
+          "size": 153,
+          "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+        },
+        "/Applications/SystemMonitor/manifest.json": {
+          "size": 153,
+          "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+        },
+        "/System/Packages/Terminal.json": {
+          "size": 155,
+          "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+        },
+        "/Applications/Terminal/manifest.json": {
+          "size": 155,
+          "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+        },
+        "/System/Packages/Clock.json": {
+          "size": 149,
+          "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+        },
+        "/Applications/Clock/manifest.json": {
+          "size": 149,
+          "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+        },
+        "/System/Packages/Calendar.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/Calendar/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/DiskUtility.json": {
+          "size": 149,
+          "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+        },
+        "/Applications/DiskUtility/manifest.json": {
+          "size": 149,
+          "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+        },
+        "/System/Packages/SoftwareManager.json": {
+          "size": 155,
+          "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+        },
+        "/Applications/SoftwareManager/manifest.json": {
+          "size": 155,
+          "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+        },
+        "/System/Packages/UpdateRecovery.json": {
+          "size": 155,
+          "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+        },
+        "/Applications/UpdateRecovery/manifest.json": {
+          "size": 155,
+          "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+        },
+        "/System/Packages/ArchiveManager.elf": {
+          "size": 17068,
+          "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+        },
+        "/Applications/ArchiveManager/program.elf": {
+          "size": 17068,
+          "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+        },
+        "/System/Packages/ImageViewer.json": {
+          "size": 151,
+          "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+        },
+        "/Applications/ImageViewer/manifest.json": {
+          "size": 151,
+          "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+        },
+        "/System/Packages/Screenshot.json": {
+          "size": 159,
+          "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+        },
+        "/Applications/Screenshot/manifest.json": {
+          "size": 159,
+          "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+        },
+        "/System/Packages/MediaPlayer.json": {
+          "size": 149,
+          "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+        },
+        "/Applications/MediaPlayer/manifest.json": {
+          "size": 149,
+          "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+        },
+        "/System/Packages/Browser.elf": {
+          "size": 12639,
+          "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+        },
+        "/Applications/Browser/program.elf": {
+          "size": 12639,
+          "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+        },
+        "/System/Packages/Help.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/Help/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/WindowsApps.json": {
+          "size": 153,
+          "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+        },
+        "/Applications/WindowsApps/manifest.json": {
+          "size": 153,
+          "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+        },
+        "/System/Settings/keyboard10.bin": {
+          "size": 8,
+          "sha256": "b0d5192694326206a2fb32a52e224a30b29b01559871848d7a58d5b377a8a299"
+        },
+        "/System/Settings/appearance11-Owner.bin": {
+          "size": 352,
+          "sha256": "7f7d363d58d7645fdf5b77193df6ea4bf9b08da88a092eec60bfd8fe97055081"
+        },
+        "/System/Settings/firstboot11-Owner.bin": {
+          "size": 12,
+          "sha256": "aa783fe8474945fd9143f102e787998628b2ab0fc00ee11b6b7a78b5b0b69d1b"
+        },
+        "/System/Settings/setup.bin": {
+          "size": 40,
+          "sha256": "7f3158629a9f389044a7e610b9aa7c59ac4216439163f22b6cc5a072178cede2"
+        },
+        "/Users/Owner/Downloads/vriqa.msi": {
+          "size": 69632,
+          "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+        },
+        "/Users/Owner/Documents/challenge.bin": {
+          "size": 128,
+          "sha256": "183668d178537aeaedf5ec24de61e2c85a72468508c95532275a4733d6ca4399",
+          "hex": "335229aa6685c40791923780c0939437fb299047f7ea716b5171bf23569369cde7b58e6423e4f6d53135adaf7078ccb5793ea3b89b234125dae8dc5750b046c85ed85e5d2ba380b9f73a93d2b57ccfeedfe02f78af7f559696a91745c47c696430e9076f1f8bbc1803f15c24bfd45499453fbf5024bfe51d9e66a4da075741cb"
+        }
+      }
+    },
+    "frames": [],
+    "app": {
+      "slot": 1,
+      "path": "/Users/Owner/Downloads/vriqa.msi",
+      "notice": "Installer reviewed. You can now confirm installation.",
+      "offset": 0,
+      "mode": 0,
+      "disk": 0,
+      "part": 0,
+      "context": 0,
+      "selected": 0,
+      "usb_path": ""
+    },
+    "buttons": [
+      12004,
+      12003,
+      12011
+    ]
+  },
+  "install-vriqa": {
+    "host_nanoseconds": 10476435700,
+    "boot": 1,
+    "start": 12265,
+    "end": 15316,
+    "args": "",
+    "worker": "Mapped Engacer service image: msiexec.exe bytes=20480 source-fnv32=1906778515\nPE source path: /System/Windows/Installer/msiexec.exe\nMapped Engacer service image: msi.dll bytes=593920 source-fnv32=1188479929\nPE source path: /System/Windows/Installer/msi.dll\nMapped PE image: kernel32.dll bytes=53248 source-fnv32=2099883381\nPE source path: /System/Windows/System32/kernel32.dll\nRunning the native Engacer MSI service in a protected process.\n\nMSI verification thread cycles: 142182039\n",
+    "disk": {
+      "generation": 119,
+      "denied": {},
+      "files": [
+        "/Applications",
+        "/Applications/ArchiveManager",
+        "/Applications/ArchiveManager/program.elf",
+        "/Applications/Browser",
+        "/Applications/Browser/program.elf",
+        "/Applications/Calculator",
+        "/Applications/Calculator/program.elf",
+        "/Applications/Calendar",
+        "/Applications/Calendar/program.elf",
+        "/Applications/Clock",
+        "/Applications/Clock/manifest.json",
+        "/Applications/DiskUtility",
+        "/Applications/DiskUtility/manifest.json",
+        "/Applications/Downloads",
+        "/Applications/Downloads/manifest.json",
+        "/Applications/Help",
+        "/Applications/Help/program.elf",
+        "/Applications/ImageViewer",
+        "/Applications/ImageViewer/manifest.json",
+        "/Applications/MediaPlayer",
+        "/Applications/MediaPlayer/manifest.json",
+        "/Applications/Screenshot",
+        "/Applications/Screenshot/manifest.json",
+        "/Applications/SoftwareManager",
+        "/Applications/SoftwareManager/manifest.json",
+        "/Applications/SystemMonitor",
+        "/Applications/SystemMonitor/manifest.json",
+        "/Applications/Terminal",
+        "/Applications/Terminal/manifest.json",
+        "/Applications/TextEditor",
+        "/Applications/TextEditor/program.elf",
+        "/Applications/UpdateRecovery",
+        "/Applications/UpdateRecovery/manifest.json",
+        "/Applications/Windows",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/source.msi",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/stage",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/product.bin",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe",
+        "/Applications/WindowsApps",
+        "/Applications/WindowsApps/manifest.json",
+        "/Cache",
+        "/Data",
+        "/Data/Windows",
+        "/Data/Windows/InstallGenerations",
+        "/Data/Windows/InstallGenerations/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}",
+        "/Logs",
+        "/System",
+        "/System/Licenses",
+        "/System/Licenses/Inter-OFL.txt",
+        "/System/Licenses/Windows-runtime-LGPL.txt",
+        "/System/Licenses/miniz-MIT.txt",
+        "/System/Packages",
+        "/System/Packages/ArchiveManager.elf",
+        "/System/Packages/Browser.elf",
+        "/System/Packages/Calculator.elf",
+        "/System/Packages/Calendar.elf",
+        "/System/Packages/Clock.json",
+        "/System/Packages/DiskUtility.json",
+        "/System/Packages/Downloads.json",
+        "/System/Packages/Help.elf",
+        "/System/Packages/ImageViewer.json",
+        "/System/Packages/MediaPlayer.json",
+        "/System/Packages/Screenshot.json",
+        "/System/Packages/SoftwareManager.json",
+        "/System/Packages/SystemMonitor.json",
+        "/System/Packages/Terminal.json",
+        "/System/Packages/TextEditor.elf",
+        "/System/Packages/UpdateRecovery.json",
+        "/System/Packages/WindowsApps.json",
+        "/System/Settings",
+        "/System/Settings/appearance11-Owner.bin",
+        "/System/Settings/firstboot11-Owner.bin",
+        "/System/Settings/keyboard10.bin",
+        "/System/Settings/setup.bin",
+        "/System/Windows",
+        "/System/Windows/Installer",
+        "/System/Windows/Installer/msi.dll",
+        "/System/Windows/Installer/msiexec.exe",
+        "/System/Windows/Tools",
+        "/System/Windows/Tools/cmd.exe",
+        "/System/Windows/Tools/xcopy.exe",
+        "/System/Windows/runtime8.elf",
+        "/Temporary",
+        "/Users",
+        "/Users/Owner",
+        "/Users/Owner/AppData",
+        "/Users/Owner/AppData/Local",
+        "/Users/Owner/AppData/Roaming",
+        "/Users/Owner/AppData/Roaming/Microsoft",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
+        "/Users/Owner/AppData/Temp",
+        "/Users/Owner/Desktop",
+        "/Users/Owner/Documents",
+        "/Users/Owner/Documents/Welcome.txt",
+        "/Users/Owner/Documents/challenge.bin",
+        "/Users/Owner/Downloads",
+        "/Users/Owner/Downloads/ArchiveSample.zip",
+        "/Users/Owner/Downloads/vriqa.msi",
+        "/Users/Owner/Music",
+        "/Users/Owner/Music/Chime.wav",
+        "/Users/Owner/Pictures",
+        "/Users/Owner/Pictures/ColorStudy.bmp",
+        "/Volumes"
+      ],
+      "hashes": {
+        "/System/Licenses/Inter-OFL.txt": {
+          "size": 4377,
+          "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+        },
+        "/Users/Owner/Documents/Welcome.txt": {
+          "size": 7656,
+          "sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+        },
+        "/Users/Owner/Downloads/ArchiveSample.zip": {
+          "size": 8254,
+          "sha256": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859"
+        },
+        "/Users/Owner/Pictures/ColorStudy.bmp": {
+          "size": 12342,
+          "sha256": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3"
+        },
+        "/Users/Owner/Music/Chime.wav": {
+          "size": 48044,
+          "sha256": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+        },
+        "/System/Licenses/Windows-runtime-LGPL.txt": {
+          "size": 40677,
+          "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
+        },
+        "/System/Windows/runtime8.elf": {
+          "size": 991364,
+          "sha256": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c"
+        },
+        "/System/Windows/Tools/xcopy.exe": {
+          "size": 8192,
+          "sha256": "388c7756d1769b0575d0b5e34cff9af49aa529487c4a1922e3a9f0f6b9d0fb2f"
+        },
+        "/System/Windows/Tools/cmd.exe": {
+          "size": 9728,
+          "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
+        },
+        "/System/Windows/Installer/msi.dll": {
+          "size": 509440,
+          "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+        },
+        "/System/Windows/Installer/msiexec.exe": {
+          "size": 3072,
+          "sha256": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+        },
+        "/System/Licenses/miniz-MIT.txt": {
+          "size": 1184,
+          "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+        },
+        "/System/Packages/TextEditor.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/TextEditor/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/Calculator.elf": {
+          "size": 12976,
+          "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+        },
+        "/Applications/Calculator/program.elf": {
+          "size": 12976,
+          "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+        },
+        "/System/Packages/Downloads.json": {
+          "size": 157,
+          "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+        },
+        "/Applications/Downloads/manifest.json": {
+          "size": 157,
+          "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+        },
+        "/System/Packages/SystemMonitor.json": {
+          "size": 153,
+          "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+        },
+        "/Applications/SystemMonitor/manifest.json": {
+          "size": 153,
+          "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+        },
+        "/System/Packages/Terminal.json": {
+          "size": 155,
+          "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+        },
+        "/Applications/Terminal/manifest.json": {
+          "size": 155,
+          "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+        },
+        "/System/Packages/Clock.json": {
+          "size": 149,
+          "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+        },
+        "/Applications/Clock/manifest.json": {
+          "size": 149,
+          "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+        },
+        "/System/Packages/Calendar.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/Calendar/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/DiskUtility.json": {
+          "size": 149,
+          "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+        },
+        "/Applications/DiskUtility/manifest.json": {
+          "size": 149,
+          "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+        },
+        "/System/Packages/SoftwareManager.json": {
+          "size": 155,
+          "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+        },
+        "/Applications/SoftwareManager/manifest.json": {
+          "size": 155,
+          "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+        },
+        "/System/Packages/UpdateRecovery.json": {
+          "size": 155,
+          "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+        },
+        "/Applications/UpdateRecovery/manifest.json": {
+          "size": 155,
+          "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+        },
+        "/System/Packages/ArchiveManager.elf": {
+          "size": 17068,
+          "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+        },
+        "/Applications/ArchiveManager/program.elf": {
+          "size": 17068,
+          "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+        },
+        "/System/Packages/ImageViewer.json": {
+          "size": 151,
+          "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+        },
+        "/Applications/ImageViewer/manifest.json": {
+          "size": 151,
+          "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+        },
+        "/System/Packages/Screenshot.json": {
+          "size": 159,
+          "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+        },
+        "/Applications/Screenshot/manifest.json": {
+          "size": 159,
+          "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+        },
+        "/System/Packages/MediaPlayer.json": {
+          "size": 149,
+          "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+        },
+        "/Applications/MediaPlayer/manifest.json": {
+          "size": 149,
+          "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+        },
+        "/System/Packages/Browser.elf": {
+          "size": 12639,
+          "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+        },
+        "/Applications/Browser/program.elf": {
+          "size": 12639,
+          "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+        },
+        "/System/Packages/Help.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/Help/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/WindowsApps.json": {
+          "size": 153,
+          "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+        },
+        "/Applications/WindowsApps/manifest.json": {
+          "size": 153,
+          "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+        },
+        "/System/Settings/keyboard10.bin": {
+          "size": 8,
+          "sha256": "b0d5192694326206a2fb32a52e224a30b29b01559871848d7a58d5b377a8a299"
+        },
+        "/System/Settings/appearance11-Owner.bin": {
+          "size": 352,
+          "sha256": "7f7d363d58d7645fdf5b77193df6ea4bf9b08da88a092eec60bfd8fe97055081"
+        },
+        "/System/Settings/firstboot11-Owner.bin": {
+          "size": 12,
+          "sha256": "aa783fe8474945fd9143f102e787998628b2ab0fc00ee11b6b7a78b5b0b69d1b"
+        },
+        "/System/Settings/setup.bin": {
+          "size": 40,
+          "sha256": "7f3158629a9f389044a7e610b9aa7c59ac4216439163f22b6cc5a072178cede2"
+        },
+        "/Users/Owner/Downloads/vriqa.msi": {
+          "size": 69632,
+          "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+        },
+        "/Users/Owner/Documents/challenge.bin": {
+          "size": 128,
+          "sha256": "183668d178537aeaedf5ec24de61e2c85a72468508c95532275a4733d6ca4399",
+          "hex": "335229aa6685c40791923780c0939437fb299047f7ea716b5171bf23569369cde7b58e6423e4f6d53135adaf7078ccb5793ea3b89b234125dae8dc5750b046c85ed85e5d2ba380b9f73a93d2b57ccfeedfe02f78af7f559696a91745c47c696430e9076f1f8bbc1803f15c24bfd45499453fbf5024bfe51d9e66a4da075741cb"
+        },
+        "/Data/Windows/InstallGenerations/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}": {
+          "size": 8,
+          "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/source.msi": {
+          "size": 69632,
+          "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe": {
+          "size": 4096,
+          "sha256": "d058cdadc83e2f447a0e8a970e7a92a8933cb5cc22d304cafca752d428de1480"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/product.bin": {
+          "size": 2208,
+          "sha256": "d86a6535a0f17e2b4ec365749498274e5eea6097b1390b245aa229ebb342f74a"
+        }
+      }
+    },
+    "frames": [],
+    "app": {
+      "slot": 1,
+      "path": "/Users/Owner/Downloads/vriqa.msi",
+      "notice": "",
+      "offset": 0,
+      "mode": 0,
+      "disk": 0,
+      "part": 0,
+      "context": 0,
+      "selected": 0,
+      "usb_path": ""
+    },
+    "buttons": [
+      12002,
+      12013,
+      12011,
+      12014,
+      12301,
+      12012,
+      12302,
+      12208,
+      12306
+    ]
+  },
+  "run": {
+    "host_nanoseconds": 14707409800,
+    "boot": 1,
+    "start": 15398,
+    "end": 16907,
+    "args": "",
+    "worker": "Mapped PE image: vriqa.exe bytes=24576 source-fnv32=471896067\nPE source path: /Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe\nMapped PE image: kernel32.dll bytes=53248 source-fnv32=2099883381\nPE source path: /System/Windows/System32/kernel32.dll\nRunning the Windows executable in a protected process.\n\n",
+    "disk": {
+      "generation": 139,
+      "denied": {},
+      "files": [
+        "/Applications",
+        "/Applications/ArchiveManager",
+        "/Applications/ArchiveManager/program.elf",
+        "/Applications/Browser",
+        "/Applications/Browser/program.elf",
+        "/Applications/Calculator",
+        "/Applications/Calculator/program.elf",
+        "/Applications/Calendar",
+        "/Applications/Calendar/program.elf",
+        "/Applications/Clock",
+        "/Applications/Clock/manifest.json",
+        "/Applications/DiskUtility",
+        "/Applications/DiskUtility/manifest.json",
+        "/Applications/Downloads",
+        "/Applications/Downloads/manifest.json",
+        "/Applications/Help",
+        "/Applications/Help/program.elf",
+        "/Applications/ImageViewer",
+        "/Applications/ImageViewer/manifest.json",
+        "/Applications/MediaPlayer",
+        "/Applications/MediaPlayer/manifest.json",
+        "/Applications/Screenshot",
+        "/Applications/Screenshot/manifest.json",
+        "/Applications/SoftwareManager",
+        "/Applications/SoftwareManager/manifest.json",
+        "/Applications/SystemMonitor",
+        "/Applications/SystemMonitor/manifest.json",
+        "/Applications/Terminal",
+        "/Applications/Terminal/manifest.json",
+        "/Applications/TextEditor",
+        "/Applications/TextEditor/program.elf",
+        "/Applications/UpdateRecovery",
+        "/Applications/UpdateRecovery/manifest.json",
+        "/Applications/Windows",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k727a2335ed1b723fccaa4117b6dea37c",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kb04940611f29c8e5d97aa7d0f7726b2a",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kfc3f761218a4a343bb407c4c5c1888b4",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/source.msi",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/stage",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/product.bin",
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe",
+        "/Applications/WindowsApps",
+        "/Applications/WindowsApps/manifest.json",
+        "/Cache",
+        "/Data",
+        "/Data/Windows",
+        "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09",
+        "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files",
+        "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/m1eaad4790b25792e0984503efd859ac8",
+        "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/mb6e42e40e493dabe6cf05e32a6a01944",
+        "/Data/Windows/InstallGenerations",
+        "/Data/Windows/InstallGenerations/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}",
+        "/Logs",
+        "/System",
+        "/System/Licenses",
+        "/System/Licenses/Inter-OFL.txt",
+        "/System/Licenses/Windows-runtime-LGPL.txt",
+        "/System/Licenses/miniz-MIT.txt",
+        "/System/Packages",
+        "/System/Packages/ArchiveManager.elf",
+        "/System/Packages/Browser.elf",
+        "/System/Packages/Calculator.elf",
+        "/System/Packages/Calendar.elf",
+        "/System/Packages/Clock.json",
+        "/System/Packages/DiskUtility.json",
+        "/System/Packages/Downloads.json",
+        "/System/Packages/Help.elf",
+        "/System/Packages/ImageViewer.json",
+        "/System/Packages/MediaPlayer.json",
+        "/System/Packages/Screenshot.json",
+        "/System/Packages/SoftwareManager.json",
+        "/System/Packages/SystemMonitor.json",
+        "/System/Packages/Terminal.json",
+        "/System/Packages/TextEditor.elf",
+        "/System/Packages/UpdateRecovery.json",
+        "/System/Packages/WindowsApps.json",
+        "/System/Settings",
+        "/System/Settings/appearance11-Owner.bin",
+        "/System/Settings/firstboot11-Owner.bin",
+        "/System/Settings/keyboard10.bin",
+        "/System/Settings/setup.bin",
+        "/System/Windows",
+        "/System/Windows/Installer",
+        "/System/Windows/Installer/msi.dll",
+        "/System/Windows/Installer/msiexec.exe",
+        "/System/Windows/Tools",
+        "/System/Windows/Tools/cmd.exe",
+        "/System/Windows/Tools/xcopy.exe",
+        "/System/Windows/runtime8.elf",
+        "/Temporary",
+        "/Users",
+        "/Users/Owner",
+        "/Users/Owner/AppData",
+        "/Users/Owner/AppData/Local",
+        "/Users/Owner/AppData/Roaming",
+        "/Users/Owner/AppData/Roaming/Microsoft",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",
+        "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
+        "/Users/Owner/AppData/Temp",
+        "/Users/Owner/Desktop",
+        "/Users/Owner/Documents",
+        "/Users/Owner/Documents/Welcome.txt",
+        "/Users/Owner/Documents/challenge.bin",
+        "/Users/Owner/Documents/report.bin",
+        "/Users/Owner/Documents/restart.bin",
+        "/Users/Owner/Downloads",
+        "/Users/Owner/Downloads/ArchiveSample.zip",
+        "/Users/Owner/Downloads/vriqa.msi",
+        "/Users/Owner/Music",
+        "/Users/Owner/Music/Chime.wav",
+        "/Users/Owner/Pictures",
+        "/Users/Owner/Pictures/ColorStudy.bmp",
+        "/Volumes"
+      ],
+      "hashes": {
+        "/System/Licenses/Inter-OFL.txt": {
+          "size": 4377,
+          "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+        },
+        "/Users/Owner/Documents/Welcome.txt": {
+          "size": 7656,
+          "sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+        },
+        "/Users/Owner/Downloads/ArchiveSample.zip": {
+          "size": 8254,
+          "sha256": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859"
+        },
+        "/Users/Owner/Pictures/ColorStudy.bmp": {
+          "size": 12342,
+          "sha256": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3"
+        },
+        "/Users/Owner/Music/Chime.wav": {
+          "size": 48044,
+          "sha256": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+        },
+        "/System/Licenses/Windows-runtime-LGPL.txt": {
+          "size": 40677,
+          "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
+        },
+        "/System/Windows/runtime8.elf": {
+          "size": 991364,
+          "sha256": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c"
+        },
+        "/System/Windows/Tools/xcopy.exe": {
+          "size": 8192,
+          "sha256": "388c7756d1769b0575d0b5e34cff9af49aa529487c4a1922e3a9f0f6b9d0fb2f"
+        },
+        "/System/Windows/Tools/cmd.exe": {
+          "size": 9728,
+          "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
+        },
+        "/System/Windows/Installer/msi.dll": {
+          "size": 509440,
+          "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+        },
+        "/System/Windows/Installer/msiexec.exe": {
+          "size": 3072,
+          "sha256": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+        },
+        "/System/Licenses/miniz-MIT.txt": {
+          "size": 1184,
+          "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+        },
+        "/System/Packages/TextEditor.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/TextEditor/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/Calculator.elf": {
+          "size": 12976,
+          "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+        },
+        "/Applications/Calculator/program.elf": {
+          "size": 12976,
+          "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+        },
+        "/System/Packages/Downloads.json": {
+          "size": 157,
+          "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+        },
+        "/Applications/Downloads/manifest.json": {
+          "size": 157,
+          "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+        },
+        "/System/Packages/SystemMonitor.json": {
+          "size": 153,
+          "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+        },
+        "/Applications/SystemMonitor/manifest.json": {
+          "size": 153,
+          "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+        },
+        "/System/Packages/Terminal.json": {
+          "size": 155,
+          "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+        },
+        "/Applications/Terminal/manifest.json": {
+          "size": 155,
+          "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+        },
+        "/System/Packages/Clock.json": {
+          "size": 149,
+          "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+        },
+        "/Applications/Clock/manifest.json": {
+          "size": 149,
+          "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+        },
+        "/System/Packages/Calendar.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/Calendar/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/DiskUtility.json": {
+          "size": 149,
+          "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+        },
+        "/Applications/DiskUtility/manifest.json": {
+          "size": 149,
+          "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+        },
+        "/System/Packages/SoftwareManager.json": {
+          "size": 155,
+          "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+        },
+        "/Applications/SoftwareManager/manifest.json": {
+          "size": 155,
+          "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+        },
+        "/System/Packages/UpdateRecovery.json": {
+          "size": 155,
+          "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+        },
+        "/Applications/UpdateRecovery/manifest.json": {
+          "size": 155,
+          "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+        },
+        "/System/Packages/ArchiveManager.elf": {
+          "size": 17068,
+          "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+        },
+        "/Applications/ArchiveManager/program.elf": {
+          "size": 17068,
+          "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+        },
+        "/System/Packages/ImageViewer.json": {
+          "size": 151,
+          "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+        },
+        "/Applications/ImageViewer/manifest.json": {
+          "size": 151,
+          "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+        },
+        "/System/Packages/Screenshot.json": {
+          "size": 159,
+          "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+        },
+        "/Applications/Screenshot/manifest.json": {
+          "size": 159,
+          "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+        },
+        "/System/Packages/MediaPlayer.json": {
+          "size": 149,
+          "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+        },
+        "/Applications/MediaPlayer/manifest.json": {
+          "size": 149,
+          "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+        },
+        "/System/Packages/Browser.elf": {
+          "size": 12639,
+          "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+        },
+        "/Applications/Browser/program.elf": {
+          "size": 12639,
+          "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+        },
+        "/System/Packages/Help.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/Applications/Help/program.elf": {
+          "size": 8232,
+          "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+        },
+        "/System/Packages/WindowsApps.json": {
+          "size": 153,
+          "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+        },
+        "/Applications/WindowsApps/manifest.json": {
+          "size": 153,
+          "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+        },
+        "/System/Settings/keyboard10.bin": {
+          "size": 8,
+          "sha256": "b0d5192694326206a2fb32a52e224a30b29b01559871848d7a58d5b377a8a299"
+        },
+        "/System/Settings/appearance11-Owner.bin": {
+          "size": 352,
+          "sha256": "7f7d363d58d7645fdf5b77193df6ea4bf9b08da88a092eec60bfd8fe97055081"
+        },
+        "/System/Settings/firstboot11-Owner.bin": {
+          "size": 12,
+          "sha256": "aa783fe8474945fd9143f102e787998628b2ab0fc00ee11b6b7a78b5b0b69d1b"
+        },
+        "/System/Settings/setup.bin": {
+          "size": 40,
+          "sha256": "7f3158629a9f389044a7e610b9aa7c59ac4216439163f22b6cc5a072178cede2"
+        },
+        "/Users/Owner/Downloads/vriqa.msi": {
+          "size": 69632,
+          "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+        },
+        "/Users/Owner/Documents/challenge.bin": {
+          "size": 128,
+          "sha256": "183668d178537aeaedf5ec24de61e2c85a72468508c95532275a4733d6ca4399",
+          "hex": "335229aa6685c40791923780c0939437fb299047f7ea716b5171bf23569369cde7b58e6423e4f6d53135adaf7078ccb5793ea3b89b234125dae8dc5750b046c85ed85e5d2ba380b9f73a93d2b57ccfeedfe02f78af7f559696a91745c47c696430e9076f1f8bbc1803f15c24bfd45499453fbf5024bfe51d9e66a4da075741cb"
+        },
+        "/Data/Windows/InstallGenerations/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}": {
+          "size": 8,
+          "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/source.msi": {
+          "size": 69632,
+          "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe": {
+          "size": 4096,
+          "sha256": "d058cdadc83e2f447a0e8a970e7a92a8933cb5cc22d304cafca752d428de1480"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/product.bin": {
+          "size": 2208,
+          "sha256": "d86a6535a0f17e2b4ec365749498274e5eea6097b1390b245aa229ebb342f74a"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kb04940611f29c8e5d97aa7d0f7726b2a": {
+          "size": 1808,
+          "sha256": "9029b3cc9c04f082812eb59cb5aa47347d62096b104eb69ff66fd1e86c7b9086"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k727a2335ed1b723fccaa4117b6dea37c": {
+          "size": 1808,
+          "sha256": "8a4235436b3e9b824cb982507947553f808d728b202177fca653ecd8860c55e9"
+        },
+        "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kfc3f761218a4a343bb407c4c5c1888b4": {
+          "size": 1808,
+          "sha256": "d235ff9ed049db339c95c674d360f31eeaf7efe91c22c3dffa05ffecff5e8c38"
+        },
+        "/Users/Owner/Documents/restart.bin": {
+          "size": 2592,
+          "sha256": "0057545ef6bb3320ae7a05773e2bd90df420d5e9874a7f14f7a65246cb7caede",
+          "hex": "420045000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc420045004c000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc420065006c006700690075006d000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3000350036000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc330032000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc430041000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc430041004e000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc430061006e006100640061000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3100320034000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc31000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4300410044000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc460052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4600520041000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4600720061006e00630065000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3200350030000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc330033000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc440045000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4400450055000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4700650072006d0061006e0079000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3200370036000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc340039000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a0050000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a0050004e000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a006100700061006e000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3300390032000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc380031000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a00500059000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4e004c000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4e004c0044000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4e00650074006800650072006c0061006e00640073000000cccccccccccccccccccccccccccccccccccccccccccccccc3500320038000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc330031000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc540052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5400550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5400fc0072006b006900790065000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3700390032000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc390030000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5400520059000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc470042000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4700420052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc55006e00690074006500640020004b0069006e00670064006f006d000000cccccccccccccccccccccccccccccccccccc3800320036000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc340034000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4700420050000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc550053000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5500530041000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc55006e00690074006500640020005300740061007400650073000000cccccccccccccccccccccccccccccccccccccccc3800340030000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc31000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5500530044000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        },
+        "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/mb6e42e40e493dabe6cf05e32a6a01944": {
+          "size": 552,
+          "sha256": "d9ffc85d282968dbb3fe0c0c55c4fe2ec3c42624f572b52140964f760e620c05"
+        },
+        "/Users/Owner/Documents/report.bin": {
+          "size": 2048,
+          "sha256": "f20e28aa29a5960a2207c4cd2fc3e834c7d0697ee7fe425fd5d66fcf71d1a805",
+          "hex": "ffffffff00000000b0000000ffffffff00000000f400000000000000ffffffff00000000ffffffff000000005700000000000000ec03000003000000000000007a000000010000000300000004000000000000007a000000010000000400000008000000000000007a000000010000000800000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000007000000000000007a000000010000000700000004000000000000007a000000010000000400000002000000000000007a000000010000000200000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000007000000000000007a000000010000000700000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000008000000000000007a000000010000000800000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000006000000000000007a000000010000000600000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a00000001000000040000000c000000000000007a000000010000000c00000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000008000000000000007a000000010000000800000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a00000001000000040000000f000000000000007a000000010000000f00000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a00000001000000040000000e000000000000007a000000010000000e00000004000000000000007a000000010000000400000002000000000000007a000000010000000200000004000000000000007a000000010000000400000001000000200a00000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001f010000"
+        },
+        "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/m1eaad4790b25792e0984503efd859ac8": {
+          "size": 552,
+          "sha256": "89a15efaeca3014b61d9b8b1ad9af6e18b228b9e5f0723dc5c894350cc7f5f7a"
+        }
+      }
+    },
+    "frames": [
+      {
+        "name": "run-qmp-000.png",
+        "raw": "184d355757e897cfa44f3c330fc75b101fc1fc8cc291cf4549c7681e62bf664d",
+        "sha256": "954c2e2bc55a849c378072f08cf4309450e153f9b5185d4a43e09f13f6bd44c3"
+      },
+      {
+        "name": "run-qmp-001.png",
+        "raw": "397726a6e2a8a61212f971f21d0f448c8869939344d5de418223a5848be26e0f",
+        "sha256": "439e955d4a60a0c39637919ee20895e7aeb5be5145805f0ee6b058a9a1ceefd4"
+      },
+      {
+        "name": "run-qmp-002.png",
+        "raw": "b6c1699a866cb903410ca4af46ed9ef5c44bb1d188e05cf48330a8f1dffb41b6",
+        "sha256": "42a7faaa1edf6daf3b9a0ec712740aa61d6cd96819b95ebcc08f5f01300d0ccf"
+      },
+      {
+        "name": "run-qmp-003.png",
+        "raw": "be0bdc1102589260fe53728b95ee9ef02c178306973c5948b2c05a4f7aa77f57",
+        "sha256": "be9d84c4164b4967e0788a832a777119188554711404bf860317f04814bedd6d"
+      },
+      {
+        "name": "run-qmp-004.png",
+        "raw": "b6c1699a866cb903410ca4af46ed9ef5c44bb1d188e05cf48330a8f1dffb41b6",
+        "sha256": "42a7faaa1edf6daf3b9a0ec712740aa61d6cd96819b95ebcc08f5f01300d0ccf"
+      },
+      {
+        "name": "run-qmp-005.png",
+        "raw": "be0bdc1102589260fe53728b95ee9ef02c178306973c5948b2c05a4f7aa77f57",
+        "sha256": "be9d84c4164b4967e0788a832a777119188554711404bf860317f04814bedd6d"
+      }
+    ],
+    "app": {
+      "slot": 0,
+      "path": "",
+      "notice": "",
+      "offset": 0,
+      "mode": 0,
+      "disk": 0,
+      "part": 0,
+      "context": 0,
+      "selected": 0,
+      "usb_path": ""
+    },
+    "buttons": [
+      12002,
+      12013,
+      12011,
+      12014,
+      12301,
+      12012,
+      12302,
+      12304,
+      12313,
+      12208,
+      12009,
+      12010
+    ]
+  },
+  "boot1-end": {
+    "generation": 139,
+    "denied": {},
+    "files": [
+      "/Applications",
+      "/Applications/ArchiveManager",
+      "/Applications/ArchiveManager/program.elf",
+      "/Applications/Browser",
+      "/Applications/Browser/program.elf",
+      "/Applications/Calculator",
+      "/Applications/Calculator/program.elf",
+      "/Applications/Calendar",
+      "/Applications/Calendar/program.elf",
+      "/Applications/Clock",
+      "/Applications/Clock/manifest.json",
+      "/Applications/DiskUtility",
+      "/Applications/DiskUtility/manifest.json",
+      "/Applications/Downloads",
+      "/Applications/Downloads/manifest.json",
+      "/Applications/Help",
+      "/Applications/Help/program.elf",
+      "/Applications/ImageViewer",
+      "/Applications/ImageViewer/manifest.json",
+      "/Applications/MediaPlayer",
+      "/Applications/MediaPlayer/manifest.json",
+      "/Applications/Screenshot",
+      "/Applications/Screenshot/manifest.json",
+      "/Applications/SoftwareManager",
+      "/Applications/SoftwareManager/manifest.json",
+      "/Applications/SystemMonitor",
+      "/Applications/SystemMonitor/manifest.json",
+      "/Applications/Terminal",
+      "/Applications/Terminal/manifest.json",
+      "/Applications/TextEditor",
+      "/Applications/TextEditor/program.elf",
+      "/Applications/UpdateRecovery",
+      "/Applications/UpdateRecovery/manifest.json",
+      "/Applications/Windows",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k727a2335ed1b723fccaa4117b6dea37c",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kb04940611f29c8e5d97aa7d0f7726b2a",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kfc3f761218a4a343bb407c4c5c1888b4",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/source.msi",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/stage",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/product.bin",
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe",
+      "/Applications/WindowsApps",
+      "/Applications/WindowsApps/manifest.json",
+      "/Cache",
+      "/Data",
+      "/Data/Windows",
+      "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09",
+      "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files",
+      "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/m1eaad4790b25792e0984503efd859ac8",
+      "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/mb6e42e40e493dabe6cf05e32a6a01944",
+      "/Data/Windows/InstallGenerations",
+      "/Data/Windows/InstallGenerations/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}",
+      "/Logs",
+      "/System",
+      "/System/Licenses",
+      "/System/Licenses/Inter-OFL.txt",
+      "/System/Licenses/Windows-runtime-LGPL.txt",
+      "/System/Licenses/miniz-MIT.txt",
+      "/System/Packages",
+      "/System/Packages/ArchiveManager.elf",
+      "/System/Packages/Browser.elf",
+      "/System/Packages/Calculator.elf",
+      "/System/Packages/Calendar.elf",
+      "/System/Packages/Clock.json",
+      "/System/Packages/DiskUtility.json",
+      "/System/Packages/Downloads.json",
+      "/System/Packages/Help.elf",
+      "/System/Packages/ImageViewer.json",
+      "/System/Packages/MediaPlayer.json",
+      "/System/Packages/Screenshot.json",
+      "/System/Packages/SoftwareManager.json",
+      "/System/Packages/SystemMonitor.json",
+      "/System/Packages/Terminal.json",
+      "/System/Packages/TextEditor.elf",
+      "/System/Packages/UpdateRecovery.json",
+      "/System/Packages/WindowsApps.json",
+      "/System/Settings",
+      "/System/Settings/appearance11-Owner.bin",
+      "/System/Settings/firstboot11-Owner.bin",
+      "/System/Settings/keyboard10.bin",
+      "/System/Settings/setup.bin",
+      "/System/Windows",
+      "/System/Windows/Installer",
+      "/System/Windows/Installer/msi.dll",
+      "/System/Windows/Installer/msiexec.exe",
+      "/System/Windows/Tools",
+      "/System/Windows/Tools/cmd.exe",
+      "/System/Windows/Tools/xcopy.exe",
+      "/System/Windows/runtime8.elf",
+      "/Temporary",
+      "/Users",
+      "/Users/Owner",
+      "/Users/Owner/AppData",
+      "/Users/Owner/AppData/Local",
+      "/Users/Owner/AppData/Roaming",
+      "/Users/Owner/AppData/Roaming/Microsoft",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs",
+      "/Users/Owner/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup",
+      "/Users/Owner/AppData/Temp",
+      "/Users/Owner/Desktop",
+      "/Users/Owner/Documents",
+      "/Users/Owner/Documents/Welcome.txt",
+      "/Users/Owner/Documents/challenge.bin",
+      "/Users/Owner/Documents/report.bin",
+      "/Users/Owner/Documents/restart.bin",
+      "/Users/Owner/Downloads",
+      "/Users/Owner/Downloads/ArchiveSample.zip",
+      "/Users/Owner/Downloads/vriqa.msi",
+      "/Users/Owner/Music",
+      "/Users/Owner/Music/Chime.wav",
+      "/Users/Owner/Pictures",
+      "/Users/Owner/Pictures/ColorStudy.bmp",
+      "/Volumes"
+    ],
+    "hashes": {
+      "/System/Licenses/Inter-OFL.txt": {
+        "size": 4377,
+        "sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57"
+      },
+      "/Users/Owner/Documents/Welcome.txt": {
+        "size": 7656,
+        "sha256": "497ce24b9395545d926c79fba4c1b568895eed1a6307b09909dbad739a5e51b4"
+      },
+      "/Users/Owner/Downloads/ArchiveSample.zip": {
+        "size": 8254,
+        "sha256": "d9901670502a168d99e282769cc767901a58ed2890c4a2b4c5ba46054426e859"
+      },
+      "/Users/Owner/Pictures/ColorStudy.bmp": {
+        "size": 12342,
+        "sha256": "13743257b3389ea8e83202e82864369228b2092dc27dc396741081aa5cd6bfe3"
+      },
+      "/Users/Owner/Music/Chime.wav": {
+        "size": 48044,
+        "sha256": "5cb76cbf638407893f5b18353e82aedc4c82e10b7e55fd0f515e9aa54085646f"
+      },
+      "/System/Licenses/Windows-runtime-LGPL.txt": {
+        "size": 40677,
+        "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
+      },
+      "/System/Windows/runtime8.elf": {
+        "size": 991364,
+        "sha256": "41df54c3f8b13b407d28cb98c185fc5450366735fe14ced8adec1d7eb4e9d67c"
+      },
+      "/System/Windows/Tools/xcopy.exe": {
+        "size": 8192,
+        "sha256": "388c7756d1769b0575d0b5e34cff9af49aa529487c4a1922e3a9f0f6b9d0fb2f"
+      },
+      "/System/Windows/Tools/cmd.exe": {
+        "size": 9728,
+        "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
+      },
+      "/System/Windows/Installer/msi.dll": {
+        "size": 509440,
+        "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+      },
+      "/System/Windows/Installer/msiexec.exe": {
+        "size": 3072,
+        "sha256": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+      },
+      "/System/Licenses/miniz-MIT.txt": {
+        "size": 1184,
+        "sha256": "0115478d567121238cf6cc1c0c361926cf07a49d9e4c9e66da97fac6a01646b3"
+      },
+      "/System/Packages/TextEditor.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/TextEditor/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/Calculator.elf": {
+        "size": 12976,
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+      },
+      "/Applications/Calculator/program.elf": {
+        "size": 12976,
+        "sha256": "c825661d15ba32726ece29c2da2d5f52a751dec725b2938993ea1195f7bdd473"
+      },
+      "/System/Packages/Downloads.json": {
+        "size": 157,
+        "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+      },
+      "/Applications/Downloads/manifest.json": {
+        "size": 157,
+        "sha256": "9e2f655e0bac96f54cd8cda94d16367b57f7365fd6da929ad0ee39012013d782"
+      },
+      "/System/Packages/SystemMonitor.json": {
+        "size": 153,
+        "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+      },
+      "/Applications/SystemMonitor/manifest.json": {
+        "size": 153,
+        "sha256": "895274d1e8fd6d4f5f51a478d5da3623b6584eec8efe9dadeaae9aa3feec7a65"
+      },
+      "/System/Packages/Terminal.json": {
+        "size": 155,
+        "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+      },
+      "/Applications/Terminal/manifest.json": {
+        "size": 155,
+        "sha256": "dadedda2947fe8bc50987c354c8db3bfa36a8ecb3260989d1612ae0e0bd4d12a"
+      },
+      "/System/Packages/Clock.json": {
+        "size": 149,
+        "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+      },
+      "/Applications/Clock/manifest.json": {
+        "size": 149,
+        "sha256": "f8fbbcfda387a700b72fa8bec24c1ec5dccdb0af7ce43f532a9fa16b73e771a4"
+      },
+      "/System/Packages/Calendar.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/Calendar/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/DiskUtility.json": {
+        "size": 149,
+        "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+      },
+      "/Applications/DiskUtility/manifest.json": {
+        "size": 149,
+        "sha256": "9179e102980704b78ca289e1c7a507fea2daf3ae72f7b00f2ed126abd07876bd"
+      },
+      "/System/Packages/SoftwareManager.json": {
+        "size": 155,
+        "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+      },
+      "/Applications/SoftwareManager/manifest.json": {
+        "size": 155,
+        "sha256": "944453c2bcee330928631ec946048ae01ca612012c37d34fc8c0ddc6e00dd052"
+      },
+      "/System/Packages/UpdateRecovery.json": {
+        "size": 155,
+        "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+      },
+      "/Applications/UpdateRecovery/manifest.json": {
+        "size": 155,
+        "sha256": "8bce64e906854eaa31fa718004f1ace3a23d46f77c49f3393292f464cf5e331b"
+      },
+      "/System/Packages/ArchiveManager.elf": {
+        "size": 17068,
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+      },
+      "/Applications/ArchiveManager/program.elf": {
+        "size": 17068,
+        "sha256": "9008a959466f7288e7ef99dab89ecb8e40439e9ee693faf825b4c602b98f8a84"
+      },
+      "/System/Packages/ImageViewer.json": {
+        "size": 151,
+        "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+      },
+      "/Applications/ImageViewer/manifest.json": {
+        "size": 151,
+        "sha256": "1c17e9bce2fda0ad040f029cf95ac2b8a8aeb5f69f600910d5468c9fdf7d647b"
+      },
+      "/System/Packages/Screenshot.json": {
+        "size": 159,
+        "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+      },
+      "/Applications/Screenshot/manifest.json": {
+        "size": 159,
+        "sha256": "cce17127303b0c0bcdc1c1d810361e3dbfb03b950b18b58e26e1077e139a6a19"
+      },
+      "/System/Packages/MediaPlayer.json": {
+        "size": 149,
+        "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+      },
+      "/Applications/MediaPlayer/manifest.json": {
+        "size": 149,
+        "sha256": "86cbaccfcba1e1b8897244321d5fb95173239454dc926afd0f5e151e4bf5fb39"
+      },
+      "/System/Packages/Browser.elf": {
+        "size": 12639,
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+      },
+      "/Applications/Browser/program.elf": {
+        "size": 12639,
+        "sha256": "3046e4a9af08551315191e2907d572ebde73b54b389b6c3a37dfb41222140cc0"
+      },
+      "/System/Packages/Help.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/Applications/Help/program.elf": {
+        "size": 8232,
+        "sha256": "f99e2ef762ba3d508249a63dbfaa0cf1098ae238b1bc95ca9d8dc69ecd1ac399"
+      },
+      "/System/Packages/WindowsApps.json": {
+        "size": 153,
+        "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+      },
+      "/Applications/WindowsApps/manifest.json": {
+        "size": 153,
+        "sha256": "439a79cf4b385f4a90490fdc411a2165a6d75931f2d822254768341cba284d5a"
+      },
+      "/System/Settings/keyboard10.bin": {
+        "size": 8,
+        "sha256": "b0d5192694326206a2fb32a52e224a30b29b01559871848d7a58d5b377a8a299"
+      },
+      "/System/Settings/appearance11-Owner.bin": {
+        "size": 352,
+        "sha256": "7f7d363d58d7645fdf5b77193df6ea4bf9b08da88a092eec60bfd8fe97055081"
+      },
+      "/System/Settings/firstboot11-Owner.bin": {
+        "size": 12,
+        "sha256": "aa783fe8474945fd9143f102e787998628b2ab0fc00ee11b6b7a78b5b0b69d1b"
+      },
+      "/System/Settings/setup.bin": {
+        "size": 40,
+        "sha256": "7f3158629a9f389044a7e610b9aa7c59ac4216439163f22b6cc5a072178cede2"
+      },
+      "/Users/Owner/Downloads/vriqa.msi": {
+        "size": 69632,
+        "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+      },
+      "/Users/Owner/Documents/challenge.bin": {
+        "size": 128,
+        "sha256": "183668d178537aeaedf5ec24de61e2c85a72468508c95532275a4733d6ca4399",
+        "hex": "335229aa6685c40791923780c0939437fb299047f7ea716b5171bf23569369cde7b58e6423e4f6d53135adaf7078ccb5793ea3b89b234125dae8dc5750b046c85ed85e5d2ba380b9f73a93d2b57ccfeedfe02f78af7f559696a91745c47c696430e9076f1f8bbc1803f15c24bfd45499453fbf5024bfe51d9e66a4da075741cb"
+      },
+      "/Data/Windows/InstallGenerations/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}": {
+        "size": 8,
+        "sha256": "7c9fa136d4413fa6173637e883b6998d32e1d675f88cddff9dcbcf331820f4b8"
+      },
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.EngacerMSI/source.msi": {
+        "size": 69632,
+        "sha256": "b3f13b1cff6eff0e67ce3571acfa4d622245d0393bc4e5189e82e9bde1b816d9"
+      },
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/vriqa.exe": {
+        "size": 4096,
+        "sha256": "d058cdadc83e2f447a0e8a970e7a92a8933cb5cc22d304cafca752d428de1480"
+      },
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/product.bin": {
+        "size": 2208,
+        "sha256": "d86a6535a0f17e2b4ec365749498274e5eea6097b1390b245aa229ebb342f74a"
+      },
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kb04940611f29c8e5d97aa7d0f7726b2a": {
+        "size": 1808,
+        "sha256": "9029b3cc9c04f082812eb59cb5aa47347d62096b104eb69ff66fd1e86c7b9086"
+      },
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k727a2335ed1b723fccaa4117b6dea37c": {
+        "size": 1808,
+        "sha256": "8a4235436b3e9b824cb982507947553f808d728b202177fca653ecd8860c55e9"
+      },
+      "/Applications/Windows/{17913F3D-BE8A-4CF5-AFF2-89D9C273BA90}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kfc3f761218a4a343bb407c4c5c1888b4": {
+        "size": 1808,
+        "sha256": "d235ff9ed049db339c95c674d360f31eeaf7efe91c22c3dffa05ffecff5e8c38"
+      },
+      "/Users/Owner/Documents/restart.bin": {
+        "size": 2592,
+        "sha256": "0057545ef6bb3320ae7a05773e2bd90df420d5e9874a7f14f7a65246cb7caede",
+        "hex": "420045000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc420045004c000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc420065006c006700690075006d000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3000350036000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc330032000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc430041000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc430041004e000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc430061006e006100640061000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3100320034000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc31000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4300410044000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc460052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4600520041000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4600720061006e00630065000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3200350030000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc330033000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc440045000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4400450055000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4700650072006d0061006e0079000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3200370036000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc340039000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a0050000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a0050004e000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a006100700061006e000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3300390032000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc380031000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4a00500059000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4e004c000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4e004c0044000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4e00650074006800650072006c0061006e00640073000000cccccccccccccccccccccccccccccccccccccccccccccccc3500320038000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc330031000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4500550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc540052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5400550052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5400fc0072006b006900790065000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc3700390032000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc390030000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5400520059000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc470042000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4700420052000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc55006e00690074006500640020004b0069006e00670064006f006d000000cccccccccccccccccccccccccccccccccccc3800320036000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc340034000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4700420050000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc550053000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5500530041000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc55006e00690074006500640020005300740061007400650073000000cccccccccccccccccccccccccccccccccccccccc3800340030000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc31000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc5500530044000000cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/mb6e42e40e493dabe6cf05e32a6a01944": {
+        "size": 552,
+        "sha256": "d9ffc85d282968dbb3fe0c0c55c4fe2ec3c42624f572b52140964f760e620c05"
+      },
+      "/Users/Owner/Documents/report.bin": {
+        "size": 2048,
+        "sha256": "f20e28aa29a5960a2207c4cd2fc3e834c7d0697ee7fe425fd5d66fcf71d1a805",
+        "hex": "ffffffff00000000b0000000ffffffff00000000f400000000000000ffffffff00000000ffffffff000000005700000000000000ec03000003000000000000007a000000010000000300000004000000000000007a000000010000000400000008000000000000007a000000010000000800000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000007000000000000007a000000010000000700000004000000000000007a000000010000000400000002000000000000007a000000010000000200000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000007000000000000007a000000010000000700000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000008000000000000007a000000010000000800000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000006000000000000007a000000010000000600000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a00000001000000040000000c000000000000007a000000010000000c00000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000008000000000000007a000000010000000800000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a00000001000000040000000f000000000000007a000000010000000f00000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a000000010000000400000003000000000000007a000000010000000300000004000000000000007a00000001000000040000000e000000000000007a000000010000000e00000004000000000000007a000000010000000400000002000000000000007a000000010000000200000004000000000000007a000000010000000400000001000000200a00000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001f010000"
+      },
+      "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/m1eaad4790b25792e0984503efd859ac8": {
+        "size": 552,
+        "sha256": "89a15efaeca3014b61d9b8b1ad9af6e18b228b9e5f0723dc5c894350cc7f5f7a"
+      }
+    }
+  }
+}

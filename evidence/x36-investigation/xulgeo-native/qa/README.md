@@ -1,0 +1,2 @@
+# AMD64 geography
+Replay with python -B verify.py. A clean guest application reads its own private registry, sets NL then US, checks a malformed nation value and removes the entry. Each of 54 field measurements uses English-US, checking sizes, one-short, exact and surrounding sentinels. geo.py independently compares reference-geo.json against Windows GetGeoInfoW on the host without accessing host profile settings. Names may differ on older host releases.
