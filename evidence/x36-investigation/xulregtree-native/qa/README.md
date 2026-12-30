@@ -1,0 +1,2 @@
+# AMD64 registry subtree removal
+Replay with python -B verify.py. Two QEMU boots on a disposable disk. Own application HKCU only. Read-only deletion is rejected and both target and grandchild values read back unchanged. Remove the named subtree and clear a distinct key with a null subkey. In each boot the probe checks missing descendants and the cleared key and values, plus an untouched prefix-sharing sibling with two values. The V6 check matches both surviving data payloads, rejects orphaned binary data and compares the recorded value files across boots.
