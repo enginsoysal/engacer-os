@@ -561,7 +561,11 @@ static int MS f_fgetc(crt_file8 *stream){
  return -1;
 #endif
 }
+#ifdef ENGINE_M14
+static int MS f__isatty(int fd);
+#else
 static int MS f__isatty(int fd){return fd>=0&&fd<3;}
+#endif
 static int64_t MS f__get_osfhandle(int fd){
  if(fd>=0&&fd<3)return (int64_t)crt_std_handles8[fd];
 #ifdef ENGINE_M14
@@ -1662,6 +1666,7 @@ static int token_close1411(HANDLE handle);
 #include "crt-streams1413.inc"
 #include "crt-path36.inc"
 #include "crt-io36.inc"
+#include "crt-basicio36.inc"
 #endif
 #ifdef ENGINE_M14
 static HANDLE associate_socket147(HANDLE,HANDLE,uintptr_t);
@@ -4095,6 +4100,13 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")&&equal8(name,"rand_s"))
   return crt_rand_s36;
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"ferror"))return crt_ferror36;
+  if(equal8(name,"putchar"))return crt_putchar36;
+  if(equal8(name,"puts"))return crt_puts36;
+  if(equal8(name,"rewind"))return crt_rewind36;
+  if(equal8(name,"_isatty"))return f__isatty;
+  if(equal8(name,"_mktemp_s"))return crt_temp36;
+  if(equal8(name,"_wmktemp_s"))return crt_wtemp36;
   if(equal8(name,"_wopen"))return crt_wopenfd36;
   if(equal8(name,"_close"))return crt_closefd36;
   if(equal8(name,"_fdopen"))return crt_fdopenfd36;
