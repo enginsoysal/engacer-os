@@ -93,6 +93,36 @@ static int MS f__splitpath_s(const char *path,char *drive,size_t drive_capacity,
  return error;
 }
 
+#ifdef ENGINE_M14
+static size_t MS crt_strncnt36(const char *text,size_t cap){
+ size_t n=0;while(n<cap&&text[n])++n;return n;
+}
+static size_t MS crt_wcsnlen36(const WCHAR *text,size_t cap){
+ size_t n=0;while(n<cap&&text[n])++n;return n;
+}
+static int MS crt_space36(int ch){
+ return (ch==' '||(ch>='\t'&&ch<='\r'))?8:0;
+}
+static WCHAR *MS crt_wcsdup36(const WCHAR *text){
+ if(!text)return 0;
+ size_t n=crt_wcsnlen36(text,SIZE_MAX/sizeof(WCHAR));
+ if(n>=SIZE_MAX/sizeof(WCHAR)){*f__errno()=12;return 0;}
+ size_t bytes=(n+1)*sizeof(WCHAR);
+ WCHAR *copy=alloc8(bytes);
+ if(!copy){*f__errno()=12;return 0;}
+ memcpy(copy,text,bytes);return copy;
+}
+static int MS crt_wcscpy_s36(WCHAR *out,size_t cap,const WCHAR *text){
+ if(!out||!cap||!text){
+  if(out&&cap)*out=0;
+  *f__errno()=22;return 22;
+ }
+ size_t n=crt_wcsnlen36(text,cap);
+ if(n==cap){*out=0;*f__errno()=34;return 34;}
+ memcpy(out,text,(n+1)*sizeof(WCHAR));return 0;
+}
+#endif
+
 /* Narrow classification follows the default C locale and MSVCRT bit masks. */
 static int MS f_isupper(int value){return value>='A'&&value<='Z';}
 static int MS f_islower(int value){return value>='a'&&value<='z'?2:0;}

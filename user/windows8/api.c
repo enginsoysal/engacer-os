@@ -3613,6 +3613,15 @@ void *static_refusal8(const char *dll,const char *name,unsigned ordinal){
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
+  return f__set_new_handler;
+ if(name&&!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")){
+  if(equal8(name,"__strncnt"))return crt_strncnt36;
+  if(equal8(name,"wcsnlen"))return crt_wcsnlen36;
+  if(equal8(name,"_wcsdup"))return crt_wcsdup36;
+  if(equal8(name,"wcscpy_s"))return crt_wcscpy_s36;
+  if(equal8(name,"isspace"))return crt_space36;
+ }
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
   if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
   if(equal8(name,"__stdio_common_vsprintf_s"))return crt_vsprintf_s36;

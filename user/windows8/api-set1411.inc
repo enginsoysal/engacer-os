@@ -22,10 +22,15 @@ static const char *api_set_target1411(const char *dll,const char *name){
       (equal8(name,"AddVectoredExceptionHandler")||equal8(name,"RemoveVectoredExceptionHandler"))))
    return "kernel32.dll";
   if((!case8(dll,"api-ms-win-crt-heap-l1-1-0.dll")&&
-      (equal8(name,"malloc")||equal8(name,"calloc")||equal8(name,"free")))||
+      (equal8(name,"malloc")||equal8(name,"calloc")||equal8(name,"free")||
+       equal8(name,"realloc")||equal8(name,"_callnewh")))||
      (!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")&&
-      (equal8(name,"strcpy_s")||equal8(name,"strncmp")))||
-     (!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"abort")))
+      (equal8(name,"strcpy_s")||equal8(name,"strncmp")||equal8(name,"tolower")||
+       equal8(name,"isupper")||equal8(name,"islower")||equal8(name,"strcspn")))||
+     (!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&
+      (equal8(name,"abort")||equal8(name,"_errno")||equal8(name,"_beginthreadex")||
+       equal8(name,"_endthreadex")||equal8(name,"_initterm")||equal8(name,"_initterm_e")||
+       equal8(name,"_cexit"))))
    return "msvcrt.dll";
  }
  /* Admit only the implemented exports of these additional contracts. */
