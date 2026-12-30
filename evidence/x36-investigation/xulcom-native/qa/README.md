@@ -1,0 +1,2 @@
+# AMD64 COM and agile references
+Replay with python -B verify.py. Two distinct MTA cookies permit real ShellLink activation and arguments round trip. A main STA remains active as a worker observes implicit MTA and releases the second cookie. After leaving STA the first cookie keeps implicit MTA active until its release. The worker resolves an agile reference and calls an application-defined method with a variable input. Identity, thread ID, lifetime, unknown interface, non-agile refusal and stale cookies are checked. No general COM marshalling claim.
