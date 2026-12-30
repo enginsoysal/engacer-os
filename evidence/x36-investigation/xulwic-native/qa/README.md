@@ -1,0 +1,4 @@
+# AMD64 conversion from a caller-owned IWICBitmapSource
+Run python -B verify.py for replay. Windows reference in oracle.py builds the same probe as a Windows DLL with clang and lld. Eight trials convert a 5 by 3 synthetic image covering BGR, BGRA, PBGRA, RGB, RGBA and identity conversion. Alpha varies between 0, 33, 127 and 255. The caller releases its source reference immediately after conversion and checks the final source lifetime. Verification includes image data, a subrectangle, row stride, guards, 113 by 121 DPI resolution, short buffer and stride, and propagation of a source failure. This does not cover encoded image formats.
+
+This is the byte-identical MSI retest. Run python -B verify.py for replay, including the previous mismatch.
