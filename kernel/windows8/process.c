@@ -979,14 +979,14 @@ static unsigned usb_session_device1413(uint64_t device,usb_interface1413 *snapsh
  return snapshot->identity.boot_protocol==1||snapshot->identity.boot_protocol==2;
 }
 
-static int64_t usb_vendor_list1413(uint64_t token,uint64_t output,uint64_t bytes){
+static int64_t usb_nodes36(uint64_t token,uint64_t output,uint64_t bytes,unsigned vendor_only){
  if(token||bytes%sizeof(w8_usb_vendor_device1413)||
     bytes>RAW1413_SLOTS*sizeof(w8_usb_vendor_device1413)||(!output&&bytes))return -87;
  w8_usb_vendor_device1413 list[RAW1413_SLOTS];
  unsigned count=0;
  for(unsigned i=0;i<RAW1413_SLOTS;++i){
   usb_interface1413 snapshot;
-  if(!usb_interface_snapshot1413(i,&snapshot)||!snapshot.vendor||
+  if(!usb_interface_snapshot1413(i,&snapshot)||(vendor_only&&!snapshot.vendor)||
      snapshot.generation>0xffffffu)continue;
   list[count++]=(w8_usb_vendor_device1413){
    .device=((uint64_t)input8.process_id<<32)|((uint64_t)snapshot.generation<<8)|
@@ -1149,7 +1149,8 @@ static int64_t usb_interface_call1413(uint64_t operation,uint64_t token,uint64_t
  usb_interface1413 snapshot;
  uint64_t session=space->usb_interface_session1413;
  switch(operation){
- case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_vendor_list1413(token,output,length);
+ case W8_USB_INTERFACE_LIST_VENDOR1413:return usb_nodes36(token,output,length,1);
+ case W8_USB_INTERFACE_INSTANCE_LIST36:return usb_nodes36(token,output,length,0);
  case W8_USB_INTERFACE_DRIPS_FLAGS1413:case W8_USB_INTERFACE_DIRECTED_SUSPEND1413:
   return session==token?usb_drips_call1413(space,operation,output,length):-6;
  case W8_USB_INTERFACE_IDLE_TIMEOUT1413:

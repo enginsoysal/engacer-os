@@ -3820,6 +3820,7 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #endif
 #ifdef ENGINE_M14
 #include "crt-text36.inc"
+#include "cfg36.inc"
 #include "crt-fs36.inc"
 #include "pathcch36.inc"
 #include "props36.inc"
@@ -4262,6 +4263,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   }
  }
  if(!case8(dll,"cfgmgr32.dll")&&name){
+  if(equal8(name,"CM_Locate_DevNodeW"))return cm_locate36;
+  if(equal8(name,"CM_Get_Device_IDW"))return cm_id36;
+  if(equal8(name,"CM_Register_Notification"))return cm_subscribe36;
+  if(equal8(name,"CM_Unregister_Notification"))return cm_cancel36;
   if(equal8(name,"CM_Get_Device_Interface_List_SizeW"))return f_CM_Get_Device_Interface_List_SizeW;
   if(equal8(name,"CM_Get_Device_Interface_ListW"))return f_CM_Get_Device_Interface_ListW;
  }
