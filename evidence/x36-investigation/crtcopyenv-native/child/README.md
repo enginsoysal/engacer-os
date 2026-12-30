@@ -1,0 +1,5 @@
+# Inherited CRT environment in AMD64 Engacer
+
+A synthetic MSI runs in an isolated QEMU development guest. The caller creates 83 numbered environment entries with seeded suffixes and checks them through GetEnvironmentVariableW. It starts itself as a child using CreateProcessW with a null environment pointer and a child marker in the command line. The child checks every inherited entry through GetEnvironmentVariableW and a mixed-case getenv query. It changes the last Win32 entry and checks that its CRT snapshot retains the startup value. The parent waits and checks that the child's last change remained private.
+
+The test compares both disk records with the seed and process information, including a separate child exit record from the serial log. Run python -B verify.py for replay. It requires the synthetic package identity, static imports, guest CPU and disk evidence and 387 rejections including changed output fields, missing runtime metadata, missing CPU data and an injected 1117 storage error.
