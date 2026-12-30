@@ -1,0 +1,3 @@
+# AMD64 CompareStringOrdinal
+Replay with python -B verify.py. Regenerate the independent C input and numeric expected results using oracle.py on Windows. The pairs include mixed explicit and NUL-terminated lengths, empty strings, embedded zeros, selected Latin/Greek/Cyrillic and non-BMP pairs, 2048 seeded arbitrary UTF-16 sequence comparisons including unpaired code units, and every changed single uppercase mapping from Python's BMP sweep. The result oracle is the Windows API for every comparison, including the uppercase pairs.
+This is the byte-identical MSI retest. Run python -B verify.py for replay, including the previous mismatch.
