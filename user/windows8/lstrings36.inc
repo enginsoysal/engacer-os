@@ -15,11 +15,31 @@ static char *LSTR_CALL36 f_lstrcpyA(char *out,const char *in){
  while((*p++=*in++)!=0){}
  return out;
 }
+static unsigned string_range36(uintptr_t start,unsigned bytes,unsigned access){
+#if defined(__i386__)
+ return bridge.buffer(start,bytes,access);
+#else
+ return !sys8(W8_SYS_ACCESS,start,bytes,access,0,0);
+#endif
+}
 static uint16_t *LSTR_CALL36 f_lstrcpynW(uint16_t *out,const uint16_t *in,int capacity){
  if(!out||!in||capacity<=0){LSTR_ERROR36(87);return 0;}
- int i=0;
- while(i<capacity-1&&in[i]){out[i]=in[i];++i;}
- out[i]=0;
+ /* Never require unused capacity to be mapped. Probe one readable page
+  * at a time, then validate the exact destination before the first store. */
+ unsigned n=0,limit=(unsigned)capacity-1;
+ while(n<limit){
+  uintptr_t address=(uintptr_t)in+(uintptr_t)n*2;
+  unsigned count=(4096u-(address&4095u))/2;
+  if(!count)count=1;
+  if(count>limit-n)count=limit-n;
+  if(address<(uintptr_t)in||!string_range36(address,2*count,1)){LSTR_ERROR36(998);return 0;}
+  unsigned end=n+count;
+  while(n<end&&in[n])++n;
+  if(n<end)break;
+ }
+ if(!string_range36((uintptr_t)out,(n+1)*2,2)){LSTR_ERROR36(998);return 0;}
+ for(unsigned i=0;i<n;++i)out[i]=in[i];
+ out[n]=0;
  return out;
 }
 static unsigned next_fold36(const uint16_t **text){

@@ -9,10 +9,10 @@ static int64_t clipboard_call146(unsigned operation,uint64_t pointer,uint64_t ar
 static int clipboard_state146(wclip_state146*state,unsigned opened){int64_t status=clipboard_call146(WCLIP_STATE146,(uint64_t)(uintptr_t)state,opened);if(status<0){last8((unsigned)-status);return 0;}return 1;}
 static int clipboard_index146(unsigned format){return format==1?0:format==7?1:format==13?2:-1;}
 static unsigned clipboard_locked146(void){
- if(global_objects146)for(unsigned i=0;i<GLOBAL_SLOTS146;++i)if((global_objects146[i].flags&GLOBAL_SYSTEM146)&&global_objects146[i].locks)return 1;return 0;
+ if(global_objects146)for(unsigned i=0;i<global_capacity146;++i)if((global_objects146[i].flags&GLOBAL_SYSTEM146)&&global_objects146[i].locks)return 1;return 0;
 }
 static void clipboard_clear146(uint64_t keep){
- if(global_objects146)for(unsigned i=0;i<GLOBAL_SLOTS146;++i){global_object146*object=global_objects146+i;if(object->handle!=keep&&(object->flags&GLOBAL_SYSTEM146)){free8(object->pointer);memset(object,0,sizeof(*object));--global_count146;}}
+ if(global_objects146)for(unsigned i=0;i<global_capacity146;++i){global_object146*object=global_objects146+i;if(object->handle!=keep&&(object->flags&GLOBAL_SYSTEM146)){free8(object->pointer);memset(object,0,sizeof(*object));--global_count146;}}
  if(!global_count146){free8(global_objects146);global_objects146=0;}
  memset(clipboard_handles146,0,sizeof(clipboard_handles146));clipboard_epoch146=0;
 }

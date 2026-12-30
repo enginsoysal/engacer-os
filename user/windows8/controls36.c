@@ -30,6 +30,7 @@ typedef struct {
  int (WINAPI *regclose)(unsigned);
  unsigned (WINAPI *image_size)(unsigned);
  unsigned (WINAPI *pid)(void);
+ unsigned (WINAPI *buffer)(uintptr_t,unsigned,unsigned);
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
