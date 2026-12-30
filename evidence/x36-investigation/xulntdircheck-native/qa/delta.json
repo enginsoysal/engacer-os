@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        5,
+        3,
+        "deferred",
+        "ntdll.dll!NtOpenDirectoryObject"
+      ],
+      [
+        5,
+        5,
+        "deferred",
+        "ntdll.dll!NtQueryDirectoryObject"
+      ]
+    ]
+  }
+}
