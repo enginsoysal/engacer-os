@@ -1,0 +1,9 @@
+# Independent AMD64 lgamma, lgammaf and lgammal checks
+
+One development-disk QEMU guest installs a synthetic MSI with a static import of each math function. No application deployment or release ISO is covered. The Windows AMD64 ABI represents long double in 64 bits. The single-precision input is rounded to binary32 before comparison.
+
+Run python -B verify.py for replay. On Windows AMD64 python -B oracle.py compares the captured results to ucrtbase.dll in the explicit C locale and Python math.lgamma. The 96 fixed inputs include 45 random fractions, signed zeros, infinities, NaN, subnormals, integer poles, exact neighbours of negative integers and large positive values. There are 288 calls with separate errno measurements. Poles must return positive infinity and errno 34. Other cases compare special-value classes or absolute error <= tolerance * max(1, abs(math reference)). Tolerances are 1e-12 for double and long double, 2e-6 for float. Numerical acceptance follows the mathematical reference, with Windows differences reported separately.
+
+Windows itself exceeds the stated tolerance on 11 calls near -127, -128, -129 and -1024. The retained Windows and mathematical values use hexadecimal floating-point notation. Cases 120 and 122 test the next representable binary64 number above -128. The verifier also independently checks the mathematical reference for all 11 outliers by moving the argument above one via the gamma recurrence and summing the logarithms of the absolute factors.
+
+The proof checks the full synthetic MSI identity, runtime, static imports, CPL3 entry, guest exit, and report integrity. Separate mutations replace each result with an incompatible class, flip each errno, remove CPU or runtime evidence and insert a simulated 1117. There is no claim of bitwise Windows parity or complete numerical coverage.

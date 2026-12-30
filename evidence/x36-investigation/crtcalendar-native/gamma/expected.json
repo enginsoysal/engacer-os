@@ -1,0 +1,2306 @@
+[
+  {
+    "name": "lgamma",
+    "input": "0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.0000000000000p+0",
+    "win": "0x0.0p+0",
+    "errno": 0,
+    "math": "0x0.0p+0",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.0000000000000p+0",
+    "win": "0x0.0p+0",
+    "errno": 0,
+    "math": "0x0.0p+0",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.0000000000000p+0",
+    "win": "0x0.0p+0",
+    "errno": 0,
+    "math": "0x0.0p+0",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.0000000000000p+1",
+    "win": "0x0.0p+0",
+    "errno": 0,
+    "math": "0x0.0p+0",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.0000000000000p+1",
+    "win": "0x0.0p+0",
+    "errno": 0,
+    "math": "0x0.0p+0",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.0000000000000p+1",
+    "win": "0x0.0p+0",
+    "errno": 0,
+    "math": "0x0.0p+0",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.8000000000000p+1",
+    "win": "0x1.62e42fefa39efp-1",
+    "errno": 0,
+    "math": "0x1.62e42fefa39ecp-1",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.8000000000000p+1",
+    "win": "0x1.62e4300000000p-1",
+    "errno": 0,
+    "math": "0x1.62e42fefa39ecp-1",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.8000000000000p+1",
+    "win": "0x1.62e42fefa39efp-1",
+    "errno": 0,
+    "math": "0x1.62e42fefa39ecp-1",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.9000000000000p+6",
+    "win": "0x1.67225b4879463p+8",
+    "errno": 0,
+    "math": "0x1.67225b4879462p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.9000000000000p+6",
+    "win": "0x1.67225c0000000p+8",
+    "errno": 0,
+    "math": "0x1.67225b4879462p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.9000000000000p+6",
+    "win": "0x1.67225b4879463p+8",
+    "errno": 0,
+    "math": "0x1.67225b4879462p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.8000000000000p+0",
+    "win": "-0x1.eeb95b094c190p-4",
+    "errno": 0,
+    "math": "-0x1.eeb95b094c1a0p-4",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.8000000000000p+0",
+    "win": "-0x1.eeb9580000000p-4",
+    "errno": 0,
+    "math": "-0x1.eeb95b094c1a0p-4",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.8000000000000p+0",
+    "win": "-0x1.eeb95b094c190p-4",
+    "errno": 0,
+    "math": "-0x1.eeb95b094c1a0p-4",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.0000000000000p-1",
+    "win": "0x1.250d048e7a1bdp-1",
+    "errno": 0,
+    "math": "0x1.250d048e7a1c0p-1",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.0000000000000p-1",
+    "win": "0x1.250d040000000p-1",
+    "errno": 0,
+    "math": "0x1.250d048e7a1c0p-1",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.0000000000000p-1",
+    "win": "0x1.250d048e7a1bdp-1",
+    "errno": 0,
+    "math": "0x1.250d048e7a1c0p-1",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000000p-1",
+    "win": "0x1.43f89a3f0edd6p+0",
+    "errno": 0,
+    "math": "0x1.43f89a3f0edd4p+0",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p-1",
+    "win": "0x1.43f89a0000000p+0",
+    "errno": 0,
+    "math": "0x1.43f89a3f0edd4p+0",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000000p-1",
+    "win": "0x1.43f89a3f0edd6p+0",
+    "errno": 0,
+    "math": "0x1.43f89a3f0edd4p+0",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000000p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000000p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000000p+1",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+1",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000000p+1",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fe00000000000p+6",
+    "win": "-0x1.ecd57117c2a70p+8",
+    "errno": 0,
+    "math": "-0x1.ecd57117c2a70p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fe00000000000p+6",
+    "win": "-0x1.ecd5720000000p+8",
+    "errno": 0,
+    "math": "-0x1.ecd57117c2a70p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fe00000000000p+6",
+    "win": "-0x1.ecd57117c2a70p+8",
+    "errno": 0,
+    "math": "-0x1.ecd57117c2a70p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.f400000000000p+9",
+    "win": "0x1.711386da7cab6p+12",
+    "errno": 0,
+    "math": "0x1.711386da7cab6p+12",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.f400000000000p+9",
+    "win": "0x1.7113860000000p+12",
+    "errno": 0,
+    "math": "0x1.711386da7cab6p+12",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.f400000000000p+9",
+    "win": "0x1.711386da7cab6p+12",
+    "errno": 0,
+    "math": "0x1.711386da7cab6p+12",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.2a05f20000000p+33",
+    "win": "0x1.9a43710f467c1p+37",
+    "errno": 0,
+    "math": "0x1.9a43710f467c1p+37",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.2a05f20000000p+33",
+    "win": "0x1.9a43700000000p+37",
+    "errno": 0,
+    "math": "0x1.9a43710f467c1p+37",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.2a05f20000000p+33",
+    "win": "0x1.9a43710f467c1p+37",
+    "errno": 0,
+    "math": "0x1.9a43710f467c1p+37",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.93e5939a08ceap+99",
+    "win": "0x1.ada137e8ad860p+105",
+    "errno": 0,
+    "math": "0x1.ada137e8ad860p+105",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.93e5940000000p+99",
+    "win": "0x1.ada1380000000p+105",
+    "errno": 0,
+    "math": "0x1.ada13856bba8cp+105",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.93e5939a08ceap+99",
+    "win": "0x1.ada137e8ad860p+105",
+    "errno": 0,
+    "math": "0x1.ada137e8ad860p+105",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.0000000000000p-149",
+    "win": "0x1.9d1d9fccf4770p+6",
+    "errno": 0,
+    "math": "0x1.9d1d9fccf4770p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.0000000000000p-149",
+    "win": "0x1.9d1d9e0000000p+6",
+    "errno": 0,
+    "math": "0x1.9d1d9fccf4770p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.0000000000000p-149",
+    "win": "0x1.9d1d9fccf4770p+6",
+    "errno": 0,
+    "math": "0x1.9d1d9fccf4770p+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x0.0000000000001p-1022",
+    "win": "0x1.74385446d71c3p+9",
+    "errno": 0,
+    "math": "0x1.74385446d71c3p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "0x0.0000000000001p-1022",
+    "win": "0x1.74385446d71c3p+9",
+    "errno": 0,
+    "math": "0x1.74385446d71c3p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000000p-149",
+    "win": "0x1.9d1d9fccf4770p+6",
+    "errno": 0,
+    "math": "0x1.9d1d9fccf4770p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p-149",
+    "win": "0x1.9d1d9e0000000p+6",
+    "errno": 0,
+    "math": "0x1.9d1d9fccf4770p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000000p-149",
+    "win": "0x1.9d1d9fccf4770p+6",
+    "errno": 0,
+    "math": "0x1.9d1d9fccf4770p+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x0.0000000000001p-1022",
+    "win": "0x1.74385446d71c3p+9",
+    "errno": 0,
+    "math": "0x1.74385446d71c3p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x0.0p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x0.0000000000001p-1022",
+    "win": "0x1.74385446d71c3p+9",
+    "errno": 0,
+    "math": "0x1.74385446d71c3p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "inf",
+    "win": "inf",
+    "errno": 0,
+    "math": "inf",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "inf",
+    "win": "inf",
+    "errno": 0,
+    "math": "inf",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "inf",
+    "win": "inf",
+    "errno": 0,
+    "math": "inf",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-inf",
+    "win": "inf",
+    "errno": 0,
+    "math": "inf",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-inf",
+    "win": "inf",
+    "errno": 0,
+    "math": "inf",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-inf",
+    "win": "inf",
+    "errno": 0,
+    "math": "inf",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "nan",
+    "win": "nan",
+    "errno": 0,
+    "math": "nan",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "nan",
+    "win": "nan",
+    "errno": 0,
+    "math": "nan",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "nan",
+    "win": "nan",
+    "errno": 0,
+    "math": "nan",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000001p+0",
+    "win": "0x1.205966f2b4f12p+5",
+    "errno": 0,
+    "math": "0x1.205966f2b4f12p+5",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000001p+0",
+    "win": "0x1.205966f2b4f12p+5",
+    "errno": 0,
+    "math": "0x1.205966f2b4f12p+5",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffffffffffffp-1",
+    "win": "0x1.25e4f7b2737fap+5",
+    "errno": 0,
+    "math": "0x1.25e4f7b2737fap+5",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+0",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffffffffffffp-1",
+    "win": "0x1.25e4f7b2737fap+5",
+    "errno": 0,
+    "math": "0x1.25e4f7b2737fap+5",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000a7c5ac472p+0",
+    "win": "0x1.7069d9cc6d8eap+3",
+    "errno": 0,
+    "math": "0x1.7069d9cc6d8eap+3",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000a80000000p+0",
+    "win": "0x1.705ebc0000000p+3",
+    "errno": 0,
+    "math": "0x1.705ebbb7f6c53p+3",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000a7c5ac472p+0",
+    "win": "0x1.7069d9cc6d8eap+3",
+    "errno": 0,
+    "math": "0x1.7069d9cc6d8eap+3",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffeb074a771dp-1",
+    "win": "0x1.7069eb880bd07p+3",
+    "errno": 0,
+    "math": "0x1.7069eb880bd07p+3",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fffeb00000000p-1",
+    "win": "0x1.705ecc0000000p+3",
+    "errno": 0,
+    "math": "0x1.705ecd79bdb9dp+3",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffeb074a771dp-1",
+    "win": "0x1.7069eb880bd07p+3",
+    "errno": 0,
+    "math": "0x1.7069eb880bd07p+3",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000001p+1",
+    "win": "0x1.1542457337d43p+5",
+    "errno": 0,
+    "math": "0x1.1542457337d43p+5",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+1",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000001p+1",
+    "win": "0x1.1542457337d43p+5",
+    "errno": 0,
+    "math": "0x1.1542457337d43p+5",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffffffffffffp+0",
+    "win": "0x1.1acdd632f662bp+5",
+    "errno": 0,
+    "math": "0x1.1acdd632f662ap+5",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+1",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffffffffffffp+0",
+    "win": "0x1.1acdd632f662bp+5",
+    "errno": 0,
+    "math": "0x1.1acdd632f662ap+5",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.000053e2d6239p+1",
+    "win": "0x1.5a3b8c511a481p+3",
+    "errno": 0,
+    "math": "0x1.5a3b8c511a481p+3",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000540000000p+1",
+    "win": "0x1.5a30700000000p+3",
+    "errno": 0,
+    "math": "0x1.5a306e38fe444p+3",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.000053e2d6239p+1",
+    "win": "0x1.5a3b8c511a481p+3",
+    "errno": 0,
+    "math": "0x1.5a3b8c511a481p+3",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.ffff583a53b8ep+0",
+    "win": "0x1.5a3bb3056c8c2p+3",
+    "errno": 0,
+    "math": "0x1.5a3bb3056c8c2p+3",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.ffff580000000p+0",
+    "win": "0x1.5a30940000000p+3",
+    "errno": 0,
+    "math": "0x1.5a3094fac538fp+3",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.ffff583a53b8ep+0",
+    "win": "0x1.5a3bb3056c8c2p+3",
+    "errno": 0,
+    "math": "0x1.5a3bb3056c8c2p+3",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000001p+4",
+    "win": "0x1.4cb2bc2c1e2fep+1",
+    "errno": 0,
+    "math": "0x1.4cb2bc2c1e300p+1",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+4",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000001p+4",
+    "win": "0x1.4cb2bc2c1e2fep+1",
+    "errno": 0,
+    "math": "0x1.4cb2bc2c1e300p+1",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffffffffffffp+3",
+    "win": "0x1.a56bc8280719cp+1",
+    "errno": 0,
+    "math": "0x1.a56bc82807190p+1",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+4",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffffffffffffp+3",
+    "win": "0x1.a56bc8280719cp+1",
+    "errno": 0,
+    "math": "0x1.a56bc82807190p+1",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.00000a7c5ac47p+4",
+    "win": "-0x1.328b1c726e536p+4",
+    "errno": 0,
+    "math": "-0x1.328b1c726e536p+4",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.00000a0000000p+4",
+    "win": "-0x1.31c8d20000000p+4",
+    "errno": 0,
+    "math": "-0x1.31c8d1ec8a766p+4",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.00000a7c5ac47p+4",
+    "win": "-0x1.328b1c726e536p+4",
+    "errno": 0,
+    "math": "-0x1.328b1c726e536p+4",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.ffffeb074a772p+3",
+    "win": "-0x1.328ae1a72ef27p+4",
+    "errno": 0,
+    "math": "-0x1.328ae1a72ef28p+4",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.ffffec0000000p+3",
+    "win": "-0x1.31c89a0000000p+4",
+    "errno": 0,
+    "math": "-0x1.31c899da8d790p+4",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.ffffeb074a772p+3",
+    "win": "-0x1.328ae1a72ef27p+4",
+    "errno": 0,
+    "math": "-0x1.328ae1a72ef28p+4",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fc00000000001p+6",
+    "win": "-0x1.cbab2e79db64ep+8",
+    "errno": 0,
+    "math": "-0x1.cbab2e79db64ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fc00000000000p+6",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fc00000000001p+6",
+    "win": "-0x1.cbab2e79db64ep+8",
+    "errno": 0,
+    "math": "-0x1.cbab2e79db64ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fbfffffffffffp+6",
+    "win": "-0x1.cbad123895de6p+8",
+    "errno": 0,
+    "math": "-0x1.cbab2e79db64cp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fc00000000000p+6",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fbfffffffffffp+6",
+    "win": "-0x1.cbad123895de6p+8",
+    "errno": 0,
+    "math": "-0x1.cbab2e79db64cp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fc00029f16b12p+6",
+    "win": "-0x1.e00a62e0738aep+8",
+    "errno": 0,
+    "math": "-0x1.e00a62e0738aep+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fc00020000000p+6",
+    "win": "-0x1.dfc51e0000000p+8",
+    "errno": 0,
+    "math": "-0x1.dfc51d9d7ce9ap+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fc00029f16b12p+6",
+    "win": "-0x1.e00a62e0738aep+8",
+    "errno": 0,
+    "math": "-0x1.e00a62e0738aep+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fbfffd60e94eep+6",
+    "win": "-0x1.e00a5c85b1548p+8",
+    "errno": 0,
+    "math": "-0x1.e00a5c85b14c2p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fbfffe0000000p+6",
+    "win": "-0x1.dfc55e0000000p+8",
+    "errno": 0,
+    "math": "-0x1.dfc518c45e972p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fbfffd60e94eep+6",
+    "win": "-0x1.e00a5c85b1548p+8",
+    "errno": 0,
+    "math": "-0x1.e00a5c85b14c2p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000001p+7",
+    "win": "-0x1.d136bf3999f39p+8",
+    "errno": 0,
+    "math": "-0x1.d136bf3999f37p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000001p+7",
+    "win": "-0x1.d136bf3999f39p+8",
+    "errno": 0,
+    "math": "-0x1.d136bf3999f37p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffffffffffffp+6",
+    "win": "-0x1.d08730e05c9b2p+8",
+    "errno": 0,
+    "math": "-0x1.d0854d21a2217p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffffffffffffp+6",
+    "win": "-0x1.d08730e05c9b2p+8",
+    "errno": 0,
+    "math": "-0x1.d0854d21a2217p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000014f8b589p+7",
+    "win": "-0x1.e4e4818989d2ep+8",
+    "errno": 0,
+    "math": "-0x1.e4e4818989d2ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000020000000p+7",
+    "win": "-0x1.e550b00000000p+8",
+    "errno": 0,
+    "math": "-0x1.e550b0cbc9662p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000014f8b589p+7",
+    "win": "-0x1.e4e4818989d2ep+8",
+    "errno": 0,
+    "math": "-0x1.e4e4818989d2ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffffd60e94eep+6",
+    "win": "-0x1.e4e47b2c2885ep+8",
+    "errno": 0,
+    "math": "-0x1.e4e47b2c287d9p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.fffffe0000000p+6",
+    "win": "-0x1.e49f7a0000000p+8",
+    "errno": 0,
+    "math": "-0x1.e49f376b2553cp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffffd60e94eep+6",
+    "win": "-0x1.e4e47b2c2885ep+8",
+    "errno": 0,
+    "math": "-0x1.e4e47b2c287d9p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0200000000001p+7",
+    "win": "-0x1.d612dbe407613p+8",
+    "errno": 0,
+    "math": "-0x1.d612dbe407613p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0200000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0200000000001p+7",
+    "win": "-0x1.d612dbe407613p+8",
+    "errno": 0,
+    "math": "-0x1.d612dbe407613p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.01fffffffffffp+7",
+    "win": "-0x1.d613218dae026p+8",
+    "errno": 0,
+    "math": "-0x1.d612dbe40760fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0200000000000p+7",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.01fffffffffffp+7",
+    "win": "-0x1.d613218dae026p+8",
+    "errno": 0,
+    "math": "-0x1.d612dbe40760fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0200014f8b589p+7",
+    "win": "-0x1.e9c09e3544320p+8",
+    "errno": 0,
+    "math": "-0x1.e9c09e3544322p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0200020000000p+7",
+    "win": "-0x1.ea2cd00000000p+8",
+    "errno": 0,
+    "math": "-0x1.ea2ccd7832dbcp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0200014f8b589p+7",
+    "win": "-0x1.e9c09e3544320p+8",
+    "errno": 0,
+    "math": "-0x1.e9c09e3544322p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.01fffeb074a77p+7",
+    "win": "-0x1.e9c097d549021p+8",
+    "errno": 0,
+    "math": "-0x1.e9c097d548f9cp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.01fffe0000000p+7",
+    "win": "-0x1.ea2c380000000p+8",
+    "errno": 0,
+    "math": "-0x1.ea2cc3bdfe270p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.01fffeb074a77p+7",
+    "win": "-0x1.e9c097d549021p+8",
+    "errno": 0,
+    "math": "-0x1.e9c097d548f9cp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.0000000000001p+10",
+    "win": "-0x1.7a11986258f91p+12",
+    "errno": 0,
+    "math": "-0x1.7a11986258f92p+12",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+10",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.0000000000001p+10",
+    "win": "-0x1.7a11986258f91p+12",
+    "errno": 0,
+    "math": "-0x1.7a11986258f92p+12",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.fffffffffffffp+9",
+    "win": "-0x1.7a0681656a806p+12",
+    "errno": 0,
+    "math": "-0x1.7a068140d97bdp+12",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+10",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.fffffffffffffp+9",
+    "win": "-0x1.7a0681656a806p+12",
+    "errno": 0,
+    "math": "-0x1.7a068140d97bdp+12",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.00000029f16b1p+10",
+    "win": "-0x1.7b2b2f389d884p+12",
+    "errno": 0,
+    "math": "-0x1.7b2b2f389d885p+12",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+10",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.00000029f16b1p+10",
+    "win": "-0x1.7b2b2f389d884p+12",
+    "errno": 0,
+    "math": "-0x1.7b2b2f389d885p+12",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.ffffffac1d29ep+9",
+    "win": "-0x1.7b2b2ea73ddbap+12",
+    "errno": 0,
+    "math": "-0x1.7b2b2ea73ddb1p+12",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.0000000000000p+10",
+    "win": "inf",
+    "errno": 34,
+    "math": "inf",
+    "pole": true
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.ffffffac1d29ep+9",
+    "win": "-0x1.7b2b2ea73ddbap+12",
+    "errno": 0,
+    "math": "-0x1.7b2b2ea73ddb1p+12",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.35357aed56288p+5",
+    "win": "0x1.96c8d0a8c6565p+6",
+    "errno": 0,
+    "math": "0x1.96c8d0a8c6565p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.35357a0000000p+5",
+    "win": "0x1.96c8d00000000p+6",
+    "errno": 0,
+    "math": "0x1.96c8cef8a261fp+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.35357aed56288p+5",
+    "win": "0x1.96c8d0a8c6565p+6",
+    "errno": 0,
+    "math": "0x1.96c8d0a8c6565p+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.496f763ea27a2p+6",
+    "win": "0x1.17a5c3ca144bap+8",
+    "errno": 0,
+    "math": "0x1.17a5c3ca144b9p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.496f760000000p+6",
+    "win": "0x1.17a5c40000000p+8",
+    "errno": 0,
+    "math": "0x1.17a5c3851a511p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.496f763ea27a2p+6",
+    "win": "0x1.17a5c3ca144bap+8",
+    "errno": 0,
+    "math": "0x1.17a5c3ca144b9p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.ab690269c41e0p+6",
+    "win": "-0x1.899be3349cee4p+8",
+    "errno": 0,
+    "math": "-0x1.899be3349cee4p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.ab69020000000p+6",
+    "win": "-0x1.899be20000000p+8",
+    "errno": 0,
+    "math": "-0x1.899be35f47049p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.ab690269c41e0p+6",
+    "win": "-0x1.899be3349cee4p+8",
+    "errno": 0,
+    "math": "-0x1.899be3349cee4p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.45436b356eda6p+7",
+    "win": "-0x1.4dd1a6a820277p+9",
+    "errno": 0,
+    "math": "-0x1.4dd1a6a820277p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.45436c0000000p+7",
+    "win": "-0x1.4dd1a60000000p+9",
+    "errno": 0,
+    "math": "-0x1.4dd1a76446d4bp+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.45436b356eda6p+7",
+    "win": "-0x1.4dd1a6a820277p+9",
+    "errno": 0,
+    "math": "-0x1.4dd1a6a820277p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.e2ae6ce222028p+4",
+    "win": "-0x1.259820348ab28p+6",
+    "errno": 0,
+    "math": "-0x1.259820348ab29p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.e2ae6c0000000p+4",
+    "win": "-0x1.25981e0000000p+6",
+    "errno": 0,
+    "math": "-0x1.25981e416e80ep+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.e2ae6ce222028p+4",
+    "win": "-0x1.259820348ab28p+6",
+    "errno": 0,
+    "math": "-0x1.259820348ab29p+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.1bb469690916ep+6",
+    "win": "0x1.cc3ff8ff0e9edp+7",
+    "errno": 0,
+    "math": "0x1.cc3ff8ff0e9edp+7",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.1bb46a0000000p+6",
+    "win": "0x1.cc3ffa0000000p+7",
+    "errno": 0,
+    "math": "0x1.cc3ffa4033ae9p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.1bb469690916ep+6",
+    "win": "0x1.cc3ff8ff0e9edp+7",
+    "errno": 0,
+    "math": "0x1.cc3ff8ff0e9edp+7",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.48c714957c4ddp+6",
+    "win": "-0x1.19a1b77cf1e5ep+8",
+    "errno": 0,
+    "math": "-0x1.19a1b77cf1e5ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.48c7140000000p+6",
+    "win": "-0x1.19a1b60000000p+8",
+    "errno": 0,
+    "math": "-0x1.19a1b6303c9b8p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.48c714957c4ddp+6",
+    "win": "-0x1.19a1b77cf1e5ep+8",
+    "errno": 0,
+    "math": "-0x1.19a1b77cf1e5ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.5ab88afaa688ep+6",
+    "win": "0x1.2acb965ff9640p+8",
+    "errno": 0,
+    "math": "0x1.2acb965ff963fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.5ab88a0000000p+6",
+    "win": "0x1.2acb940000000p+8",
+    "errno": 0,
+    "math": "0x1.2acb9548b8b66p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.5ab88afaa688ep+6",
+    "win": "0x1.2acb965ff9640p+8",
+    "errno": 0,
+    "math": "0x1.2acb965ff963fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.425de6735a173p+7",
+    "win": "-0x1.49df978dce777p+9",
+    "errno": 0,
+    "math": "-0x1.49df978dce776p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.425de60000000p+7",
+    "win": "-0x1.49df960000000p+9",
+    "errno": 0,
+    "math": "-0x1.49df966fb35c2p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.425de6735a173p+7",
+    "win": "-0x1.49df978dce777p+9",
+    "errno": 0,
+    "math": "-0x1.49df978dce776p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.2234d9ac53f6cp+6",
+    "win": "-0x1.e05ef0b1f727ap+7",
+    "errno": 0,
+    "math": "-0x1.e05ef0b1f727bp+7",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.2234da0000000p+6",
+    "win": "-0x1.e05ef20000000p+7",
+    "errno": 0,
+    "math": "-0x1.e05ef14ffdc94p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.2234d9ac53f6cp+6",
+    "win": "-0x1.e05ef0b1f727ap+7",
+    "errno": 0,
+    "math": "-0x1.e05ef0b1f727bp+7",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.10b7ec23e6914p+5",
+    "win": "-0x1.59e6f3d6064bdp+6",
+    "errno": 0,
+    "math": "-0x1.59e6f3d6064bcp+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.10b7ec0000000p+5",
+    "win": "-0x1.59e6f40000000p+6",
+    "errno": 0,
+    "math": "-0x1.59e6f2d3de40ep+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.10b7ec23e6914p+5",
+    "win": "-0x1.59e6f3d6064bdp+6",
+    "errno": 0,
+    "math": "-0x1.59e6f3d6064bcp+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.b3966b38d85bcp+6",
+    "win": "0x1.9072a0881dddep+8",
+    "errno": 0,
+    "math": "0x1.9072a0881ddddp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.b3966c0000000p+6",
+    "win": "0x1.9072a20000000p+8",
+    "errno": 0,
+    "math": "0x1.9072a1716ab12p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.b3966b38d85bcp+6",
+    "win": "0x1.9072a0881dddep+8",
+    "errno": 0,
+    "math": "0x1.9072a0881ddddp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.b1968bf73f7f8p+5",
+    "win": "0x1.423e358786f03p+7",
+    "errno": 0,
+    "math": "0x1.423e358786f03p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.b1968c0000000p+5",
+    "win": "0x1.423e340000000p+7",
+    "errno": 0,
+    "math": "0x1.423e35903e245p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.b1968bf73f7f8p+5",
+    "win": "0x1.423e358786f03p+7",
+    "errno": 0,
+    "math": "0x1.423e358786f03p+7",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.a5636dd477c87p+6",
+    "win": "-0x1.8343ec343b0b8p+8",
+    "errno": 0,
+    "math": "-0x1.8343ec343b0b8p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.a5636e0000000p+6",
+    "win": "-0x1.8343ec0000000p+8",
+    "errno": 0,
+    "math": "-0x1.8343ec78c846ap+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.a5636dd477c87p+6",
+    "win": "-0x1.8343ec343b0b8p+8",
+    "errno": 0,
+    "math": "-0x1.8343ec343b0b8p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.5dd75d0a8d900p+4",
+    "win": "0x1.67bb9befa789dp+5",
+    "errno": 0,
+    "math": "0x1.67bb9befa789dp+5",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.5dd75e0000000p+4",
+    "win": "0x1.67bb9e0000000p+5",
+    "errno": 0,
+    "math": "0x1.67bb9d676a51cp+5",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.5dd75d0a8d900p+4",
+    "win": "0x1.67bb9befa789dp+5",
+    "errno": 0,
+    "math": "0x1.67bb9befa789dp+5",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.74cbe5d72e076p+6",
+    "win": "-0x1.4af11685ba678p+8",
+    "errno": 0,
+    "math": "-0x1.4af11685ba677p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.74cbe60000000p+6",
+    "win": "-0x1.4af1160000000p+8",
+    "errno": 0,
+    "math": "-0x1.4af116e071d90p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.74cbe5d72e076p+6",
+    "win": "-0x1.4af11685ba678p+8",
+    "errno": 0,
+    "math": "-0x1.4af11685ba677p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.5a71c64c68162p+6",
+    "win": "-0x1.2dbde70d76cd5p+8",
+    "errno": 0,
+    "math": "-0x1.2dbde70d76cd5p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.5a71c60000000p+6",
+    "win": "-0x1.2dbde60000000p+8",
+    "errno": 0,
+    "math": "-0x1.2dbde6cdf96c5p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.5a71c64c68162p+6",
+    "win": "-0x1.2dbde70d76cd5p+8",
+    "errno": 0,
+    "math": "-0x1.2dbde70d76cd5p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.157d1fbbd5580p+7",
+    "win": "0x1.100ac06f8fb9dp+9",
+    "errno": 0,
+    "math": "0x1.100ac06f8fb9cp+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.157d200000000p+7",
+    "win": "0x1.100ac20000000p+9",
+    "errno": 0,
+    "math": "0x1.100ac0c38f683p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.157d1fbbd5580p+7",
+    "win": "0x1.100ac06f8fb9dp+9",
+    "errno": 0,
+    "math": "0x1.100ac06f8fb9cp+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.9e5a0ed263ff0p+6",
+    "win": "-0x1.7b290918ec6f3p+8",
+    "errno": 0,
+    "math": "-0x1.7b290918ec6f3p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.9e5a0e0000000p+6",
+    "win": "-0x1.7b29080000000p+8",
+    "errno": 0,
+    "math": "-0x1.7b2908537280fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.9e5a0ed263ff0p+6",
+    "win": "-0x1.7b290918ec6f3p+8",
+    "errno": 0,
+    "math": "-0x1.7b290918ec6f3p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.4836462604b6cp+7",
+    "win": "0x1.4fa4dab4e1a0fp+9",
+    "errno": 0,
+    "math": "0x1.4fa4dab4e1a0dp+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.4836460000000p+7",
+    "win": "0x1.4fa4da0000000p+9",
+    "errno": 0,
+    "math": "0x1.4fa4da846e979p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.4836462604b6cp+7",
+    "win": "0x1.4fa4dab4e1a0fp+9",
+    "errno": 0,
+    "math": "0x1.4fa4dab4e1a0dp+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.7d16688338fb6p+5",
+    "win": "-0x1.140bf1f21aa48p+7",
+    "errno": 0,
+    "math": "-0x1.140bf1f21aa48p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.7d16680000000p+5",
+    "win": "-0x1.140bf00000000p+7",
+    "errno": 0,
+    "math": "-0x1.140bf1a1ea3e9p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.7d16688338fb6p+5",
+    "win": "-0x1.140bf1f21aa48p+7",
+    "errno": 0,
+    "math": "-0x1.140bf1f21aa48p+7",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.19155bf0912e8p+7",
+    "win": "-0x1.165f9a6211dfap+9",
+    "errno": 0,
+    "math": "-0x1.165f9a6211dfap+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.19155c0000000p+7",
+    "win": "-0x1.165f9a0000000p+9",
+    "errno": 0,
+    "math": "-0x1.165f9a739110bp+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.19155bf0912e8p+7",
+    "win": "-0x1.165f9a6211dfap+9",
+    "errno": 0,
+    "math": "-0x1.165f9a6211dfap+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.14a84d77e7346p+6",
+    "win": "0x1.bd4d7e5013fdbp+7",
+    "errno": 0,
+    "math": "0x1.bd4d7e5013fddp+7",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.14a84e0000000p+6",
+    "win": "0x1.bd4d7e0000000p+7",
+    "errno": 0,
+    "math": "0x1.bd4d7f6fdf04bp+7",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.14a84d77e7346p+6",
+    "win": "0x1.bd4d7e5013fdbp+7",
+    "errno": 0,
+    "math": "0x1.bd4d7e5013fddp+7",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.5ef951ccd8062p+5",
+    "win": "-0x1.eaffbdac1e2c5p+6",
+    "errno": 0,
+    "math": "-0x1.eaffbdac1e2c3p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.5ef9520000000p+5",
+    "win": "-0x1.eaffbc0000000p+6",
+    "errno": 0,
+    "math": "-0x1.eaffbd509dde0p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.5ef951ccd8062p+5",
+    "win": "-0x1.eaffbdac1e2c5p+6",
+    "errno": 0,
+    "math": "-0x1.eaffbdac1e2c3p+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.3d9cae178b34cp+7",
+    "win": "0x1.422dda2a17de8p+9",
+    "errno": 0,
+    "math": "0x1.422dda2a17de7p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.3d9cae0000000p+7",
+    "win": "0x1.422dd80000000p+9",
+    "errno": 0,
+    "math": "0x1.422dda0c48a00p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.3d9cae178b34cp+7",
+    "win": "0x1.422dda2a17de8p+9",
+    "errno": 0,
+    "math": "0x1.422dda2a17de7p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.495c2feb9c13ep+6",
+    "win": "-0x1.1ab2e09e6b4e9p+8",
+    "errno": 0,
+    "math": "-0x1.1ab2e09e6b4e8p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.495c300000000p+6",
+    "win": "-0x1.1ab2e00000000p+8",
+    "errno": 0,
+    "math": "-0x1.1ab2e0bdbcb09p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.495c2feb9c13ep+6",
+    "win": "-0x1.1ab2e09e6b4e9p+8",
+    "errno": 0,
+    "math": "-0x1.1ab2e09e6b4e8p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.13914b9ed825fp+7",
+    "win": "-0x1.0f559520190b1p+9",
+    "errno": 0,
+    "math": "-0x1.0f559520190b0p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.13914c0000000p+7",
+    "win": "-0x1.0f55960000000p+9",
+    "errno": 0,
+    "math": "-0x1.0f55953952e20p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.13914b9ed825fp+7",
+    "win": "-0x1.0f559520190b1p+9",
+    "errno": 0,
+    "math": "-0x1.0f559520190b0p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.ca7629ba8ccc8p+6",
+    "win": "0x1.ab644bce1bd59p+8",
+    "errno": 0,
+    "math": "0x1.ab644bce1bd58p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.ca762a0000000p+6",
+    "win": "0x1.ab644c0000000p+8",
+    "errno": 0,
+    "math": "0x1.ab644c205bcd2p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.ca7629ba8ccc8p+6",
+    "win": "0x1.ab644bce1bd59p+8",
+    "errno": 0,
+    "math": "0x1.ab644bce1bd58p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.5926473d09bdcp+6",
+    "win": "0x1.290ba63858ca5p+8",
+    "errno": 0,
+    "math": "0x1.290ba63858ca6p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.5926480000000p+6",
+    "win": "0x1.290ba80000000p+8",
+    "errno": 0,
+    "math": "0x1.290ba7115561ap+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.5926473d09bdcp+6",
+    "win": "0x1.290ba63858ca5p+8",
+    "errno": 0,
+    "math": "0x1.290ba63858ca6p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.edc20ed235b98p+6",
+    "win": "-0x1.d92dd680f605ep+8",
+    "errno": 0,
+    "math": "-0x1.d92dd680f605dp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.edc20e0000000p+6",
+    "win": "-0x1.d92dd60000000p+8",
+    "errno": 0,
+    "math": "-0x1.d92dd563e8febp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.edc20ed235b98p+6",
+    "win": "-0x1.d92dd680f605ep+8",
+    "errno": 0,
+    "math": "-0x1.d92dd680f605dp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.d56456b431474p+6",
+    "win": "0x1.b85e7e912fcfcp+8",
+    "errno": 0,
+    "math": "0x1.b85e7e912fcfbp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.d564560000000p+6",
+    "win": "0x1.b85e7e0000000p+8",
+    "errno": 0,
+    "math": "0x1.b85e7dbab7dbap+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.d56456b431474p+6",
+    "win": "0x1.b85e7e912fcfcp+8",
+    "errno": 0,
+    "math": "0x1.b85e7e912fcfbp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.3cb147e58798cp+6",
+    "win": "0x1.09ad5d6c92a12p+8",
+    "errno": 0,
+    "math": "0x1.09ad5d6c92a12p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.3cb1480000000p+6",
+    "win": "0x1.09ad5c0000000p+8",
+    "errno": 0,
+    "math": "0x1.09ad5d8975e6ep+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.3cb147e58798cp+6",
+    "win": "0x1.09ad5d6c92a12p+8",
+    "errno": 0,
+    "math": "0x1.09ad5d6c92a12p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.351fcbca9b6b6p+6",
+    "win": "0x1.0170ce9857b74p+8",
+    "errno": 0,
+    "math": "0x1.0170ce9857b74p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.351fcc0000000p+6",
+    "win": "0x1.0170ce0000000p+8",
+    "errno": 0,
+    "math": "0x1.0170ced2496c5p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.351fcbca9b6b6p+6",
+    "win": "0x1.0170ce9857b74p+8",
+    "errno": 0,
+    "math": "0x1.0170ce9857b74p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.047376265b2e2p+7",
+    "win": "0x1.f65cbfb48cfa2p+8",
+    "errno": 0,
+    "math": "0x1.f65cbfb48cfa1p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.0473760000000p+7",
+    "win": "0x1.f65cbe0000000p+8",
+    "errno": 0,
+    "math": "0x1.f65cbf573dbe4p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.047376265b2e2p+7",
+    "win": "0x1.f65cbfb48cfa2p+8",
+    "errno": 0,
+    "math": "0x1.f65cbfb48cfa1p+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.8ae45764053c0p+2",
+    "win": "0x1.452617454dfdfp+2",
+    "errno": 0,
+    "math": "0x1.452617454dfe0p+2",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.8ae4580000000p+2",
+    "win": "0x1.4526180000000p+2",
+    "errno": 0,
+    "math": "0x1.452618542a35cp+2",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.8ae45764053c0p+2",
+    "win": "0x1.452617454dfdfp+2",
+    "errno": 0,
+    "math": "0x1.452617454dfe0p+2",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.2b1bc995ef602p+5",
+    "win": "-0x1.8e2270d5c76bap+6",
+    "errno": 0,
+    "math": "-0x1.8e2270d5c76bbp+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.2b1bca0000000p+5",
+    "win": "-0x1.8e22700000000p+6",
+    "errno": 0,
+    "math": "-0x1.8e2271d35d5edp+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.2b1bc995ef602p+5",
+    "win": "-0x1.8e2270d5c76bap+6",
+    "errno": 0,
+    "math": "-0x1.8e2270d5c76bbp+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.520f71fd1f49cp+7",
+    "win": "0x1.5c3b23ca78bc0p+9",
+    "errno": 0,
+    "math": "0x1.5c3b23ca78bc0p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.520f720000000p+7",
+    "win": "0x1.5c3b240000000p+9",
+    "errno": 0,
+    "math": "0x1.5c3b23ce29095p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.520f71fd1f49cp+7",
+    "win": "0x1.5c3b23ca78bc0p+9",
+    "errno": 0,
+    "math": "0x1.5c3b23ca78bc0p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.dac80e3eb742cp+5",
+    "win": "0x1.6bbe7ea335fadp+7",
+    "errno": 0,
+    "math": "0x1.6bbe7ea335fadp+7",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.dac80e0000000p+5",
+    "win": "0x1.6bbe800000000p+7",
+    "errno": 0,
+    "math": "0x1.6bbe7e6351d35p+7",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.dac80e3eb742cp+5",
+    "win": "0x1.6bbe7ea335fadp+7",
+    "errno": 0,
+    "math": "0x1.6bbe7ea335fadp+7",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.f541ba68c7c10p+6",
+    "win": "0x1.de8f9092a1090p+8",
+    "errno": 0,
+    "math": "0x1.de8f9092a108fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.f541ba0000000p+6",
+    "win": "0x1.de8f900000000p+8",
+    "errno": 0,
+    "math": "0x1.de8f9014309e5p+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.f541ba68c7c10p+6",
+    "win": "0x1.de8f9092a1090p+8",
+    "errno": 0,
+    "math": "0x1.de8f9092a108fp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.4976a6885af24p+6",
+    "win": "0x1.17adae6d6ca7cp+8",
+    "errno": 0,
+    "math": "0x1.17adae6d6ca7bp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.4976a60000000p+6",
+    "win": "0x1.17adae0000000p+8",
+    "errno": 0,
+    "math": "0x1.17adadd7429bfp+8",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.4976a6885af24p+6",
+    "win": "0x1.17adae6d6ca7cp+8",
+    "errno": 0,
+    "math": "0x1.17adae6d6ca7bp+8",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.2c92227547dfcp+7",
+    "win": "-0x1.2e87a9e14b39bp+9",
+    "errno": 0,
+    "math": "-0x1.2e87a9e14b39bp+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.2c92220000000p+7",
+    "win": "-0x1.2e87aa0000000p+9",
+    "errno": 0,
+    "math": "-0x1.2e87a904a15b3p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.2c92227547dfcp+7",
+    "win": "-0x1.2e87a9e14b39bp+9",
+    "errno": 0,
+    "math": "-0x1.2e87a9e14b39bp+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.3d42c1a00a0eep+7",
+    "win": "0x1.41bc026334128p+9",
+    "errno": 0,
+    "math": "0x1.41bc026334127p+9",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.3d42c20000000p+7",
+    "win": "0x1.41bc020000000p+9",
+    "errno": 0,
+    "math": "0x1.41bc02dcad00ap+9",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.3d42c1a00a0eep+7",
+    "win": "0x1.41bc026334128p+9",
+    "errno": 0,
+    "math": "0x1.41bc026334127p+9",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.462b7434dfaa0p+2",
+    "win": "0x1.a9819e2ec6b40p+1",
+    "errno": 0,
+    "math": "0x1.a9819e2ec6b40p+1",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.462b740000000p+2",
+    "win": "0x1.a9819e0000000p+1",
+    "errno": 0,
+    "math": "0x1.a9819d8d468e3p+1",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.462b7434dfaa0p+2",
+    "win": "0x1.a9819e2ec6b40p+1",
+    "errno": 0,
+    "math": "0x1.a9819e2ec6b40p+1",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "-0x1.c3f23319f8e50p+4",
+    "win": "-0x1.0cdc2b1426fd0p+6",
+    "errno": 0,
+    "math": "-0x1.0cdc2b1426fcfp+6",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "-0x1.c3f2340000000p+4",
+    "win": "-0x1.0cdc2e0000000p+6",
+    "errno": 0,
+    "math": "-0x1.0cdc2c8dd26a4p+6",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "-0x1.c3f23319f8e50p+4",
+    "win": "-0x1.0cdc2b1426fd0p+6",
+    "errno": 0,
+    "math": "-0x1.0cdc2b1426fcfp+6",
+    "pole": false
+  },
+  {
+    "name": "lgamma",
+    "input": "0x1.084f49654cf70p+3",
+    "win": "0x1.21b25389ca5c8p+3",
+    "errno": 0,
+    "math": "0x1.21b25389ca5c8p+3",
+    "pole": false
+  },
+  {
+    "name": "lgammaf",
+    "input": "0x1.084f4a0000000p+3",
+    "win": "0x1.21b2540000000p+3",
+    "errno": 0,
+    "math": "0x1.21b254c6ddf7ap+3",
+    "pole": false
+  },
+  {
+    "name": "lgammal",
+    "input": "0x1.084f49654cf70p+3",
+    "win": "0x1.21b25389ca5c8p+3",
+    "errno": 0,
+    "math": "0x1.21b25389ca5c8p+3",
+    "pole": false
+  }
+]
