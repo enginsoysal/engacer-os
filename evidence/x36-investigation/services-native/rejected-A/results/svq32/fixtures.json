@@ -1,0 +1,11 @@
+{
+  "svqqa": {
+    "product": "{94A8B075-B1F2-46A6-B8EF-B1BA5037FFF7}",
+    "arch": "Intel;1033",
+    "files": {
+      "svqqa.exe": "cc9d657507ad48b6f5179e172b8c0918b33554cb3c06fe83ef9ef8313332e163"
+    },
+    "sha256": "a69c998a8a0911d38b19e76ef26d7282aa0a464bc5ea374c34143c07a8df8208"
+  },
+  "challenge": "1d33cdf175b25298ab6233769ab1a83ab1dd4afc9c3242369eaf82987dac8ab8"
+}

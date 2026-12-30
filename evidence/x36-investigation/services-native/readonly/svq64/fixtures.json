@@ -1,0 +1,13 @@
+{
+  "svqqa": {
+    "product": "{E6EA108B-2F18-4722-9EB9-B3964964D836}",
+    "arch": "x64;1033",
+    "files": {
+      "svqqa.exe": "12453587fb40d806bc7177232853e5d6e3d696df7517ed324d99b29e17baade6",
+      "child.exe": "74721d11e4942d16bb7ca4f4da2b6978c51f6a4d180abb7a81471f2c7d2030fd",
+      "worker.exe": "a465757d0d34a15c8a03403b2f8497dfff002d697d62b22927a4d613c0e5884b"
+    },
+    "sha256": "c2860b67c5856e7a1ee6fb25596ffc7a1f2674cfb76f53d0ef575d2c7579e173"
+  },
+  "challenge": "1d33cdf175b25298ab6233769ab1a83ab1dd4afc9c3242369eaf82987dac8ab8"
+}

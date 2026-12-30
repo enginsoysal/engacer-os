@@ -1,0 +1,833 @@
+[
+  {
+    "connected": true,
+    "targets": {
+      "1073742327": "LoadLibraryW",
+      "1073742343": "GetProcAddress",
+      "1073742583": "LoadLibraryA",
+      "1073742663": "GetVersion",
+      "1073743479": "GetModuleHandleW",
+      "1073743495": "GetModuleHandleA",
+      "1073743687": "GetSystemInfo",
+      "1073743703": "GetNativeSystemInfo",
+      "1073743767": "GetVersionExA",
+      "1073743783": "GetVersionExW",
+      "1073745751": "LoadLibraryExW",
+      "1073745799": "IsWow64Process",
+      "1073745815": "IsWow64Process2",
+      "1074798913": "MessageBoxIndirectW",
+      "1074825854": "IsProcessorFeaturePresent"
+    },
+    "globals": {
+      "spaces142": 7962688,
+      "active_space142": 7988336
+    }
+  },
+  {
+    "api": "LoadLibraryA",
+    "pc": "0x400002f7",
+    "return_to": "0x4010da",
+    "result": 1073807360,
+    "path": "KERNEL32.DLL",
+    "space": 0,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4010f6",
+    "result": 1073743808,
+    "module": "0x40010000",
+    "name": "CreateProcessA",
+    "space": 0,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x40111a",
+    "result": 0,
+    "module": "0x40010000",
+    "name": "MissingSpawn296",
+    "space": 0,
+    "slot": 0,
+    "last": 127
+  },
+  {
+    "api": "GetVersion",
+    "pc": "0x40000347",
+    "return_to": "0x4034f4",
+    "result": 1248133130,
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "GetModuleHandleA",
+    "pc": "0x40000687",
+    "return_to": "0x40681e",
+    "result": 1073807360,
+    "path": "KERNEL32",
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x406839",
+    "result": 1073744688,
+    "module": "0x40010000",
+    "name": "SetDefaultDllDirectories",
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\UXTHEME.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\USERENV.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\SETUPAPI.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\APPHELP.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\PROPSYS.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\DWMAPI.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\CRYPTBASE.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\OLEACC.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\CLBCATQ.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\NTMARTA.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetModuleHandleA",
+    "pc": "0x40000687",
+    "return_to": "0x40681e",
+    "result": 0,
+    "path": "VERSION",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\VERSION.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetModuleHandleA",
+    "pc": "0x40000687",
+    "return_to": "0x40681e",
+    "result": 0,
+    "path": "SHFOLDER",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\SHFOLDER.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetModuleHandleA",
+    "pc": "0x40000687",
+    "return_to": "0x40681e",
+    "result": 0,
+    "path": "SHLWAPI",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x406802",
+    "result": 0,
+    "path": "C:\\Windows\\System32\\SHLWAPI.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "GetModuleHandleA",
+    "pc": "0x40000687",
+    "return_to": "0x40681e",
+    "result": 1073807360,
+    "path": "KERNEL32",
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x406839",
+    "result": 1073745760,
+    "module": "0x40010000",
+    "name": "GetUserDefaultUILanguage",
+    "space": 1,
+    "slot": 0,
+    "last": 0
+  },
+  {
+    "api": "GetModuleHandleA",
+    "pc": "0x40000687",
+    "return_to": "0x40681e",
+    "result": 1074135040,
+    "path": "SHELL32",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x406839",
+    "result": 1073745776,
+    "module": "0x40060000",
+    "name": "680",
+    "space": 1,
+    "slot": 0,
+    "last": 183
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x402112",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 87
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 87
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 87
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1073744704,
+    "module": "0x40010000",
+    "name": "SetDllDirectoryW",
+    "space": 1,
+    "slot": 0,
+    "last": 87
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1074825854,
+    "module": "0x40010000",
+    "name": "IsProcessorFeaturePresent",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "IsProcessorFeaturePresent",
+    "pc": "0x40108a7e",
+    "return_to": "0x50002bb9",
+    "feature": 10,
+    "sp": "0x5feff920"
+  },
+  {
+    "api": "FeatureReturn",
+    "pc": "0x50002bb9",
+    "sp": "0x5feff928",
+    "result": 1
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 0,
+    "module": "0x40010000",
+    "name": "GetVersionEx",
+    "space": 1,
+    "slot": 0,
+    "last": 127
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1073743776,
+    "module": "0x40010000",
+    "name": "GetVersionExW",
+    "space": 1,
+    "slot": 0,
+    "last": 127
+  },
+  {
+    "api": "GetVersionExW",
+    "pc": "0x400007a7",
+    "return_to": "0x50002bb9",
+    "result": 1,
+    "size": 284,
+    "major": 10,
+    "minor": 0,
+    "build": 19045,
+    "platform": 2,
+    "space": 1,
+    "slot": 0,
+    "last": 127
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183021,
+    "module": "0x50000000",
+    "name": "Free",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1073742928,
+    "module": "0x40010000",
+    "name": "GetCurrentProcess",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1073745808,
+    "module": "0x40010000",
+    "name": "IsWow64Process2",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "IsWow64Process2",
+    "pc": "0x40000f97",
+    "return_to": "0x50002bb9",
+    "result": 1,
+    "handle": "0xffffffff",
+    "machine": 332,
+    "native": 34404,
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1073745792,
+    "module": "0x40010000",
+    "name": "IsWow64Process",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "IsWow64Process",
+    "pc": "0x40000f87",
+    "return_to": "0x50002bb9",
+    "result": 1,
+    "handle": "0xffffffff",
+    "machine": 1,
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183641,
+    "module": "0x50000000",
+    "name": "Int64Op",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 1342177280,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\System.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x4068a9",
+    "result": 1342183287,
+    "module": "0x50000000",
+    "name": "Call",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x50002207",
+    "result": 1073807360,
+    "path": "kernel32",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "GetProcAddress",
+    "pc": "0x40000207",
+    "return_to": "0x5000165d",
+    "result": 1074825854,
+    "module": "0x40010000",
+    "name": "IsProcessorFeaturePresent",
+    "space": 1,
+    "slot": 0,
+    "last": 80
+  },
+  {
+    "api": "IsProcessorFeaturePresent",
+    "pc": "0x40108a7e",
+    "return_to": "0x50002bb9",
+    "feature": 10,
+    "sp": "0x5feff61c"
+  },
+  {
+    "api": "FeatureReturn",
+    "pc": "0x50002bb9",
+    "sp": "0x5feff624",
+    "result": 1
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\UAC.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x402112",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\UAC.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 127
+  },
+  {
+    "api": "GetModuleHandleW",
+    "pc": "0x40000677",
+    "return_to": "0x402101",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\UAC.dll",
+    "space": 1,
+    "slot": 0,
+    "last": 126
+  },
+  {
+    "api": "LoadLibraryExW",
+    "pc": "0x40000f57",
+    "return_to": "0x402112",
+    "result": 0,
+    "path": "C:\\Users\\Owner\\AppData\\Temp\\nsk0002.TMP\\UAC.dll",
+    "flags": "0x8",
+    "space": 1,
+    "slot": 0,
+    "last": 127
+  },
+  {
+    "detach": "OK",
+    "cleared": 15
+  }
+]
