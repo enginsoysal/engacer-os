@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Both original setup programs loaded UAC.dll and later exited with 0xffffffff. A separate Firefox MSI trial verified 76 temporary files before a child exited with code 2. Firefox was not installed. X35 remains the public download.
+**X36.11 · Native API development.** A developer replay of the original MSI again reached setup and exited 2. Two directory denials were observed before a successful creation. Cause unresolved. No registration or observed 1117. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -133,6 +133,7 @@ Each row links to tested development code. The string-copy report includes a rep
 | [Local service status](https://github.com/enginsoysal/engacer-os/tree/135251fc5759ee671d2cff474373cd4666ea0ac0/evidence/x36-investigation/services-native) | n/a | Cross-architecture status queries and read-only outputs verified |
 | [Dialog and GUI waits](https://github.com/enginsoysal/engacer-os/tree/f16ee2dcc5af340d20f2590580db6959e73549a2/evidence/x36-investigation/dialogs-native) | n/a | Ten QEMU boots with separate dialog, message and input idle checks |
 | [Local UI callbacks and Firefox MSI](https://github.com/enginsoysal/engacer-os/tree/130f460514011561a9136d09b7a4eb0f955c46d2/evidence/x36-investigation/localui-native) | n/a | 78 imports resolved, 76 temporary files verified, installation failed |
+| [Installer diagnostics](https://github.com/enginsoysal/engacer-os/tree/a7ec1c8e16d89499b7fd75f4bff2480d1979f955/evidence/x36-investigation/diagchild-native) | n/a | 346 traced child returns, exit 2, eight altered logs rejected |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
