@@ -1,0 +1,2 @@
+# AMD64 counted strings, heap and file handles
+Replay with python -B verify.py. A private x64 MSI records borrowed UTF16 aliasing, independent process heap storage for DOS-to-NT path conversions and final component offsets across six inputs, before and after release. NtClose closes the new file. The same stale handle must fail on further writes. Compare the full file on V6 with the independent 128-byte seed. Only the guest profile is used.
