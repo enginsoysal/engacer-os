@@ -3780,6 +3780,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"powf"))return crt_powf36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-time-l1-1-0.dll")){
+  if(equal8(name,"_time64"))return f_time;
   if(equal8(name,"_Getmonths"))return crt_months36;
   if(equal8(name,"_W_Getmonths"))return crt_wmonths36;
   if(equal8(name,"_Getdays"))return crt_days36;
