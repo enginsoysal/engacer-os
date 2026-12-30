@@ -3837,8 +3837,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"qsort"))return f_qsort;
  }
  if(name&&!case8(dll,"api-ms-win-crt-string-l1-1-0.dll")){
-  if(equal8(name,"isalnum"))return crt_alnum36;
-  if(equal8(name,"isalpha"))return crt_alpha36;
+  if(equal8(name,"isalnum"))return f_isalnum;
+  if(equal8(name,"isalpha"))return f_isalpha;
   if(equal8(name,"strcat"))return f_strcat;
   if(equal8(name,"strncat"))return crt_strncat36;
   if(equal8(name,"strpbrk"))return crt_strpbrk36;

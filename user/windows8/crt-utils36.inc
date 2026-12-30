@@ -1,9 +1,3 @@
-/* Narrow UCRT character categories in the default C locale. */
-static int MS crt_alpha36(int c){
- int mask=f_isalpha(c);
- return mask?mask|0x100:0;
-}
-static int MS crt_alnum36(int c){return crt_alpha36(c)|crt_digit1413(c);}
 static int MS crt_upper36(int c){return f_islower(c)?c-32:c;}
 static char *MS crt_strncat36(char *dest,const char *src,size_t n){
  char *p=dest;while(*p)++p;
