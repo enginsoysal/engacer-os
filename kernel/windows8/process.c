@@ -80,7 +80,7 @@ typedef struct {unsigned live,generation,object,access;} registry_cap143;
 enum {WINDOWS_WORKER36=0,WINDOWS_ONLINE36=1u<<WINDOWS_WORKER36};
 typedef struct {unsigned affinity36,used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;
 #ifdef ENGINE_M14
- unsigned msi_child19,output_error19;
+ unsigned msi_child19,output_error19,input_idle36;
  engine_sha256_context stdout19;
 #endif
 } process_object142;

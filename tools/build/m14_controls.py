@@ -43,7 +43,7 @@ def prepare(directory,tools):
            'SetEnvironmentVariableW','GetEnvironmentVariableW','ExpandEnvironmentStringsW',
            'GetShortPathNameW','SearchPathW',
            'WritePrivateProfileStringW','GetPrivateProfileStringW','StringFromGUID2','CLSIDFromString','IsProcessorFeaturePresent','GetPrivateProfileIntW','LoadStringW','GetClassNameW','GetWindowThreadProcessId','GetLastActivePopup','TranslateMessage',
-           'OpenSCManagerW','OpenServiceW','QueryServiceStatus','CloseServiceHandle')
+           'OpenSCManagerW','OpenServiceW','QueryServiceStatus','CloseServiceHandle','IsDialogMessageW','GetFocus','SetFocus','MsgWaitForMultipleObjects','WaitForInputIdle')
     offsets=struct.unpack_from('<%dI'%len(names),payload)
     if not all(base+4*len(names)<=a<base+len(payload) for a in offsets) or len(payload)>0x40000:
         raise ValueError('bad control exports or image size')

@@ -410,6 +410,9 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
   if(q->quit){if(op==WUI_WAIT144)return 0;wui_message144 quit={.message=0x12,.wparam=q->quit_code};if(user8(pointer,&quit,sizeof(quit),1))return -998;if(filter.remove)q->quit=0;return 1;}
   int64_t timer=ui_timer_peek144(&filter,pointer,op==WUI_WAIT144);if(timer)return timer;
   if(op==WUI_PEEK144)return 0;if(pointer)return -87;
+#ifdef ENGINE_M14
+  if(!q->count&&!q->quit)process_objects142[spaces142[active_space142]->object].input_idle36=1;
+#endif
   q->waiting=filter;threads142[current142].deadline=ui_timer_deadline144(&filter);threads142[current142].state=T144_GUI;context8=*f;context8.rax=0;w8_active=0;w8_escape();
  }
  return -87;

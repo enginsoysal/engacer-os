@@ -56,6 +56,18 @@ static int WINAPI translate36(const msg36 *m){
  wui_message144 v={.message=m->msg,.wparam=m->wp,.lparam=m->lp,.time=m->time,.x=m->x,.y=m->y};
  return bridge.call(WUI_TRANSLATE36,w?w->native:0,&v);
 }
+static unsigned WINAPI message_wait36(unsigned count,const unsigned *handles,int all,unsigned timeout,unsigned mask){
+ if(!count&&(mask&32u)&&!(mask&~0x1dffu)){
+  for(unsigned i=0;i<WUI_WINDOWS144;i++){
+   window36 *w=windows+i;
+   if(w->id&&w->invalid&&w->thread==bridge.tid()&&visible(w->id))return 0;
+  }
+ }
+ return bridge.message_wait(count,handles,all,timeout,mask);
+}
+static unsigned WINAPI input_idle36(unsigned handle,unsigned timeout){
+ return bridge.input_idle(handle,timeout);
+}
 static int WINAPI dispatch(const msg36 *m){
  if(!m)return fail(87);
  if(m->msg==0x113&&m->lp){

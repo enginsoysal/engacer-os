@@ -553,6 +553,17 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
    r.result=ui_syscall144(WUI_CLIPBOARD146,args[1],r.pointer,r.argument,0,frame);
    return user8(args[3],&r,sizeof(r),1)?pe32_error1410(998,0):1;
   }
+  if(args[0]==WUI_GETFOCUS36){
+   if(args[1]||args[2])return pe32_error1410(87,0);
+   int64_t rc=ui_syscall144(WUI_FOCUS144,0,0,1,0,frame);
+   if(rc<0)return pe32_error1410((unsigned)-rc,0);
+   return user8(args[3],&rc,sizeof(rc),1)?pe32_error1410(998,0):1;
+  }
+  if(args[0]==WUI_KEYSTATE145){
+   if(args[2]||args[3])return pe32_error1410(87,0);
+   int64_t rc=ui_syscall144(WUI_KEYSTATE145,args[1],0,0,0,frame);
+   return rc<0?pe32_error1410((unsigned)-rc,0):(uint32_t)rc;
+  }
   if(args[0]==WUI_FOCUS144||args[0]==WUI_CAPTURE144){
    uint64_t target=args[1]|((uint64_t)args[2]<<32);
    int64_t previous=ui_syscall144(args[0],target,0,0,0,frame);
@@ -633,11 +644,22 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  }
  if((args[0]>>29)==5&&(api==X86_SET24||api==X86_RESET24||api==X86_WAIT24||api==X86_CLOSE_HANDLE1410))
   return named_operation36(frame,api,args);
- if(api==X86_WAIT_MANY36){
+ if(api==X86_INPUT_IDLE36){
+  if((args[0]>>29)!=1)return pe32_error1410(6,UINT32_MAX);
+  thread142 *t=threads142+current142;
+  t->wait_count=1;t->wait_all=16;t->alertable=0;
+  t->wait_handles[0]=W8_PROCESS_TAG|(args[0]&(PROCESS_TAG27-1));
+  int64_t rc=finish_wait142(frame,t,args[1]);
+  return rc<0?pe32_error1410((unsigned)-rc,UINT32_MAX):(uint32_t)rc;
+ }
+ if(api==X86_WAIT_MANY36||api==X86_MESSAGE_WAIT36){
   uint32_t tokens[32];
   unsigned n=args[0];
-  if(!n||n>32||!args[1])return pe32_error1410(87,UINT32_MAX);
-  if(user8(args[1],tokens,n*4,0))return pe32_error1410(998,UINT32_MAX);
+  unsigned messages=api==X86_MESSAGE_WAIT36;
+  if((messages?(n>31||(args[4]&~0x1dffu)):(!n||n>32))||(n&&!args[1]))
+   return pe32_error1410(87,UINT32_MAX);
+  if(n&&user8(args[1],tokens,n*4,0))return pe32_error1410(998,UINT32_MAX);
+  if(messages&&!ui_queue144(active_space142,current142,1))return pe32_error1410(8,UINT32_MAX);
   thread142 *t=threads142+current142;
   for(unsigned i=0;i<n;++i){
    uint32_t h=tokens[i];
@@ -649,7 +671,8 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
    else if((h>>28)==8||(h>>30)==1)t->wait_handles[i]=h;
    else return pe32_error1410(6,UINT32_MAX);
   }
-  t->wait_count=n;t->wait_all=!!args[2];t->alertable=0;
+  t->message_wait_mask=messages?args[4]:0;
+  t->wait_count=n;t->wait_all=(messages?2:0)|!!args[2];t->alertable=0;
   int64_t result=finish_wait142(frame,t,args[3]);
   return result<0?pe32_error1410((unsigned)-result,UINT32_MAX):(uint32_t)result;
  }

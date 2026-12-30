@@ -36,17 +36,18 @@ static int64_t MS dialog_proc145(HANDLE h,unsigned message,uint64_t wp,int64_t l
  return dialog_default145(h,message,wp,lp);
 }
 static HANDLE dialog_first145(dialog_context145*d,HANDLE after){
- unsigned start=0;for(unsigned n=0;n<d->child_count;++n)if(d->children[n]==after){start=n+1;break;}
- for(unsigned n=0;n<d->child_count;++n){HANDLE h=d->children[(start+n)%d->child_count];ui_window_runtime144*w=ui_window_lookup144(h);if(w&&(w->description.style&0x10000)&&w->description.visible&&w->description.enabled)return h;}
+ unsigned start=0,reverse=after&&(f_GetKeyState(16)&0x8000);
+ for(unsigned n=0;n<d->child_count;++n)if(d->children[n]==after){start=reverse?n:n+1;break;}
+ for(unsigned n=0;n<d->child_count;++n){HANDLE h=d->children[(reverse?start+d->child_count-1-n:start+n)%d->child_count];ui_window_runtime144*w=ui_window_lookup144(h);if(w&&(w->description.style&0x10000)&&w->description.visible&&w->description.enabled)return h;}
  return 0;
 }
 static int MS f_IsDialogMessageW(HANDLE h,const ui_msg144*m){
  dialog_context145*d=dialog_find145(h);if(!d||!m||m->message!=0x100)return 0;
  HANDLE at=m->window;for(unsigned n=0;at&&at!=h&&n<WUI_WINDOWS144;++n){ui_window_runtime144*w=ui_window_lookup144(at);at=w?w->description.parent:0;}if(at!=h)return 0;
- if(m->wp==9){HANDLE next=dialog_first145(d,f_GetFocus());if(next)f_SetFocus(next);return 1;}
+ if(m->wp==9){HANDLE next=dialog_first145(d,f_GetFocus());if(!next)return 0;f_SetFocus(next);return f_GetFocus()==next;}
  if(m->wp==13||m->wp==27){unsigned id=m->wp==27?2:1;
-  if(m->wp==13)for(unsigned n=0;n<d->child_count;++n){ui_window_runtime144*w=ui_window_lookup144(d->children[n]);if(w&&control_kind144(w->class_->name)==C144_BUTTON&&(w->description.style&15)==1&&w->description.enabled){id=(unsigned)w->id;break;}}
-  HANDLE button=f_GetDlgItem(h,(int)id);f_SendMessageW(h,0x111,id,(int64_t)button);return 1;
+  if(m->wp==13)for(unsigned n=0;n<d->child_count;++n){ui_window_runtime144*w=ui_window_lookup144(d->children[n]);if(w&&control_kind144(w->class_->name)==C144_BUTTON&&(w->description.style&15)==1){if(!w->description.enabled)return 0;id=(unsigned)w->id;break;}}
+  HANDLE button=f_GetDlgItem(h,(int)id);if(button&&!f_IsWindowEnabled(button))return 0;f_SendMessageW(h,0x111,id,(int64_t)button);return 1;
  }
  return 0;
 }

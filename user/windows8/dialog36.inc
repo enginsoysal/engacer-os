@@ -60,6 +60,51 @@ static int WINAPI dialog_proc36(unsigned id,unsigned msg,u32 wp,u32 lp){
  }
  return default_proc36(id,msg,wp,lp);
 }
+static unsigned WINAPI get_focus36(void){
+ uint64_t native=0;
+ if(!bridge.call(WUI_GETFOCUS36,0,&native))return 0;
+ return local_owner36(native);
+}
+static unsigned WINAPI set_focus36(unsigned id){
+ window36 *w=lookup(id);if(id&&!w)return fail(1400);
+ uint64_t previous=0;
+ if(!bridge.call(WUI_FOCUS144,w?w->native:0,&previous))return 0;
+ return local_owner36(previous);
+}
+/* Creation sequence, not reusable slot index, determines tab order. */
+static int WINAPI dialog_key36(unsigned id,const msg36 *m){
+ window36 *dialog=lookup(id);
+ if(!dialog||!dialog->dialog||!m||m->msg!=0x100)return 0;
+ window36 *target=lookup(m->window);
+ for(unsigned depth=0;target&&target!=dialog&&depth<WUI_WINDOWS144;depth++)
+  target=lookup(target->parent);
+ if(target!=dialog)return 0;
+ if(m->wp==9){
+  unsigned current=get_focus36(),next=0,wrap=0;
+  int reverse=bridge.call(WUI_KEYSTATE145,16,0)&128;
+  for(unsigned i=0;i<WUI_WINDOWS144;i++){
+   window36 *w=windows+i;unsigned n=w->id;
+   if(!n||w->parent!=id||!(w->style&0x10000)||!enabled(n)||!visible(n))continue;
+   if(!wrap||(reverse?n>wrap:n<wrap))wrap=n;
+   if((reverse?n<current:n>current)&&(!next||(reverse?n>next:n<next)))next=n;
+  }
+  if(!next)next=wrap;
+  return next&&bridge.call(WUI_FOCUS144,lookup(next)->native,0);
+ }
+ if(m->wp!=13&&m->wp!=27)return 0;
+ unsigned cmd=m->wp==27?2:1,button=0;
+ for(unsigned i=0;i<WUI_WINDOWS144;i++){
+  window36 *w=windows+i;
+  if(!w->id||w->parent!=id)continue;
+  if(m->wp==13&&w->kind==BUTTON36&&(w->style&15)==1){
+   cmd=(unsigned)w->control;button=w->id;break;
+  }
+  if((unsigned)w->control==cmd)button=w->id;
+ }
+ if(button&&!enabled(button))return 0;
+ message(id,0x111,cmd&65535,button);
+ return 1;
+}
 static unsigned build_dialog36(unsigned instance,const u16 *name,unsigned owner,proc36 proc,u32 param,dialog36 *d){
  const void *data=0;unsigned size=0;
  if(owner&&!lookup(owner))return fail(1400);
@@ -132,12 +177,7 @@ static int WINAPI modal36(unsigned instance,const u16 *name,unsigned owner,proc3
  while(id&&!d.ended){
   msg36 m;int rc=get_msg(&m,0,0,0);
   if(rc<=0){if(!rc)post_quit((int)m.wp);d.result=rc<0?-1:0;break;}
-  window36 *target=lookup(m.window);
-  if(target&&(target->parent==id||m.window==id)&&m.msg==0x100&&(m.wp==13||m.wp==27)){
-   unsigned command=m.wp==27?2:1;
-   unsigned button=item36(id,(int)command);
-   if(!button||enabled(button))message(id,0x111,command,button);
-  }else dispatch(&m);
+  if(!dialog_key36(id,&m)){translate36(&m);dispatch(&m);}
  }
  if(lookup(id))destroy(id);
  if(restore&&lookup(owner))enable(owner,1);

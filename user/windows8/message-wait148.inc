@@ -1,3 +1,9 @@
+static unsigned MS f_WaitForInputIdle(HANDLE process,unsigned timeout){
+ w8_wait_request142 request={.all=16,.count=1,.timeout=timeout,.handles={process}};
+ int64_t result=(int64_t)sys8(W8_SYS_WAIT_OBJECTS,(uintptr_t)&request,0,0,0,0);
+ if(result<0){last8((unsigned)-result);return UINT32_MAX;}
+ return (unsigned)result;
+}
 static unsigned MS f_MsgWaitForMultipleObjectsEx(unsigned count,const HANDLE *handles,
                                                  unsigned timeout,unsigned mask,unsigned flags){
  if(count>31||(count&&!handles)||(flags&~7u)||(mask&~0x1dffu)){last8(87);return UINT32_MAX;}

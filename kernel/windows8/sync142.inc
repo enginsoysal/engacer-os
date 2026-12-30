@@ -90,6 +90,20 @@ static unsigned memory_notification_signaled1411(const sync_object142 *object){
 /* Returns -1 while unsatisfied, other negative values encode API errors. */
 static int64_t evaluate_wait142(thread142*t,unsigned consume){
 #ifdef ENGINE_M14
+ /* Internal wait kind 16 watches the first idle transition of a process.
+    It cannot consume a sync object or be combined with a multiwait. */
+ if(t->wait_all==16){
+  int i=process_handle_slot142(t->wait_handles[0]);
+  if(i<0)return -6;
+  process_handle142 *h=spaces142[active_space142]->handles+i;
+  if(h->kind!=1)return -6;
+  if(!(h->access&0x100000u))return -5;
+  process_object142 *o=process_objects142+h->object;
+  if(o->input_idle36)return 0;
+  if(!o->live||o->slot>=SPACES142||!spaces142[o->slot])return -6;
+  for(unsigned j=0;j<THREADS142;j++)if(ui_queues144[o->slot][j])return -1;
+  return 0; /* A process without a GUI queue has no pending GUI initialization. */
+ }
  unsigned messages=(t->wait_all&2)!=0;
  unsigned message_ready=messages&&ui_message_ready148((unsigned)(t-threads142),
                                       t->message_wait_mask,t->wait_all&4);
@@ -169,6 +183,12 @@ static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeo
  int64_t result=evaluate_wait142(thread,1);
  if(result!=-1)return result;
  if(!timeout)return 258;
+#ifdef ENGINE_M14
+ if((thread->wait_all&2)&&(thread->message_wait_mask&7)){
+  wui_queue144 *q=ui_queue144(active_space142,current142,0);
+  if(q&&!q->count&&!q->quit)process_objects142[spaces142[active_space142]->object].input_idle36=1;
+ }
+#endif
  thread->state=T142_OBJECT;
  thread->deadline=timeout==UINT32_MAX?UINT64_MAX:m3_clock_ticks()*10+timeout;
  context8=*frame;context8.rax=0;w8_active=0;w8_escape();
@@ -176,7 +196,9 @@ static int64_t finish_wait142(trap_frame *frame,thread142 *thread,unsigned timeo
 static int64_t wait_objects142(trap_frame*f,uint64_t address){
  w8_wait_request142 r;if(user8(address,&r,sizeof(r),0))return -87;
 #ifdef ENGINE_M14
- if(r.all&2){
+ if(r.all==16){
+  if(r.count!=1||r.pad)return -87;
+ }else if(r.all&2){
   if(r.count>31||r.all>15||(r.pad&~0x1dffu))return -87;
   if(!ui_queue144(active_space142,current142,1))return -8;
   threads142[current142].message_wait_mask=r.pad;
