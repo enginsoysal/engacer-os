@@ -2390,6 +2390,11 @@ static unsigned dll_leaf_suffix8(const char *name,char out[256]){
 #endif
 static unsigned module_path_alias36(const char *path,char *out,unsigned cap){
 #ifdef ENGINE_M14
+ if(!case8(path,SYSTEM_K32_PATH36)){
+  if(cap<sizeof(SYSTEM_K32_WIN36))return 206;
+  copy8(out,SYSTEM_K32_WIN36,cap);
+  return 0;
+ }
  if(!case8(path,SYSTEM_NT_PATH36)){
   if(cap<sizeof(SYSTEM_NT_WIN36))return 206;
   copy8(out,SYSTEM_NT_WIN36,cap);
@@ -2436,7 +2441,7 @@ static HANDLE MS f_GetModuleHandleA(const char*name){
    if(case8(name,system)){last8(126);return 0;}
   }
 #ifdef ENGINE_M14
-  if(id==30)return pe8_ntdll36();
+  if(id==30||id==1)return pe8_system36(id);
 #endif
   return 0x70000000+id*0x10000;
  }
@@ -2462,7 +2467,10 @@ static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out)
   if(!length){last8(126);return 0;}
 #ifdef ENGINE_M14
   if(!case8(text,SYSTEM_NT_WIN36)||(!full_path&&(!case8(text,"ntdll.dll")||!case8(text,"ntdll")))){
-   *out=pe8_ntdll36();if(!*out)last8(126);return *out!=0;
+   *out=pe8_system36(30);if(!*out)last8(126);return *out!=0;
+  }
+  if(!case8(text,SYSTEM_K32_WIN36)||(!full_path&&(!case8(text,"kernel32.dll")||!case8(text,"kernel32")))){
+   *out=pe8_system36(1);if(!*out)last8(126);return *out!=0;
   }
 #endif
   if(full_path){
@@ -2476,6 +2484,10 @@ static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out)
   error=pe8_module_handle1411(path,0,flags,full_path,out);
   if(error==126&&!full_path){
    unsigned provider=provider8(path);
+#ifdef ENGINE_M14
+   if(provider==1||provider==30){*out=pe8_system36(provider);error=*out?0:126;}
+   else
+#endif
    if(provider){*out=0x70000000+provider*0x10000;error=0;}
   }
  }
@@ -2512,7 +2524,7 @@ static void provider_miss1411(const char *library,const char *name){
 static void *MS f_GetProcAddress(HANDLE module,const char*name){
  if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
 #ifdef ENGINE_M14
-  if(module==0x70000000+30*0x10000){last8(126);return 0;}
+  if(module==0x70000000+30*0x10000||module==0x70010000){last8(126);return 0;}
 #endif
   const char *library=provider_names145[(module-0x70000000)/65536];
   void *p=resolve8(library,(uintptr_t)name<65536?0:name,
@@ -2595,7 +2607,7 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
  }
  unsigned id=provider8(provider_name);
 #ifdef ENGINE_M14
- if(id==30)return pe8_ntdll36();
+ if(id==30||id==1)return pe8_system36(id);
 #endif
  if(id)return 0x70000000+id*0x10000;
  char path[256];
@@ -2618,7 +2630,7 @@ static HANDLE MS f_LoadLibraryExA(const char*name,HANDLE file,unsigned flags){WC
 static HANDLE MS f_LoadLibraryA(const char*name){WCHAR wide[256];if(utf8_to16(name,wide,256)<0)return 0;return f_LoadLibraryW(wide);}
 static int MS f_FreeLibrary(HANDLE module){
 #ifdef ENGINE_M14
- if(module==0x70000000+30*0x10000){last8(6);return 0;}
+ if(module==0x70000000+30*0x10000||module==0x70010000){last8(6);return 0;}
 #endif
  for(unsigned id=1;id<PROVIDERS145;++id)if(module==0x70000000+id*0x10000)return 1;if(pe8_release(module))return 1;last8(6);return 0;}
 #ifdef ENGINE_M14
@@ -2636,7 +2648,7 @@ static unsigned module_name36(HANDLE module,void *out,unsigned cap,unsigned wide
  if(path){if(module_path_alias36(path,win,sizeof(win))){last8(206);return 0;}}
  else if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
 #ifdef ENGINE_M14
-  if(module==0x70000000+30*0x10000){last8(126);return 0;}
+  if(module==0x70000000+30*0x10000||module==0x70010000){last8(126);return 0;}
 #endif
   copy8(win,"C:\\Windows\\System32\\",sizeof(win));
   append8(win,provider_names145[(module-0x70000000)/65536],sizeof(win));

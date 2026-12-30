@@ -2268,14 +2268,30 @@ uint64_t pe8_module(const char *name){
 const char*pe8_path(uint64_t base){int i=slot141(base);return i<0?0:modules141[i].path;}
 #ifdef ENGINE_M14
 #include "ntdll36_image.inc"
-static const char system_nt_path36[]=SYSTEM_NT_PATH36;
-enum { embedded_nt36=-2 };
+#include "kernel3236_image.inc"
+typedef struct {
+ unsigned provider;
+ const char *name,*path;
+ const unsigned char *data;
+ size_t size;
+} system_image36;
+static const system_image36 builtin36[]={
+ {30,"ntdll.dll",SYSTEM_NT_PATH36,ntdll36_image,sizeof(ntdll36_image)},
+ {1,"kernel32.dll",SYSTEM_K32_PATH36,kernel3236_image,sizeof(kernel3236_image)}
+};
+#define BUILTIN_COUNT36 (sizeof(builtin36)/sizeof(builtin36[0]))
+static const system_image36 *system_name36(const char *name){
+ for(unsigned i=0;i<BUILTIN_COUNT36;++i)
+  if(!case8(name,builtin36[i].name))return builtin36+i;
+ return 0;
+}
 #endif
 static unsigned read_exact141(int file,uint64_t size,uint64_t off,void *out,unsigned bytes){
 #ifdef ENGINE_M14
- if(file==embedded_nt36){
-  if(size!=sizeof(ntdll36_image)||!range141(off,bytes,size))return 0;
-  memcpy(out,ntdll36_image+off,bytes);
+ if(file<=-2&&file>=-1-(int)BUILTIN_COUNT36){
+  const system_image36 *image=builtin36+(-2-file);
+  if(size!=image->size||!range141(off,bytes,size))return 0;
+  memcpy(out,image->data+off,bytes);
   return 1;
  }
 #endif
@@ -2507,17 +2523,19 @@ static const uintptr_t driver_bad_pointer1413=UINT64_C(0x8000000000000000);
 #ifdef ENGINE_M14
 /* The internal path pointer identifies the embedded source. A path supplied
  * by an application, including an identical spelling, is never trusted. */
-static uint64_t nt_image36(void){
+static uint64_t load_system36(const system_image36 *image){
  if(!modules141[0].state||driver_image1413||inspect141)return 0;
- uint64_t base=pe8_module("ntdll.dll");
- if(!base)base=load141(system_nt_path36,0,0);
+ uint64_t base=pe8_module(image->name);
+ if(!base)base=load141(image->path,0,0);
  int i=slot141(base);
- if(i<=0||!modules141[i].pinned||case8(modules141[i].path,system_nt_path36))return 0;
+ if(i<=0||!modules141[i].pinned||case8(modules141[i].path,image->path))return 0;
  return base;
 }
-uint64_t pe8_ntdll36(void){
+uint64_t pe8_system36(unsigned provider){
  lock_enter142(&loader_lock142);
- uint64_t base=nt_image36();
+ uint64_t base=0;
+ for(unsigned i=0;i<BUILTIN_COUNT36;++i)
+  if(builtin36[i].provider==provider)base=load_system36(builtin36+i);
  lock_leave142(&loader_lock142);
  return base;
 }
@@ -2556,13 +2574,14 @@ static unsigned imports141(module141*m,uint32_t address,uint32_t bytes,unsigned 
        fn=driver_export_import1413(m,dll,symbol,ordinal);
      }
     }else if(!case8(dll,"engacer36.dll")){
-     if(!m->pinned||case8(m->path,system_nt_path36)||!symbol||
+     const system_image36 *owner=system_name36(m->name);
+     if(!owner||!m->pinned||case8(m->path,owner->path)||!symbol||
         len8(symbol)<=3||memcmp(symbol,"Eg_",3))
       fail8("Private system service import declined.");
-     fn=resolve8("ntdll.dll",symbol+3,0);
+     fn=resolve8(owner->name,symbol+3,0);
      if(!fn)fail8("A required native system service is unavailable.");
-    }else if(!case8(dll,"ntdll.dll")){
-     uint64_t base=nt_image36();
+    }else if(system_name36(dll)){
+     uint64_t base=load_system36(system_name36(dll));
      fn=base?pe8_symbol_impl142(base,symbol,ordinal):0;
     }else
 #endif
@@ -2730,8 +2749,8 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  (void)error;
  const char*name=basename141(path);if(!leaf141(name)||len8(path)>=256)fail8("The Windows module path exceeds its bound.");
 #ifdef ENGINE_M14
- unsigned embedded=path==system_nt_path36;
- if(!embedded&&!case8(name,"ntdll.dll")){if(error)*error=126;return 0;}
+ const system_image36 *embedded=system_name36(name);
+ if(embedded&&path!=embedded->path){if(error)*error=126;return 0;}
  if(!embedded&&modules141[0].state&&!dependency_path_owned141(path))return 0;
 #endif
  for(unsigned i=0;i<MODULES141;++i)if(modules141[i].state&&!case8(modules141[i].name,name)){if(modules141[i].subsystem==W8_IMAGE_NATIVE_SUBSYSTEM1413){if(error)*error=193;return 0;}if(case8(modules141[i].path,path))fail8("A DLL with this name is already loaded from another folder.");if(external){if(modules141[i].references==UINT32_MAX)fail8("The Windows module reference quota was reached.");++modules141[i].references;}return (uint64_t)(uintptr_t)modules141[i].base;}
@@ -2751,8 +2770,8 @@ static uint64_t load141_with_search(const char*path,unsigned external,unsigned*e
  int stat,file;
 #ifdef ENGINE_M14
  if(embedded){
-  info=(w8_file_info){.kind=1,.size=sizeof(ntdll36_image)};
-  file=embedded_nt36;
+  info=(w8_file_info){.kind=1,.size=embedded->size};
+  file=-2-(int)(embedded-builtin36);
  }else
 #endif
  {

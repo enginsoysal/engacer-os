@@ -98,7 +98,9 @@ uint64_t pe8_main(void);
 #ifdef ENGINE_M14
 #define SYSTEM_NT_PATH36 "/System/Windows/System32/ntdll.dll"
 #define SYSTEM_NT_WIN36 "C:\\Windows\\System32\\ntdll.dll"
-uint64_t pe8_ntdll36(void);
+#define SYSTEM_K32_PATH36 "/System/Windows/System32/kernel32.dll"
+#define SYSTEM_K32_WIN36 "C:\\Windows\\System32\\kernel32.dll"
+uint64_t pe8_system36(unsigned provider);
 #endif
 int64_t pe8_protect145(uint64_t,uint64_t,unsigned,uint64_t);
 int pe8_release(uint64_t);
