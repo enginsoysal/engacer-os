@@ -459,3 +459,4 @@ WaitNamedPipeA
 GetComputerNameExA
 GetComputerNameW
 QueryFullProcessImageNameA
+GlobalReAlloc

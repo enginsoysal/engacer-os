@@ -132,6 +132,35 @@ unsigned validate_process_heap1411(const void *pointer){
  lock_leave142(&heap_lock142);
  return valid&&!block&&found;
 }
+/* In-place resize for fixed or locked global allocations. Keep the
+ * original block untouched when its adjacent free space is insufficient. */
+size_t global_resize36(void *pointer,size_t requested){
+ if(!pointer||requested>SIZE_MAX-15)return 0;
+ size_t size=requested?(requested+15)&~(size_t)15:16;
+ lock_enter142(&heap_lock142);
+ check_process_heap1411();
+ block8 *b=(block8*)pointer-1;
+ size_t result=0;
+ if(size>b->size){
+  block8 *right=b->next;
+  if(!right||!right->free||(uint8_t*)right!=(uint8_t*)pointer+b->size||
+     size>b->size+sizeof(*right)+right->size)goto done;
+  b->size+=sizeof(*right)+right->size;
+  b->next=right->next;
+ }
+ if(b->size-size>=sizeof(*b)+16){
+  block8 *tail=(block8*)((uint8_t*)pointer+size);
+  *tail=(block8){b->size-size-sizeof(*tail),b->next,1,0};
+  if(tail->next&&tail->next->free){
+   tail->size+=sizeof(*tail)+tail->next->size;
+   tail->next=tail->next->next;
+  }
+  b->size=size;b->next=tail;
+ }
+ result=b->size;
+done:
+ lock_leave142(&heap_lock142);return result;
+}
 void free8(void*p){lock_enter142(&heap_lock142);check_process_heap1411();release142(p);lock_leave142(&heap_lock142);}
 void *realloc8(void*p,size_t n){if(!p)return alloc8(n);if(!n){free8(p);return 0;}block8*b=(block8*)p-1;if(b->size>=n)return p;void*q=alloc8(n);if(!q)return 0;memcpy(q,p,b->size);free8(p);return q;}
 void *calloc8(size_t n,size_t s){if(n&&s>SIZE_MAX/n)return 0;void*p=alloc8(n*s);if(p)memset(p,0,n*s);return p;}
