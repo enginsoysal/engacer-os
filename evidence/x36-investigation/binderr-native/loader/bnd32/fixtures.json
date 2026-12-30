@@ -1,0 +1,15 @@
+{
+  "bndqa": {
+    "product": "{56FF25C2-BF65-4CCA-8DFA-8CE211198E76}",
+    "arch": "Intel;1033",
+    "files": {
+      "bndqa.exe": "4a973222fa948c1a2e9bc74c74d75592b26984454165c17cc7785fb7937c6f6c",
+      "tree.dll": "c97d40313674f49b767b1e4ae49d9f10e8ba07fde59247289726c25df88f302a",
+      "leaf.dll": "30a9e452ff8422be3156e4475774ab315ebf92ba1ca1540ade09d0492ebb044d",
+      "nosym.dll": "9a5a39f5b0965475e5722da7fb8e3b4cade657c73a818d53a8f284f7e09b4323",
+      "nodep.dll": "3703180b81db27322692519c3536ec26c5ed61691422761753cd51954b7c39f2"
+    },
+    "sha256": "fbcef9fb5be74a1624ad246d755dc5c636f34ce2fe5c7a9972c394f9a4f96adf"
+  },
+  "challenge": "e569b8dcbc93de80921be3a9d2860945f38ffca084592ec1f4d890358596712c"
+}
