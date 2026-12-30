@@ -65,3 +65,20 @@ static int32_t MS f_NtQueryDirectoryFile(HANDLE file,HANDLE event,void *apc,void
  uint64_t size;
  return (int32_t)(f_GetFileSizeEx(file,&size)?0xc0000103u:0xc0000008u);
 }
+
+/* Only the current process and MemoryBasicInformation. Reuse the page
+ * walker and allocation bounds. A provider token is not a mapped PE. */
+static int32_t MS nt_query_vm36(HANDLE process,const void *address,unsigned kind,
+                               void *out,size_t bytes,size_t *written){
+ if(kind)return (int32_t)0xc0000003u;
+ if(bytes<sizeof(w8_memory_basic1411))return (int32_t)0xc0000004u;
+ if(process!=UINT64_MAX)return (int32_t)(process?0xc00000bbu:0xc0000008u);
+ if(!nt_writeable8(out,sizeof(w8_memory_basic1411))||
+    (written&&!nt_writeable8(written,sizeof(*written))))return (int32_t)0xc0000005u;
+ unsigned saved=f_GetLastError();
+ size_t count=f_VirtualQuery(address,out,bytes);
+ unsigned error=f_GetLastError();last8(saved);
+ if(!count)return (int32_t)(error==998?0xc0000005u:0xc000000du);
+ if(written)*written=count;
+ return 0;
+}
