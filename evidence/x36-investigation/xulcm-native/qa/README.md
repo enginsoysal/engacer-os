@@ -1,0 +1,3 @@
+# AMD64 USB device instance notifications
+Run python -B verify.py for replay. QMP changes a disposable guest USB topology only after reading an independently verified phase marker from V6. Both callbacks must receive enumeration, startup and removal in the first cycle. One listener is unregistered before the second cycle. Device IDs must roundtrip while attached and be absent after removal. Output includes separate UI-independent observer data. Error codes describe the current Engacer contract only.
+ The QEMU USB 2 port numbers 3 and 4 correspond to xHCI ports 7 and 8 on this controller with four SuperSpeed ports. Each guest instance string must end in the observed QMP port number. The corresponding kernel connect and disconnect events must occur between host actions.
