@@ -1,0 +1,22 @@
+windows8/pe32_apis1410.inc 0bad1b52885aaa284beb7fa6be152144614858336db1e225f987b6860c42c2e4
+windows8/pe32_thread21.inc 08495b9957d2be34447f3c79716d86f1ceb385d347e8781daa2876df4fd3f6e1
+windows8/process.c 2f61133a427bc44f2a7b82edc2c4e7db2a12aed16b5370ceacb61600ec4d2598
+arch/x86_64/interrupts.c 52eeca808565cf55bd9e60cff19dfd4080bc699f0c4cd369838deffa2c535a87
+windows8/pe32_1410.inc 252a5be1befb6196eba5a1d4d715e4b9245769b488a5d7604f70112af7c5868a
+windows8/pe32_args36.inc 582ea6bf0eff727e7efbe3068c746a750d7fd52b536b016d22a18cbfb5b07eb6
+entry, stack, command, identity, standalone launch, two map and four write errors checked
+128 simulated i386 and 128 x64 dispatches matched
+detected 1 PEB link teb[12]=PE32_PEB36
+detected 2 PEB version peb_version36(PE32_PEB36+0xa4)
+detected 3 backing PE32_STACK1410-PE32_STACK_BYTES1410,PE32_STACK_BYTES1410,3
+detected 4 committed threads142[0].committed_stack_low=stack_low;
+detected 5 thread ID teb_address+0x24
+detected 6 stack bounds teb[2]=PE32_STACK1410-PE32_STACK_BYTES1410
+detected 7 entry code_selector=0x3b
+detected 8 dispatch FS (teb>>24)
+detected 9 dispatch FS threads142[current142].teb
+detected 10 descriptor *saved->entry=UINT64_C(0x0040f30000000fff)
+detected 11 slot cleanup *saved->entry=0;
+detected 12 FS restore (uint64_t)saved->high<<32
+detected 13 failed write return user8(*stack,&returning,sizeof(returning),1);
+CPU, OS mappings, PE preflight, ASCII conversion and scheduling simulated. No guest executed.

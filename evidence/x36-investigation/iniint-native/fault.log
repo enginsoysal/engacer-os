@@ -1,0 +1,47 @@
+
+../diag-iniint-36/dbg.elf:	file format elf32-i386
+
+Disassembly of section .text:
+
+401069f5 <f_lstrcpynW>:
+401069f5: 55                           	pushl	%ebp
+401069f6: 89 e5                        	movl	%esp, %ebp
+401069f8: 53                           	pushl	%ebx
+401069f9: 57                           	pushl	%edi
+401069fa: 56                           	pushl	%esi
+401069fb: 8b 4d 10                     	movl	0x10(%ebp), %ecx
+401069fe: 8b 55 0c                     	movl	0xc(%ebp), %edx
+40106a01: 8b 45 08                     	movl	0x8(%ebp), %eax
+40106a04: 85 c0                        	testl	%eax, %eax
+40106a06: 0f 94 c3                     	sete	%bl
+40106a09: 85 d2                        	testl	%edx, %edx
+40106a0b: 0f 94 c7                     	sete	%bh
+40106a0e: 08 df                        	orb	%bl, %bh
+40106a10: 85 c9                        	testl	%ecx, %ecx
+40106a12: 0f 9e c3                     	setle	%bl
+40106a15: 08 fb                        	orb	%bh, %bl
+40106a17: 74 0d                        	je	0x40106a26 <f_lstrcpynW+0x31>
+40106a19: a1 04 00 14 40               	movl	0x40140004, %eax
+40106a1e: 6a 57                        	pushl	$0x57
+40106a20: ff d0                        	calll	*%eax
+40106a22: 31 c0                        	xorl	%eax, %eax
+40106a24: eb 24                        	jmp	0x40106a4a <f_lstrcpynW+0x55>
+40106a26: 31 f6                        	xorl	%esi, %esi
+40106a28: 83 f9 02                     	cmpl	$0x2, %ecx
+40106a2b: 72 17                        	jb	0x40106a44 <f_lstrcpynW+0x4f>
+40106a2d: 49                           	decl	%ecx
+40106a2e: 31 f6                        	xorl	%esi, %esi
+40106a30: 0f b7 3c 72                  	movzwl	(%edx,%esi,2), %edi
+40106a34: 66 85 ff                     	testw	%di, %di
+40106a37: 74 0b                        	je	0x40106a44 <f_lstrcpynW+0x4f>
+40106a39: 66 89 3c 70                  	movw	%di, (%eax,%esi,2)
+40106a3d: 46                           	incl	%esi
+40106a3e: 39 f1                        	cmpl	%esi, %ecx
+40106a40: 75 ee                        	jne	0x40106a30 <f_lstrcpynW+0x3b>
+40106a42: 89 ce                        	movl	%ecx, %esi
+40106a44: 66 c7 04 70 00 00            	movw	$0x0, (%eax,%esi,2)
+40106a4a: 5e                           	popl	%esi
+40106a4b: 5f                           	popl	%edi
+40106a4c: 5b                           	popl	%ebx
+40106a4d: 5d                           	popl	%ebp
+40106a4e: c2 0c 00                     	retl	$0xc

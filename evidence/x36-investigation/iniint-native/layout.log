@@ -1,0 +1,10 @@
+RX 0x200000 0x200001
+R 0x580000 0x580001
+RW 0x581000 0x581001
+ordinary accepted
+text rejected
+constants rejected
+input 17a2b7669c6803408a13ddf55c25e41adeafc98a20c9b95e0c36fd11faec6f23
+RX 0x200000 0x36f193
+R 0x580000 0x62203b
+RW 0x623000 0x7a5b18
