@@ -3156,6 +3156,9 @@ static void MS f_type_info_destructor(void *descriptor){
 #endif
 #include "heap-api144.inc"
 #include "calendar1411.inc"
+#ifdef ENGINE_M14
+#include "geo36.inc"
+#endif
 #include "format-date36.inc"
 #include "format-number36.inc"
 #include "urlmon1411.inc"
@@ -3660,7 +3663,7 @@ static const api8 api8_table[]={
 #endif
  API8(PathAppendW,20),API8(UrlIsW,20),API8(UrlCanonicalizeW,20),API8(PathCreateFromUrlW,20),API8(UrlEscapeW,20),API8(CoInternetGetSession,22),API8(CoInternetCreateSecurityManager,22),API8(SHDeleteValueW,20),API8(SHSetValueW,20),API8(SHDeleteKeyW,20),API8(SHChangeNotify,10),API8(GetSystemTime,1),
  API8(QueryDosDeviceW,1),API8(GetVolumePathNameW,1),
- API8(GetVolumeInformationW,1),API8(GetSystemCpuSetInformation,1),API8(WTSGetActiveConsoleSessionId,1),
+ API8(GetVolumeInformationW,1),API8(GetUserGeoID,1),API8(GetGeoInfoW,1),API8(GetSystemCpuSetInformation,1),API8(WTSGetActiveConsoleSessionId,1),
  API8(K32GetProcessImageFileNameW,1),API8(GetFinalPathNameByHandleW,1),
  API8(GetFileInformationByHandleEx,1),API8(SetFileInformationByHandle,1),
  API8(GetProcessIdOfThread,1),API8(GetDynamicTimeZoneInformation,1),API8(GetTimeZoneInformationForYear,1),API8(GetNumberFormatEx,1),API8(GetCurrencyFormatEx,1),API8(GetDateFormatA,1),API8(GetDateFormatEx,1),API8(GetTimeFormatA,1),API8(GetTimeFormatEx,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),

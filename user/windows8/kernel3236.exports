@@ -496,3 +496,5 @@ GetVolumeInformationW
 GetSystemCpuSetInformation
 WTSGetActiveConsoleSessionId
 RtlCaptureStackBackTrace
+GetUserGeoID
+GetGeoInfoW
