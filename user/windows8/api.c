@@ -2744,6 +2744,26 @@ static unsigned MS f_GetModuleFileNameA(HANDLE module,char*out,unsigned cap){
 #include "argv148.inc"
 #include "long-path148.inc"
 #include "sid148.inc"
+static int MS f_AllocateLocallyUniqueId(void *out){
+ if(!out){last8(998);return 0;}
+ int64_t result=(int64_t)sys8(W8_SYS_SECURITY148,4,(uintptr_t)out,0,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}
+ return 1;
+}
+static int MS f_ConvertSidToStringSidA(const void *sid,char **out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(87);return 0;}
+ WCHAR *wide=0;
+ if(!f_ConvertSidToStringSidW(sid,&wide)){*out=0;return 0;}
+ // The SID grammar is ASCII. Narrow in place and keep LocalFree ownership.
+ char *text=(char *)wide;
+ for(unsigned i=0;;++i){
+  WCHAR unit=wide[i];
+  text[i]=(char)unit;
+  if(!unit)break;
+ }
+ *out=text;
+ return 1;
+}
 static int MS f_IsUserAnAdmin(void){
  const uint32_t sid[]={0x201u,0x05000000u,32,544};
  int member=0;
@@ -3552,7 +3572,7 @@ static const api8 api8_table[]={
  API8(InitializeSecurityDescriptor,5),API8(SetSecurityDescriptorDacl,5),
  API8(GetSecurityDescriptorDacl,5),API8(SetKernelObjectSecurity,5),
  API8(GetSidSubAuthorityCount,5),API8(GetSidIdentifierAuthority,5),
- API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),
+ API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),API8(ConvertSidToStringSidA,5),API8(AllocateLocallyUniqueId,5),
  API8(SetTokenInformation,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),

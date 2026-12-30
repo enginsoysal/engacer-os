@@ -2914,6 +2914,16 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PROCESS_TERMINATE:return terminate_process142(a,(unsigned)b);
  case W8_SYS_SECURITY148:{
 #ifdef ENGINE_M14
+  if(a==4){
+   // One allocator per kernel boot, independent of process and install lifetime.
+   static uint64_t next_luid36=UINT64_C(0x100000000);
+   if(c||d||e)return -87;
+   uint64_t id=__atomic_load_n(&next_luid36,__ATOMIC_RELAXED);
+   do{
+    if(id==UINT64_MAX)return -1450;
+   }while(!__atomic_compare_exchange_n(&next_luid36,&id,id+1,0,__ATOMIC_RELAXED,__ATOMIC_RELAXED));
+   return user8(b,&id,sizeof(id),1)?-998:0;
+  }
   if(a==2||a==3)return -(int64_t)file_security36(a==2,b,c,d,e,0);
 #endif
   if(a>1||d||e||(!a&&(b||c))||(a&&c!=W8_PROFILE_SID_BYTES1411))return -87;
