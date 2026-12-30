@@ -460,3 +460,5 @@ GetComputerNameExA
 GetComputerNameW
 QueryFullProcessImageNameA
 GlobalReAlloc
+HeapLock
+HeapUnlock

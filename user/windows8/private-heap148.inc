@@ -38,32 +38,72 @@ static HANDLE MS f_HeapCreate(unsigned flags,size_t initial,size_t maximum){
  if(!heap_segment_add148(h,initial?initial:4096)){memset(h,0,sizeof(*h));lock_leave142(&heap_api_lock148);last8(8);return 0;}
  h->handle=UINT64_C(0x58000000)+(uint64_t)(++heap_generation148)*8+slot;HANDLE result=h->handle;lock_leave142(&heap_api_lock148);return result;
 }
+/* A held private heap must never block use of a different heap.
+ * Sleep outside the metadata lock, then validate the full handle again
+ * because a slot may have been destroyed and reused while asleep. */
+static lock142 heap_gates36[sizeof(heaps148)/sizeof(*heaps148)];
+static void heap_enter36(HANDLE handle){
+ for(;;){
+  lock_enter142(&heap_api_lock148);
+  heap148 *heap=heap_find148(handle);
+  if(!heap)return;
+  lock142 *gate=&heap_gates36[heap-heaps148];
+  unsigned owner=gate->owner;
+  if(!owner||owner==tid142())return;
+  lock_leave142(&heap_api_lock148);
+  sys8(W8_SYS_PARK,(uintptr_t)&gate->owner,owner,UINT32_MAX,0,0);
+ }
+}
+static int MS f_HeapLock(HANDLE handle){
+ if(handle==PROCESS_HEAP144)return process_heap_lock36(1);
+ heap_enter36(handle);
+ heap148 *heap=heap_find148(handle);
+ unsigned error=!heap?6:(heap->flags&1)?87:0;
+ if(!error)lock_enter142(&heap_gates36[heap-heaps148]);
+ lock_leave142(&heap_api_lock148);
+ if(error)last8(error);
+ return !error;
+}
+static int MS f_HeapUnlock(HANDLE handle){
+ if(handle==PROCESS_HEAP144){
+  if(process_heap_lock36(0))return 1;
+  last8(288);return 0;
+ }
+ lock_enter142(&heap_api_lock148);
+ heap148 *heap=heap_find148(handle);
+ unsigned error=!heap?6:heap_gates36[heap-heaps148].owner!=tid142()?288:0;
+ if(!error)lock_leave142(&heap_gates36[heap-heaps148]);
+ lock_leave142(&heap_api_lock148);
+ if(error)last8(error);
+ return !error;
+}
 static int MS f_HeapDestroy(HANDLE handle){
- lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);if(!h){lock_leave142(&heap_api_lock148);last8(6);return 0;}
+ heap_enter36(handle);heap148*h=heap_find148(handle);if(!h){lock_leave142(&heap_api_lock148);last8(6);return 0;}
+ if(heap_gates36[h-heaps148].owner){lock_leave142(&heap_api_lock148);last8(170);return 0;}
  check_private_heap1411(h);
  while(h->segments){heap_segment148*s=h->segments,*next=s->next;size_t bytes=s->bytes;if(!f_VirtualFree(s,0,0x8000)){lock_leave142(&heap_api_lock148);return 0;}h->segments=next;h->committed-=bytes;}
  memset(h,0,sizeof(*h));lock_leave142(&heap_api_lock148);return 1;
 }
 static void*MS f_HeapAlloc(HANDLE handle,unsigned flags,size_t bytes){
  if(handle==PROCESS_HEAP144)return process_heap_alloc144(handle,flags,bytes);
- if(flags&~9u){last8(50);return 0;}lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);
+ if(flags&~9u){last8(50);return 0;}heap_enter36(handle);heap148*h=heap_find148(handle);
  if(!h){lock_leave142(&heap_api_lock148);last8(6);return 0;}check_private_heap1411(h);void*p=heap_allocate148(h,flags,bytes);lock_leave142(&heap_api_lock148);return p;
 }
 static int MS f_HeapFree(HANDLE handle,unsigned flags,void*p){
  if(handle==PROCESS_HEAP144)return process_heap_free144(handle,flags,p);
- if(flags&~1u){last8(87);return 0;}lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);
+ if(flags&~1u){last8(87);return 0;}heap_enter36(handle);heap148*h=heap_find148(handle);
  if(!h){lock_leave142(&heap_api_lock148);last8(6);return 0;}check_private_heap1411(h);heap_block148*b=p?heap_block_find148(h,p):0;
  if(p&&!b){lock_leave142(&heap_api_lock148);last8(87);return 0;}if(b){b->free=1;b->requested=0;heap_coalesce148(h);}lock_leave142(&heap_api_lock148);return 1;
 }
 static size_t MS f_HeapSize(HANDLE handle,unsigned flags,const void*p){
  if(handle==PROCESS_HEAP144)return process_heap_size144(handle,flags,p);
- if(flags&~1u){last8(87);return SIZE_MAX;}lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);if(h)check_private_heap1411(h);heap_block148*b=h?heap_block_find148(h,p):0;
+ if(flags&~1u){last8(87);return SIZE_MAX;}heap_enter36(handle);heap148*h=heap_find148(handle);if(h)check_private_heap1411(h);heap_block148*b=h?heap_block_find148(h,p):0;
  size_t result=b?b->size:SIZE_MAX;lock_leave142(&heap_api_lock148);if(!b)last8(h?87:6);return result;
 }
 static size_t MS f_HeapCompact(HANDLE handle,unsigned flags){
  if(flags&~1u){last8(87);return 0;}
  if(handle==PROCESS_HEAP144)return largest_free_heap1411();
- lock_enter142(&heap_api_lock148);
+ heap_enter36(handle);
  heap148 *heap=heap_find148(handle);
  if(!heap){lock_leave142(&heap_api_lock148);last8(6);return 0;}
  check_private_heap1411(heap);
@@ -81,7 +121,7 @@ static int MS f_HeapWalk(HANDLE handle,heap_walk_entry1411 *entry){
  unsigned status;
  if(handle==PROCESS_HEAP144)status=process_heap_walk1411(entry);
  else{
-  lock_enter142(&heap_api_lock148);
+  heap_enter36(handle);
   heap148 *heap=heap_find148(handle);
   status=6;
   if(heap){
@@ -141,7 +181,7 @@ static int MS f_HeapSetInformation(HANDLE handle,unsigned information,const void
 static int MS f_HeapQueryInformation(HANDLE handle,unsigned information,void *out,size_t bytes,
                                      size_t *required){
  if(information>1){last8(87);return 0;}
- lock_enter142(&heap_api_lock148);
+ heap_enter36(handle);
  unsigned valid=handle==PROCESS_HEAP144||heap_find148(handle)!=0;
  lock_leave142(&heap_api_lock148);
  if(!valid){last8(6);return 0;}
@@ -160,7 +200,7 @@ static int MS f_HeapQueryInformation(HANDLE handle,unsigned information,void *ou
 static int MS f_HeapValidate(HANDLE handle,unsigned flags,const void *pointer){
  if(flags&~1u)return 0;
  if(handle==PROCESS_HEAP144)return validate_process_heap1411(pointer);
- lock_enter142(&heap_api_lock148);
+ heap_enter36(handle);
  heap148 *heap=heap_find148(handle);
  unsigned valid=heap&&validate_private_heap1411(heap,pointer);
  lock_leave142(&heap_api_lock148);
@@ -169,7 +209,7 @@ static int MS f_HeapValidate(HANDLE handle,unsigned flags,const void *pointer){
 static void*MS f_HeapReAlloc(HANDLE handle,unsigned flags,void*p,size_t bytes){
  if((flags&~25u)||!p){last8(!p?87:50);return 0;}
  if(handle==PROCESS_HEAP144){size_t old=allocation_size8(p);if(old==SIZE_MAX){last8(87);return 0;}if(bytes>old&&(flags&16))return 0;void*result=realloc8(p,bytes?bytes:1);if(result&&(flags&8)&&bytes>old)memset((uint8_t*)result+old,0,bytes-old);return result;}
- lock_enter142(&heap_api_lock148);heap148*h=heap_find148(handle);if(h)check_private_heap1411(h);heap_block148*b=h?heap_block_find148(h,p):0;
+ heap_enter36(handle);heap148*h=heap_find148(handle);if(h)check_private_heap1411(h);heap_block148*b=h?heap_block_find148(h,p):0;
  if(!b){lock_leave142(&heap_api_lock148);last8(h?87:6);return 0;}
  if(bytes>HEAP_LIMIT148-64){lock_leave142(&heap_api_lock148);return 0;}
  size_t aligned=((bytes?bytes:1)+15)&~(size_t)15,old=b->requested;

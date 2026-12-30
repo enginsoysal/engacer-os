@@ -66,6 +66,14 @@ void lock_leave142(lock142*lock){if(lock->owner!=tid142()||!lock->depth)fail8("W
  if(!--lock->depth){__atomic_store_n(&lock->owner,0,__ATOMIC_RELEASE);sys8(W8_SYS_WAKE,(uint64_t)(uintptr_t)&lock->owner,UINT32_MAX,0,0,0);}
 }
 static lock142 heap_lock142;
+int process_heap_lock36(int acquire){
+ if(acquire)lock_enter142(&heap_lock142);
+ else{
+  if(__atomic_load_n(&heap_lock142.owner,__ATOMIC_ACQUIRE)!=tid142())return 0;
+  lock_leave142(&heap_lock142);
+ }
+ return 1;
+}
 static unsigned heap_termination1411;
 void enable_heap_termination1411(void){__atomic_store_n(&heap_termination1411,1,__ATOMIC_RELEASE);}
 unsigned heap_termination_enabled1411(void){return __atomic_load_n(&heap_termination1411,__ATOMIC_ACQUIRE);}

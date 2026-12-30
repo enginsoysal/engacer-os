@@ -36,6 +36,7 @@ int32_t MS driver_etw_information1413(uint64_t,unsigned,const void *,unsigned);
 void driver_etw_close1413(void);
 #endif
 size_t global_resize36(void *pointer,size_t requested);
+int process_heap_lock36(int acquire);
 void lock_enter142(lock142*);
 void lock_leave142(lock142*);
 void *alloc8(size_t);
