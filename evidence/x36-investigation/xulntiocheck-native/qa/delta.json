@@ -1,0 +1,24 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        219,
+        "deferred",
+        "kernel32.dll!ReOpenFile"
+      ],
+      [
+        5,
+        9,
+        "deferred",
+        "ntdll.dll!NtReadFile"
+      ],
+      [
+        5,
+        10,
+        "deferred",
+        "ntdll.dll!NtWriteFile"
+      ]
+    ]
+  }
+}
