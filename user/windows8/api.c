@@ -191,16 +191,32 @@ static int MS f_MultiByteToWideChar(unsigned,unsigned,const char*,int,WCHAR*,int
 int MS f_WideCharToMultiByte(unsigned,unsigned,const WCHAR*,int,char*,int,const char*,int*);
 #include "environment143.inc"
 #include "crt-exit36.inc"
-static void callbacks8(void){if(crt_table_execute36(&process_exit36))fail8("Invalid CRT callback table.");}
+typedef void (MS *crt_detach36)(void*,unsigned,void*);
+static crt_detach36 crt_tls_exit36;
+#ifdef ENGINE_M14
+static void MS crt_register_tls_exit36(crt_detach36 fn){
+ __atomic_store_n(&crt_tls_exit36,fn,__ATOMIC_RELEASE);
+}
+#endif
+static lock142 crt_shutdown36;
+static void callbacks8(void){
+ lock_enter142(&crt_shutdown36);
+ crt_detach36 detach=__atomic_load_n(&crt_tls_exit36,__ATOMIC_ACQUIRE);
+ if(detach)detach(0,0,0);
+ if(crt_table_execute36(&process_exit36))fail8("Invalid CRT callback table.");
+ lock_leave142(&crt_shutdown36);
+}
 static int MS f_fflush(crt_file8 *stream);
 static NORETURN void MS f_exit(unsigned code){callbacks8();f_fflush(0);pe8_exit(code);}
 static NORETURN void MS f__exit(unsigned code){pe8_exit(code);}
 static NORETURN void MS f_ExitProcess(unsigned code){pe8_exit(code);}
 static void MS f__cexit(void){callbacks8();f_fflush(0);}
+/* _c_exit returns without draining callbacks or flushing streams.
+ * A subsequent full _cexit must still run the registered functions. */
 static void MS f__c_exit(void){
- lock_enter142(&crt_exit_lock36);
- process_exit36.next=process_exit36.first;
- lock_leave142(&crt_exit_lock36);
+ lock_enter142(&crt_shutdown36);
+ /* Wait for any full cleanup already executing on another thread. */
+ lock_leave142(&crt_shutdown36);
 }
 static uint64_t MS f__onexit(uint64_t fn){return crt_atexit36(fn)?0:fn;}
 static uint64_t MS f___dllonexit(uint64_t fn,uint64_t**begin,uint64_t**end){if(!begin||!end)return 0;size_t count=*begin&&*end>=*begin?(size_t)(*end-*begin):0;if(count>=64)return 0;uint64_t*p=realloc8(*begin,(count+1)*8);if(!p)return 0;p[count]=fn;*begin=p;*end=p+count+1;return fn;}
@@ -3694,6 +3710,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_crt_atexit"))return crt_atexit36;
   if(equal8(name,"_initialize_narrow_environment"))return crt_env_init36;
   if(equal8(name,"_get_initial_narrow_environment"))return crt_initial_env36;
+  if(equal8(name,"_register_thread_local_exe_atexit_callback"))return crt_register_tls_exit36;
+  if(equal8(name,"_c_exit"))return f__c_exit;
+  if(equal8(name,"exit"))return f_exit;
+  if(equal8(name,"_exit"))return f__exit;
   if(equal8(name,"_configure_wide_argv"))return crt_wargv_init36;
   if(equal8(name,"__p___wargv"))return crt_wargv_addr36;
   if(equal8(name,"_initialize_wide_environment"))return crt_wenv_init36;

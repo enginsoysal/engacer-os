@@ -17,11 +17,14 @@ static int MS crt_vsnwprintf_s36(uint64_t options,WCHAR *out,size_t cap,size_t l
   *f__errno()=22;return -1;
  }
  size_t room=limit<cap?limit+1:cap;
- int n=crt_wide_render36(out,room,fmt,args,(options&4)!=0);
- if(n<0){*out=0;return -1;}
- if((size_t)n<room)return n;
- out[room-1]=0;
- if(limit>=cap&&limit!=SIZE_MAX){*out=0;*f__errno()=34;}
+ int n=crt_vswprintf36(options,out,room,fmt,locale,args);
+ /* A count smaller than the buffer constrains the formatter only.
+  * Otherwise the secure wrapper also terminates the full buffer. */
+ if(limit>=cap)out[cap-1]=0;
+ if(n>=0)return n;
+ if(n==-2){
+  if(limit>=cap&&limit!=SIZE_MAX){*out=0;*f__errno()=34;}
+ }else *out=0;
  return -1;
 }
 static int MS crt_vfprintf36(uint64_t options,crt_file8 *stream,const char *fmt,
