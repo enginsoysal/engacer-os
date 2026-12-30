@@ -61,7 +61,7 @@ static int console_slot1411(HANDLE handle){
  return -1;
 }
 static unsigned app_type8;static uint64_t matherr8;
-static uint32_t fmode8,commode8;static char **initenv8;
+static uint32_t fmode8=0x4000,commode8;static char **initenv8;
 typedef struct {uint64_t ptr;uint32_t count,pad;uint64_t base;uint32_t flags,file,charbuf,bufsiz;uint64_t tmp;} crt_file8;
 static crt_file8 iob8[3];
 static HANDLE crt_std_handles8[3];
@@ -3797,6 +3797,10 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"__stdio_common_vswprintf"))return crt_vswprintf36;
   if(equal8(name,"__stdio_common_vsnwprintf_s"))return crt_vsnwprintf_s36;
   if(equal8(name,"__stdio_common_vfprintf"))return crt_vfprintf36;
+  if(equal8(name,"_write"))return crt_fd_write36;
+  if(equal8(name,"_set_fmode"))return crt_set_fmode36;
+  if(equal8(name,"_get_fmode"))return crt_get_fmode36;
+  if(equal8(name,"__p__commode"))return crt_commode36;
   if(equal8(name,"setvbuf"))return crt_setvbuf36;
   if(equal8(name,"_get_stream_buffer_pointers"))return crt_buffer_slots36;
   if(equal8(name,"fputs"))return f_fputs;

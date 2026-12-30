@@ -5,7 +5,7 @@ typedef struct {
  crt_file8 *record;
  lock142 lock;
  HANDLE handle;
- unsigned modes,append;
+ unsigned modes,append,commit;
  int pending;
  unsigned pushed,direction;
  void *owned;
@@ -55,13 +55,15 @@ static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode
  }
  if((wide?!*wide:(!path||!*path))||!mode||(*mode!='r'&&*mode!='w'&&*mode!='a')){*f__errno()=22;return 0;}
  unsigned operation=(uint8_t)*mode++,translation=0,update=0,exclusive=0;
+ int commit=-1;
  for(;*mode;++mode){
   if((*mode=='b'||*mode=='t')&&!translation)translation=*mode=='b'?CRT_BINARY1413:CRT_TEXT1413;
   else if(*mode=='+'&&!update)update=1;
+  else if((*mode=='c'||*mode=='n')&&commit<0)commit=*mode=='c';
   else if(*mode=='x'&&operation=='w'&&!exclusive)exclusive=1;
   else{*f__errno()=22;return 0;}
  }
- if(!translation)translation=fmode8==CRT_BINARY1413?CRT_BINARY1413:CRT_TEXT1413;
+ if(!translation)translation=__atomic_load_n(&fmode8,__ATOMIC_ACQUIRE)==CRT_BINARY1413?CRT_BINARY1413:CRT_TEXT1413;
  unsigned access=((operation=='r'||update)?0x80000000u:0)|((operation!='r'||update)?0x40000000u:0);
  unsigned creation=operation=='r'?3:operation=='a'?4:exclusive?1:2;
  lock_enter142(&crt_stream_table1413);
@@ -83,6 +85,7 @@ static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode
  stream->record=&stream->file;
  stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
  stream->append=operation=='a';
+ stream->commit=commit<0?commode8!=0:(unsigned)commit;
  stream->pending=-1;stream->pushed=0;
  stream->handle=handle;
  lock_leave142(&stream->lock);
@@ -117,6 +120,10 @@ static int MS f_fclose(crt_file8 *file){
   *f__errno()=9;return -1;
  }
  if(stream->direction==2&&!crt_sync_buffer36(stream)){
+  lock_leave142(&stream->lock);lock_leave142(&crt_stream_table1413);return -1;
+ }
+ if(stream->commit&&(stream->modes&2)&&!f_FlushFileBuffers(stream->handle)){
+  *f__errno()=crt_file_error1413(f_GetLastError());
   lock_leave142(&stream->lock);lock_leave142(&crt_stream_table1413);return -1;
  }
  int ok=f_CloseHandle(stream->handle);
@@ -203,7 +210,7 @@ static char *MS f_fgets(char *destination,int count,crt_file8 *file){
  return destination;
 }
 
-static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size){
+static int crt_output_bytes36(crt_file8 *file,const void *bytes,unsigned size,int direct){
  crt_stream1413 *stream=crt_stream_lookup1413(file);
  if(!stream){*f__errno()=22;return -1;}
  lock_enter142(&stream->lock);
@@ -223,7 +230,7 @@ static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size)
    payload=translated;
   }
   unsigned written=0;
-  if(file->bufsiz){
+  if(!direct&&file->bufsiz){
    if(!crt_queue36(stream,payload,provided))error=*f__errno();
    else written=provided;
   }else if(stream->append){
@@ -239,6 +246,25 @@ static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size)
  lock_leave142(&stream->lock);
  return error?-1:0;
 }
+
+static int crt_stream_write1413(crt_file8 *file,const void *bytes,unsigned size){
+ return crt_output_bytes36(file,bytes,size,0);
+}
+static int MS crt_fd_write36(int fd,const void *data,unsigned bytes){
+ if(fd<0||fd>=3+CRT_STREAMS1413){*f__errno()=9;return -1;}
+ if((!data&&bytes)||bytes>INT32_MAX){*f__errno()=22;return -1;}
+ crt_stream1413 *s=fd<3?crt_standard1413+fd:crt_streams1413+(fd-3);
+ return crt_output_bytes36(s->record,data,bytes,1)?-1:(int)bytes;
+}
+static int MS crt_set_fmode36(int mode){
+ if(mode!=CRT_TEXT1413&&mode!=CRT_BINARY1413){*f__errno()=22;return 22;}
+ __atomic_store_n(&fmode8,(unsigned)mode,__ATOMIC_RELEASE);return 0;
+}
+static int MS crt_get_fmode36(int *mode){
+ if(!mode){*f__errno()=22;return 22;}
+ *mode=(int)__atomic_load_n(&fmode8,__ATOMIC_ACQUIRE);return 0;
+}
+static int *MS crt_commode36(void){return (int*)&commode8;}
 
 static int MS f__setmode(int fd,int mode){
  if(mode!=CRT_TEXT1413&&mode!=CRT_BINARY1413){*f__errno()=22;return -1;}
