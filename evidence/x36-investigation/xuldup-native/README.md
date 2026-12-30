@@ -1,0 +1,3 @@
+# X36.11 — native duplicate descriptors
+
+Build 3c884c37076354c0a5562f8516d49f437f101ba5, boot 96673c2e0faa800f23e5ca48af1bf6e5. The kernel uses separate handle serials for a shared open description. Independent AMD64 QEMU checks cover shared offsets in both directions, duplicate of duplicate, independent open, descriptor slot reuse, old handles rejected with error 6, invalid descriptors with errno 9, 128 bytes on V6 and 23 bytes through a pipe. 151 fields checked, 260 mutations rejected, no 1117 observed. Replay with python -B qa/verify.py. This test covers files and pipes within the caller, not arbitrary cross-process duplication or console aliases.
