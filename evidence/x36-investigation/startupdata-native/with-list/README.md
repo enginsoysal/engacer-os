@@ -1,0 +1,2 @@
+# Supplementary QEMU observation with the extra data file
+Repeat of the isolated launch with dependentlibs.list. The CPU trace filter also selected f_MessageBoxW from the aligned runtime symbols at 0x10005b1f2. Only application entry was recorded. No message was observed before the exit with code 1. The separate observer, which had no message to report, treated the external QMP pause as an error (T02). This does not establish that no alternate UI was used. Run python -B verify.py for replay.

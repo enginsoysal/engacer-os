@@ -1,0 +1,12 @@
+[
+  {
+    "connected": true,
+    "targets": {
+      "4295340530": "MessageBoxW"
+    },
+    "globals": {}
+  },
+  {
+    "error": "ValueError(['T02thread:01;', '0x215f5b', '0xffff800000004760', 608])"
+  }
+]

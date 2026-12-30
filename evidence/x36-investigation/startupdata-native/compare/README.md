@@ -1,0 +1,4 @@
+# Controlled comparison of the isolated AMD64 launch
+Run python -B verify.py for offline replay. Run python -B prepare.py <original-msi> <7z> to independently check all 36 original package members in temporary storage. The embedded setup stream and MSI hashes are checked before extraction.
+
+The control run in prior.json and prior.log and the new run use the same developer build, baseline disk SHA-256, runtime and isolated QA registration. The sole change in the pre-boot V6 catalogue is the verified 55-byte dependentlibs.list. The control exited 255. This run reached nss3.dll, recorded 24 rejected WSOCK32 ordinal imports starting at 116, then exited 1. Diagnostics were explicitly truncated. Both logs contain the same separate provider warning. This evidence does not establish a successful launch, desktop rendering or MSI installation.

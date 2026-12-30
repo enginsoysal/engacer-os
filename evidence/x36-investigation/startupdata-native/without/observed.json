@@ -1,0 +1,22 @@
+[
+  {
+    "connected": true,
+    "targets": {
+      "4295340530": "MessageBoxW"
+    },
+    "globals": {}
+  },
+  {
+    "api": "MessageBoxW",
+    "pc": "0x10005b1f2",
+    "owner": "0x0",
+    "style": "0x10010",
+    "message": "0x10a7fd5c0",
+    "caption": "0x11006b434",
+    "text": "",
+    "title": "Firefox"
+  },
+  {
+    "detach": "OK"
+  }
+]
