@@ -3807,9 +3807,11 @@ static size_t MS rtl_prefix36(const void *left,const void *right,size_t bytes){
 #ifdef ENGINE_M14
 #include "crt-text36.inc"
 #include "crt-fs36.inc"
+#include "pathcch36.inc"
 #endif
 void *resolve8(const char*dll,const char*name,unsigned ordinal){
 #ifdef ENGINE_M14
+ if(name&&!case8(dll,"api-ms-win-core-path-l1-1-0.dll")&&equal8(name,"PathCchCanonicalize"))return path_canon36;
  if(name&&!case8(dll,"ntdll.dll")){
   if(equal8(name,"memset"))return f_memset;
   if(equal8(name,"memcpy"))return f_memcpy;
@@ -4152,6 +4154,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"fflush"))return f_fflush;
   if(equal8(name,"_fileno"))return f__fileno;
   if(equal8(name,"__stdio_common_vfscanf"))return crt_filescan36;
+  if(equal8(name,"__stdio_common_vswscanf"))return crt_wscan36;
   if(equal8(name,"__stdio_common_vsscanf"))return crt_scan36;
   if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
   if(equal8(name,"__stdio_common_vsprintf_s"))return crt_vsprintf_s36;
