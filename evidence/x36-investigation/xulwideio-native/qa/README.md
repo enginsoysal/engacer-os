@@ -1,0 +1,4 @@
+# AMD64 file ownership and wide output
+Run python -B verify.py for replay. Use python -B oracle.py on Windows to repeat the UCRT C-locale formatting oracle. The guest transfers a CreateFileW handle to a CRT descriptor, writes through both views, and closes the descriptor. Subsequent writes and closure on the original handle and duplicate descriptor close must fail. Separate setbuf operations check the caller buffer, guard bytes, pointer motion, flush and an unbuffered append. The V6 catalogue is checked for both fixture outputs and UTF-16 binary file bytes. The formatting tests include secure buffer limits, guards, embedded nulls and options 0, 1, 2 and 4.
+
+This is the byte-identical MSI retest. Run python -B verify.py for replay, including the previous mismatch.
