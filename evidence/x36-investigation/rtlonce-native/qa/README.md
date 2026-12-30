@@ -1,0 +1,5 @@
+# Independent AMD64 one-time initialization
+
+Run python -B verify.py for replay. The guest application statically imports RtlRunOnceInitialize and RtlRunOnceExecuteOnce from ntdll.dll. Four blocks are initialized from nonzero state. A failed callback sets a last error, then a second attempt returns an aligned context. Subsequent use must return that same context without invoking the callback. Resetting the block permits a new call. A separate block is used without a context output. Three invalid arguments are checked.
+
+A worker starts initialization, publishes entry into its callback and waits briefly for the main thread to signal that it is about to call the same block. Both must receive the same pointer with one callback on the worker, whose actual thread ID is checked by the main thread. This is a two-thread check. It cannot guarantee the order in which the scheduler runs individual instructions. Seed-derived values verify callback side effects. The test runs on a development ESP in QEMU.
