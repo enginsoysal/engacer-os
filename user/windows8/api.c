@@ -71,6 +71,7 @@ static virtual8 virtual_blocks8[128];static uint64_t next_virtual8=UINT64_C(0x12
 enum { TLS_FIXED8=64, TLS_SLOTS8=1088 };
 static uint64_t tls_values8[16][TLS_SLOTS8-TLS_FIXED8],tls_used8[TLS_SLOTS8/64];
 static int crt_errno8[16];
+static unsigned random_state36[16],random_seeded36[16];
 static uint64_t activity_ids8[16][2],activity_sequence8;
 static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
@@ -1709,7 +1710,7 @@ fls_thread_exit147();
 actctx_thread_exit1411();sys8(W8_SYS_THREAD_EXIT,code,0,0,0,0);pe8_exit(code);}
 static void thread_entry142(uint64_t entry,void*arg){
  unsigned row=tid142()&255;lock_enter142(&tls_lock142);memset(tls_values8[row],0,sizeof(tls_values8[row]));lock_leave142(&tls_lock142);
- crt_errno8[row]=0;
+ crt_errno8[row]=0;random_seeded36[row]=0;
  memset(activity_ids8[row],0,sizeof(activity_ids8[row]));
  thread_error_modes1411[row]=0;
  pe8_thread_attach();
@@ -3833,6 +3834,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
   return f__set_new_handler;
  if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")){
+  if(equal8(name,"rand"))return f_rand;
+  if(equal8(name,"srand"))return f_srand;
   if(equal8(name,"bsearch"))return crt_bsearch36;
   if(equal8(name,"qsort"))return f_qsort;
  }
@@ -3870,6 +3873,15 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"isspace"))return crt_space36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-math-l1-1-0.dll")){
+  if(equal8(name,"exp2"))return math_exp236;
+  if(equal8(name,"expf"))return math_expf36;
+  if(equal8(name,"floorf"))return math_floorf36;
+  if(equal8(name,"log1p"))return math_log1p36;
+  if(equal8(name,"log1pf"))return math_log1pf36;
+  if(equal8(name,"logf"))return math_logf36;
+  if(equal8(name,"lrint"))return math_lrint36;
+  if(equal8(name,"round"))return math_round36;
+  if(equal8(name,"roundf"))return math_roundf36;
   if(equal8(name,"acos"))return math_acos36;
   if(equal8(name,"acosh"))return math_acosh36;
   if(equal8(name,"asin"))return math_asin36;

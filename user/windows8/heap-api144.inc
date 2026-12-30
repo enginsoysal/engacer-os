@@ -13,9 +13,17 @@ static size_t MS process_heap_size144(HANDLE heap,unsigned flags,const void*poin
 #endif
 static void*MS f_LocalAlloc(unsigned flags,size_t bytes){if(flags&~0x40u){last8(50);return 0;}void*p=flags&0x40?calloc8(1,bytes):alloc8(bytes);if(!p)last8(8);return p;}
 static size_t MS f_wcslen(const WCHAR*text){return wlen8(text);}
-static unsigned random144=1;static lock142 random_lock144;
-static void MS f_srand(unsigned seed){lock_enter142(&random_lock144);random144=seed;lock_leave142(&random_lock144);}
-static int MS f_rand(void){lock_enter142(&random_lock144);random144=random144*214013u+2531011u;unsigned result=(random144>>16)&32767;lock_leave142(&random_lock144);return(int)result;}
+/* The CRT sequence is per thread and independent of rand_s. */
+static void MS f_srand(unsigned seed){
+ unsigned row=tid142()&255;
+ random_state36[row]=seed;random_seeded36[row]=1;
+}
+static int MS f_rand(void){
+ unsigned row=tid142()&255;
+ if(!random_seeded36[row])f_srand(1);
+ random_state36[row]=random_state36[row]*214013u+2531011u;
+ return (int)((random_state36[row]>>16)&32767);
+}
 static unsigned MS f_lstrlenW(const WCHAR*text){return text?win_units36(text,2,UINT32_MAX):0;}
 static unsigned MS f_GetUserDefaultLangID(void){return 0x409;}
 static unsigned MS f_GetSystemDefaultLangID(void){return 0x409;}

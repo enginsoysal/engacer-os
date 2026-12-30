@@ -162,5 +162,43 @@ static double FP36 trig36(double x,unsigned fn){
 static double MS FP36 math_sin36(double x){return trig36(x,0);}
 static double MS FP36 math_cos36(double x){return trig36(x,1);}
 static double MS FP36 math_tan36(double x){return trig36(x,2);}
+static double MS FP36 math_exp236(double x){
+ if(x!=x)return x;
+ if(crt_bits36(mag36(x))==INF36)return x<0?0:x;
+ if(x<=-1075)return 0;
+ if(x>=1024){*f__errno()=34;return crt_double36(INF36);}
+ double r;
+ __asm__ volatile("fldl %1; fld %%st(0); frndint; fxch %%st(1); fsub %%st(1), %%st(0);"
+  "f2xm1; fld1; faddp; fscale; fstp %%st(1); fstpl %0":"=m"(r):"m"(x):"memory");
+ return r;
+}
+static float MS FP36 math_expf36(float x){
+ float y=(float)math_exp36(x);
+ if(crt_fbits36(y)==0x7f800000&&crt_fbits36(x)!=0x7f800000)*f__errno()=34;
+ return y;
+}
+static float MS FP36 math_floorf36(float x){return (float)crt_floor36(x);}
+static double MS FP36 math_log1p36(double x){
+ if(x< -1)return domain36();
+ if(x== -1)return math_log36(0);
+ if(x< -0.25)return natural_log36(1+x);
+ return log_plus36(x);
+}
+static float MS FP36 math_log1pf36(float x){return (float)math_log1p36(x);}
+static float MS FP36 math_logf36(float x){return (float)math_log36(x);}
+static int32_t MS FP36 math_lrint36(double x){
+ if(!(mag36(x)<=2147483649.0)){*f__errno()=33;return 0;}
+ int64_t v;
+ __asm__("cvtsd2siq %1,%0":"=r"(v):"x"(x));
+ if(v<INT32_MIN||v>INT32_MAX){*f__errno()=33;return 0;}
+ return (int32_t)v;
+}
+static double MS FP36 math_round36(double x){
+ if(!(mag36(x)<0x1p52))return x;
+ double whole=math_trunc36(x);
+ if(mag36(x-whole)>=0.5)whole+=crt_copysign36(1,x);
+ return whole;
+}
+static float MS FP36 math_roundf36(float x){return (float)math_round36(x);}
 #undef INF36
 #undef FP36
