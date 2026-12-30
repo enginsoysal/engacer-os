@@ -1,0 +1,195 @@
+{
+  "text_sha": "f55009cadf54f0b2c129b0f30aa7b8bde94de079bac57139c535eb9dce63e03b",
+  "header_sha": "2d8fd488e6c2b03c3d954f8e2208560bef950151d6d3b82a453473a44bef8af8",
+  "sha": "1df9e28626e8be8077646f77dd79f52ce95fa6b776f65127f67d7421465bbc24",
+  "runtime": "8120a744adb821ac4d734c75ac113222a99b133d4d2d37f673412490111140e6",
+  "length": 4608,
+  "header_bytes": 1024,
+  "header_fnv": 161661836,
+  "image_size": 16384,
+  "sections": [
+    {
+      "name": ".text",
+      "rva": 4096,
+      "size": 486,
+      "raw": 1024,
+      "raw_size": 512,
+      "flags": 1610612768
+    },
+    {
+      "name": ".rdata",
+      "rva": 8192,
+      "size": 2204,
+      "raw": 1536,
+      "raw_size": 2560,
+      "flags": 1073741888
+    },
+    {
+      "name": ".reloc",
+      "rva": 12288,
+      "size": 12,
+      "raw": 4096,
+      "raw_size": 512,
+      "flags": 1107296320
+    }
+  ],
+  "exports": [
+    {
+      "name": "WSACleanup",
+      "ordinal": 116,
+      "rva": 4560
+    },
+    {
+      "name": "WSAGetLastError",
+      "ordinal": 111,
+      "rva": 4512
+    },
+    {
+      "name": "WSASetLastError",
+      "ordinal": 112,
+      "rva": 4528
+    },
+    {
+      "name": "WSAStartup",
+      "ordinal": 115,
+      "rva": 4544
+    },
+    {
+      "name": "__WSAFDIsSet",
+      "ordinal": 151,
+      "rva": 4576
+    },
+    {
+      "name": "accept",
+      "ordinal": 1,
+      "rva": 4096
+    },
+    {
+      "name": "bind",
+      "ordinal": 2,
+      "rva": 4112
+    },
+    {
+      "name": "closesocket",
+      "ordinal": 3,
+      "rva": 4128
+    },
+    {
+      "name": "connect",
+      "ordinal": 4,
+      "rva": 4144
+    },
+    {
+      "name": "gethostbyaddr",
+      "ordinal": 51,
+      "rva": 4432
+    },
+    {
+      "name": "gethostbyname",
+      "ordinal": 52,
+      "rva": 4448
+    },
+    {
+      "name": "gethostname",
+      "ordinal": 57,
+      "rva": 4496
+    },
+    {
+      "name": "getpeername",
+      "ordinal": 5,
+      "rva": 4160
+    },
+    {
+      "name": "getprotobyname",
+      "ordinal": 53,
+      "rva": 4464
+    },
+    {
+      "name": "getprotobynumber",
+      "ordinal": 54,
+      "rva": 4480
+    },
+    {
+      "name": "getsockname",
+      "ordinal": 6,
+      "rva": 4176
+    },
+    {
+      "name": "getsockopt",
+      "ordinal": 7,
+      "rva": 4192
+    },
+    {
+      "name": "htonl",
+      "ordinal": 8,
+      "rva": 4208
+    },
+    {
+      "name": "htons",
+      "ordinal": 9,
+      "rva": 4224
+    },
+    {
+      "name": "ioctlsocket",
+      "ordinal": 12,
+      "rva": 4240
+    },
+    {
+      "name": "listen",
+      "ordinal": 13,
+      "rva": 4256
+    },
+    {
+      "name": "ntohl",
+      "ordinal": 14,
+      "rva": 4272
+    },
+    {
+      "name": "ntohs",
+      "ordinal": 15,
+      "rva": 4288
+    },
+    {
+      "name": "recv",
+      "ordinal": 16,
+      "rva": 4304
+    },
+    {
+      "name": "recvfrom",
+      "ordinal": 17,
+      "rva": 4320
+    },
+    {
+      "name": "select",
+      "ordinal": 18,
+      "rva": 4336
+    },
+    {
+      "name": "send",
+      "ordinal": 19,
+      "rva": 4352
+    },
+    {
+      "name": "sendto",
+      "ordinal": 20,
+      "rva": 4368
+    },
+    {
+      "name": "setsockopt",
+      "ordinal": 21,
+      "rva": 4384
+    },
+    {
+      "name": "shutdown",
+      "ordinal": 22,
+      "rva": 4400
+    },
+    {
+      "name": "socket",
+      "ordinal": 23,
+      "rva": 4416
+    }
+  ],
+  "ordinal_base": 1,
+  "function_count": 151
+}
