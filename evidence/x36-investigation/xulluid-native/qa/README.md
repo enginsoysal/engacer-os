@@ -1,0 +1,2 @@
+# AMD64 LUID allocation and SID conversion
+Replay with python -B verify.py. Two processes in one guest boot, each with a main thread and two worker threads, issue 80 LUID requests per thread. The reports check unique nonzero IDs across all six threads and the child exit status. Windows reference cases for 0 to 15 subauthorities and 48-bit authority values, two invalid SIDs and LocalFree. The test only uses synthetic in-memory SID bytes. Does not establish global uniqueness across all workloads.
