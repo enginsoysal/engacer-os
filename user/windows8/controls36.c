@@ -31,6 +31,7 @@ typedef struct {
  unsigned (WINAPI *image_size)(unsigned);
  unsigned (WINAPI *pid)(void);
  unsigned (WINAPI *buffer)(uintptr_t,unsigned,unsigned);
+ int (WINAPI *service)(const u16 *,void *);
 } bridge36;
 static volatile bridge36 bridge __attribute__((section(".bridge")));
 _Static_assert(sizeof(wui_description144)==432&&sizeof(wui_draw144)==552,"copied UI records");
@@ -297,6 +298,7 @@ static unsigned WINAPI last_popup36(unsigned id){
 }
 #include "popup36.inc"
 #include "global36.inc"
+#include "scm-client36.inc"
 #include "dialog36.inc"
 #include "route36.inc"
 #include "loadimage36.inc"
@@ -346,5 +348,6 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  create_font36,select_object36,current_object36,
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
- f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36,translate36};
+ f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36,translate36,
+ f_OpenSCManagerW,f_OpenServiceW,f_QueryServiceStatus,f_CloseServiceHandle};
 

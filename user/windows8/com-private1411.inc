@@ -37,15 +37,7 @@ static int com_private_class_key1411(const uint8_t *id,const WCHAR *suffix,HANDL
  return error;
 }
 
-static int com_private_string1411(HANDLE key,const WCHAR *name,WCHAR *out,unsigned capacity){
- unsigned bytes=capacity*sizeof(*out),type=0;
- int error=f_RegQueryValueExW(key,name,0,&type,(void *)out,&bytes);
- if(error)return error;
- if(type!=1||bytes<sizeof(*out)||bytes%sizeof(*out)||bytes>capacity*sizeof(*out))return 13;
- unsigned units=bytes/sizeof(*out);
- for(unsigned i=0;i<units;++i)if(!out[i])return i&&i+1==units?0:13;
- return 13;
-}
+#include "registry-text36.inc"
 
 static int MS f_CLSIDFromProgID(const WCHAR *program_id,void *out){
  static const WCHAR prefix[]=u"Software\\Classes\\";

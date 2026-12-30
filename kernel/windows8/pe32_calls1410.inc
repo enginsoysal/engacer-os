@@ -476,6 +476,13 @@ static uint32_t dispatch_pe321410(trap_frame *frame){
  /* Process state is shared by the process threads, copied at child
   * creation and discarded together with the private address space. */
  if(api==X86_UILANG36)return windows_ui_language36;
+ if(api==X86_SERVICE_QUERY36){
+  _Static_assert(sizeof(w8_service_status1411)==28,"Win32 service status");
+  if(!input8.product_root[0])return (uint32_t)-5;
+  if(!args[0]&&!args[1])return 1;
+  if(!args[0]||!args[1])return (uint32_t)-87;
+  return (uint32_t)process_service_status1411(args[0],args[1]);
+ }
  if(api==X86_BUFFER36)return user_access142(args[0],args[1],args[2]);
  if(api==X86_IMAGE_SIZE36){
   /* Read the loader's extent, never an address or size supplied by a DLL header. */
