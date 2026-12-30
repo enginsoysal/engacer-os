@@ -95,6 +95,52 @@ static int MS f_InitializeSecurityDescriptor(security_descriptor1411 *descriptor
  descriptor->revision=1;
  return 1;
 }
+/* Construct data for Win32 callers. Neither building a SID nor setting
+ * fields in an absolute descriptor changes the caller's native rights. */
+static int MS f_CreateWellKnownSid(unsigned kind,const void *domain,void *out,unsigned *bytes){
+ if(!bytes||sys8(W8_SYS_ACCESS,(uintptr_t)bytes,sizeof(*bytes),3,0,0)){
+  last8(87);return 0;
+ }
+ if(domain){last8(50);return 0;} /* domain-relative forms not implemented */
+ uint8_t sid[16]={1,1,0,0,0,0,0,5};
+ uint32_t first=0,second=0;
+ if(kind<=2)sid[7]=(uint8_t)kind;
+ else if(kind<=6){sid[7]=3;first=kind-3;}
+ else if(kind==7)sid[1]=0;
+ else if(kind<=11)first=kind-7;
+ else if(kind<=20)first=kind-6;
+ else if(kind==21){last8(87);return 0;}
+ else if(kind<=24)first=kind-4;
+ else if(kind==25)first=32;
+ else if(kind<=37){sid[1]=2;first=32;second=544+kind-26+(kind>=35);}
+ else if(kind>=65&&kind<=69){sid[7]=16;first=(kind-65)*4096;}
+ else if(kind==70)first=33;
+ else if(kind==71){sid[7]=3;first=4;}
+ else if(kind==79){sid[7]=16;first=8448;}
+ else if(kind==81){sid[7]=2;first=1;}
+ else if(kind==84){sid[7]=15;sid[1]=2;first=2;second=1;}
+ else{last8(kind>255?87:50);return 0;}
+ unsigned needed=8+4*sid[1],cap=*bytes;
+ if(cap<needed||!out){*bytes=needed;last8(122);return 0;}
+ if(sys8(W8_SYS_ACCESS,(uintptr_t)out,needed,2,0,0)){last8(998);return 0;}
+ memcpy(sid+8,&first,4);memcpy(sid+12,&second,4);
+ memcpy(out,sid,needed);*bytes=needed;return 1;
+}
+static int descriptor_identity36(security_descriptor1411 *d,void *sid,int defaulted,unsigned group){
+ if(!d||sys8(W8_SYS_ACCESS,(uintptr_t)d,sizeof(*d),3,0,0)||
+    d->revision!=1||(d->control&0x8000u)){last8(1338);return 0;}
+ if(sid&&!sid_size148(sid)){last8(1337);return 0;}
+ unsigned flag=group?2:1;
+ if(group)d->group=sid;else d->owner=sid;
+ d->control=(uint16_t)((d->control&~flag)|(defaulted?flag:0));
+ return 1;
+}
+static int MS f_SetSecurityDescriptorOwner(security_descriptor1411 *d,void *owner,int defaulted){
+ return descriptor_identity36(d,owner,defaulted,0);
+}
+static int MS f_SetSecurityDescriptorGroup(security_descriptor1411 *d,void *group,int defaulted){
+ return descriptor_identity36(d,group,defaulted,1);
+}
 static int MS f_SetSecurityDescriptorDacl(security_descriptor1411 *descriptor,
                                           int present,acl1411 *dacl,int defaulted){
  if(!descriptor||sys8(W8_SYS_ACCESS,(uintptr_t)descriptor,sizeof(*descriptor),3,0,0)||

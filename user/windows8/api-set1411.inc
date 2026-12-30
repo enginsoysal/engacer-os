@@ -3,6 +3,12 @@ static const char *api_set_target1411(const char *dll,const char *name){
  /* Match the contract AND the exported spelling. A provider with an
   * unrelated symbol of the same name is not a fallback. */
  if(name){
+  if(!case8(dll,"api-ms-win-security-base-l1-1-0.dll")&&
+     (equal8(name,"CreateWellKnownSid")||equal8(name,"GetTokenInformation")||
+      equal8(name,"InitializeAcl")||equal8(name,"AddAccessAllowedAce")||
+      equal8(name,"InitializeSecurityDescriptor")||equal8(name,"SetSecurityDescriptorDacl")||
+      equal8(name,"SetSecurityDescriptorGroup")||equal8(name,"SetSecurityDescriptorOwner")))
+   return "advapi32.dll";
   if((!case8(dll,"api-ms-win-core-psapi-l1-1-0.dll")&&equal8(name,"K32EnumProcessModules"))||
      (!case8(dll,"api-ms-win-core-realtime-l1-1-0.dll")&&equal8(name,"QueryUnbiasedInterruptTime"))||
      (!case8(dll,"api-ms-win-core-realtime-l1-1-1.dll")&&equal8(name,"QueryUnbiasedInterruptTimePrecise")))
