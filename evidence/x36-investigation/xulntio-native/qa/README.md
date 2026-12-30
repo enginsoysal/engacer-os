@@ -1,0 +1,2 @@
+# AMD64 file IO and independent positions
+Replay with python -B verify.py. A new V6 file receives 12,557 bytes via NtWriteFile. The probe checks independent positions and read/write grants after ReOpenFile, conflicting share, explicit and implicit offsets, a cross-page patch and an append with offset -1. It checks readback before closing, short read, EOF, event signal and reset, preserved last error and stale handles. The host checks complete final 12,608 disk bytes against the original challenge and independently derived expected contents.
