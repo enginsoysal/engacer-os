@@ -1,0 +1,11 @@
+{
+  "xfrqa": {
+    "product": "{CD6DCD5D-0125-41C8-9D08-8B8A26EA1FF2}",
+    "arch": "Intel;1033",
+    "files": {
+      "xfrqa.exe": "e15c83d18f12a41a89ce87e631056ad9bd7c0f776d4760623cf00acac1c4dfff"
+    },
+    "sha256": "98060abc1268fc77931f98c697ac7b921794e2cef7497faceb2dd97ca916b084"
+  },
+  "challenge": "3dd6b0092796dbf0fc1fc88603c781887d5403bd014fdbf62181e641f0711175"
+}

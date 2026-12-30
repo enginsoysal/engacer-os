@@ -1,0 +1,12 @@
+{
+  "xfrqa": {
+    "product": "{BB91420E-CD19-4906-85B6-8C1D9F58BFD6}",
+    "arch": "x64;1033",
+    "files": {},
+    "helper_sha": "1a7ae4baf8173a3179970e03864c3706bca7b7171ba616e581b0b68f84126ff7",
+    "payload_bytes": 2048,
+    "payload_sha": "ce17f99fce2a4c4093d684ddf9360083f513a8b10cd8a6928e033a8634228a80",
+    "sha256": "d7b60711ea39ec056b40afd41e74d67900257790de7f0233e2e167d1ac3c2307"
+  },
+  "challenge": "3dd6b0092796dbf0fc1fc88603c781887d5403bd014fdbf62181e641f0711175"
+}

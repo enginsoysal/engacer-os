@@ -1,0 +1,52 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "518886ebb97374f305536824cb3cc1a3a3b9bb2c",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/transfer-native/diagfiles36.py",
+    "evidence/x36-investigation/transfer-native/dllinventory.log",
+    "evidence/x36-investigation/transfer-native/dllinventory.py",
+    "evidence/x36-investigation/transfer-native/exports.log",
+    "evidence/x36-investigation/transfer-native/frontier.py",
+    "evidence/x36-investigation/transfer-native/layout.log",
+    "evidence/x36-investigation/transfer-native/previous/README.md",
+    "evidence/x36-investigation/transfer-native/previous/SHA256SUMS",
+    "evidence/x36-investigation/transfer-native/previous/base.json",
+    "evidence/x36-investigation/transfer-native/previous/base.py",
+    "evidence/x36-investigation/transfer-native/previous/challenge.bin",
+    "evidence/x36-investigation/transfer-native/previous/control.py",
+    "evidence/x36-investigation/transfer-native/previous/diagmodule36.py",
+    "evidence/x36-investigation/transfer-native/previous/exports_check.py",
+    "evidence/x36-investigation/transfer-native/previous/fixtures.py",
+    "evidence/x36-investigation/transfer-native/previous/native.json",
+    "evidence/x36-investigation/transfer-native/previous/pin.json",
+    "evidence/x36-investigation/transfer-native/previous/probe.c",
+    "evidence/x36-investigation/transfer-native/previous/seed.h",
+    "evidence/x36-investigation/transfer-native/previous/summarize.py",
+    "evidence/x36-investigation/transfer-native/previous/verify.py",
+    "evidence/x36-investigation/transfer-native/previous/watch.py",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/boot1.log",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/cpu.json",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/fixtures.json",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/headers.log",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/inputs/challenge.bin",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/install-xfrqa.png",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/observation.json",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/rebuild.log",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/review-xfrqa.png",
+    "evidence/x36-investigation/transfer-native/previous/xfr32/selected.png"
+  ],
+  "build": "8239580c504ab14be2da2ab1f0b46ea3",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "57c39c52bbb47e30512447a5c34022223ded4a9743572cd785b0c95c16b65184",
+    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "8499fff104c250533cf4b1b0ed033585057d0e0c9f8b6e3a1b505151849743d0",
+    "INIT.BIN": "73765b64a0243da5d72e291a113dc458428c960bf43e6b5a5af1604c63a2b13b",
+    "KERNEL.ELF": "f041356ced4b11b19f6b3fc7b2cb64e07493a98999db340b3d622e01d89dd5a6",
+    "kernel.map": "8ee5c0afa999135d09b12503287dfa021d2523fbc659f4695a15c948ec78e830"
+  },
+  "esp_trimmed": "d32c75dad226559368287cd08701848c4447fdc4327dd58abc5ba661af9e272b",
+  "build_confirmation": "Development ESP b'8239580c504ab14be2da2ab1f0b46ea3' 10240 30eb64ad1a243f19dc3f07a78825c93d4c07bcd99c5c8e98f006db394e92a3dd"
+}

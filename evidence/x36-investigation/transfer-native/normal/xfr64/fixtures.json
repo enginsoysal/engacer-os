@@ -1,0 +1,11 @@
+{
+  "xfrqa": {
+    "product": "{8E17465C-780A-47BE-8FC3-11DFD440A74A}",
+    "arch": "x64;1033",
+    "files": {
+      "xfrqa.exe": "d84637d2c0c6b5d5f38e7e84212535f57303fe2b3efe955b857ff163300a4da1"
+    },
+    "sha256": "6c1827e76cccb98f418403995ad27f7f245fcf571958aec18ee354cf747b11a9"
+  },
+  "challenge": "3dd6b0092796dbf0fc1fc88603c781887d5403bd014fdbf62181e641f0711175"
+}
