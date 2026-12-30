@@ -1,0 +1,2 @@
+# AMD64 file namespace directories
+Replay with python -B verify.py. Test single and multi-item queries, continuation and restart, counted names and types within returned buffers, closed handles, short buffer and traversal without query. Compare the enumerated native device name with QueryDosDeviceW and read an actual new document using the resulting name via NtOpenFile. The host checks the same bytes via the V6 catalogue. Limited to the projected filesystem namespace.
