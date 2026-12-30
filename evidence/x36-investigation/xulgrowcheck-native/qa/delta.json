@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        5,
+        11,
+        "deferred",
+        "ntdll.dll!RtlAddGrowableFunctionTable"
+      ]
+    ]
+  }
+}
