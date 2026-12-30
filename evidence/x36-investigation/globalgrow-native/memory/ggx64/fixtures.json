@@ -1,0 +1,11 @@
+{
+  "ggxqa": {
+    "product": "{0818CB7B-7547-45AB-B94C-AD302DD720FF}",
+    "arch": "x64;1033",
+    "files": {
+      "ggxqa.exe": "8b09804b9a9325e62954f6b4cb5be44c9ec63de6840f1962dc55e443e94bb1d1"
+    },
+    "sha256": "8325662244b5110531dde6aae137157e74c208c1e34391bcc82352c22b57c5d9"
+  },
+  "challenge": "46c99933311acd623d549753dfda2753ab50da9b69c64c71bdbb408e8aaf7436"
+}

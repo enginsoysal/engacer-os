@@ -1,0 +1,11 @@
+{
+  "widqa": {
+    "product": "{B260D906-10CD-4299-9EE5-64F73B2145F4}",
+    "arch": "x64;1033",
+    "files": {
+      "widqa.exe": "7fb9de17bda4a7680ca1db0bd39508df334eff2e25ad4c8e81bc42cd209b47c5"
+    },
+    "sha256": "f0b7ff919ae1736220c089e7c5788d81bf02efb5ecb7425168604106ab26298f"
+  },
+  "challenge": "b1192733205de88df9bbc1d5fe4668da7ce59cad7922e524f8f6ff14f6769ab9"
+}

@@ -1,0 +1,11 @@
+{
+  "ggxqa": {
+    "product": "{FB5412A6-DC4A-4BC4-A250-114F2588A70D}",
+    "arch": "Intel;1033",
+    "files": {
+      "ggxqa.exe": "1f7e072f14f9cf954122299f1a3df9472dd1357091e8d43d9409dab14b546bb3"
+    },
+    "sha256": "87eec11a010ea73df672d4cda3b6ac21b73bb25fffda3770d01cf19c7eb85e4a"
+  },
+  "challenge": "46c99933311acd623d549753dfda2753ab50da9b69c64c71bdbb408e8aaf7436"
+}

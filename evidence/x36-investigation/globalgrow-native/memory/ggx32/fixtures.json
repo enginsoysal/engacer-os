@@ -1,0 +1,11 @@
+{
+  "ggxqa": {
+    "product": "{B00D7085-F4CD-4655-90D0-96C4E569F7FE}",
+    "arch": "Intel;1033",
+    "files": {
+      "ggxqa.exe": "ddca9b93fd84eff0abdbd8845696751780313276f6cfd3284901d7d413db93da"
+    },
+    "sha256": "3af5623c40ae8d17782c9b0bc7e84f0e81803a4bb54878a38109fcce8de84ea1"
+  },
+  "challenge": "46c99933311acd623d549753dfda2753ab50da9b69c64c71bdbb408e8aaf7436"
+}
