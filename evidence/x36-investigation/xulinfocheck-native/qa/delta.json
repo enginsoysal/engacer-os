@@ -1,0 +1,44 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        6,
+        41,
+        "deferred",
+        "KERNEL32.dll!GetFileInformationByHandleEx"
+      ]
+    ]
+  },
+  "msvcp140.dll": {
+    "resolved-at-bind": [
+      [
+        13,
+        65,
+        "deferred",
+        "KERNEL32.dll!GetFileInformationByHandleEx"
+      ],
+      [
+        13,
+        73,
+        "deferred",
+        "KERNEL32.dll!SetFileInformationByHandle"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        86,
+        "deferred",
+        "kernel32.dll!GetFileInformationByHandleEx"
+      ],
+      [
+        3,
+        248,
+        "deferred",
+        "kernel32.dll!SetFileInformationByHandle"
+      ]
+    ]
+  }
+}
