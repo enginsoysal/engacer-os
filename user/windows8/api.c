@@ -3576,6 +3576,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-format36.inc"
 #include "crt-locale36.inc"
 #include "crt-calendar36.inc"
+#include "crt-statclock36.inc"
 #include "crt-int36.inc"
 #include "crt-float36.inc"
 #include "crt-math36.inc"
@@ -3790,7 +3791,12 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"RtlWakeAllConditionVariable"))return f_WakeAllConditionVariable;
   if(equal8(name,"RtlSleepConditionVariableSRW"))return rtl_sleep_srw36;
  }
+ if(name&&!case8(dll,"api-ms-win-crt-multibyte-l1-1-0.dll")){
+  if(equal8(name,"_mbsinc"))return mb_next36;
+  if(equal8(name,"_mbsdec"))return mb_back36;
+ }
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")){
+  if(equal8(name,"strerror"))return crt_error_text36;
   if(equal8(name,"_seh_filter_dll"))return crt_dll_filter36;
   if(equal8(name,"_seh_filter_exe"))return f__XcptFilter;
   if(equal8(name,"_initialize_onexit_table"))return crt_table_init36;
@@ -3892,6 +3898,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"powf"))return crt_powf36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-time-l1-1-0.dll")){
+  if(equal8(name,"_localtime64_s"))return clock_local36;
+  if(equal8(name,"_mktime64"))return clock_make36;
+  if(equal8(name,"strftime"))return clock_format36;
   if(equal8(name,"_time64"))return f_time;
   if(equal8(name,"_Getmonths"))return crt_months36;
   if(equal8(name,"_W_Getmonths"))return crt_wmonths36;
@@ -3930,6 +3939,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_unlock_locales"))return crt_locales_leave36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-filesystem-l1-1-0.dll")){
+  if(equal8(name,"_wstat64i32"))return crt_wstat36;
   if(equal8(name,"_access"))return crt_accessfd36;
   if(equal8(name,"_waccess"))return crt_waccessfd36;
   if(equal8(name,"_wfullpath"))return crt_fullpath36;

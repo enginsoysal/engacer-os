@@ -1,0 +1,90 @@
+/* Engacer Win32 currently exposes UTC as its local clock, without DST. */
+static unsigned month_days36(int year,int month){
+ static const unsigned days[]={31,28,31,30,31,30,31,31,30,31,30,31};
+ return days[month]+(month==1&&year%4==0&&(year%100!=0||year%400==0));
+}
+static int MS clock_local36(calendar_tm36 *t,const int64_t *seconds){
+ int64_t n=seconds?*seconds:-1;
+ if(!t||n<0||n>INT64_C(32535215999)){
+  if(t)memset(t,0xff,sizeof(*t));
+  *f__errno()=22;return 22;
+ }
+ int d=(int)(n/86400),year=1970,month=0;
+ *t=(calendar_tm36){.second=(int)(n%60),.minute=(int)(n/60%60),.hour=(int)(n/3600%24),.weekday=(4+d)%7};
+ while(d>=337+(int)month_days36(year,1)){d-=337+(int)month_days36(year,1);++year;}
+ t->year=year-1900;t->yearday=d;
+ while(d>=(int)month_days36(year,month)){d-=(int)month_days36(year,month);++month;}
+ t->month=month;t->day=d+1;
+ return 0;
+}
+static int64_t MS clock_make36(calendar_tm36 *t){
+ if(!t||t->year<69||t->year>1101){*f__errno()=22;return -1;}
+ int64_t y=1900+(int64_t)t->year+t->month/12;
+ int m=t->month%12;
+ if(m<0){--y;m+=12;}
+ if(y<1969||y>3001){*f__errno()=22;return -1;}
+ int64_t days=(int64_t)t->day-1;
+ if(y==1969)days-=365;
+ for(int i=1970;i<y;++i)days+=337+month_days36(i,1);
+ for(int i=0;i<m;++i)days+=month_days36((int)y,i);
+ int64_t n=((days*24+t->hour)*60+t->minute)*60+t->second;
+ if(n<0||n>INT64_C(32535215999)){*f__errno()=22;return -1;}
+ return clock_local36(t,&n)?-1:n;
+}
+static size_t MS clock_format36(char *dest,size_t cap,const char *format,const calendar_tm36 *t){
+ return crt_strftime36(dest,cap,format,t,0);
+}
+typedef struct {
+ uint32_t dev;uint16_t ino,mode;int16_t links,uid,gid,pad;
+ uint32_t rdev;int32_t size;int64_t access,modified,created;
+} stat_record36;
+_Static_assert(sizeof(stat_record36)==48,"_stat64i32 layout");
+static int64_t stat_seconds36(uint64_t ticks){
+ return ticks?(int64_t)(ticks/10000000)-INT64_C(11644473600):0;
+}
+static int MS crt_wstat36(const WCHAR *name,stat_record36 *out){
+ if(!name||!out){*f__errno()=22;return -1;}
+ w8_file_info info={0};
+ if(!file_path_api143(15,name,&info,0)){*f__errno()=crt_file_error1413(f_GetLastError());return -1;}
+ unsigned drive=2,letter=name[0]|32;
+ if(letter>='a'&&letter<='z'&&name[1]==':')drive=letter-'a';
+ int dir=(info.attributes&16)!=0,exec=dir;
+ const WCHAR *dot=0;
+ for(const WCHAR *p=name;*p;++p){
+  if(*p=='.')dot=p;
+  if(*p=='/'||*p=='\\')dot=0;
+ }
+ if(dot&&dot[1]&&dot[2]&&dot[3]&&!dot[4]){
+  unsigned ext=((unsigned)dot[1]<<16)|((unsigned)dot[2]<<8)|dot[3]|0x202020;
+  exec|=ext==0x657865||ext==0x626174||ext==0x636d64||ext==0x636f6d;
+ }
+ *out=(stat_record36){.dev=drive,.rdev=drive,.links=1,.size=dir?0:(int32_t)info.size,
+  .mode=(dir?0040000:0100000)|0444|((info.attributes&1)?0:0222)|(exec?0111:0),
+  .access=stat_seconds36(info.time[1]),.modified=stat_seconds36(info.time[2]),.created=stat_seconds36(info.time[0])};
+ return 0;
+}
+static const unsigned char *MS mb_next36(const unsigned char *p){
+ if(!p){*f__errno()=22;return 0;}
+ return p+1+!!f__ismbblead(*p);
+}
+static const unsigned char *MS mb_back36(const unsigned char *start,const unsigned char *p){
+ if(!start||!p){*f__errno()=22;return 0;}
+ if(start>=p)return 0;
+ const unsigned char *prev=start;
+ while(start<p){prev=start;start=mb_next36(start);}
+ return prev;
+}
+static const char *MS crt_error_text36(int error){
+ static const char *const msg[]={
+  "No error","Operation not permitted","No such file or directory","No such process",
+  "Interrupted function call","Input/output error","No such device or address","Arg list too long",
+  "Exec format error","Bad file descriptor","No child processes","Resource temporarily unavailable",
+  "Not enough space","Permission denied","Bad address",0,"Resource device","File exists","Improper link",
+  "No such device","Not a directory","Is a directory","Invalid argument","Too many open files in system",
+  "Too many open files","Inappropriate I/O control operation",0,"File too large","No space left on device",
+  "Invalid seek","Read-only file system","Too many links","Broken pipe","Domain error","Result too large",
+  0,"Resource deadlock avoided",0,"Filename too long","No locks available","Function not implemented",
+  "Directory not empty","Illegal byte sequence"
+ };
+ return (unsigned)error<sizeof(msg)/sizeof(msg[0])&&msg[error]?msg[error]:"Unknown error";
+}
