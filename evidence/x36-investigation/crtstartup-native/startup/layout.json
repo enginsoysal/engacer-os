@@ -1,0 +1,31 @@
+{
+  "Directory": [
+    [
+      "TARGETDIR",
+      "",
+      "SourceDir"
+    ],
+    [
+      "ProgramFiles64Folder",
+      "TARGETDIR",
+      "."
+    ],
+    [
+      "APPROOT",
+      "ProgramFiles64Folder",
+      "PosQA"
+    ]
+  ],
+  "File": [
+    [
+      "vriqa.exe",
+      "Main"
+    ]
+  ],
+  "Component": [
+    [
+      "Main",
+      "APPROOT"
+    ]
+  ]
+}
