@@ -630,6 +630,10 @@ static int MS f_QueryUnbiasedInterruptTime(uint64_t *out){
  *out=sys8(W8_SYS_TIME,0,0,0,0,0)*UINT64_C(10000);
  return 1;
 }
+/* Uptime and unbiased uptime share the boot clock until suspend is supported. */
+static void MS f_QueryInterruptTime(uint64_t *out){
+ (void)f_QueryUnbiasedInterruptTime(out);
+}
 static void MS f_QueryUnbiasedInterruptTimePrecise(uint64_t *out){
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){last8(998);return;}
  uint64_t hz=0,ticks=sys8(W8_SYS_TIME,2,(uintptr_t)&hz,0,0,0);
@@ -3471,7 +3475,7 @@ static const api8 api8_table[]={
  {"_CxxThrowException",guard_throw146,2},
 #endif
 #ifdef ENGINE_M14
- API8(QueryUnbiasedInterruptTime,1),API8(QueryUnbiasedInterruptTimePrecise,1),
+ API8(QueryInterruptTime,1),API8(QueryUnbiasedInterruptTime,1),API8(QueryUnbiasedInterruptTimePrecise,1),
  API8(K32EnumProcessModules,1),
  {"__CxxFrameHandler",f___CxxFrameHandler3,2},
 #else

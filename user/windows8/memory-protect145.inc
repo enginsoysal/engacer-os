@@ -141,6 +141,22 @@ static size_t MS f_VirtualQuery(const void *pointer,void *info,size_t bytes){
 }
 static int MS f_VirtualFree(void*p,size_t size,unsigned type){
  uint64_t base=(uint64_t)(uintptr_t)p;lock_enter142(&virtual_lock145);
+ if(type==0x4000){
+  int64_t result=-487;
+  for(unsigned i=0;i<128;++i){
+   const virtual8 *v=virtual_blocks8+i;
+   if(!v->live||base<v->base||base-v->base>=v->size)continue;
+   if(!size&&base!=v->base){result=-87;break;}
+   if(size>v->size-(base-v->base))break;
+   uint64_t first=base&~UINT64_C(4095);
+   uint64_t bytes=size?((base+size+4095)&~UINT64_C(4095))-first:v->size;
+   result=(int64_t)sys8(W8_SYS_RESERVE,first,bytes,0,4,0);
+   break;
+  }
+  lock_leave142(&virtual_lock145);
+  if(result<0){last8((unsigned)-result);return 0;}
+  return 1;
+ }
  for(unsigned i=0;i<128;++i)if(virtual_blocks8[i].live&&virtual_blocks8[i].base==base){virtual8*v=virtual_blocks8+i;if(type!=0x8000||size){lock_leave142(&virtual_lock145);last8(87);return 0;}
   if(sys8(W8_SYS_UNMAP,v->base,v->size,0,0,0)){lock_leave142(&virtual_lock145);last8(487);return 0;}v->live=0;lock_leave142(&virtual_lock145);return 1;}
  lock_leave142(&virtual_lock145);last8(487);return 0;

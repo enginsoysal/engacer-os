@@ -2397,6 +2397,29 @@ static int64_t directory_change36(const char *path,unsigned b){
 #include "shell_operation36.inc"
 #include "execute36.inc"
 #endif
+/* The caller bounds this page-aligned interval to one private allocation.
+ * Validate the whole range before returning any physical frames. */
+static int64_t decommit36(uint64_t base,uint64_t bytes){
+#ifdef ENGINE_M14
+ if(mdl_range_pinned1413(base,bytes)||mdl_view_range1413(base,bytes))return -5;
+#endif
+ for(uint64_t at=base;at<base+bytes;at+=4096){
+  uint64_t *p=pte8(at,0);
+  if(!p||!(*p&(1|RESERVED141))||!(*p&4))return -487;
+#ifdef ENGINE_M14
+  if((*p&MAP_SHARED146)||((*p&1)&&whp1413_page_mapped(*p&WHP1413_PAGE_ADDRESS)))return -5;
+#endif
+ }
+ for(uint64_t at=base;at<base+bytes;at+=4096){
+  uint64_t *p=pte8(at,0),old=*p;
+  if(old&PAGE_UNCOMMITTED1411)continue;
+  *p=RESERVED141|4|NX|PAGE_UNCOMMITTED1411|(old&WRITE_WATCH1411);
+  __asm__ volatile("invlpg (%0)"::"r"(at):"memory");
+  if(old&1)free_owned8(old&UINT64_C(0x000ffffffffff000));
+  account_memory1411(-(int)(old&1),-1);
+ }
+ return 0;
+}
 static int64_t dispatch8(trap_frame*f){
 #ifdef ENGINE_M14
  /* Review and file inspection read metadata before an installation generation exists.
@@ -2538,6 +2561,11 @@ static int64_t dispatch8(trap_frame*f){
   if(!d&&!e)return c==7?-87:reserve141(a,b,(unsigned)c,1);
   unsigned large=a>=W8_LARGE_VM_BASE1411;
   uint64_t end=large?W8_LIMIT:UINT64_C(0x138000000);
+  if(d==4){
+   if(c||e||!b||(a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
+      a>=end||b>end-a)return -87;
+   return decommit36(a,b);
+  }
   if(d>2||!d||e>1||(d==2&&e)||!b||
      b>(large&&d==1?W8_LARGE_VM_MAX1411:32u*1024u*1024u)||
      (a&4095)||(b&4095)||a<UINT64_C(0x128000000)||
