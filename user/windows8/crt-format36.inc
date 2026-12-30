@@ -3,7 +3,7 @@
 static int MS crt_vswprintf36(uint64_t options,WCHAR *out,size_t cap,const WCHAR *fmt,
                                void *locale,const uint64_t *args){
  if(!fmt||locale||(options&~UINT64_C(7))||(!out&&cap)){*f__errno()=22;return -1;}
- int n=crt_wide_render36(out,cap,fmt,args,(options&4)!=0);
+ int n=crt_wide_render36(out,cap,fmt,args,(options&4)!=0,0);
  if(n<0||!out||(size_t)n<cap)return n;
  if(options&1)return (size_t)n==cap?n:-1;
  if(cap)out[cap-1]=0;
@@ -66,16 +66,18 @@ static int MS crt_vfwprintf_s36(uint64_t options,crt_file8 *file,const WCHAR *fm
                                 void *locale,const uint64_t *args){
  crt_stream1413 *stream=crt_stream_lookup1413(file);
  if(!stream||!fmt||locale||(options&~UINT64_C(7))){*f__errno()=22;return -1;}
- int n=crt_wide_render36(0,0,fmt,args,(options&4)!=0);
+ int n=crt_wide_render36(0,0,fmt,args,(options&4)!=0,0);
  if(n<=0)return n;
  WCHAR local[256];
  WCHAR *text=n<=256?local:alloc8((size_t)n*sizeof(WCHAR));
  if(!text){*f__errno()=12;return -1;}
  int result=-1;
- if(crt_wide_render36(text,(size_t)n,fmt,args,(options&4)!=0)!=n){
+ lock_enter142(&stream->lock);
+ if(crt_wide_render36(text,(size_t)n,fmt,args,(options&4)!=0,
+                      !(stream->modes&CRT_BINARY1413))!=n){
+  lock_leave142(&stream->lock);
   *f__errno()=22;goto done;
  }
- lock_enter142(&stream->lock);
  if(stream->modes&CRT_BINARY1413){
   if(!crt_write8(file,text,(unsigned)n*2))result=n;
  }else{

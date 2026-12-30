@@ -60,7 +60,7 @@ static void crt_wide_number1413(crt_wide_sink1413 *sink,uint64_t number,
 #include "crt-wide-float1413.inc"
 
 static int crt_wide_render36(WCHAR *buffer,size_t capacity,const WCHAR *format,
-                          const uint64_t *args,int legacy)
+                          const uint64_t *args,int legacy,int text_stream)
 {
  if(!format||(!buffer&&capacity)){*f__errno()=22;return -1;}
  crt_wide_sink1413 sink={buffer,capacity,0};
@@ -133,6 +133,9 @@ static int crt_wide_render36(WCHAR *buffer,size_t capacity,const WCHAR *format,
    for(;i<count&&sink.count<sink.capacity;++i){
     WCHAR unit=narrow?(uint8_t)narrow[i]:text[i];
     if((narrow||(!wide&&single))&&unit>=128&&unit<160)unit=cp1252_high147[unit-128];
+    /* Only formatted substitutions use replacement in a C text
+     * stream. Literal format characters keep strict conversion. */
+    if(text_stream&&unit>255)unit='?';
     crt_wide_put1413(&sink,unit);
    }
    sink.count+=count-i;
@@ -170,6 +173,6 @@ unsupported:
 static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
                           const uint64_t *args)
 {
- int n=crt_wide_render36(buffer,capacity,format,args,1);
+ int n=crt_wide_render36(buffer,capacity,format,args,1,0);
  return n>=0&&(size_t)n<=capacity?n:-1;
 }
