@@ -6,7 +6,7 @@
  * is opened for these bare module names. Qualified paths retain the
  * normal private DLL lookup. Only actual registered exports resolve. */
 static const char *const builtin_names36[]={
- "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll","oleaut32.dll","shell32.dll","ole32.dll","comctl32.dll","user32.dll","gdi32.dll"
+ "kernel32.dll","kernelbase.dll","advapi32.dll","msvcrt.dll","oleaut32.dll","shell32.dll","ole32.dll","comctl32.dll","user32.dll","gdi32.dll","version.dll"
 };
 #define BUILTIN_COUNT36 (sizeof(builtin_names36)/sizeof(builtin_names36[0]))
 _Static_assert(PE32_THUNKS1410+BUILTIN_COUNT36*0x10000u<CONTROLS_BASE36,"module token overlaps i386 client");
@@ -253,8 +253,18 @@ static uint32_t pe32_dll25(trap_frame *frame,unsigned api,const uint32_t *a){
    if(!l)return pe32_error1410(8,0);
    memset(l,0,sizeof(*l));space->dll25=l;
   }
+  /* A fully qualified path in this process's system directory is
+   * equivalent to the built-in name. Other paths retain file lookup. */
+  const char *system_name=name;
+  static const char system_dir[]="C:\\Windows\\SysWOW64\\";
+  if(n>sizeof(system_dir)-1){
+   char prefix[sizeof(system_dir)];
+   memcpy(prefix,name,sizeof(system_dir)-1);
+   prefix[sizeof(system_dir)-1]=0;
+   if(pe32_name_equal1410(prefix,system_dir))system_name+=sizeof(system_dir)-1;
+  }
   for(unsigned i=0;i<BUILTIN_COUNT36;++i){
-   if(!pe32_name_equal1410(name,builtin_names36[i]))continue;
+   if(!pe32_name_equal1410(system_name,builtin_names36[i]))continue;
    if(l->builtin_refs36[i]==UINT32_MAX)return pe32_error1410(8,0);
    ++l->builtin_refs36[i];
    return builtin_handle36(i);

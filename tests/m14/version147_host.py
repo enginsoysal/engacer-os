@@ -13,6 +13,9 @@ def main():
  def check(value):
   nonlocal checks
   assert value;checks+=1
+ if len(sys.argv)>1:
+  if len(sys.argv)<3:raise ValueError('Specify at least two versioned PE inputs')
+  paths=[Path(v).resolve() for v in sys.argv[1:]]
  for path in paths:
   data=path.read_bytes();source=c.create_string_buffer(data);lib.source147(source,len(data));handle=U(99);n=lib.size147(c.byref(handle));check(n>0 and n<=65535 and handle.value==0 and lib.live_get147()==0 and not lib.opens_get147());blob=(c.c_ubyte*(n+16))(*([0x9b]*(n+16)));check(lib.info147(n,blob)==1 and bytes(blob)[n:]==b'\x9b'*16 and lib.live_get147()==0 and not lib.opens_get147());seeds.append(bytes(blob)[:n]);reference_bytes=trusted.GetFileVersionInfoSizeW(str(path),None);check(reference_bytes>0);reference=c.create_string_buffer(reference_bytes);check(trusted.GetFileVersionInfoW(str(path),0,reference_bytes,reference)==1)
   values={}
@@ -21,6 +24,8 @@ def main():
   translation=bytes.fromhex(values['\\VarFileInfo\\Translation']);language,codepage=struct.unpack_from('<HH',translation)
   for name in ['FileVersion','ProductVersion','CompanyName','ProductName','FileDescription']:
    query='\\StringFileInfo\\%04x%04x\\%s'%(language,codepage,name);actual=P();count=U(0);expect=P();expected_count=U(0);wanted=trusted.VerQueryValueW(reference,query,c.byref(expect),c.byref(expected_count));got=lib.query147(blob,query,c.byref(actual),c.byref(count));check(bool(got)==bool(wanted))
+   if wanted and (count.value!=expected_count.value or c.string_at(actual,count.value*2)!=c.string_at(expect,count.value*2)):
+    print('Version value mismatch',path.name,query,count.value,expected_count.value)
    if wanted:check(count.value==expected_count.value and c.string_at(actual,count.value*2)==c.string_at(expect,count.value*2));values[query]=c.wstring_at(actual,count.value)
   tiny=(c.c_ubyte*17)(*([0x9b]*17));check(lib.info147(1,tiny)==1 and bytes(tiny)[:1]==bytes(blob)[:1] and bytes(tiny)[1:]==b'\x9b'*16)
   actual=P(99);count=U(99);check(lib.query147(blob,'\\Missing',c.byref(actual),c.byref(count))==0 and not actual.value and count.value==0);check(lib.query147(blob,'no-leading-slash',c.byref(actual),c.byref(count))==0 and lib.error_get147()==87)

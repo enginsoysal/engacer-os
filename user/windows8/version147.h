@@ -14,12 +14,12 @@ static inline unsigned ver_align147(unsigned n){return(n+3u)&~3u;}
 static inline int ver_read_file147(const ver_file147*f,uint64_t at,void*out,unsigned n){return ver_span147(at,n,f->bytes)&&!f->read(f->context,at,out,n);}
 static inline int ver_rva147(const ver_file147*f,uint32_t at,unsigned n,uint32_t*out){
  unsigned matches=0;uint32_t found=0;if(ver_span147(at,n,f->headers)&&ver_span147(at,n,f->bytes)){found=at;++matches;}
- for(unsigned i=0;i<f->sections;++i){const uint8_t*s=f->section[i];uint32_t rva=ver_u32_147(s+12),raw=ver_u32_147(s+16),offset=ver_u32_147(s+20);if(at>=rva&&ver_span147((uint64_t)at-rva,n,raw)&&ver_span147((uint64_t)offset+at-rva,n,f->bytes)){found=offset+at-rva;++matches;}}
+ for(unsigned i=0;i<f->sections;++i){const uint8_t*s=f->section[i];uint32_t rva=ver_u32_147(s+12),raw=ver_u32_147(s+16),offset=ver_u32_147(s+20);if(at>=rva&&ver_span147((uint64_t)at-rva,n,raw)&&ver_span147((uint64_t)offset+at-rva,n,f->bytes)){uint64_t raw_at=(uint64_t)offset+(at-rva);if(raw_at>UINT32_MAX)return 0;found=(uint32_t)raw_at;++matches;}}
  if(matches!=1)return 0;*out=found;return 1;
 }
 static inline int ver_directory147(const ver_file147*f,uint32_t relative,void*out,unsigned n){uint32_t offset;if(!ver_span147(relative,n,f->directory_bytes)||(uint64_t)f->directory+relative>UINT32_MAX||!ver_rva147(f,f->directory+relative,n,&offset))return 0;return ver_read_file147(f,offset,out,n);}
 static inline unsigned ver_open147(ver_file147*f,ver_read147 read,void*context,uint64_t bytes,ver_resource147*out){
- if(!f||!read||!out||bytes<64||bytes>32u*1024u*1024u)return 193;*f=(ver_file147){.read=read,.context=context,.bytes=bytes};uint8_t dos[64],pe[24],optional[240];
+ if(!f||!read||!out||bytes<64)return 193;*f=(ver_file147){.read=read,.context=context,.bytes=bytes};uint8_t dos[64],pe[24],optional[240];
  if(!ver_read_file147(f,0,dos,64)||ver_u16_147(dos)!=0x5a4d)return 193;uint32_t at=ver_u32_147(dos+60);if(!ver_read_file147(f,at,pe,24)||ver_u32_147(pe)!=0x4550)return 193;
  f->sections=ver_u16_147(pe+6);unsigned options=ver_u16_147(pe+20);if(!f->sections||f->sections>32||options>sizeof(optional)||options<120||!ver_read_file147(f,(uint64_t)at+24,optional,options))return 193;
  unsigned magic=ver_u16_147(optional),directories=magic==0x20b?112:magic==0x10b?96:0;if(!directories||options<directories+24||ver_u32_147(optional+directories-4)<3)return 193;
@@ -47,7 +47,7 @@ static inline int ver_key147(const uint8_t*data,const ver_node147*n,const uint16
 static inline int ver_root147(const uint8_t*data,unsigned bytes,ver_node147*out){
  static const uint16_t root[]={ 'V','S','_','V','E','R','S','I','O','N','_','I','N','F','O'};
  if(!ver_node_parse147(data,bytes,0,bytes,out)||out->type||!ver_key147(data,out,root,15))return 0;
- if(out->value_bytes&&(out->value_bytes!=52||ver_u32_147(data+out->value)!=0xfeef04bdu||ver_u32_147(data+out->value+4)!=0x10000u))return 0;return 1;
+ if(out->value_bytes&&(out->value_bytes!=52||ver_u32_147(data+out->value)!=0xfeef04bdu||(ver_u32_147(data+out->value+4)!=0x10000u&&ver_u32_147(data+out->value+4)!=0)))return 0;return 1;
 }
 static inline unsigned ver_query147(const uint8_t*data,unsigned bytes,const uint16_t*path,unsigned*offset,unsigned*length){
  if(!data||!path||!offset||!length||path[0]!='\\')return 87;ver_node147 node;if(!ver_root147(data,bytes,&node))return 13;unsigned at=1,depth=0;
