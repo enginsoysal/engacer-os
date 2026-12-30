@@ -1,0 +1,30 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        90,
+        "deferred",
+        "kernel32.dll!GetFinalPathNameByHandleW"
+      ],
+      [
+        3,
+        149,
+        "deferred",
+        "kernel32.dll!GetVolumePathNameW"
+      ],
+      [
+        3,
+        179,
+        "deferred",
+        "kernel32.dll!K32GetProcessImageFileNameW"
+      ],
+      [
+        3,
+        209,
+        "deferred",
+        "kernel32.dll!QueryDosDeviceW"
+      ]
+    ]
+  }
+}
