@@ -37,29 +37,29 @@ static unsigned parse_digit36(unsigned c){
  c|=32;
  return c>='a'&&c<='f'?c-'a'+10:16;
 }
-static int parse_word36(const void *src,unsigned wide,size_t i,const char *s){
- while(*s)if((parse_at36(src,wide,i++)|32)!=(unsigned char)*s++)return 0;
+static int parse_word36(const void *src,unsigned wide,size_t i,size_t bound,const char *s){
+ while(*s)if(i>=bound||(parse_at36(src,wide,i++)|32)!=(unsigned char)*s++)return 0;
  return 1;
 }
-static uint64_t parse_value36(const void *src,unsigned wide,size_t *end,unsigned single){
+static uint64_t parse_value36(const void *src,unsigned wide,size_t *end,unsigned single,size_t bound){
  *end=0;
  if(!src){*f__errno()=22;return 0;}
  unsigned bits=single?23:52;
  int limit=single?127:1023;
  uint64_t inf=(uint64_t)(2*limit+1)<<bits;
  size_t i=0;
-#define AT36(k) parse_at36(src,wide,(k))
+#define AT36(k) ((k)<bound?parse_at36(src,wide,(k)):0)
  while(AT36(i)==' '||(AT36(i)>=9&&AT36(i)<=13))++i;
  uint64_t sign=AT36(i)=='-'?UINT64_C(1)<<(single?31:63):0;
  if(sign||AT36(i)=='+')++i;
- if(parse_word36(src,wide,i,"inf")){
-  i+=3;if(parse_word36(src,wide,i,"inity"))i+=5;*end=i;return sign|inf;
+ if(parse_word36(src,wide,i,bound,"inf")){
+  i+=3;if(parse_word36(src,wide,i,bound,"inity"))i+=5;*end=i;return sign|inf;
  }
- if(parse_word36(src,wide,i,"nan")){
+ if(parse_word36(src,wide,i,bound,"nan")){
   i+=3;
   uint64_t nan=sign|inf|((UINT64_C(1)<<bits)-1);
-  if(parse_word36(src,wide,i,"(ind)"))nan=(UINT64_C(1)<<(single?31:63))|inf|(UINT64_C(1)<<(bits-1));
-  if(parse_word36(src,wide,i,"(snan)"))nan=sign|inf|1;
+  if(parse_word36(src,wide,i,bound,"(ind)"))nan=(UINT64_C(1)<<(single?31:63))|inf|(UINT64_C(1)<<(bits-1));
+  if(parse_word36(src,wide,i,bound,"(snan)"))nan=sign|inf|1;
   if(AT36(i)=='('){
    size_t j=i+1;
    while((AT36(j)>='0'&&AT36(j)<='9')||((AT36(j)|32)>='a'&&(AT36(j)|32)<='z')||AT36(j)=='_')++j;
@@ -137,7 +137,7 @@ range:
 }
 #define PARSE_ENTRY36(name,unit,real,iswide,single) \
  static real MS FP36 name(const unit *src,unit **end){ \
-  size_t n;uint64_t raw=parse_value36(src,iswide,&n,single);real result; \
+  size_t n;uint64_t raw=parse_value36(src,iswide,&n,single,SIZE_MAX);real result; \
   if(end)*end=src?(unit*)src+n:0; \
   memcpy(&result,&raw,sizeof(result));return result; \
  }

@@ -3579,6 +3579,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-statclock36.inc"
 #include "crt-int36.inc"
 #include "crt-float36.inc"
+#include "crt-scan36.inc"
 #include "crt-math36.inc"
 #endif
 #ifdef ENGINE_M14
@@ -3995,6 +3996,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"fgetc"))return f_fgetc;
   if(equal8(name,"fflush"))return f_fflush;
   if(equal8(name,"_fileno"))return f__fileno;
+  if(equal8(name,"__stdio_common_vsscanf"))return crt_scan36;
   if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
   if(equal8(name,"__stdio_common_vsprintf_s"))return crt_vsprintf_s36;
  }

@@ -54,13 +54,15 @@ static double FP36 log_plus36(double x){
 static double FP36 exp_scaled36(double x,int half){
  if(x!=x)return x;
  if(crt_bits36(mag36(x))==INF36)return x<0?0:x;
- if(x>711||x< -746){*f__errno()=34;return x<0?0:crt_double36(INF36);}
+ /* UCRT leaves errno unchanged on exponential underflow. */
+ if(x< -746)return 0;
+ if(x>711){*f__errno()=34;return crt_double36(INF36);}
  /* Reduce before x87 multiplication even with 53-bit precision control. */
  int k=(int)(x*1.4426950408889634+(x<0?-0.5:0.5)),scale=k-half;
  double rem=(x-k*0x1.62e42fee00000p-1)-k*1.9082149292705877e-10,r;
  __asm__ volatile("fildl %2; fldl %1; fldl2e; fmulp; f2xm1; fld1; faddp; fscale; fstp %%st(1); fstpl %0"
   :"=m"(r):"m"(rem),"m"(scale):"memory");
- if(!r||crt_bits36(r)==INF36)*f__errno()=34;
+ if(crt_bits36(r)==INF36)*f__errno()=34;
  return r;
 }
 static double MS FP36 math_exp36(double x){return exp_scaled36(x,0);}
