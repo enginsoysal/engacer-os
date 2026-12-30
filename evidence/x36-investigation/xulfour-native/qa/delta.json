@@ -1,0 +1,30 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        9,
+        0,
+        "missing",
+        "propsys.dll!PSCreateMemoryPropertyStore"
+      ],
+      [
+        9,
+        1,
+        "missing",
+        "propsys.dll!PropVariantToString"
+      ],
+      [
+        9,
+        2,
+        "missing",
+        "propsys.dll!VariantCompare"
+      ],
+      [
+        17,
+        0,
+        "missing",
+        "WindowsCodecs.dll!WICConvertBitmapSource"
+      ]
+    ]
+  }
+}
