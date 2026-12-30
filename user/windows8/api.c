@@ -3689,6 +3689,12 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_Strftime"))return crt_strftime36;
   if(equal8(name,"_Wcsftime"))return crt_wcsftime36;
  }
+ if(name&&!case8(dll,"api-ms-win-crt-convert-l1-1-0.dll")){
+  if(equal8(name,"strtod"))return crt_strtod36;
+  if(equal8(name,"strtof"))return crt_strtof36;
+  if(equal8(name,"wcstod"))return crt_wcstod36;
+  if(equal8(name,"wcstof"))return crt_wcstof36;
+ }
  if(name&&!case8(dll,"api-ms-win-crt-locale-l1-1-0.dll")){
   if(equal8(name,"localeconv"))return crt_localeconv36;
   if(equal8(name,"___lc_locale_name_func"))return crt_lc_names36;

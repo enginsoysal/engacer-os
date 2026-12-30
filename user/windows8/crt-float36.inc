@@ -136,4 +136,5 @@ static float MS FP36 crt_lgammaf36(float x){
  if(crt_fdclass36(f)==1&&crt_dclass36(v)<0)*f__errno()=34;
  return f;
 }
+#include "crt-parse36.inc"
 #undef FP36

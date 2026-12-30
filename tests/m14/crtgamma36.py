@@ -9,6 +9,7 @@ src=out/'probe.c'
 src.write_text(r'''
 #include <stdint.h>
 #include <stddef.h>
+typedef uint16_t WCHAR;
 #define MS __declspec(dllexport)
 static int err;
 static int *f__errno(void){return &err;}
