@@ -63,3 +63,48 @@ static int MS f_TzSpecificLocalTimeToSystemTime(const time_zone1411 *zone,
                                                const uint16_t *local,uint16_t *utc){
  return convert_time_zone1411(zone,local,utc,1);
 }
+
+#ifdef ENGINE_M14
+typedef struct {
+ time_zone1411 current;
+ WCHAR key[128];
+ uint8_t disabled,reserved[3];
+} dynamic_zone36;
+_Static_assert(sizeof(dynamic_zone36)==432,"dynamic time zone ABI");
+static unsigned MS f_GetDynamicTimeZoneInformation(dynamic_zone36 *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)){
+  last8(998);return UINT32_MAX;
+ }
+ dynamic_zone36 zone={0};
+ unsigned status=f_GetTimeZoneInformation(&zone.current);
+ if(status==UINT32_MAX)return status;
+ /* The native clock has one installed zone. Its key is the invariant
+  * name of the zone used by both local time conversion directions. */
+ memcpy(zone.key,zone.current.standard_name,sizeof(zone.current.standard_name));
+ *out=zone;return status;
+}
+static int MS f_GetTimeZoneInformationForYear(uint16_t year,const dynamic_zone36 *requested,
+                                             time_zone1411 *out){
+ if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,sizeof(*out),2,0,0)||
+    (requested&&sys8(W8_SYS_ACCESS,(uintptr_t)requested,sizeof(*requested),1,0,0))){
+  last8(998);return 0;
+ }
+ dynamic_zone36 installed;
+ if(f_GetDynamicTimeZoneInformation(&installed)==UINT32_MAX)return 0;
+ if(requested){
+  for(unsigned i=0;i<128;i++){
+   unsigned x=requested->key[i],y=installed.key[i];
+   if(x>='a'&&x<='z')x-=32;
+   if(x!=y){last8(2);return 0;}
+   if(!x)break;
+  }
+ }
+ /* UTC has no annual transitions. Refuse to extrapolate a daylight
+  * rule from a single year if the underlying clock profile changes. */
+ (void)year;
+ if(installed.current.standard_date[1]||installed.current.daylight_date[1]){
+  last8(50);return 0;
+ }
+ *out=installed.current;return 1;
+}
+#endif

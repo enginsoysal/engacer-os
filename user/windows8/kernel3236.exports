@@ -487,3 +487,5 @@ GetTimeFormatA
 GetTimeFormatEx
 GetNumberFormatEx
 GetCurrencyFormatEx
+GetDynamicTimeZoneInformation
+GetTimeZoneInformationForYear
