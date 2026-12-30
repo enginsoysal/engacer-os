@@ -470,3 +470,4 @@ K32GetProcessImageFileNameW
 GetFinalPathNameByHandleW
 GetFileInformationByHandleEx
 SetFileInformationByHandle
+CopyFileExW
