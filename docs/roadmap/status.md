@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** The isolated Firefox launch on a test disk with 36 original files reached nss3.dll and reported missing CRT imports. X36 remains open. No release ISO. X35 remains the public download.
+**X36.11 · Native API development.** The isolated browser test reached ten unresolved CRT imports after the file, math, input and calendar checks. Full installation remains unsuccessful. No release ISO. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -189,6 +189,10 @@ Each row links to tested development code. The string-copy report includes a rep
 | [Dual native system libraries](https://github.com/enginsoysal/engacer-os/tree/c4b9ea19492185da9b22f798660893e27cca4764/evidence/x36-investigation/k32pe-native) | n/a | 454 plus 50 exports checked, six calls exercised. Own-process query passed. 3269 mutations rejected across three tests. No observed 1117. |
 | [Companion data check](https://github.com/enginsoysal/engacer-os/tree/a93b9695d3b8e9ba8a03747f29bf1bee8e82e9a9/evidence/x36-investigation/startupdata-native) | n/a | Adding only the original 55-byte dependentlibs.list changed the isolated outcome from 255 to 24 reported WSOCK32 import errors. |
 | [Native local sockets](https://github.com/enginsoysal/engacer-os/tree/33af42aa0cc1dc2127d84e6437bed4a06bb49705/evidence/x36-investigation/wsockpe-native) | n/a | The original probe failed on two IPv4 conversions and passed unchanged after their implementation. Local transfers only. |
+| [File descriptors](https://github.com/enginsoysal/engacer-os/tree/24f2acd96fbc597590e3ecb7d485f9abc0780c4e/evidence/x36-investigation/crtio-nss-native) | n/a | 31 Windows results plus a separate 128-byte V6 disk check. |
+| [File status and UTC](https://github.com/enginsoysal/engacer-os/tree/419555849c8e84041ff169d8c1a3297da40ccaea/evidence/x36-investigation/crtdate-nss-native) | n/a | Seven imports checked in the C locale. Other time zones remain outside scope. |
+| [Native math](https://github.com/enginsoysal/engacer-os/tree/ee7a4c9bfb915f7de1d4828f51a9657b53c15be0/evidence/x36-investigation/crtmath-nss-native) | n/a | Five exp errno differences corrected. Same 1280 comparisons passed within established tolerances. |
+| [Bounded text input](https://github.com/enginsoysal/engacer-os/tree/eb97151f2b8d1c02992e775d64a5518250ac5339/evidence/x36-investigation/crtscan-nss-native) | n/a | 67 ordinary and secure C-locale cases including output guards. |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
