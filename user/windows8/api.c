@@ -3463,6 +3463,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 
 #include "crt-output36.inc"
 #include "crt-locale36.inc"
+#include "crt-float36.inc"
 #endif
 #ifdef ENGINE_M14
 #include "print1413.inc"
@@ -3661,6 +3662,16 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_wcsdup"))return crt_wcsdup36;
   if(equal8(name,"wcscpy_s"))return crt_wcscpy_s36;
   if(equal8(name,"isspace"))return crt_space36;
+ }
+ if(name&&!case8(dll,"api-ms-win-crt-math-l1-1-0.dll")){
+  if(equal8(name,"_dsign"))return crt_dsign36;
+  if(equal8(name,"_fdsign"))return crt_fdsign36;
+  if(equal8(name,"_dclass"))return crt_dclass36;
+  if(equal8(name,"_fdclass"))return crt_fdclass36;
+  if(equal8(name,"frexp"))return crt_frexp36;
+  if(equal8(name,"copysign"))return crt_copysign36;
+  if(equal8(name,"pow"))return crt_pow36;
+  if(equal8(name,"powf"))return crt_powf36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-locale-l1-1-0.dll")){
   if(equal8(name,"localeconv"))return crt_localeconv36;
