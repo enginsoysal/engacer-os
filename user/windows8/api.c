@@ -1094,6 +1094,24 @@ static int MS f_GetOverlappedResult(HANDLE handle,const overlapped143 *overlappe
  return f_GetOverlappedResultEx(handle,overlapped,transferred,wait?UINT32_MAX:0,0);
 }
 #endif
+static w8_file_request143 file_request36(unsigned access,unsigned share,unsigned creation,
+                                          unsigned flags,unsigned inherit){
+ w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040001a7u};
+#ifdef ENGINE_M14
+ if(access&0xe0020000u)request.access|=W8_FILE_READ_CONTROL36;
+ if(access&0x40000u)request.access|=W8_FILE_WRITE_DAC36;
+#endif
+ if(access&0x20000000u)request.access|=W8_FILE_EXECUTE1411|8u;
+ if(access&0x20u)request.access|=W8_FILE_EXECUTE1411;
+ if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
+#ifdef ENGINE_M14
+ request.flags|=flags&W8_FILE_OPEN_OVERLAPPED1413;
+#endif
+ return request;
+}
+#ifdef ENGINE_M14
+#include "ntio36.inc"
+#endif
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
  unsigned inherit=0;
  if(template){last8(50);return UINT64_MAX;}
@@ -1134,17 +1152,7 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
 #endif
  if(flags&~allowed_flags){last8(50);return UINT64_MAX;}
  /* READ_CONTROL grants no data I/O. Sequential and random access are cache hints. */
- w8_file_request143 request={.access=((access&0x80000000u)?9u:0u)|((access&0x40000000u)?18u:0u)|((access&0x10000u)||(flags&0x04000000u)?4u:0u)|((access&0x80u)?8u:0u)|((access&0x100u)?16u:0u),.share=share,.creation=creation,.flags=flags&0x040001a7u};
-#ifdef ENGINE_M14
- if(access&0xe0020000u)request.access|=W8_FILE_READ_CONTROL36;
- if(access&0x40000u)request.access|=W8_FILE_WRITE_DAC36;
-#endif
- if(access&0x20000000u)request.access|=W8_FILE_EXECUTE1411|8u;
- if(access&0x20u)request.access|=W8_FILE_EXECUTE1411;
- if(inherit)request.flags|=W8_FILE_OPEN_INHERIT1411;
-#ifdef ENGINE_M14
- request.flags|=flags&W8_FILE_OPEN_OVERLAPPED1413;
-#endif
+ w8_file_request143 request=file_request36(access,share,creation,flags,inherit);
  if(!nativepath8(name,request.path))return UINT64_MAX;
  w8_file_info info;int exists=!stat8(request.path,&info);
  int64_t result=(int64_t)sys8(W8_SYS_FILE_OPEN143,(uint64_t)&request,0,0,0,0);if(result<0){last8((unsigned)-result);return UINT64_MAX;}
@@ -3490,7 +3498,7 @@ static const api8 api8_table[]={
  API8(LCIDToLocaleName,1),API8(LocaleNameToLCID,1),API8(GetLocaleInfoEx,1),API8(GetLocaleInfoW,1),API8(ResolveLocaleName,1),API8(GetUserDefaultLocaleName,1),API8(GetUserPreferredUILanguages,1),
  API8(GetThreadLocale,1),API8(SetThreadLocale,1),
  API8(FlushProcessWriteBuffers,1),API8(ProcessIdToSessionId,1),
- API8(GetOverlappedResult,1),API8(GetOverlappedResultEx,1),API8(CancelIo,1),
+ API8(GetOverlappedResult,1),API8(GetOverlappedResultEx,1),API8(ReOpenFile,1),API8(CancelIo,1),
  API8(SetThreadContext,1),API8(GetThreadContext,1),API8(GetEnabledXStateFeatures,1),
  API8(InitializeContext,1),API8(LocateXStateFeature,1),API8(SetXStateFeaturesMask,1),API8(GetXStateFeaturesMask,1),
  API8(CopyContext,1),
@@ -3941,6 +3949,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-core-path-l1-1-0.dll")&&equal8(name,"PathCchCanonicalize"))return path_canon36;
  if(name&&!case8(dll,"ntdll.dll")){
   if(equal8(name,"NtCancelIoFileEx"))return nt_cancel_io36;
+  if(equal8(name,"NtReadFile"))return nt_read_file36;
+  if(equal8(name,"NtWriteFile"))return nt_write_file36;
   if(equal8(name,"RtlInitUnicodeString"))return nt_init_text36;
   if(equal8(name,"RtlFreeUnicodeString"))return nt_free_text36;
   if(equal8(name,"RtlDosPathNameToNtPathName_U_WithStatus"))return nt_dospath36;

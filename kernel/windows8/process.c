@@ -2690,6 +2690,40 @@ static int64_t dispatch8(trap_frame*f){
     if((int64_t)c<0||d||e)return -87;
     if(!(grant->access&2))return -5;
     return -(int64_t)file_resize143(object,c);
+   case W8_FILE_REOPEN36:{
+    if(c>UINT32_MAX||d>7||e>UINT32_MAX)return -87;
+    if(file_object_slot143(object->path)!=grant->object)return -6;
+    int64_t opened=file_open143(object->path,(unsigned)c,(unsigned)d,3,(unsigned)e,0);
+    return opened<0?opened:(int64_t)file_token143((unsigned)opened);
+   }
+   case W8_FILE_NT_READ36:case W8_FILE_NT_WRITE36:{
+    unsigned writing=b==W8_FILE_NT_WRITE36;
+    if(d>UINT32_MAX||c+d<c)return -87;
+    if(!(grant->access&(writing?2:1)))return -5;
+    uint64_t *cursor=file_position143(grant),saved=*cursor;
+    if(e==UINT64_MAX&&writing)e=object->size;
+    if(e==UINT64_MAX-1){
+     if(!(grant->mode&0x20))return -87;
+     e=saved;
+    }
+    if(e>INT64_MAX-d)return -87;
+    // Keep an explicit seek and transfer together. Overlapped handles
+    // have no shared position to advance.
+    *cursor=e;
+    unsigned done=0;
+    int64_t count=0;
+    while(done<d){
+     unsigned part=d-done>4096?4096:(unsigned)d-done;
+     count=writing?file_write143((unsigned)slot,c+done,part):
+                   file_read143((unsigned)slot,c+done,part);
+     if(count<0)break;
+     done+=(unsigned)count;
+     if(count<part)break;
+    }
+    if(!(grant->mode&0x20)||(!done&&d))*cursor=saved;
+    if(count<0)return count;
+    return done;
+   }
    case W8_FILE_FINAL_PATH36:{
     if(d||e)return -87;
     char path[256]={0};
