@@ -8,7 +8,7 @@ Use a disposable VM. X35 checks the stored installation generation before admitt
 
 ## X36 in progress · Firefox installation is blocked
 
-**X36.11 · Native API development.** Native SID data and process lifetime tests passed on x86 and x64. The latest full MSI observation on the earlier SID build still failed after a missing VERSION.dll. No release yet. X35 remains the public download.
+**X36.11 · Native API development.** Release blocked. Both installer processes returned zero and Engacer recorded a product, but none of the 75 files claimed by the installer were present in the destination. The 76 temporary files including setup had matched the original archive. X35 remains the public download.
 
 Each row links to tested development code. The string-copy report includes a repeat with improved logging for decorated names. Independent QEMU runs used installed disk clones with updated boot and runtime files. Rows marked n/a cover separate OS checks or isolated setup.exe launches without repeating MSI extraction. The lookup count includes unsuccessful requests. Some rows show a later failure after the lookups have completed. It measures how far each original helper got during startup. It is not a completion percentage or a count of working functions. No storage error 1117 was observed in the reported runs. A failed QMP connection with no guest output was repeated on a fresh clone.
 
@@ -139,6 +139,8 @@ Each row links to tested development code. The string-copy report includes a rep
 | [SID data](https://github.com/enginsoysal/engacer-os/tree/29fbdc8b6d01563307bb0d8907abd2d85edef50a/evidence/x36-investigation/siddata-native) | n/a | Four exact reports after rejecting lowercase output. Isolated setup exits 0xffffffff. |
 | [Full MSI after SID changes](https://github.com/enginsoysal/engacer-os/tree/686dd3c7660faecebe2ab27a623ef6125b831ee2/evidence/x36-investigation/sidfault-native) | n/a | VERSION.dll failure directly before address-zero fault. No installation. |
 | [Process lifetime](https://github.com/enginsoysal/engacer-os/tree/9f2c9b2ea27eb913128ef402892af9eabcc71dc0/evidence/x36-investigation/lifecycle-native) | n/a | Twelve child exits checked against actual file effects. No 1117 observed. |
+| [Embedded version data](https://github.com/enginsoysal/engacer-os/tree/45acb8008afcc8d644131b66d565e6da61ec0a2e/evidence/x36-investigation/versionpe-native) | n/a | Neutral values matched. Buffer capacity and localized view differ from Windows. |
+| [Incorrect product registration](https://github.com/enginsoysal/engacer-os/tree/5a303bf4f3ab4fa7e24e5237746d28a845dbaa87/evidence/x36-investigation/versionoutput-native) | n/a | Zero of 75 claimed files at destination. Both exits and the registration marker gave a false positive. |
 
 Current limits include fixed local memory blocks, 23 English system messages, UTF-8 for both ANSI and OEM, one Windows scheduling context, 1 MiB per committed RAM section, a shared 128 MiB i386 allocation arena and limited i386 C++ EH3 support for the tested typed and catch-all paths. Rethrow and complex class copies remain open. The standalone i386 Windows reference terminated with an unhandled exception. The FDIV and CRT diagnostics reports link to the rejected stack and rendering builds. The individual reports describe negative controls and any test-harness corrections. The process creation report retains both rejected builds where i386 parent waits failed.
 
