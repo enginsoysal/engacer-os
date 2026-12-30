@@ -39,8 +39,16 @@ static crt_stream1413 *crt_stream_lookup1413(crt_file8 *file){
  return 0;
 }
 
-static crt_file8 *MS f_fopen(const char *path,const char *mode){
- if(!path||!*path||!mode||(*mode!='r'&&*mode!='w'&&*mode!='a')){*f__errno()=22;return 0;}
+static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode,int sharing){
+ unsigned share;
+ switch(sharing){
+  case 0x10:share=0;break;
+  case 0x20:share=1;break;
+  case 0x30:share=2;break;
+  case 0x40:share=3;break;
+  default:*f__errno()=22;return 0;
+ }
+ if((wide?!*wide:(!path||!*path))||!mode||(*mode!='r'&&*mode!='w'&&*mode!='a')){*f__errno()=22;return 0;}
  unsigned operation=(uint8_t)*mode++,translation=0,update=0,exclusive=0;
  for(;*mode;++mode){
   if((*mode=='b'||*mode=='t')&&!translation)translation=*mode=='b'?CRT_BINARY1413:CRT_TEXT1413;
@@ -57,7 +65,8 @@ static crt_file8 *MS f_fopen(const char *path,const char *mode){
  if(i==CRT_STREAMS1413){lock_leave142(&crt_stream_table1413);*f__errno()=24;return 0;}
  crt_stream1413 *stream=crt_streams1413+i;
  lock_enter142(&stream->lock);
- HANDLE handle=f_CreateFileA(path,access,3,0,creation,0x80,0);
+ HANDLE handle=wide?f_CreateFileW(wide,access,share,0,creation,0x80,0):
+                    f_CreateFileA(path,access,share,0,creation,0x80,0);
  if(handle==UINT64_MAX){
   int error=crt_file_error1413(f_GetLastError());
   lock_leave142(&stream->lock);
@@ -74,6 +83,22 @@ static crt_file8 *MS f_fopen(const char *path,const char *mode){
  lock_leave142(&stream->lock);
  lock_leave142(&crt_stream_table1413);
  return &stream->file;
+}
+
+static crt_file8 *MS f_fopen(const char *path,const char *mode){
+ return crt_open36(path,0,mode,0x40);
+}
+static crt_file8 *MS crt_fsopen36(const char *path,const char *mode,int sharing){
+ return crt_open36(path,0,mode,sharing);
+}
+static crt_file8 *MS crt_wfsopen36(const WCHAR *path,const WCHAR *mode,int sharing){
+ if(!mode||!path){*f__errno()=22;return 0;}
+ char ascii[8];unsigned i=0;
+ while(mode[i]){
+  if(i>=sizeof(ascii)-1||mode[i]>127){*f__errno()=22;return 0;}
+  ascii[i]=(char)mode[i];++i;
+ }
+ ascii[i]=0;return crt_open36(0,path,ascii,sharing);
 }
 
 static int MS f_fclose(crt_file8 *file){

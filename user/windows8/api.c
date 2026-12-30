@@ -1606,6 +1606,7 @@ static int token_close1411(HANDLE handle);
 #include "sync142.inc"
 #ifdef ENGINE_M14
 #include "crt-streams1413.inc"
+#include "crt-path36.inc"
 #endif
 #ifdef ENGINE_M14
 static HANDLE associate_socket147(HANDLE,HANDLE,uintptr_t);
@@ -3672,7 +3673,25 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_lock_locales"))return crt_locales_enter36;
   if(equal8(name,"_unlock_locales"))return crt_locales_leave36;
  }
+ if(name&&!case8(dll,"api-ms-win-crt-filesystem-l1-1-0.dll")){
+  if(equal8(name,"_wremove"))return crt_remove36;
+  if(equal8(name,"_wchdir"))return crt_chdir36;
+  if(equal8(name,"_wrmdir"))return crt_rmdir36;
+  if(equal8(name,"_wrename"))return crt_rename36;
+  if(equal8(name,"_lock_file"))return crt_lock_file36;
+  if(equal8(name,"_unlock_file"))return crt_unlock_file36;
+ }
+ if(name&&!case8(dll,"api-ms-win-crt-environment-l1-1-0.dll")&&equal8(name,"_wgetcwd"))
+  return crt_getcwd36;
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"_fsopen"))return crt_fsopen36;
+  if(equal8(name,"_wfsopen"))return crt_wfsopen36;
+  if(equal8(name,"fopen"))return f_fopen;
+  if(equal8(name,"fclose"))return f_fclose;
+  if(equal8(name,"fputc"))return f_fputc;
+  if(equal8(name,"fgetc"))return f_fgetc;
+  if(equal8(name,"fflush"))return f_fflush;
+  if(equal8(name,"_fileno"))return f__fileno;
   if(equal8(name,"__stdio_common_vsprintf"))return crt_vsprintf36;
   if(equal8(name,"__stdio_common_vsprintf_s"))return crt_vsprintf_s36;
  }
