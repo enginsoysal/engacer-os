@@ -1,0 +1,30 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        74,
+        "deferred",
+        "kernel32.dll!GetDateFormatA"
+      ],
+      [
+        3,
+        75,
+        "deferred",
+        "kernel32.dll!GetDateFormatEx"
+      ],
+      [
+        3,
+        139,
+        "deferred",
+        "kernel32.dll!GetTimeFormatA"
+      ],
+      [
+        3,
+        140,
+        "deferred",
+        "kernel32.dll!GetTimeFormatEx"
+      ]
+    ]
+  }
+}
