@@ -3516,6 +3516,16 @@ static int MS crt_env_init36(void){
 }
 static char **MS crt_initial_env36(void){return initenv8;}
 static char ***MS crt_env_addr36(void){return &env8;}
+static char *MS crt_getenv36(const char *key){
+ if(!key){*f__errno()=22;return 0;}
+ if(!*key||f_strchr(key,'='))return 0;
+ char **list=environment_crt143();
+ if(!list){*f__errno()=12;return 0;}
+ size_t len=len8(key);
+ for(;*list;++list)
+  if(!f__strnicoll(*list,key,len)&&(*list)[len]=='=')return *list+len+1;
+ return 0;
+}
 
 #include "crt-wide36.inc"
 #include "crt-output36.inc"
@@ -3725,6 +3735,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"__p___argc"))return crt_argc_addr36;
   if(equal8(name,"__p___argv"))return crt_argv_addr36;
  }
+ if(name&&!case8(dll,"api-ms-win-crt-environment-l1-1-0.dll")&&equal8(name,"getenv"))
+  return crt_getenv36;
  if(name&&!case8(dll,"api-ms-win-crt-environment-l1-1-0.dll")&&equal8(name,"__p__environ"))
   return crt_env_addr36;
  if(name&&!case8(dll,"api-ms-win-crt-runtime-l1-1-0.dll")&&equal8(name,"_set_new_handler"))
@@ -3746,6 +3758,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"__strncnt"))return crt_strncnt36;
   if(equal8(name,"wcsnlen"))return crt_wcsnlen36;
   if(equal8(name,"_wcsdup"))return crt_wcsdup36;
+  if(equal8(name,"wcsncpy_s"))return crt_wcsncpy_s36;
   if(equal8(name,"wcscpy_s"))return crt_wcscpy_s36;
   if(equal8(name,"isspace"))return crt_space36;
  }

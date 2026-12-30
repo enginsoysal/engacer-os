@@ -19,7 +19,7 @@ static lock142 environment_lock143;
 static WCHAR*environment143;
 static unsigned environment_units143,environment_capacity143;
 static struct {void*pointer;unsigned kind;} environment_copies143[32];
-static char*crt_environment_text143;static char*crt_environment143[65];
+static char **crt_environment143;
 static unsigned environment_length143(const WCHAR*text,unsigned limit,unsigned*length){
  if(!text)return 87;for(unsigned i=0;i<limit;++i){unsigned unit=text[i];if(!unit){*length=i;return 0;}
   if(unit>=0xd800&&unit<=0xdbff){if(++i>=limit)return 206;if(text[i]<0xdc00||text[i]>0xdfff)return 1113;}else if(unit>=0xdc00&&unit<=0xdfff)return 1113;
@@ -147,10 +147,22 @@ static int environment_free_copy143(void*pointer,unsigned kind){lock_enter142(&e
 static int MS f_FreeEnvironmentStringsW(WCHAR*pointer){return environment_free_copy143(pointer,1);}
 static int MS f_FreeEnvironmentStringsA(char*pointer){return environment_free_copy143(pointer,2);}
 static char**environment_crt143(void){
- lock_enter142(&environment_lock143);if(crt_environment_text143){lock_leave142(&environment_lock143);return crt_environment143;}
- char*copy=environment_copy_locked143(2);if(!copy){lock_leave142(&environment_lock143);return 0;}
- for(unsigned i=0;i<32;++i)if(environment_copies143[i].pointer==copy)environment_copies143[i].pointer=0;
- unsigned count=0,at=0;while(copy[at]&&count<64){crt_environment143[count++]=copy+at;at+=len8(copy+at)+1;}crt_environment143[count]=0;crt_environment_text143=copy;lock_leave142(&environment_lock143);return crt_environment143;
+ lock_enter142(&environment_lock143);
+ if(!crt_environment143){
+  char *copy=environment_copy_locked143(2);
+  if(!copy){lock_leave142(&environment_lock143);return 0;}
+  for(unsigned i=0;i<32;++i)if(environment_copies143[i].pointer==copy)
+   environment_copies143[i].pointer=0;
+  size_t count=0;
+  for(char *p=copy;*p;p+=len8(p)+1)++count;
+  char **list=alloc8((count+1)*sizeof(*list));
+  if(!list){free8(copy);lock_leave142(&environment_lock143);return 0;}
+  size_t i=0;
+  for(char *p=copy;*p;p+=len8(p)+1)list[i++]=p;
+  list[i]=0;crt_environment143=list;
+ }
+ lock_leave142(&environment_lock143);
+ return crt_environment143;
 }
 static WCHAR*environment_snapshot143(const void*explicit_block,unsigned flags,unsigned*bytes){
  if(!explicit_block){WCHAR*copy=f_GetEnvironmentStringsW();if(!copy)return 0;unsigned units=0;if(!copy[0])units=2;else{while(copy[units])units+=wlen8(copy+units)+1;++units;}*bytes=units*2;return copy;}

@@ -136,6 +136,22 @@ static int MS crt_wcscat_s36(WCHAR *out,size_t cap,const WCHAR *text){
  }
  *out=0;*f__errno()=34;return 34;
 }
+static int MS crt_wcsncpy_s36(WCHAR *out,size_t cap,const WCHAR *text,size_t count){
+ if(!out&&!cap&&!count)return 0;
+ if(!out||!cap||(!text&&count)){
+  if(out&&cap)*out=0;
+  *f__errno()=22;return 22;
+ }
+ size_t n=0;
+ while(n<count&&n<cap){
+  out[n]=text[n];
+  if(!out[n])return 0;
+  ++n;
+ }
+ if(n<cap){out[n]=0;return 0;}
+ if(count==SIZE_MAX){out[cap-1]=0;return 80;}
+ *out=0;*f__errno()=34;return 34;
+}
 static int MS crt_wcscpy_s36(WCHAR *out,size_t cap,const WCHAR *text){
  if(!out||!cap||!text){
   if(out&&cap)*out=0;
