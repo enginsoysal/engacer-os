@@ -122,7 +122,14 @@ static int64_t MS f_DispatchMessageW(const ui_msg144*m){if(!m)return 0;if(m->mes
  if(m->message==RAW1413_MESSAGE)sys8(W8_SYS_RAWINPUT1413,W8_RAW_RELEASE1413,0,0,(uint64_t)m->lp,0);
 #endif
  return result;}
-static int MS f_TranslateMessage(const ui_msg144*m){if(!m||m->private_)return 0;if(m->message==0x100&&m->wp>=32&&m->wp<=126)return f_PostMessageW(m->window,0x102,m->wp,m->lp);return 0;}
+static int MS f_TranslateMessage(const ui_msg144*m){
+ if(!m){last8(87);return 0;}
+ if(m->private_&&(m->message==0x100||m->message==0x104))return 1;
+ wui_message144 v={.message=m->message,.wparam=m->wp,.lparam=m->lp,.time=m->time,.x=m->x,.y=m->y};
+ int64_t rc=ui_call144(WUI_TRANSLATE36,m->window,&v,0);
+ if(rc<0){last8((unsigned)-rc);return 0;}
+ return (int)rc;
+}
 static int MS ui_settext144(HANDLE handle,const WCHAR*text){WCHAR copy[128];if(!ui_wide144(copy,128,text))return 0;lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned ok=0;if(w&&w->thread==tid142()&&ui_refresh144(w)){wui_description144 previous=w->description;memcpy(w->description.title,copy,(wlen8(copy)+1)*2);ok=ui_sync144(w);if(!ok)w->description=previous;}lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)ok;}
 static int MS ui_gettext144(HANDLE handle,WCHAR*out,int capacity){if(!out||capacity<=0){last8(87);return 0;}lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned n=0;if(w){while(w->description.title[n]&&n+1<(unsigned)capacity){out[n]=w->description.title[n];++n;}out[n]=0;}lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)n;}
 static int MS ui_textlength144(HANDLE handle){lock_enter142(&ui_lock144);ui_window_runtime144*w=ui_window_lookup144(handle);unsigned n=w?wlen8(w->description.title):0;lock_leave142(&ui_lock144);if(!w)last8(1400);return(int)n;}

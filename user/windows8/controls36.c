@@ -346,5 +346,5 @@ const void *const exports[] __attribute__((section(".exports")))={init,init_ex,i
  create_font36,select_object36,current_object36,
  f_lstrcpyA,f_lstrcpynW,f_lstrcmpiA,f_lstrcmpiW,tempname36,
  env_set36,env_get36,env_expand36,f_GetShortPathNameW,f_SearchPathW,
- f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36};
+ f_WritePrivateProfileStringW,f_GetPrivateProfileStringW,f_StringFromGUID2,f_CLSIDFromString,f_IsProcessorFeaturePresent,f_GetPrivateProfileIntW,f_LoadStringW,f_GetClassNameW,f_GetWindowThreadProcessId,last_popup36,translate36};
 

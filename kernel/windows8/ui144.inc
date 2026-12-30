@@ -221,6 +221,7 @@ static unsigned ui_description144(wui_description144*d,uint64_t self){
 #include "focus144.inc"
 #ifdef ENGINE_M14
 #include "foreground148.inc"
+#include "translate36.inc"
 #include "font-raster148.inc"
 #endif
 #ifdef ENGINE_M14
@@ -325,6 +326,7 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
   return argument?-87:ui_image_call148(handle,pointer,op==WUI_PRESENT_GL1413);
  if(op==WUI_RASTER148)return argument?-87:ui_raster_call148(handle,pointer);
  if(op==WUI_SHELL148){extern uint64_t w8_desktop_association148(unsigned);if(handle||pointer||argument>1)return -87;return (int64_t)w8_desktop_association148(!argument);}
+ if(op==WUI_TRANSLATE36)return argument?-87:ui_translate36(handle,pointer);
  if(op==WUI_LAST_POPUP36)return pointer||argument?-87:ui_last_popup36(handle);
  if(op==WUI_FOREGROUND148){if(pointer||argument>1)return -87;if(argument)return handle?-87:(int64_t)ui_foreground148;ui_window144*w=ui_owned144(handle);if(!w)return -1400;if(w->thread!=current142)return -5;if(w->view.description.parent||!w->view.description.visible||!ui_enabled_chain144(w)||(w->view.description.style&0x20000000u))return -5;ui_window144*old=ui_lookup144(ui_foreground148);if(old&&old->space!=active_space142)return -5;if(!w8_desktop_foreground_allowed148(handle))return -5;__atomic_store_n(&ui_foreground_pending148,handle,__ATOMIC_RELEASE);++ui_revision144;return 1;}
  if(op==WUI_FONT148){ui_font_metrics148 info;if(argument>1||handle>UINT32_MAX||!(argument?ui148_font_canonical((unsigned)handle,&info):ui148_font_info((unsigned)handle,&info)))return -87;return user8(pointer,&info,sizeof(info),1)?-998:0;}
@@ -402,7 +404,9 @@ static int64_t ui_syscall144(uint64_t op,uint64_t handle,uint64_t pointer,uint64
  if(op==WUI_PEEK144){q->new_input148&=~(8u|64u);if(!filter.first&&!filter.last){q->new_input148=0;q->timer_seen148=m3_clock_ticks()*10;}else{if(filter.first<=0x109&&filter.last>=0x100)q->new_input148&=~1u;if(filter.first<=0x200&&filter.last>=0x200)q->new_input148&=~2u;if(filter.first<=0x20e&&filter.last>=0x201)q->new_input148&=~4u;if(filter.first<=0x312&&filter.last>=0x312)q->new_input148&=~128u;if(filter.first<=0x113&&filter.last>=0x113)q->timer_seen148=m3_clock_ticks()*10;}}
 #endif
  int index=ui_find144(q,&filter);
-  if(index>=0){if(op==WUI_WAIT144)return 0;if(user8(pointer,q->items+index,sizeof(wui_message144),1))return -998;if(filter.remove){q->last_pos=((uint32_t)q->items[index].x&65535u)|((uint32_t)q->items[index].y<<16);wui_key_commit145(q->keys,q->items+index);wui_remove144(q,(unsigned)index);}return 1;}
+  if(index>=0){if(op==WUI_WAIT144)return 0;if(user8(pointer,q->items+index,sizeof(wui_message144),1))return -998;if(q->items[index].message==0x100||q->items[index].message==0x104)
+   q->last_key36=q->items[index];
+  if(filter.remove){q->last_pos=((uint32_t)q->items[index].x&65535u)|((uint32_t)q->items[index].y<<16);wui_key_commit145(q->keys,q->items+index);wui_remove144(q,(unsigned)index);}return 1;}
   if(q->quit){if(op==WUI_WAIT144)return 0;wui_message144 quit={.message=0x12,.wparam=q->quit_code};if(user8(pointer,&quit,sizeof(quit),1))return -998;if(filter.remove)q->quit=0;return 1;}
   int64_t timer=ui_timer_peek144(&filter,pointer,op==WUI_WAIT144);if(timer)return timer;
   if(op==WUI_PEEK144)return 0;if(pointer)return -87;

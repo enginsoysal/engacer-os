@@ -49,6 +49,13 @@ static int WINAPI get_msg(msg36 *out,unsigned id,unsigned first,unsigned last){
  int rc=retrieve(out,id,first,last,1,1);
  return rc<0?-1:out->msg!=0x12;
 }
+static int WINAPI translate36(const msg36 *m){
+ if(!m)return fail(87);
+ if(m->msg!=0x100&&m->msg!=0x101&&m->msg!=0x104&&m->msg!=0x105)return 0;
+ window36 *w=lookup(m->window);if(m->window&&!w)return fail(1400);
+ wui_message144 v={.message=m->msg,.wparam=m->wp,.lparam=m->lp,.time=m->time,.x=m->x,.y=m->y};
+ return bridge.call(WUI_TRANSLATE36,w?w->native:0,&v);
+}
 static int WINAPI dispatch(const msg36 *m){
  if(!m)return fail(87);
  if(m->msg==0x113&&m->lp){
