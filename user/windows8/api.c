@@ -3072,6 +3072,7 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "actctx-api1411.inc"
 #include "etw1411.inc"
 #include "threadpool-timer1411.inc"
+#include "pool-wait36.inc"
 #ifdef ENGINE_M14
 #include "font-object148.inc"
 #endif
@@ -3438,6 +3439,7 @@ static const api8 api8_table[]={
  API8(GetLogicalProcessorInformation,1),
  API8(GetWriteWatch,1),API8(ResetWriteWatch,1),
  API8(VirtualLock,1),API8(VirtualUnlock,1),
+ API8(CreateThreadpoolWait,1),API8(SetThreadpoolWait,1),API8(WaitForThreadpoolWaitCallbacks,1),API8(CloseThreadpoolWait,1),API8(TrySubmitThreadpoolCallback,1),
  API8(CreateThreadpoolTimer,1),API8(SetThreadpoolTimer,1),API8(WaitForThreadpoolTimerCallbacks,1),API8(CloseThreadpoolTimer,1),
  API8(CreateMemoryResourceNotification,1),API8(QueryMemoryResourceNotification,1),
  API8(SwitchToThread,1),

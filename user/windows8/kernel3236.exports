@@ -471,3 +471,8 @@ GetFinalPathNameByHandleW
 GetFileInformationByHandleEx
 SetFileInformationByHandle
 CopyFileExW
+CreateThreadpoolWait
+SetThreadpoolWait
+WaitForThreadpoolWaitCallbacks
+CloseThreadpoolWait
+TrySubmitThreadpoolCallback
