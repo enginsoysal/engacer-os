@@ -3692,6 +3692,11 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"isspace"))return crt_space36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-math-l1-1-0.dll")){
+  if(equal8(name,"floor"))return crt_floor36;
+  if(equal8(name,"ceil"))return crt_ceil36;
+  if(equal8(name,"ldexp"))return crt_ldexp36;
+  if(equal8(name,"log10"))return crt_log1036;
+  if(equal8(name,"__setusermatherr"))return f___setusermatherr;
   if(equal8(name,"_dsign"))return crt_dsign36;
   if(equal8(name,"_fdsign"))return crt_fdsign36;
   if(equal8(name,"_dclass"))return crt_dclass36;

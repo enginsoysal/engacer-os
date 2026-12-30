@@ -137,4 +137,5 @@ static float MS FP36 crt_lgammaf36(float x){
  return f;
 }
 #include "crt-parse36.inc"
+#include "crt-el36.inc"
 #undef FP36

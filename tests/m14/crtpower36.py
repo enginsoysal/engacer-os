@@ -10,6 +10,8 @@ src.write_text(r'''
 #include <stdint.h>
 #include <stddef.h>
 typedef uint16_t WCHAR;
+typedef struct {int kind;const char *name;double argument,other,result;} math_error36;
+static uint64_t matherr8;
 #define MS __declspec(dllexport)
 static int err;
 static int *f__errno(void){return &err;}
