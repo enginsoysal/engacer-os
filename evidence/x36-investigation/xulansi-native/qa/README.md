@@ -1,0 +1,2 @@
+# AMD64 named objects and ANSI results
+Run python -B verify.py for replay. Windows ANSI and wide APIs share a named mutex, event, mapped page and pipe. The guest compares the name of the configured system and the running PE with the UTF-16 results. Data includes a 128-byte V6 challenge copied in both directions across map views and 19 bytes sent through the connected pipe. Named objects are confined to the guest. The chosen object and process names contain ASCII characters only.
