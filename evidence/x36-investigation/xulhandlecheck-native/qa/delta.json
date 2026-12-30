@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        36,
+        "deferred",
+        "advapi32.dll!GetSecurityInfo"
+      ],
+      [
+        4,
+        78,
+        "deferred",
+        "advapi32.dll!SetSecurityInfo"
+      ]
+    ]
+  }
+}

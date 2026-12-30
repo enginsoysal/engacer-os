@@ -1,0 +1,3 @@
+# X36.11 — independent original browser comparison W
+
+Build ac7a508c9341f77d486f26b877eb3653632d9be8, boot 33ec5a7062dec317bfe2e7a30f3791d2. Two fewer unavailable-on-call XUL slots since V. There are now zero missing and 118 deferred among the 1793 ordinary XUL imports. The delayed GetSecurityInfo failure no longer occurred. The original process still exited with code 1. Its unsupported call was matched to the GetProductInfo import in firefox.exe, descriptor 6, slot 53. Replay python -B qa/verify.py. 52 mutations rejected. No marker for 1117. This isolated launch does not prove installation or support of all security descriptors.
