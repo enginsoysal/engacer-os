@@ -1,0 +1,58 @@
+{
+  "msvcp140.dll": {
+    "resolved-at-bind": [
+      [
+        13,
+        22,
+        "deferred",
+        "KERNEL32.dll!CloseThreadpoolWait"
+      ],
+      [
+        13,
+        23,
+        "deferred",
+        "KERNEL32.dll!SetThreadpoolWait"
+      ],
+      [
+        13,
+        24,
+        "deferred",
+        "KERNEL32.dll!CreateThreadpoolWait"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        9,
+        "deferred",
+        "kernel32.dll!CloseThreadpoolWait"
+      ],
+      [
+        3,
+        33,
+        "deferred",
+        "kernel32.dll!CreateThreadpoolWait"
+      ],
+      [
+        3,
+        261,
+        "deferred",
+        "kernel32.dll!SetThreadpoolWait"
+      ],
+      [
+        3,
+        282,
+        "deferred",
+        "kernel32.dll!TrySubmitThreadpoolCallback"
+      ],
+      [
+        3,
+        301,
+        "deferred",
+        "kernel32.dll!WaitForThreadpoolWaitCallbacks"
+      ]
+    ]
+  }
+}
