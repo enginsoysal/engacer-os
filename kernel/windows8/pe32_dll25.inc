@@ -103,8 +103,10 @@ static unsigned module_path29(loader25 *l,const char *name,unsigned qualified,ch
 }
 static unsigned load25(loader25 *l,const char *name,unsigned *slot);
 static unsigned resolve_import25(void *owner,const char *library,const char *name,uint32_t *target){
- if(pe32_name_equal1410(library,"kernel32.dll")||pe32_name_equal1410(library,"kernelbase.dll")||
-    pe32_name_equal1410(library,"advapi32.dll"))return 127;
+ /* A known system module was already searched by pe32_find_api1410.
+    A missing export is not a request for a second DLL of the same name. */
+ for(unsigned i=0;i<BUILTIN_COUNT36;++i)
+  if(pe32_name_equal1410(library,builtin_names36[i]))return 127;
  loader25 *l=spaces142[active_space142]->dll25;
  unsigned i,error=load25(l,library,&i);
  if(error)return error;

@@ -288,7 +288,20 @@ static unsigned pe32_bind_at25(uint32_t base,const win_pe32_image1410 *image,res
    uint32_t target=pe32_find_api1410(library,name);
    if(!target&&resolve){
     unsigned error=resolve(owner,library,name,&target);
-    if(error)return error;
+    if(error){
+     /* The import strings come from the image. Keep diagnostics single-line. */
+     serial_text("PE32_BIND_ERROR library=");
+     for(unsigned k=0;k<2;++k){
+      const char *part=k?name:library;
+      if(k)serial_text(" symbol=");
+      char text[160];unsigned j=0;
+      for(;j+1<sizeof(text)&&part[j];++j)
+       text[j]=part[j]>32&&part[j]<=126?part[j]:'?';
+      text[j]=0;serial_text(text);
+     }
+     serial_text(" error=");serial_hex(error);serial_text("\n");
+     return error;
+    }
    }
    if(!target){
     serial_text("M1410_PE32_UNSUPPORTED_IMPORT library=");serial_text(library);
