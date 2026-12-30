@@ -44,6 +44,41 @@ static crt_stream1413 *crt_stream_lookup1413(crt_file8 *file){
 
 #include "crt-buffer36.inc"
 
+static crt_file8 *crt_attach36(const char *path,const WCHAR *wide,unsigned access,unsigned share,unsigned creation,
+ unsigned attributes,unsigned translation,unsigned operation,unsigned update,int commit,int fd){
+ lock_enter142(&crt_stream_table1413);
+ if(fd<0){
+  unsigned i=0;
+  while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
+  if(i==CRT_STREAMS1413){lock_leave142(&crt_stream_table1413);*f__errno()=24;return 0;}
+  fd=(int)i+3;
+ }
+ crt_stream1413 *stream=fd<3?crt_standard1413+fd:crt_streams1413+(fd-3);
+ lock_enter142(&stream->lock);
+ HANDLE handle=wide?f_CreateFileW(wide,access,share,0,creation,attributes,0):
+                    f_CreateFileA(path,access,share,0,creation,attributes,0);
+ if(handle==UINT64_MAX){
+  int error=crt_file_error1413(f_GetLastError());
+  lock_leave142(&stream->lock);
+  lock_leave142(&crt_stream_table1413);
+  *f__errno()=error;
+  return 0;
+ }
+ stream->record=fd<3?iob8+fd:&stream->file;
+ *stream->record=(crt_file8){.flags=update?0x80u:operation=='r'?1u:2u,.file=fd};
+ if(fd<3){
+  crt_std_handles8[fd]=handle;
+  __atomic_store_n(std_handles147+fd,handle,__ATOMIC_RELEASE);
+ }
+ stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
+ stream->append=operation=='a';
+ stream->commit=commit<0?commode8!=0:(unsigned)commit;
+ stream->pending=-1;stream->pushed=0;
+ stream->handle=handle;
+ lock_leave142(&stream->lock);
+ lock_leave142(&crt_stream_table1413);
+ return stream->record;
+}
 static crt_file8 *crt_open_at36(const char *path,const WCHAR *wide,const char *mode,int sharing,int fd){
  unsigned share;
  switch(sharing){
@@ -66,38 +101,7 @@ static crt_file8 *crt_open_at36(const char *path,const WCHAR *wide,const char *m
  if(!translation)translation=__atomic_load_n(&fmode8,__ATOMIC_ACQUIRE)==CRT_BINARY1413?CRT_BINARY1413:CRT_TEXT1413;
  unsigned access=((operation=='r'||update)?0x80000000u:0)|((operation!='r'||update)?0x40000000u:0);
  unsigned creation=operation=='r'?3:operation=='a'?4:exclusive?1:2;
- lock_enter142(&crt_stream_table1413);
- if(fd<0){
-  unsigned i=0;
-  while(i<CRT_STREAMS1413&&crt_streams1413[i].handle)++i;
-  if(i==CRT_STREAMS1413){lock_leave142(&crt_stream_table1413);*f__errno()=24;return 0;}
-  fd=(int)i+3;
- }
- crt_stream1413 *stream=fd<3?crt_standard1413+fd:crt_streams1413+(fd-3);
- lock_enter142(&stream->lock);
- HANDLE handle=wide?f_CreateFileW(wide,access,share,0,creation,0x80,0):
-                    f_CreateFileA(path,access,share,0,creation,0x80,0);
- if(handle==UINT64_MAX){
-  int error=crt_file_error1413(f_GetLastError());
-  lock_leave142(&stream->lock);
-  lock_leave142(&crt_stream_table1413);
-  *f__errno()=error;
-  return 0;
- }
- stream->record=fd<3?iob8+fd:&stream->file;
- *stream->record=(crt_file8){.flags=update?0x80u:operation=='r'?1u:2u,.file=fd};
- if(fd<3){
-  crt_std_handles8[fd]=handle;
-  __atomic_store_n(std_handles147+fd,handle,__ATOMIC_RELEASE);
- }
- stream->modes=translation|((access>>31)&1u)|((access>>29)&2u);
- stream->append=operation=='a';
- stream->commit=commit<0?commode8!=0:(unsigned)commit;
- stream->pending=-1;stream->pushed=0;
- stream->handle=handle;
- lock_leave142(&stream->lock);
- lock_leave142(&crt_stream_table1413);
- return stream->record;
+ return crt_attach36(path,wide,access,share,creation,0x80,translation,operation,update,commit,fd);
 }
 static crt_file8 *crt_open36(const char *path,const WCHAR *wide,const char *mode,int sharing){
  return crt_open_at36(path,wide,mode,sharing,-1);
@@ -358,3 +362,5 @@ static crt_file8 *MS crt_reopen36(const char *path,const char *mode,crt_file8 *f
  lock_leave142(&crt_stream_table1413);
  return result;
 }
+
+#include "crt-descriptors36.inc"

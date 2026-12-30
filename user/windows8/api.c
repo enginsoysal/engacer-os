@@ -3850,6 +3850,7 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"isspace"))return crt_space36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-math-l1-1-0.dll")){
+  if(equal8(name,"_fdopen"))return crt_fdopenfd36;
   if(equal8(name,"floor"))return crt_floor36;
   if(equal8(name,"ceilf"))return crt_ceilf36;
   if(equal8(name,"nan"))return crt_nan36;
@@ -3908,6 +3909,8 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"_unlock_locales"))return crt_locales_leave36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-filesystem-l1-1-0.dll")){
+  if(equal8(name,"_access"))return crt_accessfd36;
+  if(equal8(name,"_waccess"))return crt_waccessfd36;
   if(equal8(name,"_wfullpath"))return crt_fullpath36;
   if(equal8(name,"_wremove"))return crt_remove36;
   if(equal8(name,"_wchdir"))return crt_chdir36;
@@ -3921,6 +3924,11 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")&&equal8(name,"rand_s"))
   return crt_rand_s36;
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"_wopen"))return crt_wopenfd36;
+  if(equal8(name,"_close"))return crt_closefd36;
+  if(equal8(name,"_fdopen"))return crt_fdopenfd36;
+  if(equal8(name,"feof"))return crt_feoffd36;
+  if(equal8(name,"ftell"))return crt_ftellfd36;
   if(equal8(name,"__stdio_common_vsnprintf_s"))return crt_vsnprintf_s36;
   if(equal8(name,"__stdio_common_vfwprintf_s"))return crt_vfwprintf_s36;
   if(equal8(name,"__stdio_common_vswprintf"))return crt_vswprintf36;
