@@ -1,0 +1,272 @@
+[
+  {
+    "i": 0,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%s: %d / %u / %#x / %c %%",
+    "result": 61,
+    "errno": 0,
+    "raw": "a5a5a5a55855525a415957544a46464b4b4742483a202d32313437343833363438202f2034323934393637323935202f2030783932353438353734202f2048202500a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 1,
+    "secure": 1,
+    "flags": 0,
+    "size": 96,
+    "format": "%I64d|%lld|%llu",
+    "result": 61,
+    "errno": 0,
+    "raw": "a5a5a5a52d393232333337323033363835343737353830387c393232333337323033363835343737353830377c313834343637343430373337303935353136313500a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 2,
+    "secure": 1,
+    "flags": 0,
+    "size": 96,
+    "format": "%#08X|%#o|%#x|%+010d|% d",
+    "result": 31,
+    "errno": 0,
+    "raw": "a5a5a5a530583030304142437c303734327c307c2d3030303030303934387c2033323100a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 3,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%hhd/%hhu/%hd/%hu/%lu/%ld",
+    "result": 36,
+    "errno": 0,
+    "raw": "a5a5a5a52d322f312f2d33323736382f312f343239343936373239352f2d3231343734383336343800a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 4,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%*.*s|%*.*s|%*.*s",
+    "result": 51,
+    "errno": 0,
+    "raw": "a5a5a5a55855525a4159572020202020202020202020207c20202020202020202020202020207c5855525a415957544a46464b4b47424800a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 5,
+    "secure": 1,
+    "flags": 0,
+    "size": 96,
+    "format": "%.0d:%.0u:%#.0o:%.7X:%+.0d",
+    "result": 13,
+    "errno": 0,
+    "raw": "a5a5a5a53a3a303a303030433041443a2b00a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 6,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%.3s-%*.*d-%*.*d-%-*c",
+    "result": 31,
+    "errno": 0,
+    "raw": "a5a5a5a55855522d202020202d30303031322d3030303334312020202020202d21202000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 7,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%I64u:%zu:%td",
+    "result": 43,
+    "errno": 0,
+    "raw": "a5a5a5a5333838363037303735363732303031383830343a333838363037303735363732303031383830343a2d393100a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 8,
+    "secure": 1,
+    "flags": 0,
+    "size": 96,
+    "format": "%p / %p",
+    "result": 35,
+    "errno": 0,
+    "raw": "a5a5a5a530303030303030303030303030303030202f203030303030303030303030303130414300a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 9,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%c=%c/%c",
+    "result": 5,
+    "errno": 0,
+    "raw": "a5a5a5a5413d002f5a00a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 10,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%s|%07d|%-7d|%.0s",
+    "result": 23,
+    "errno": 0,
+    "raw": "a5a5a5a5286e756c6c297c2d3030303032337c373620202020207c00a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 11,
+    "secure": 1,
+    "flags": 0,
+    "size": 96,
+    "format": "|%9s|%-9.5s|%+6i|",
+    "result": 28,
+    "errno": 0,
+    "raw": "a5a5a5a57c2020202020206162637c5855525a41202020207c2020202b35327c00a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 12,
+    "secure": 0,
+    "flags": 0,
+    "size": 5,
+    "format": "abcd",
+    "result": 4,
+    "errno": 0,
+    "raw": "a5a5a5a56162636400a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 13,
+    "secure": 0,
+    "flags": 0,
+    "size": 4,
+    "format": "abcd",
+    "result": -2,
+    "errno": 0,
+    "raw": "a5a5a5a561626300a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 14,
+    "secure": 0,
+    "flags": 0,
+    "size": 3,
+    "format": "abcd",
+    "result": -2,
+    "errno": 0,
+    "raw": "a5a5a5a5616200a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 15,
+    "secure": 0,
+    "flags": 1,
+    "size": 4,
+    "format": "abcd",
+    "result": 4,
+    "errno": 0,
+    "raw": "a5a5a5a561626364a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 16,
+    "secure": 0,
+    "flags": 1,
+    "size": 3,
+    "format": "abcd",
+    "result": -1,
+    "errno": 0,
+    "raw": "a5a5a5a5616263a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 17,
+    "secure": 0,
+    "flags": 2,
+    "size": 4,
+    "format": "abcd",
+    "result": 4,
+    "errno": 0,
+    "raw": "a5a5a5a561626300a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 18,
+    "secure": 0,
+    "flags": 2,
+    "size": 3,
+    "format": "abcd",
+    "result": 4,
+    "errno": 0,
+    "raw": "a5a5a5a5616200a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 19,
+    "secure": 0,
+    "flags": 2,
+    "size": 1,
+    "format": "%s",
+    "result": 16,
+    "errno": 0,
+    "raw": "a5a5a5a500a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 20,
+    "secure": 0,
+    "flags": 2,
+    "size": 0,
+    "format": "%s",
+    "result": 16,
+    "errno": 0,
+    "raw": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 21,
+    "secure": 1,
+    "flags": 0,
+    "size": 5,
+    "format": "abcd",
+    "result": 4,
+    "errno": 0,
+    "raw": "a5a5a5a56162636400a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 22,
+    "secure": 1,
+    "flags": 0,
+    "size": 4,
+    "format": "abcd",
+    "result": -1,
+    "errno": 34,
+    "raw": "a5a5a5a500626300a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 23,
+    "secure": 1,
+    "flags": 0,
+    "size": 2,
+    "format": "abcd",
+    "result": -1,
+    "errno": 34,
+    "raw": "a5a5a5a50000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 24,
+    "secure": 1,
+    "flags": 0,
+    "size": 3,
+    "format": "%s",
+    "result": -1,
+    "errno": 34,
+    "raw": "a5a5a5a5005500a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 25,
+    "secure": 1,
+    "flags": 0,
+    "size": 1,
+    "format": "",
+    "result": 0,
+    "errno": 0,
+    "raw": "a5a5a5a500a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  },
+  {
+    "i": 26,
+    "secure": 0,
+    "flags": 0,
+    "size": 96,
+    "format": "%04X:%8.4d|%#.0x|%.3s",
+    "result": 18,
+    "errno": 0,
+    "raw": "a5a5a5a5424135453a20202020303031377c7c58555200a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+  }
+]

@@ -1,0 +1,7 @@
+# Narrow UCRT contract output, AMD64
+
+One disposable development boot. A self-built PE imports __stdio_common_vsprintf and __stdio_common_vsprintf_s directly from api-ms-win-crt-stdio-l1-1-0.dll. No supplier payload or ISO. oracle.py generated the caller's cases.inc from challenge.bin and collected 27 reference results from the local Windows AMD64 UCRT with a private thread-local invalid-parameter handler. The guest uses native Windows AMD64 varargs. Run python -B oracle.py on Windows to compare the references. Each 112-byte record holds a signed return value, signed errno, four guard bytes, a variable-length destination and trailing guard space. All 104 observed bytes are compared, including bytes after the first NUL. The secure failure path is checked beyond the documented empty-string requirement so incidental tail differences are visible. Five additional inputs expect Engacer-specific rejection of an unsupported float, wide text, invalid option, excessive width and a trailing percent. These five are not Windows parity claims. No claims for general locale support or a complete CRT.
+
+## Rejected observation
+
+Run rejected.py to check the rejection. verify.py must fail on exactly three final-byte differences in samples 22, 23 and 24. Return values, errno, first byte and all out-of-capacity guard bytes match on these failures. The last in-capacity byte differs from Windows on each. There is no claim of an out-of-bounds write.
