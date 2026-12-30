@@ -3578,6 +3578,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 #include "crt-calendar36.inc"
 #include "crt-int36.inc"
 #include "crt-float36.inc"
+#include "crt-math36.inc"
 #endif
 #ifdef ENGINE_M14
 #include "print1413.inc"
@@ -3850,6 +3851,26 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   if(equal8(name,"isspace"))return crt_space36;
  }
  if(name&&!case8(dll,"api-ms-win-crt-math-l1-1-0.dll")){
+  if(equal8(name,"acos"))return math_acos36;
+  if(equal8(name,"acosh"))return math_acosh36;
+  if(equal8(name,"asin"))return math_asin36;
+  if(equal8(name,"asinh"))return math_asinh36;
+  if(equal8(name,"atan"))return math_atan36;
+  if(equal8(name,"atan2"))return math_atan236;
+  if(equal8(name,"atanh"))return math_atanh36;
+  if(equal8(name,"cos"))return math_cos36;
+  if(equal8(name,"cosh"))return math_cosh36;
+  if(equal8(name,"exp"))return math_exp36;
+  if(equal8(name,"fmod"))return math_fmod36;
+  if(equal8(name,"log"))return math_log36;
+  if(equal8(name,"log2"))return math_log236;
+  if(equal8(name,"sin"))return math_sin36;
+  if(equal8(name,"sinh"))return math_sinh36;
+  if(equal8(name,"sqrt"))return math_sqrt36;
+  if(equal8(name,"sqrtf"))return math_sqrtf36;
+  if(equal8(name,"tan"))return math_tan36;
+  if(equal8(name,"tanh"))return math_tanh36;
+  if(equal8(name,"trunc"))return math_trunc36;
   if(equal8(name,"_fdopen"))return crt_fdopenfd36;
   if(equal8(name,"floor"))return crt_floor36;
   if(equal8(name,"ceilf"))return crt_ceilf36;
