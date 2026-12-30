@@ -1,0 +1,2 @@
+# AMD64 wait callbacks
+Replay with python -B verify.py. A simple callback and three wait callbacks must have nonzero thread IDs other than that of the caller. Probe an automatic reset event, one-shot delivery, disarm and preservation of the signaled event, a relative timeout of 185 ms, rearm and release while another thread waits for a deliberately gated callback. Negative cases include null callbacks and an unsupported custom environment. Timings are observed only in this guest.
