@@ -1,0 +1,2 @@
+# AMD64 native open and object names
+Replay with python -B verify.py. A new V6 document is opened via DOS conversion and via the actual QueryDosDeviceW device name. The second buffer has X past its counted end. Compare ObjectNameInformation and guard on each handle, opened bytes and independent V6 record after a partial overwrite. Test conflicting share, closed handle, missing SYNCHRONIZE with file data grant, malformed object and name lengths, absent file and cross-profile refusal.
