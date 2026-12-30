@@ -63,3 +63,4 @@ NtQueryDirectoryObject
 RtlAddGrowableFunctionTable
 RtlGrowFunctionTable
 RtlDeleteGrowableFunctionTable
+RtlCaptureStackBackTrace

@@ -47,7 +47,7 @@ static NORETURN void MS f_RtlRestoreContext(w8_context142 *context,const w8_exce
  sys8(W8_SYS_PROCESSES148,(uintptr_t)context,12,0,0,0);
  exit8(0xc0000028u);
 }
-__attribute__((naked)) static void MS f_RtlCaptureContext(w8_context142 *context){
+__attribute__((naked,used)) static void MS f_RtlCaptureContext(w8_context142 *context){
  __asm__ volatile(
   "mov %rax,120(%rcx); mov %rcx,128(%rcx); mov %rdx,136(%rcx); mov %rbx,144(%rcx);"
   "lea 8(%rsp),%rax; mov %rax,152(%rcx); mov %rbp,160(%rcx);"
@@ -63,6 +63,47 @@ static uint64_t MS f_RtlVirtualUnwind(unsigned type,uint64_t base,uint64_t pc,co
                                       w8_context142 *context,uint64_t *data,uint64_t *frame,
                                       void *pointers){
  return pe8_virtual_unwind1411(type,base,pc,function,context,data,frame,pointers);
+}
+// Enter at the caller's return address. The system PE export tail-jumps
+// here, so it contributes no artificial frame. Stop at non-PE boundaries.
+_Static_assert(sizeof(w8_context142)<=1232,"backtrace context");
+__attribute__((used,noinline)) static uint16_t MS capture_frames36(unsigned skip,unsigned count,
+                         uint64_t *frames,unsigned *hash,w8_context142 *walk){
+ if(count>65535||(count&&(!frames||sys8(W8_SYS_ACCESS,(uintptr_t)frames,count*8,2,0,0)))||
+    (hash&&sys8(W8_SYS_ACCESS,(uintptr_t)hash,4,2,0,0)))return 0;
+ unsigned written=0,sum=0;
+ uint64_t top=*(const uint64_t *)(uintptr_t)(teb142()+8);
+ uint64_t bottom=*(const uint64_t *)(uintptr_t)(teb142()+16);
+ while(written<count&&walk->rip&&walk->rsp>=bottom&&walk->rsp<top){
+  uint64_t pc=walk->rip-1,base=0,previous=walk->rsp;
+  const void *function=pe8_lookup_function1411(pc,&base);
+  if(!function&&pe8_module_handle1411(0,pc,6,0,&base))break;
+  if(skip)--skip;
+  else{
+   frames[written++]=walk->rip;sum+=(uint32_t)walk->rip;
+   if(written==count)break;
+  }
+  if(function){
+   uint64_t data=0,frame=0;
+   pe8_virtual_unwind1411(0,base,pc,function,walk,&data,&frame,0);
+  }else{
+   if(top-previous<8||sys8(W8_SYS_ACCESS,previous,8,1,0,0))break;
+   memcpy(&walk->rip,(void *)(uintptr_t)previous,8);
+   walk->rsp+=8;
+  }
+  if(walk->rsp<=previous)break;
+ }
+ if(hash)*hash=sum;
+ return (uint16_t)written;
+}
+__attribute__((naked)) static uint16_t MS f_RtlCaptureStackBackTrace(unsigned skip,unsigned count,
+                                                    uint64_t *frames,unsigned *hash){
+ __asm__ volatile(
+  "mov %rcx,8(%rsp); mov %rdx,16(%rsp); mov %r8,24(%rsp); mov %r9,32(%rsp);"
+  "sub $1288,%rsp; lea 48(%rsp),%rcx; call f_RtlCaptureContext;"
+  "lea 1296(%rsp),%rax; mov %rax,200(%rsp); mov 1288(%rsp),%rax; mov %rax,296(%rsp);"
+  "mov 1296(%rsp),%rcx; mov 1304(%rsp),%rdx; mov 1312(%rsp),%r8; mov 1320(%rsp),%r9;"
+  "lea 48(%rsp),%rax; mov %rax,32(%rsp); call capture_frames36; add $1288,%rsp; ret");
 }
 static const void *MS f_RtlLookupFunctionEntry(uint64_t pc,uint64_t *base,void *history){
  (void)history;

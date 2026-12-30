@@ -3586,6 +3586,7 @@ static const api8 api8_table[]={
  API8(RtlNtStatusToDosError,30),API8(NtSetEvent,30),API8(NtDeviceIoControlFile,30),API8(NtQueryInformationFile,30),
  API8(RtlInstallFunctionTableCallback,30),API8(RtlDeleteFunctionTable,30),
  API8(RtlCaptureContext,30),API8(RtlCaptureContext,1),
+ API8(RtlCaptureStackBackTrace,30),API8(RtlCaptureStackBackTrace,1),
  API8(RtlRestoreContext,30),API8(RtlRestoreContext,1),
  API8(MsgWaitForMultipleObjectsEx,4),
  API8(WaitForMultipleObjectsEx,1),API8(WaitForSingleObjectEx,1),API8(QueueUserAPC,1),API8(SleepEx,1),

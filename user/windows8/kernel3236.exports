@@ -495,3 +495,4 @@ ReOpenFile
 GetVolumeInformationW
 GetSystemCpuSetInformation
 WTSGetActiveConsoleSessionId
+RtlCaptureStackBackTrace
