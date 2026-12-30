@@ -1,0 +1,41 @@
+{
+  "schema": 3,
+  "windows_api_profile": "10.0",
+  "id": "engacer",
+  "name": "Engacer OS",
+  "version": "0.14.14",
+  "welcome": "Make yourself at home. Your apps, your files, your choice.",
+  "accent": "#087e78",
+  "packages": [
+    "m12-desktop-guide"
+  ],
+  "files": [],
+  "desktop": {
+    "dark": false,
+    "calculator": true,
+    "wallpaper": "#142c35",
+    "tagline": "Your space. Your system.",
+    "applications": [
+      "editor",
+      "calculator",
+      "downloads",
+      "monitor",
+      "terminal",
+      "clock",
+      "calendar",
+      "disks",
+      "software",
+      "recovery",
+      "archives",
+      "images",
+      "screenshot",
+      "media",
+      "browser",
+      "help",
+      "windows"
+    ]
+  },
+  "msix_publishers": [
+    "7b5527d3f97263bf9ce2099666e69feaee3d17aecafe9b91a0e95fcb8c0e37c0"
+  ]
+}
