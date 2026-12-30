@@ -59,12 +59,12 @@ static void crt_wide_number1413(crt_wide_sink1413 *sink,uint64_t number,
 
 #include "crt-wide-float1413.inc"
 
-static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
-                          const uint64_t *args)
+static int crt_wide_render36(WCHAR *buffer,size_t capacity,const WCHAR *format,
+                          const uint64_t *args,int legacy)
 {
  if(!format||(!buffer&&capacity)){*f__errno()=22;return -1;}
  crt_wide_sink1413 sink={buffer,capacity,0};
- while(*format&&sink.count<=capacity&&sink.count<=INT32_MAX){
+ while(*format&&sink.count<=INT32_MAX){
   WCHAR conversion=*format++;
   if(conversion!='%'){crt_wide_put1413(&sink,conversion);continue;}
   if(*format=='%'){++format;crt_wide_put1413(&sink,'%');continue;}
@@ -114,7 +114,7 @@ static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
    continue;
   }
   if(conversion=='c'||conversion=='C'||conversion=='s'||conversion=='S'){
-   int wide=charset?charset>0:conversion=='c'||conversion=='s';
+   int wide=charset?charset>0:legacy==(conversion=='c'||conversion=='s');
    uint64_t value=*args++;
    int single=conversion=='c'||conversion=='C';
    WCHAR character=(WCHAR)value;
@@ -159,10 +159,17 @@ static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
                       conversion=='X'||pointer,pointer);
  }
  if(sink.count<capacity)buffer[sink.count]=0;
- return sink.count<=capacity&&sink.count<=INT32_MAX?(int)sink.count:-1;
+ return sink.count<=INT32_MAX?(int)sink.count:-1;
 
 unsupported:
  *f__errno()=22;
  if(sink.count<capacity)buffer[sink.count]=0;
  return -1;
+}
+
+static int MS f__vsnwprintf(WCHAR *buffer,size_t capacity,const WCHAR *format,
+                          const uint64_t *args)
+{
+ int n=crt_wide_render36(buffer,capacity,format,args,1);
+ return n>=0&&(size_t)n<=capacity?n:-1;
 }

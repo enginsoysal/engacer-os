@@ -3503,6 +3503,7 @@ static char ***MS crt_env_addr36(void){return &env8;}
 
 #include "crt-wide36.inc"
 #include "crt-output36.inc"
+#include "crt-format36.inc"
 #include "crt-locale36.inc"
 #include "crt-calendar36.inc"
 #include "crt-int36.inc"
@@ -3793,6 +3794,9 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
  if(name&&!case8(dll,"api-ms-win-crt-utility-l1-1-0.dll")&&equal8(name,"rand_s"))
   return crt_rand_s36;
  if(name&&!case8(dll,"api-ms-win-crt-stdio-l1-1-0.dll")){
+  if(equal8(name,"__stdio_common_vswprintf"))return crt_vswprintf36;
+  if(equal8(name,"__stdio_common_vsnwprintf_s"))return crt_vsnwprintf_s36;
+  if(equal8(name,"__stdio_common_vfprintf"))return crt_vfprintf36;
   if(equal8(name,"setvbuf"))return crt_setvbuf36;
   if(equal8(name,"_get_stream_buffer_pointers"))return crt_buffer_slots36;
   if(equal8(name,"fputs"))return f_fputs;
