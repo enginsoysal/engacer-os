@@ -51,8 +51,9 @@ static __attribute__((noinline)) void foreign_sync144(void){
  }
  for(unsigned i=0;i<WUI_WINDOWS144;++i){wui_view144 v;if(!w8_ui_at144(i,&v)||v.description.parent)continue;unsigned native=DESKTOP_WINDOWS;
   for(unsigned j=0;j<DESKTOP_WINDOWS;++j)if(model.windows[j].live&&apps[j].foreign144==v.handle){native=j;break;}
-  if(native==DESKTOP_WINDOWS){if(!v.description.visible)continue;wui_rect144 r=v.description.bounds;uint64_t token=desktop_open(&model,WINDOWS8,(desktop_rect){r.x,r.y,r.width,r.height});if(!token)continue;native=(unsigned)(uint32_t)token-1;memset(apps+native,0,sizeof(application));apps[native].foreign144=v.handle;task_damage();}
+  if(native==DESKTOP_WINDOWS){if(!v.description.visible)continue;wui_rect144 r=v.description.bounds;uint64_t token=desktop_open(&model,WINDOWS8,(desktop_rect){r.x,r.y,r.width,r.height});if(!token)continue;native=(unsigned)(uint32_t)token-1;memset(apps+native,0,sizeof(application));apps[native].foreign144=v.handle;apps[native].foreign_process36=v.process;task_damage();}
   desktop_window*w=model.windows+native;application*a=apps+native;uint64_t token=desktop_token(&model,native);wui_rect144 r=v.description.bounds;
+  a->foreign_owner36=v.description.owner;
   if(a->foreign_revision144!=v.revision){window_state11*state=window_state_for11(token);wui_rect144 normal;if(state&&w8_ui_normal144(v.handle,&normal)){state->normal=(desktop_rect){normal.x,normal.y,normal.width,normal.height};state->mode=((v.description.style&0x01000000u)||((v.description.style&0x20000000u)&&w8_ui_restore_max144(v.handle)))?1u:0u;}desktop_rect old=w->bounds;desktop_place_client(&model,token,(desktop_rect){r.x,r.y,r.width,r.height});
    /* Restoring a minimized window activates it. A caption, layout or
     * paint revision of a visible background window must not do that. */
@@ -110,7 +111,14 @@ unsigned w8_desktop_foreground_allowed148(uint64_t handle){
  if(launcher||context11||picker_live12()||dragging||file_dialog_state11.mode)return 0;
  if(model.focused>=DESKTOP_WINDOWS||!model.windows[model.focused].live)return 1;
  unsigned slot=model.focused;if(!apps[slot].foreign144)return model.windows[slot].app==WINDOWS8;
- wui_view144 current,target;return w8_ui_at144((unsigned)(apps[slot].foreign144&255),&current)&&w8_ui_at144((unsigned)(handle&255),&target)&&current.process==target.process;
+ wui_view144 current,target;
+ if(!w8_ui_at144((unsigned)(handle&255),&target)||target.handle!=handle)return 0;
+ if(w8_ui_at144((unsigned)(apps[slot].foreign144&255),&current)&&current.handle==apps[slot].foreign144)
+  return current.process==target.process;
+ /* DestroyWindow can precede the next desktop reconciliation. A retired
+    popup may yield focus only to its generation-checked, same-process owner.
+    The slot may already contain an unrelated window. */
+ return apps[slot].foreign_owner36==handle&&apps[slot].foreign_process36==target.process;
 }
 #endif
 static unsigned foreign_key144(int key){

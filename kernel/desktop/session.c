@@ -79,7 +79,7 @@ typedef struct {
     unsigned count74;
 #endif
 #ifdef ENGINE_M8
-    uint64_t foreign144;unsigned foreign_revision144;
+    uint64_t foreign144,foreign_owner36;unsigned foreign_revision144,foreign_process36;
 #endif
 #ifdef ENGINE_M14
     w8_install_target1412 maintenance_target1412;
