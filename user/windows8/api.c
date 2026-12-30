@@ -1743,6 +1743,7 @@ static int MS f_SetThreadStackGuarantee(unsigned *size){
 }
 #ifdef ENGINE_M14
 #include "socket-io147.inc"
+#include "legacy-winsock36.inc"
 #endif
 #include <engine/winatomic36.h>
 static uint32_t MS f_InterlockedExchange(volatile uint32_t *p,uint32_t x){return exchange36(p,x);}
@@ -2390,6 +2391,11 @@ static unsigned dll_leaf_suffix8(const char *name,char out[256]){
 #endif
 static unsigned module_path_alias36(const char *path,char *out,unsigned cap){
 #ifdef ENGINE_M14
+ if(!case8(path,SYSTEM_WS_PATH36)){
+  if(cap<sizeof(SYSTEM_WS_WIN36))return 206;
+  copy8(out,SYSTEM_WS_WIN36,cap);
+  return 0;
+ }
  if(!case8(path,SYSTEM_K32_PATH36)){
   if(cap<sizeof(SYSTEM_K32_WIN36))return 206;
   copy8(out,SYSTEM_K32_WIN36,cap);
@@ -2441,7 +2447,7 @@ static HANDLE MS f_GetModuleHandleA(const char*name){
    if(case8(name,system)){last8(126);return 0;}
   }
 #ifdef ENGINE_M14
-  if(id==30||id==1)return pe8_system36(id);
+  if(id==30||id==1||id==44)return pe8_system36(id);
 #endif
   return 0x70000000+id*0x10000;
  }
@@ -2469,6 +2475,9 @@ static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out)
   if(!case8(text,SYSTEM_NT_WIN36)||(!full_path&&(!case8(text,"ntdll.dll")||!case8(text,"ntdll")))){
    *out=pe8_system36(30);if(!*out)last8(126);return *out!=0;
   }
+  if(!case8(text,SYSTEM_WS_WIN36)||(!full_path&&(!case8(text,"wsock32.dll")||!case8(text,"wsock32")))){
+   *out=pe8_system36(44);if(!*out)last8(126);return *out!=0;
+  }
   if(!case8(text,SYSTEM_K32_WIN36)||(!full_path&&(!case8(text,"kernel32.dll")||!case8(text,"kernel32")))){
    *out=pe8_system36(1);if(!*out)last8(126);return *out!=0;
   }
@@ -2485,7 +2494,7 @@ static int MS f_GetModuleHandleExW(unsigned flags,const WCHAR *name,HANDLE *out)
   if(error==126&&!full_path){
    unsigned provider=provider8(path);
 #ifdef ENGINE_M14
-   if(provider==1||provider==30){*out=pe8_system36(provider);error=*out?0:126;}
+   if(provider==1||provider==30||provider==44){*out=pe8_system36(provider);error=*out?0:126;}
    else
 #endif
    if(provider){*out=0x70000000+provider*0x10000;error=0;}
@@ -2524,7 +2533,7 @@ static void provider_miss1411(const char *library,const char *name){
 static void *MS f_GetProcAddress(HANDLE module,const char*name){
  if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
 #ifdef ENGINE_M14
-  if(module==0x70000000+30*0x10000||module==0x70010000){last8(126);return 0;}
+  if(module==0x70000000+30*0x10000||module==0x70010000||module==0x702c0000){last8(126);return 0;}
 #endif
   const char *library=provider_names145[(module-0x70000000)/65536];
   void *p=resolve8(library,(uintptr_t)name<65536?0:name,
@@ -2607,7 +2616,7 @@ static HANDLE MS f_LoadLibraryExW(const WCHAR*name,HANDLE file,unsigned flags){
  }
  unsigned id=provider8(provider_name);
 #ifdef ENGINE_M14
- if(id==30||id==1)return pe8_system36(id);
+ if(id==30||id==1||id==44)return pe8_system36(id);
 #endif
  if(id)return 0x70000000+id*0x10000;
  char path[256];
@@ -2630,7 +2639,7 @@ static HANDLE MS f_LoadLibraryExA(const char*name,HANDLE file,unsigned flags){WC
 static HANDLE MS f_LoadLibraryA(const char*name){WCHAR wide[256];if(utf8_to16(name,wide,256)<0)return 0;return f_LoadLibraryW(wide);}
 static int MS f_FreeLibrary(HANDLE module){
 #ifdef ENGINE_M14
- if(module==0x70000000+30*0x10000||module==0x70010000){last8(6);return 0;}
+ if(module==0x70000000+30*0x10000||module==0x70010000||module==0x702c0000){last8(6);return 0;}
 #endif
  for(unsigned id=1;id<PROVIDERS145;++id)if(module==0x70000000+id*0x10000)return 1;if(pe8_release(module))return 1;last8(6);return 0;}
 #ifdef ENGINE_M14
@@ -2648,7 +2657,7 @@ static unsigned module_name36(HANDLE module,void *out,unsigned cap,unsigned wide
  if(path){if(module_path_alias36(path,win,sizeof(win))){last8(206);return 0;}}
  else if(module>=0x70010000&&module<UINT64_C(0x70000000)+PROVIDERS145*65536u&&!(module&65535)){
 #ifdef ENGINE_M14
-  if(module==0x70000000+30*0x10000||module==0x70010000){last8(126);return 0;}
+  if(module==0x70000000+30*0x10000||module==0x70010000||module==0x702c0000){last8(126);return 0;}
 #endif
   copy8(win,"C:\\Windows\\System32\\",sizeof(win));
   append8(win,provider_names145[(module-0x70000000)/65536],sizeof(win));
@@ -3336,6 +3345,9 @@ static const api8 api8_table[]={
  API8(PdhValidatePathW,38),API8(PdhExpandWildCardPathW,38),API8(PdhGetCounterInfoW,38),
  API8(PdhGetRawCounterValue,38),API8(PdhGetRawCounterArrayW,38),
  API8(htons,37),API8(htonl,37),API8(ntohs,37),API8(ntohl,37),
+ API8(gethostname,37),API8(gethostbyname,37),API8(gethostbyaddr,37),
+ API8(getprotobyname,37),API8(getprotobynumber,37),API8(__WSAFDIsSet,37),
+ API8(select,37),API8(shutdown,37),
  API8(WSAStartup,37),API8(WSACleanup,37),API8(WSAGetLastError,37),API8(WSASetLastError,37),
  API8(SetFileCompletionNotificationModes,1),API8(WSAEnumProtocolsW,37),API8(AcceptEx,39),API8(GetAcceptExSockaddrs,39),
  API8(GetAdaptersAddresses,41),API8(GetAddrInfoW,37),API8(FreeAddrInfoW,37),
@@ -3953,6 +3965,13 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
   return crt_atol36;
  dll=api_set_target1411(dll,name);
  /* Legacy Winsock ordinals share the named implementations and their state. */
+ if(!case8(dll,"wsock32.dll")){
+  if(!name){
+   if(ordinal==10||ordinal==11)return 0;
+   if(ordinal==12)ordinal=10;
+  }
+  dll="ws2_32.dll";
+ }
  if(!name&&!case8(dll,"ws2_32.dll")){
   switch(ordinal){
    case 1:return f_accept;
@@ -3970,6 +3989,14 @@ void *resolve8(const char*dll,const char*name,unsigned ordinal){
    case 15:return f_ntohs;
    case 16:return f_recv;
    case 17:return f_recvfrom;
+   case 18:return f_select;
+   case 22:return f_shutdown;
+   case 51:return f_gethostbyaddr;
+   case 52:return f_gethostbyname;
+   case 53:return f_getprotobyname;
+   case 54:return f_getprotobynumber;
+   case 57:return f_gethostname;
+   case 151:return f___WSAFDIsSet;
    case 19:return f_send;
    case 20:return f_sendto;
    case 21:return f_setsockopt;

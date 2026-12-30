@@ -12,7 +12,7 @@ typedef struct loop_endpoint147 {
  unsigned used,head,backlog;
  uint16_t port,remote;
  uint32_t destination;
- unsigned connecting,local_only;
+ unsigned connecting,local_only,send_closed,receive_closed;
 } loop_endpoint147;
 static loop_endpoint147 *loops147,*outbound147;
 static uint64_t loop_sequence147;
@@ -137,6 +137,28 @@ static int64_t loop_call147(uint64_t op,uint64_t handle,uint64_t arg,uint64_t le
   return loop_new147(input8.process_id,handle)?0:-10055;
  }
  if(!s)return -10038;
+ /* Local readiness is derived from the actual pending queue and free
+  * ring space. External TCP has no readiness or half-close contract yet. */
+ if(op==LOOP_AVAILABLE36)return s==outbound147?-10045:(int)s->used;
+ if(op==LOOP_READY36){
+  if(s==outbound147)return -10045;
+  if(s->backlog){
+   for(unsigned i=0;i<LOOP_COUNT147;++i)if(loops147[i].listener==s)return 1;
+   return 0;
+  }
+  if(!s->remote)return 0;
+  unsigned read=!s->receive_closed&&(s->used||!s->peer||s->peer->send_closed);
+  unsigned write=!s->send_closed&&s->peer&&!s->peer->receive_closed&&s->peer->used<4096;
+  return read|(write<<1);
+ }
+ if(op==LOOP_SHUTDOWN36){
+  if(arg>2)return -10022;
+  if(!s->remote)return -10057;
+  if(s==outbound147)return -10045;
+  if(arg!=0)s->send_closed=1;
+  if(arg!=1)s->receive_closed=1;
+  return 0;
+ }
  if(op==LOOP_CANCEL_CONNECT147){
   if(s!=outbound147||!s->connecting)return -10022;
   tcp7_app_abort();outbound147=0;
@@ -198,9 +220,10 @@ static int64_t loop_call147(uint64_t op,uint64_t handle,uint64_t arg,uint64_t le
  if(s==outbound147)return s->connecting?-10057:outbound_io147(op,arg,length,(unsigned)peek);
  unsigned send=op==LOOP_SEND147;
  loop_endpoint147 *dest=send?s->peer:s;
- if(!dest)return -10054;
+ if(send?s->send_closed:s->receive_closed)return -10058;
+ if(!dest||(send&&dest->receive_closed))return -10054;
  unsigned available=send?4096-dest->used:dest->used;
- if(!available)return !send&&!s->peer?0:-10035;
+ if(!available)return !send&&(!s->peer||s->peer->send_closed)?0:-10035;
  unsigned bytes=length<available?(unsigned)length:available;
  if(!bytes)return 0;
  if(!user_access142(arg,bytes,send?1:2))return -10014;

@@ -6,14 +6,21 @@ from m1 import ROOT, command
 def build(work, tools):
     out = work / 'system36'
     out.mkdir(exist_ok=True)
-    for module in ('ntdll', 'kernel32'):
+    for module in ('ntdll', 'kernel32', 'wsock32'):
         link_module(out, tools, module)
 
 
 def link_module(out, tools, module):
     source = ROOT / 'user/windows8'
     # Stable ordinals belong to this ABI. Append new entries instead of sorting them.
-    names = (source / f'{module}36.exports').read_text('ascii').splitlines()
+    rows = (source / f'{module}36.exports').read_text('ascii').splitlines()
+    names, ordinals = [], []
+    for i, line in enumerate(rows, 1):
+        name, _, number = line.partition(' ')
+        names.append(name)
+        ordinals.append(int(number) if number else i)
+    if len(set(ordinals)) != len(ordinals) or any(not 1 <= i <= 65535 for i in ordinals):
+        raise ValueError('invalid native export ordinal')
     if not names or len(set(names)) != len(names) or not all(
             re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name) for name in names):
         raise ValueError('invalid native export manifest')
@@ -42,7 +49,7 @@ def link_module(out, tools, module):
         objects.append(out / 'native.obj')
     exports = out / f'{module}.def'
     exports.write_bytes((f'LIBRARY {module}.dll\nEXPORTS\n' + ''.join(
-        f'{n} @{i}\n' for i, n in enumerate(names, 1))).encode())
+        f'{n} @{i}\n' for i, n in zip(ordinals, names))).encode())
     dll = out / f'{module}.dll'
     command([tools['lld-link'], '/dll', '/noentry', '/nodefaultlib', '/timestamp:0',
              '/machine:x64', '/subsystem:windows', '/dynamicbase', '/nxcompat',

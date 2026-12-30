@@ -135,6 +135,12 @@ static int MS f_getsockname(HANDLE h,endpoint147 *addr,int *size){
 }
 static int MS f_ioctlsocket(HANDLE h,unsigned op,unsigned *value){
  udp147 *s=acquire_udp147(h);if(!s)return -1;
+ if(op==0x4004667fu){
+  if(!access_wsa147(value,4,2))return finish_udp147(10014,0);
+  int bytes=s->stream?loop147(LOOP_AVAILABLE36,h,0,0,0):(s->head?(int)s->head->size:0);
+  if(bytes<0)return finish_udp147((unsigned)-bytes,0);
+  *value=(unsigned)bytes;return finish_udp147(0,0);
+ }
  if(op!=0x8004667eu)return finish_udp147(10045,0);
  if(!access_wsa147(value,4,1))return finish_udp147(10014,0);
  s->nonblocking=*value!=0;return finish_udp147(0,0);
