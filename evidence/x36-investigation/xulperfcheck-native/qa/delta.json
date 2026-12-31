@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        178,
+        "deferred",
+        "kernel32.dll!K32GetPerformanceInfo"
+      ]
+    ]
+  }
+}
