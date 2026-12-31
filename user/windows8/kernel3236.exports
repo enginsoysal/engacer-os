@@ -505,3 +505,4 @@ ReplaceFileW
 OutputDebugStringA
 K32QueryWorkingSet
 QueryProcessCycleTime
+SetPriorityClass

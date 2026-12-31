@@ -50,10 +50,10 @@ static int64_t duplicate_process36(uint64_t source,unsigned access,unsigned flag
  return result;
 }
 static int64_t open_process148(unsigned pid,unsigned access,unsigned inherit){
- if(!pid)return -87;if(inherit||access&~0x101418u)return -50;
+ if(!pid)return -87;if(inherit||access&~0x101618u)return -50;
  int64_t target=query_process_space1411(pid);
  if(target<0)return target;
- if((access&0x18u)&&target!=active_space142)return -50;
+ if((access&0x218u)&&target!=active_space142)return -50;
  uint64_t handle=new_process_handle142(spaces142[target]->object,1);
  if(!handle)return -8;
  int slot=process_handle_slot142(handle);
@@ -170,13 +170,57 @@ static int64_t process_status142(uint64_t handle,uint64_t output,unsigned requir
 static unsigned worker_mask36(unsigned object){
  return process_objects142[object].affinity36&WINDOWS_ONLINE36;
 }
+#ifdef ENGINE_M14
+static unsigned class_weight36(unsigned value){
+ switch(value){
+ case 0x40:return 1;
+ case 0x4000:return 2;
+ case 0x20:return 3;
+ case 0x8000:return 4;
+ case 0x80:return 5;
+ default:return 0;
+ }
+}
+static int64_t priority_class36(uint64_t handle,unsigned value,unsigned set){
+ private_space142 *space=spaces142[active_space142];unsigned object=space->object;
+ if(handle!=UINT64_MAX){
+  int h=process_handle_slot142(handle);
+  if(h<0||space->handles[h].kind!=1)return -6;
+  if(!(space->handles[h].access&(set?0x200u:0x1400u)))return -5;
+  object=space->handles[h].object;
+ }
+ process_object142*o=process_objects142+object;
+ if(!o->live)return -6;
+ if(!set)return o->priority_class36?o->priority_class36:0x20;
+ if(value==0x100||value==0x100000||value==0x200000)return -50;
+ if(!class_weight36(value))return -87;
+ o->priority_class36=value;return 0;
+}
+static unsigned class_round36;
+#endif
 static int choose_space142(void){
- for(unsigned n=0;n<SPACES142;++n){
-  unsigned slot=(space_cursor142+n)%SPACES142;
+ /* Weighted round robin on the Windows worker. Round zero includes
+  * all classes, so even continuously busy high-priority jobs cannot
+  * exclude an idle-class sibling. Equal classes retain slot order. */
+ unsigned scans=1;
+#ifdef ENGINE_M14
+ scans=5;
+#endif
+ for(unsigned n=0;n<scans*SPACES142;n++){
+  unsigned slot=space_cursor142;
+  space_cursor142=(slot+1)%SPACES142;
+#ifdef ENGINE_M14
+  unsigned round=class_round36;
+  if(!space_cursor142)class_round36=(class_round36+1)%5;
+#endif
   if(!spaces142[slot]||!(worker_mask36(spaces142[slot]->object)&(1u<<WINDOWS_WORKER36)))continue;
+#ifdef ENGINE_M14
+  unsigned value=process_objects142[spaces142[slot]->object].priority_class36;
+  if(round>=(value?class_weight36(value):3))continue;
+#endif
   active_space142=slot;
   reap_threads142();
-  if(choose_thread142()){space_cursor142=(slot+1)%SPACES142;return 1;}
+  if(choose_thread142())return 1;
  }
  active_space142=0;return 0;
 }

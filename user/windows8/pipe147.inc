@@ -95,4 +95,11 @@ static int MS f_TransactNamedPipe(HANDLE handle,const void *input,unsigned input
  return pipe_read147(handle,output,output_bytes,read);
 }
 
-static unsigned MS f_GetPriorityClass(HANDLE process){if((int64_t)sys8(W8_SYS_PROCESS_ID,process,0,0,0,0)<0){last8(6);return 0;}return 0x20u;}
+static unsigned MS f_GetPriorityClass(HANDLE process){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_CLASS36,0,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}return (unsigned)status;
+}
+static int MS f_SetPriorityClass(HANDLE process,unsigned value){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_CLASS36,value,1,0);
+ if(status<0){last8((unsigned)-status);return 0;}return 1;
+}

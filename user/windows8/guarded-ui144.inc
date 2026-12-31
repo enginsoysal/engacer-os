@@ -19,7 +19,6 @@ static NORETURN void MS ui_guard144_99(void){fail8("Not implemented: shell32.dll
 #ifndef ENGINE_M14
 static NORETURN void MS ui_guard144_101(void){fail8("Not implemented: shell32.dll!SHBrowseForFolderW");}
 #endif
-static NORETURN void MS ui_guard144_105(void){fail8("Not implemented: kernel32.dll!SetPriorityClass");}
 static NORETURN void MS ui_guard144_112(void){fail8("Not implemented: kernel32.dll!CopyFileExW");}
 static NORETURN void MS ui_guard144_113(void){fail8("Not implemented: kernel32.dll!GetCompressedFileSizeW");}
 static NORETURN void MS ui_guard144_114(void){fail8("Not implemented: kernel32.dll!FindNextChangeNotification");}
@@ -93,7 +92,6 @@ static const guard_export144 guards144[]={
 #ifndef ENGINE_M14
 {10,0,"SHBrowseForFolderW",ui_guard144_101},
 #endif
-{1,0,"SetPriorityClass",ui_guard144_105},
 {1,0,"CopyFileExW",ui_guard144_112},
 {1,0,"GetCompressedFileSizeW",ui_guard144_113},
 {1,0,"FindNextChangeNotification",ui_guard144_114},

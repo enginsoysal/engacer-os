@@ -78,7 +78,7 @@ typedef struct {unsigned live,generation,object,access;} registry_cap143;
 /* Windows execution currently has a single dispatch context. Index zero
  * identifies that worker, not a physical APIC ID or total host CPU count. */
 enum {WINDOWS_WORKER36=0,WINDOWS_ONLINE36=1u<<WINDOWS_WORKER36};
-typedef struct {unsigned affinity36,used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;
+typedef struct {unsigned priority_class36,affinity36,used,pid,live,code,primary_id,primary_done,primary_code,refs,slot,parent_pid,compat_x86,service_connected1411;
 #ifdef ENGINE_M14
  unsigned msi_child19,output_error19,input_idle36;
  engine_sha256_context stdout19;
@@ -2978,6 +2978,7 @@ static int64_t dispatch8(trap_frame*f){
   /* All Windows processes run in the interactive desktop session. */
   const uint32_t interactive_session=1;
 #ifdef ENGINE_M14
+  if(b==W8_PROCESS_CLASS36)return e||d>1||c>UINT32_MAX||(!d&&c)?-87:priority_class36(a,(unsigned)c,(unsigned)d);
   if(b==W8_PROCESS_CYCLES36){
    if(!c||d||e)return -87;
    int64_t error=process_self_access1411(a,0x400);
