@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        215,
+        "deferred",
+        "kernel32.dll!QueryProcessCycleTime"
+      ]
+    ]
+  }
+}
