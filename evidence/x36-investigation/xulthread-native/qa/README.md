@@ -1,0 +1,2 @@
+# AMD64 lifetime of own synthetic workers
+Replay with python -B verify.py. Two new threads within the isolated caller process. One is suspended, the other enters a 700 ms sleep. Verify two independent handles by id, source handle closure, refusal on a query-only handle, wait and challenge-dependent exit code through both aliases. A delayed state check follows 900 ms later. No other processes are used.
