@@ -446,10 +446,14 @@ static void new_console36(unsigned slot){
 }
 #endif
 #ifdef ENGINE_M14
+/* Live process registration, owned by the kernel and cleared at teardown. */
+typedef struct {unsigned length,flags;uint16_t arguments[1025];} restart_info36;
+static restart_info36 restart_table36[SPACES142];
 static void release_uart36(unsigned slot);
 #endif
 static void free_space142(unsigned slot){
 #ifdef ENGINE_M14
+ memset(&restart_table36[slot],0,sizeof(restart_table36[slot]));
  release_uart36(slot);
  leave_console36(slot);
 #endif
@@ -3113,6 +3117,11 @@ static int64_t dispatch8(trap_frame*f){
   const uint32_t interactive_session=1;
 #ifdef ENGINE_M14
   if(b==W8_PROCESS_CONSOLE36)return e?-87:console_operation36(a,c,d);
+  if(b==W8_PROCESS_RESTART_GET36)return restart_query36(a,c,d,e);
+  if(b==W8_PROCESS_RESTART_SET36)return d||e?-87:restart_register36(a,c);
+  if(b==W8_PROCESS_RESTART_CLEAR36){
+   memset(&restart_table36[active_space142],0,sizeof(restart_table36[active_space142]));return 0;
+  }
   if(b==W8_PROCESS_CLASS36)return e||d>1||c>UINT32_MAX||(!d&&c)?-87:priority_class36(a,(unsigned)c,(unsigned)d);
   if(b==W8_PROCESS_CYCLES36){
    if(!c||d||e)return -87;

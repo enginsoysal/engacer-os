@@ -26,6 +26,44 @@ static int64_t query_process_space1411(unsigned pid){
  }
  return -87;
 }
+static int64_t restart_register36(uint64_t source,uint64_t flags){
+ if(flags&~UINT64_C(15))return -87;
+ restart_info36 next={.flags=(unsigned)flags};
+ if(source){
+  while(next.length<1025){
+   uint16_t ch;
+   if(user8(source+next.length*2,&ch,2,0))return -87;
+   if(!ch)break;
+   next.arguments[next.length++]=ch;
+  }
+  if(next.length>1024)return -87;
+ }
+ next.length++;
+ memcpy(restart_table36+active_space142,&next,sizeof(next));return 0;
+}
+static int64_t restart_query36(uint64_t handle,uint64_t command,uint64_t capacity,uint64_t flags){
+ unsigned slot=active_space142;
+ if(handle!=UINT64_MAX){
+  int h=process_handle_slot142(handle);if(h<0)return -6;
+  process_handle142*grant=spaces142[slot]->handles+h;
+  if(grant->kind!=1)return -6;
+  if(!(grant->access&0x10))return -5;
+  process_object142*o=process_objects142+grant->object;
+  if(!o->live||o->slot>=SPACES142)return -1168;
+  slot=o->slot;
+  if(!spaces142[slot]||!equal8(spaces142[slot]->named_owner1410,
+                             spaces142[active_space142]->named_owner1410))return -5;
+ }
+ unsigned n;
+ if(!user_access142(capacity,4,3)||!user_access142(flags,4,2)||
+    user8(capacity,&n,4,0)||(!command&&n))return -87;
+ restart_info36*r=restart_table36+slot;
+ if(!r->length)return -1168;
+ if(user8(capacity,&r->length,4,1))return -87;
+ if(command&&n<r->length)return -122;
+ if(command&&user8(command,r->arguments,2*r->length,1))return -87;
+ return user8(flags,&r->flags,4,1)?-87:0;
+}
 static int64_t console_operation36(uint64_t op,uint64_t value,uint64_t units){
  unsigned slot=active_space142;console36*con=membership36[slot];
  if(op==0){leave_console36(slot);return 0;}

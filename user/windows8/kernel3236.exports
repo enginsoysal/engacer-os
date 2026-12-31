@@ -516,3 +516,6 @@ TerminateThread
 K32GetPerformanceInfo
 VirtualQueryEx
 VirtualProtectEx
+RegisterApplicationRestart
+UnregisterApplicationRestart
+GetApplicationRestartSettings

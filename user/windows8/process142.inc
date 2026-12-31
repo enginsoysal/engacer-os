@@ -69,6 +69,19 @@ typedef struct {
  uint64_t peak_nonpaged_pool,nonpaged_pool,commit,peak_commit,private_usage;
 } process_memory_counters1411;
 _Static_assert(sizeof(process_memory_counters1411)==80,"Win64 process memory counters ABI");
+static int32_t restart_result36(int64_t status){
+ return status<0?(int32_t)(0x80070000u|((unsigned)-status&65535u)):0;
+}
+static int32_t MS f_RegisterApplicationRestart(const WCHAR*command,unsigned flags){
+ return restart_result36((int64_t)sys8(W8_SYS_PROCESSES148,(uintptr_t)command,W8_PROCESS_RESTART_SET36,flags,0,0));
+}
+static int32_t MS f_UnregisterApplicationRestart(void){
+ return restart_result36((int64_t)sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_RESTART_CLEAR36,0,0,0));
+}
+static int32_t MS f_GetApplicationRestartSettings(HANDLE process,WCHAR*command,unsigned*capacity,unsigned*flags){
+ return restart_result36((int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_RESTART_GET36,
+                                       (uintptr_t)command,(uintptr_t)capacity,(uintptr_t)flags));
+}
 static int MS f_K32GetPerformanceInfo(void*out,unsigned bytes){
  int64_t s=(int64_t)sys8(W8_SYS_INFO,W8_INFO_PERFORMANCE36,(uintptr_t)out,bytes,0,0);
  if(s<0){last8((unsigned)-s);return 0;}return 1;
