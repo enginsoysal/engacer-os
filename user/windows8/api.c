@@ -3716,7 +3716,8 @@ static const api8 api8_table[]={
  API8(InitializeSecurityDescriptor,5),
 #ifdef ENGINE_M14
  API8(CreatePrivateObjectSecurityEx,5),API8(DestroyPrivateObjectSecurity,5),
-#endifAPI8(SetSecurityDescriptorDacl,5),
+#endif
+ API8(SetSecurityDescriptorDacl,5),
  API8(GetSecurityDescriptorDacl,5),API8(SetKernelObjectSecurity,5),
  API8(GetSidSubAuthorityCount,5),API8(GetSidIdentifierAuthority,5),
  API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),API8(ConvertSidToStringSidA,5),API8(RegNotifyChangeKeyValue,5),API8(AllocateLocallyUniqueId,5),
