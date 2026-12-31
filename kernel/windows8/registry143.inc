@@ -354,6 +354,9 @@ static unsigned registry_profile_value1411(unsigned operation,const w8_registry_
  return user8(request->data,path,result->bytes,1)?998:0;
 }
 #endif
+#ifdef ENGINE_M14
+#include "registry-rename36.inc"
+#endif
 static int64_t registry_request1410(uint64_t operation,w8_registry_request143 request,w8_registry_result143 *native_result){
  w8_registry_result143 result={0};
 #ifdef ENGINE_M14
@@ -390,6 +393,9 @@ static int64_t registry_request1410(uint64_t operation,w8_registry_request143 re
  if(operation==11){if(request.flags||request.name||request.data||!request.result)return -87;result.type=registry_count143(0);result.bytes=registry_count143(1);result.name_units=REGISTRY_PERSISTED_KEYS148;result.disposition=REGISTRY_VALUES143;return user8(request.result,&result,sizeof(result),1)?-998:0;}
  if(operation==1||operation==2){if(!request.result&&!native_result)return -87;if(request.result&&user8(request.result,&result,sizeof(result),1))return -998;unsigned error=registry_open143(&request,operation==2,&result);if(error)return -(int64_t)error;if(request.result&&user8(request.result,&result,sizeof(result),1)){(void)registry_close143(result.handle);return -998;}if(native_result)*native_result=result;return 0;}
  if(request.flags)return -87;
+#ifdef ENGINE_M14
+ if(operation==14)return -(int64_t)registry_rename36(&request);
+#endif
  if(operation==5)return -(int64_t)registry_close143(request.root);
  if(operation==10){uint64_t temporary=registry_page143();if(!temporary)return -8;unsigned error=registry_delete_key143(&request,(void*)(uintptr_t)temporary);registry_free143(temporary);return -(int64_t)error;}
  int slot=registry_slot143(request.root);if(slot<0)return -6;registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;registry_object143*object=registry_objects143[cap->object];if(object->deleted)return -1018;

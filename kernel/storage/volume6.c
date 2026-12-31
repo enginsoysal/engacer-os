@@ -440,6 +440,47 @@ static unsigned no_extent(uint64_t pages,const v6_volume*v){
  return V6_FULL;
 }
 #ifdef ENGINE_M14
+/* Atomic rekey of single-page records. The transform produces a new path
+ * and record, or an empty path to leave that entry untouched. Re-run it
+ * against the unchanged source catalog after preflight. */
+unsigned v6_rewrite_records36(v6_volume*v,v6_transform36 transform,void*context,void*scratch){
+ if(!v->mounted||v->readonly)return V6_RO;
+ copy(v->pending,v->entries,TABLE_BYTES);
+ unsigned total=0;
+ for(unsigned i=0;i<V6_ENTRIES;i++){
+  const v6_entry*e=&v->entries[i];if(e->kind!=1)continue;
+  char path[256]={0};
+  unsigned s=transform(context,e,path,scratch);if(s)return s;
+  if(!path[0])continue;
+  if(e->size>V6_PAGE||!e->size||!valid_path(path)||!parent_exists(v,path))return V6_INVALID;
+  if(denied36(v,i,V6_DENY_READ|V6_DENY_WRITE))return V6_ACCESS;
+  if(mutation_guard148&&(mutation_guard148(v,e->path,0)||mutation_guard148(v,path,0)))return V6_ACCESS;
+  int old=find(v->entries,path);if(old>=0&&old!=(int)i)return V6_EXISTS;
+  copy(v->pending[i].path,path,256);v->pending[i].first=0;total++;
+ }
+ if(!total)return V6_NOTFOUND;
+ uint64_t first=allocate(v,total);if(!first)return no_extent(total,v);
+ unsigned used=0;
+ for(unsigned i=0;i<V6_ENTRIES;i++){
+  v6_entry*e=&v->pending[i];if(e->kind!=1||!e->size||e->first)continue;
+  char path[256]={0};unsigned s=transform(context,&v->entries[i],path,scratch);
+  if(s)return s;
+  if(!equal(path,e->path)||used>=total)return V6_INVALID;
+  e->first=first+used++;e->crc=crc(scratch,(unsigned)e->size);
+  zero(v->page,V6_PAGE);copy(v->page,scratch,(unsigned)e->size);
+  if(v->write(v->context,e->first,v->page,V6_PAGE)){v->readonly=1;return V6_IO;}
+ }
+ if(used!=total||validate(v,v->pending))return V6_INVALID;
+ if(v->flush(v->context)){v->readonly=1;return V6_IO;}
+ for(unsigned i=0;i<V6_ENTRIES;i++){
+  const v6_entry*e=&v->pending[i];
+  if(e->first>=first&&e->first<first+total&&
+    (v->read(v->context,e->first,v->page,V6_PAGE)||crc(v->page,(unsigned)e->size)!=e->crc)){
+   v->readonly=1;return V6_IO;
+  }
+ }
+ return commit(v);
+}
 unsigned v6_replace36(v6_volume*v,const char*const*names,const char*const*meta,
                       const void*updated,const void*saved,unsigned bytes){
  unsigned count36=names[2]?3:2;

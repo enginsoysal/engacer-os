@@ -68,6 +68,8 @@ unsigned v6_mkdir(v6_volume*,const char*);
 #ifdef ENGINE_M14
 /* Paths in order: destination, source, optional backup. The auxiliary
  * records follow the same order. Data and records share a catalog commit. */
+typedef unsigned (*v6_transform36)(void*,const v6_entry*,char*,void*);
+unsigned v6_rewrite_records36(v6_volume*,v6_transform36,void*,void*);
 unsigned v6_replace36(v6_volume*,const char*const*,const char*const*,const void*,const void*,unsigned);
 #endif
 unsigned v6_put(v6_volume*,const char*,uint64_t,v6_source,void*);

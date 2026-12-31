@@ -154,6 +154,13 @@ static int MS f_RegSetValueExW(HANDLE handle,const WCHAR*name,unsigned reserved,
  HANDLE view=0;int status=registry_root_view143(handle,3,1,&view);if(status)return status;w8_registry_request143 request={.root=view,.name=(uint64_t)(uintptr_t)name,.data=(uint64_t)(uintptr_t)data,.bytes=bytes,.type=type};status=registry_api143(3,&request,0);if(view!=handle)f_RegCloseKey(view);return status;
 }
 static int MS f_RegDeleteValueW(HANDLE handle,const WCHAR*name){HANDLE view=0;int status=registry_root_view143(handle,2,0,&view);if(status)return status;w8_registry_request143 request={.root=view,.name=(uint64_t)(uintptr_t)name};status=registry_api143(6,&request,0);if(view!=handle)f_RegCloseKey(view);return status;}
+#ifdef ENGINE_M14
+static int MS f_RegRenameKey(HANDLE root,const WCHAR*subkey,const WCHAR*name){
+ if(!name)return 87;
+ w8_registry_request143 request={.root=root,.name=(uintptr_t)subkey,.data=(uintptr_t)name};
+ return registry_api143(14,&request,0);
+}
+#endif
 static int MS f_RegDeleteKeyW(HANDLE handle,const WCHAR*name){if(!name)return 87;
 #ifndef ENGINE_M14
  if(registry_predefined143(handle,0x80000002u))return 5;
