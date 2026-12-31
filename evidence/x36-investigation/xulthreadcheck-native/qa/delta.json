@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        201,
+        "deferred",
+        "kernel32.dll!OpenThread"
+      ],
+      [
+        3,
+        274,
+        "deferred",
+        "kernel32.dll!TerminateThread"
+      ]
+    ]
+  }
+}
