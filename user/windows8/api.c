@@ -3338,6 +3338,9 @@ static unsigned MS f_GetWindowThreadProcessId(HANDLE window,unsigned *pid){
 #include "security-api144.inc"
 #include "crypto-context1411.inc"
 #include "acl1411.inc"
+#ifdef ENGINE_M14
+#include "private-security36.inc"
+#endif
 static unsigned mapping_private_attributes1411(const void *pointer){
  typedef struct {unsigned length;const security_descriptor1411 *descriptor;int inherit;} attributes1411;
  attributes1411 attributes;
@@ -3710,7 +3713,10 @@ static const api8 api8_table[]={
  API8(AddAccessAllowedAce,5),API8(CopySid,5),API8(GetSidSubAuthority,5),
  API8(AddAccessAllowedAceEx,5),
  API8(CreateWellKnownSid,5),API8(SetSecurityDescriptorOwner,5),API8(SetSecurityDescriptorGroup,5),
- API8(InitializeSecurityDescriptor,5),API8(SetSecurityDescriptorDacl,5),
+ API8(InitializeSecurityDescriptor,5),
+#ifdef ENGINE_M14
+ API8(CreatePrivateObjectSecurityEx,5),API8(DestroyPrivateObjectSecurity,5),
+#endifAPI8(SetSecurityDescriptorDacl,5),
  API8(GetSecurityDescriptorDacl,5),API8(SetKernelObjectSecurity,5),
  API8(GetSidSubAuthorityCount,5),API8(GetSidIdentifierAuthority,5),
  API8(ConvertStringSidToSidW,5),API8(ConvertSidToStringSidW,5),API8(ConvertSidToStringSidA,5),API8(RegNotifyChangeKeyValue,5),API8(AllocateLocallyUniqueId,5),
