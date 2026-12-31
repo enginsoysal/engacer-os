@@ -1,0 +1,18 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        8,
+        "deferred",
+        "advapi32.dll!CreatePrivateObjectSecurityEx"
+      ],
+      [
+        4,
+        23,
+        "deferred",
+        "advapi32.dll!DestroyPrivateObjectSecurity"
+      ]
+    ]
+  }
+}
