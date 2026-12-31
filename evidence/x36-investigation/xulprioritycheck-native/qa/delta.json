@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        254,
+        "deferred",
+        "kernel32.dll!SetPriorityClass"
+      ]
+    ]
+  }
+}
