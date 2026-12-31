@@ -160,6 +160,12 @@ static int MS f_SetLocalTime(const void *time){
  last8(1314);
  return 0;
 }
+static int MS f_QueryProcessCycleTime(HANDLE process,uint64_t *cycles){
+ if(!cycles){last8(87);return 0;}
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_CYCLES36,(uintptr_t)cycles,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return 1;
+}
 static int MS f_QueryThreadCycleTime(HANDLE thread,uint64_t *cycles){
  if(!cycles){last8(87);return 0;}
  int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,thread,14,(uintptr_t)cycles,0,0);

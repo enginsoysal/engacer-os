@@ -90,6 +90,9 @@ enum {DEPENDENCY_UNCHECKED1412, DEPENDENCY_ABSENT1412, DEPENDENCY_MATCHED1412};
 typedef struct {
  uint64_t shared_clock_page;
  uint64_t owned[ENGINE_PHYSICAL_PAGE_WORDS],cr3,pd,entry,virtual_pages,lazy_faults;
+#ifdef ENGINE_M14
+ uint64_t scheduled_cycles36;
+#endif
  unsigned resident_pages,peak_resident_pages,commit_pages,peak_commit_pages;
  unsigned count,cancel,created_root,current,cursor,object;
  unsigned disable_priority_boost,report_flags;
@@ -1717,7 +1720,12 @@ void w8_pump(void){
 #ifdef ENGINE_M14
  if(i386)leave_fs21(&saved_fs);
 #endif
- threads142[current142].scheduled_cycles+=thread_cycles1411()-thread_enter_cycles1411;
+ uint64_t slice_cycles36=thread_cycles1411()-thread_enter_cycles1411;
+ threads142[current142].scheduled_cycles+=slice_cycles36;
+#ifdef ENGINE_M14
+ /* Charge each completed dispatch once. Thread slots may be reused. */
+ spaces142[active_space142]->scheduled_cycles36+=slice_cycles36;
+#endif
  threads142[current142].scheduled_ticks+=m3_clock_ticks()-started;
  __asm__ volatile("wrmsr"::"a"((uint32_t)old_gs8),"d"((uint32_t)(old_gs8>>32)),"c"(0xc0000101u));out8(0x21,pic8);interrupts_set_kernel_stack(KERNEL_STACK_TOP);if(flags&512)__asm__ volatile("sti":::"memory");
  ++info8.quanta;
@@ -2970,6 +2978,15 @@ static int64_t dispatch8(trap_frame*f){
   /* All Windows processes run in the interactive desktop session. */
   const uint32_t interactive_session=1;
 #ifdef ENGINE_M14
+  if(b==W8_PROCESS_CYCLES36){
+   if(!c||d||e)return -87;
+   int64_t error=process_self_access1411(a,0x400);
+   if(error==-5)error=process_self_access1411(a,0x1000);
+   if(error)return error;
+   uint64_t cycles=spaces142[active_space142]->scheduled_cycles36+
+                   (thread_cycles1411()-thread_enter_cycles1411);
+   return user8(c,&cycles,sizeof(cycles),1)?-998:0;
+  }
   if(b==W8_PROCESS_PRIORITY_BOOST||b==W8_PROCESS_REPORT_FLAGS){
    if(e||d>1||(!d&&c))return -87;
    int64_t error=process_self_access1411(a,d?0x200u:0x400u);
