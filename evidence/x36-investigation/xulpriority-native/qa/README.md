@@ -1,0 +1,2 @@
+# AMD64 scheduling
+Replay with python -B verify.py. Two running processes use shared mapping counts and Sleep(0). Each phase uses the same fixed number of parent yields. Measure increasing worker iterations with class from idle through high, then reverse to idle. The test requires the high class to do more than three times the work of either idle phase. Counts do not claim exact CPU time. Counter mutations substitute a stopped worker.
