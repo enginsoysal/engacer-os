@@ -3216,6 +3216,9 @@ static int MS f_EnumTimeFormatsW(int(MS *callback)(WCHAR*),unsigned locale,unsig
 #include "global-resize36.inc"
 #include "resource-api144.inc"
 #include "actctx-api1411.inc"
+#ifdef ENGINE_M14
+#include "classic-trace36.inc"
+#endif
 #include "etw1411.inc"
 #include "threadpool-timer1411.inc"
 #include "pool-wait36.inc"
@@ -3557,6 +3560,10 @@ static const api8 api8_table[]={
  API8(LoadLibraryExA,1),API8(DisableThreadLibraryCalls,1),API8(QueryActCtxW,1),
  API8(CreateActCtxW,1),API8(ActivateActCtx,1),API8(DeactivateActCtx,1),API8(ReleaseActCtx,1),
  API8(FindFirstFileExA,1),API8(FindNextFileA,1),
+#ifdef ENGINE_M14
+ API8(RegisterTraceGuidsW,5),API8(RegisterTraceGuidsA,5),API8(UnregisterTraceGuids,5),
+ API8(GetTraceLoggerHandle,5),API8(TraceEvent,5),
+#endif
  API8(EventRegister,5),API8(EventUnregister,5),API8(EventSetInformation,5),API8(EventWrite,5),API8(EventWriteTransfer,5),
  API8(GetModuleHandleExW,1),API8(RtlPcToFileHeader,1),API8(RtlPcToFileHeader,30),
  API8(SetThreadGroupAffinity,1),API8(SetThreadIdealProcessor,1),API8(GetCurrentProcessorNumber,1),

@@ -2842,7 +2842,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_TRUNCATE:{if(a>=32||!files8[a].live||!files8[a].write)return -1;return file_resize143(file_objects143[files8[a].object],files8[a].position)?-1:0;}
  case W8_SYS_OUTPUT:{
 #ifdef ENGINE_M14
-  if(c>=5&&c<=7){
+  if(c>=5&&c<=8){
 #ifdef ENGINE_TRACE_WIN32
    if(c==5)return 1;
    if(b>128||(c==7&&(b&1))||d>1||e>1||user8(a,io8,(unsigned)b,0))return -1;
@@ -2852,9 +2852,9 @@ static int64_t dispatch8(trap_frame*f){
    char out[257];
    for(unsigned i=0;i<b;i++){out[i*2]=digits[io8[i]>>4];out[i*2+1]=digits[io8[i]&15];}
    out[b*2]=0;
-   serial_text("W8_DEBUG36 pid=");serial_hex(input8.process_id);
+   serial_text(c==8?"W8_ETW36 pid=":"W8_DEBUG36 pid=");serial_hex(input8.process_id);
    serial_text(" tid=");serial_hex(thread_token142(current142));
-   serial_text(c==6?" A":" W");serial_text(d?" more":" start");
+   serial_text(c==8?" E":c==6?" A":" W");serial_text(d?" more":" start");
    serial_text(e?" end ":" next ");serial_text(out);serial_text("\n");
    return (int64_t)b;
 #else
