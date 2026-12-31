@@ -26,6 +26,48 @@ static int64_t query_process_space1411(unsigned pid){
  }
  return -87;
 }
+static int64_t console_operation36(uint64_t op,uint64_t value,uint64_t units){
+ unsigned slot=active_space142;console36*con=membership36[slot];
+ if(op==0){leave_console36(slot);return 0;}
+ if(op==1||op==2){
+  if(con)return -5;
+  if(op==1){new_console36(slot);return membership36[slot]?0:-8;}
+  if(value>UINT32_MAX)return -87;
+  unsigned pid=value==UINT32_MAX?process_objects142[spaces142[slot]->object].parent_pid:(unsigned)value;
+  int64_t peer=query_process_space1411(pid);
+  if(peer<0)return peer;
+  if(group142[slot]!=group142[peer])return -5;
+  if(!membership36[peer])return -6;
+  membership36[slot]=membership36[peer];++membership36[slot]->refs;return 0;
+ }
+ if(!con)return -6;
+ if(op==3){
+  if(units>32766)return -87;
+  unsigned bytes=(unsigned)units*2;
+  if(bytes&&!user_access142(value,bytes,1))return -998;
+  uint64_t fresh[16]={0};int error=0;
+  for(unsigned offset=0;offset<bytes;offset+=4096){
+   uint64_t page=fresh[offset/4096]=page_alloc();
+   if(!page){error=8;break;}
+   if(user8(value+offset,(void*)(uintptr_t)page,bytes-offset>4096?4096:bytes-offset,0)){error=998;break;}
+  }
+  for(unsigned i=0;i<16;i++){
+   uint64_t discard=error?fresh[i]:con->pages[i];
+   if(discard)page_free(discard);
+  }
+  if(error)return -error;
+  memcpy(con->pages,fresh,sizeof(fresh));con->length=(unsigned)units;return 0;
+ }
+ if(op==4&&units){
+  unsigned bytes=(con->length<units?con->length:(unsigned)units-1)*2;
+  if(!user_access142(value,bytes+2,2))return -998;
+  for(unsigned offset=0;offset<bytes;offset+=4096)
+   if(user8(value+offset,(void*)(uintptr_t)con->pages[offset/4096],bytes-offset>4096?4096:bytes-offset,1))return -998;
+  uint16_t end=0;
+  return user8(value+bytes,&end,2,1)?-998:(int64_t)con->length;
+ }
+ return -87;
+}
 /* Only duplicate grants within this process. Do not silently downgrade
  * inheritance or transfer authority to another address space. */
 static int64_t duplicate_process36(uint64_t source,unsigned access,unsigned flags){
@@ -773,6 +815,14 @@ static int64_t launch_process27(w8_process_request request,w8_process_result *ou
  group142[target]=group142[caller];leader142[target]=0;
  unsigned status=start_space142(W8_RUN,request.source,0,0,"",target,(unsigned)object,&request,spaces142[caller],compat_x86,0);active_space142=caller;
  if(status){drop_process_object142((unsigned)object);return -8;}
+#ifdef ENGINE_M14
+ if(!service&&!(request.flags&(W8_DETACHED_PROCESS36|0x10u))){
+  leave_console36(target);
+  membership36[target]=membership36[caller];
+  if(membership36[target])++membership36[target]->refs;
+  else spaces142[target]->input.startup_flags|=W8_DETACHED_PROCESS36;
+ }
+#endif
  process_objects142[object].parent_pid=spaces142[caller]->input.process_id;
 #ifdef ENGINE_M14
  if(helper){

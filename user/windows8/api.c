@@ -1896,8 +1896,10 @@ static int MS f_ReadConsoleInputW(HANDLE input,void *records,unsigned capacity,u
 }
 #endif
 static lock142 console_title_lock1411;
+#ifndef ENGINE_M14
 static WCHAR *console_title1411;
 static unsigned console_title_length1411;
+#endif
 
 static int MS f_SetConsoleTitleW(const WCHAR *title){
  if(!title){last8(87);return 0;}
@@ -1909,6 +1911,10 @@ static int MS f_SetConsoleTitleW(const WCHAR *title){
   if(!title[length])break;
  }
  if(length==32767){last8(87);return 0;}
+#ifdef ENGINE_M14
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,3,W8_PROCESS_CONSOLE36,(uintptr_t)title,length,0);
+ if(result<0){last8((unsigned)-result);return 0;}return 1;
+#else
  WCHAR *copy=0;
  if(length){
   copy=alloc8((length+1)*sizeof(*copy));
@@ -1926,10 +1932,15 @@ static int MS f_SetConsoleTitleW(const WCHAR *title){
  lock_leave142(&console_title_lock1411);
  free8(previous);
  return 1;
+#endif
 }
 
 static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
  if(!capacity)return 0;
+#ifdef ENGINE_M14
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,4,W8_PROCESS_CONSOLE36,(uintptr_t)out,capacity,0);
+ if(result<0){last8((unsigned)-result);return 0;}return (unsigned)result;
+#else
  lock_enter142(&console_title_lock1411);
  if(console_base1411==UINT64_MAX){lock_leave142(&console_title_lock1411);last8(6);return 0;}
  unsigned length=console_title_length1411,copy=length<capacity?length:capacity-1;
@@ -1940,6 +1951,7 @@ static unsigned MS f_GetConsoleTitleW(WCHAR *out,unsigned capacity){
  out[copy]=0;
  lock_leave142(&console_title_lock1411);
  return length;
+#endif
 }
 static int MS f_SetConsoleMode(HANDLE h,unsigned mode){
  int slot=console_slot1411(h);
@@ -1978,17 +1990,28 @@ static int MS f_FreeConsole(void){
   console_handler_count8=ignore_console8=0;
   __atomic_store_n(&console_base1411,UINT64_MAX,__ATOMIC_RELEASE);
  }
+#ifdef ENGINE_M14
+ sys8(W8_SYS_PROCESSES148,0,W8_PROCESS_CONSOLE36,0,0,0);
+ lock_leave142(&console_title_lock1411);
+#else
  WCHAR *title=console_title1411;
  console_title1411=0;
  console_title_length1411=0;
  lock_leave142(&console_title_lock1411);
  free8(title);
+#endif
  return 1;
 }
-static int MS f_AllocConsole(void){
+static int join_console36(unsigned op,unsigned pid){
  lock_enter142(&console_title_lock1411);
  if(console_base1411!=UINT64_MAX){lock_leave142(&console_title_lock1411);last8(5);return 0;}
  if(console_generation1411>=UINT32_MAX){lock_leave142(&console_title_lock1411);last8(8);return 0;}
+#ifdef ENGINE_M14
+ int64_t result=(int64_t)sys8(W8_SYS_PROCESSES148,op,W8_PROCESS_CONSOLE36,pid,0,0);
+ if(result<0){lock_leave142(&console_title_lock1411);last8((unsigned)-result);return 0;}
+#else
+ (void)op;(void)pid;
+#endif
  uint64_t base=UINT64_C(0x434f000000000000)|(++console_generation1411<<2);
  console_mode8[0]=7;console_mode8[1]=console_mode8[2]=3;
  __atomic_store_n(&console_base1411,base,__ATOMIC_RELEASE);
@@ -1998,6 +2021,10 @@ static int MS f_AllocConsole(void){
  lock_leave142(&console_title_lock1411);
  return 1;
 }
+static int MS f_AllocConsole(void){return join_console36(1,0);}
+#ifdef ENGINE_M14
+static int MS f_AttachConsole(unsigned pid){return join_console36(2,pid);}
+#endif
 static int MS f_SetConsoleCtrlHandler(uint64_t callback,int add){
  lock_enter142(&console_title_lock1411);
  unsigned error=0;
@@ -3675,6 +3702,9 @@ static const api8 api8_table[]={
  API8(SetTokenInformation,5),
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),
+#ifdef ENGINE_M14
+ API8(AttachConsole,1),
+#endif
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),API8(IsWow64Process2,1),

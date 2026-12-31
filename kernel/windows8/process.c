@@ -408,7 +408,28 @@ unsigned w8_boot_services147(const winbundle147*b){uint8_t hash[32];if(!b||!b->d
 #endif
 static void group_peak142(void);
 /* Shared supervisor-only upper-half pages; no idle allocation per process slot. */
+#ifdef ENGINE_M14
+/* Console membership lives beyond the lifetime of the creating process.
+ * One title per console. Each live space can join at most one. */
+typedef struct {unsigned refs,length;uint64_t pages[16];} console36;
+static console36 consoles36[SPACES142],*membership36[SPACES142];
+static void leave_console36(unsigned slot){
+ console36*old=membership36[slot];membership36[slot]=0;
+ if(old&&!--old->refs){
+  for(unsigned i=0;i<16;i++)if(old->pages[i])page_free(old->pages[i]);
+  memset(old,0,sizeof(*old));
+ }
+}
+static void new_console36(unsigned slot){
+ for(unsigned i=0;i<SPACES142;i++)if(!consoles36[i].refs){
+  membership36[slot]=consoles36+i;consoles36[i].refs=1;return;
+ }
+}
+#endif
 static void free_space142(unsigned slot){
+#ifdef ENGINE_M14
+ leave_console36(slot);
+#endif
  uint64_t base=META_BASE142(slot),*pt=(void*)(uintptr_t)kernel_entry_pt();spaces142[slot]=0;
  while(metadata_pages142[slot]){unsigned i=--metadata_pages142[slot];uint64_t va=base+(uint64_t)i*4096;pt[((va>>12)&511)]=0;__asm__ volatile("invlpg (%0)"::"r"(va):"memory");page_free(metadata_backing142[slot][i]);metadata_backing142[slot][i]=0;}
 }
@@ -1406,6 +1427,9 @@ static unsigned start_space142(unsigned command,const char*source,const char*roo
  if(command!=W8_PREVIEW)initial_root="C:\\Program Files\\7-Zip";
 #endif
  copy8(input8.windows_root,alias?alias:initial_root,256);
+#ifdef ENGINE_M14
+ if(!request||!(request->flags&W8_DETACHED_PROCESS36))new_console36(slot);
+#endif
  input8.process_id=process_objects142[object].pid;info8.job_id147=input8.process_id;if(request){copy8(input8.startup_command,request->command,1200);copy8(input8.startup_directory,request->directory,256);input8.startup_flags=request->flags;}
 #ifdef ENGINE_M14
  spaces142[slot]->compat_x86=compat_x86;
@@ -2978,6 +3002,7 @@ static int64_t dispatch8(trap_frame*f){
   /* All Windows processes run in the interactive desktop session. */
   const uint32_t interactive_session=1;
 #ifdef ENGINE_M14
+  if(b==W8_PROCESS_CONSOLE36)return e?-87:console_operation36(a,c,d);
   if(b==W8_PROCESS_CLASS36)return e||d>1||c>UINT32_MAX||(!d&&c)?-87:priority_class36(a,(unsigned)c,(unsigned)d);
   if(b==W8_PROCESS_CYCLES36){
    if(!c||d||e)return -87;
