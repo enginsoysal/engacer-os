@@ -2,12 +2,6 @@
   "mozglue.dll": [
     [
       25,
-      2,
-      "deferred",
-      "api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCaptureStackBackTrace"
-    ],
-    [
-      25,
       3,
       "deferred",
       "api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCompareMemory"
@@ -102,12 +96,6 @@
     ],
     [
       13,
-      49,
-      "deferred",
-      "KERNEL32.dll!RtlCaptureStackBackTrace"
-    ],
-    [
-      13,
       64,
       "deferred",
       "KERNEL32.dll!CreateSymbolicLinkW"
@@ -140,18 +128,6 @@
     ],
     [
       1,
-      3,
-      "deferred",
-      "ntdll.dll!NtOpenFile"
-    ],
-    [
-      1,
-      5,
-      "deferred",
-      "ntdll.dll!NtQueryObject"
-    ],
-    [
-      1,
       7,
       "deferred",
       "ntdll.dll!NtReadVirtualMemory"
@@ -173,12 +149,6 @@
       13,
       "deferred",
       "ntdll.dll!RtlAnsiStringToUnicodeString"
-    ],
-    [
-      1,
-      14,
-      "deferred",
-      "ntdll.dll!RtlCaptureStackBackTrace"
     ],
     [
       1,
@@ -224,12 +194,6 @@
     ],
     [
       6,
-      2,
-      "deferred",
-      "KERNEL32.dll!AttachConsole"
-    ],
-    [
-      6,
       10,
       "deferred",
       "KERNEL32.dll!CreateJobObjectW"
@@ -251,12 +215,6 @@
       21,
       "deferred",
       "KERNEL32.dll!EnumSystemLocalesEx"
-    ],
-    [
-      6,
-      30,
-      "deferred",
-      "KERNEL32.dll!GetCurrentPackageFullName"
     ],
     [
       6,
@@ -346,12 +304,6 @@
   "nss3.dll": [
     [
       4,
-      1,
-      "deferred",
-      "KERNEL32.dll!CancelIo"
-    ],
-    [
-      4,
       34,
       "deferred",
       "KERNEL32.dll!GetEnvironmentStrings"
@@ -367,27 +319,9 @@
       85,
       "deferred",
       "KERNEL32.dll!OpenSemaphoreA"
-    ],
-    [
-      4,
-      86,
-      "deferred",
-      "KERNEL32.dll!OutputDebugStringA"
     ]
   ],
   "xul.dll": [
-    [
-      3,
-      4,
-      "deferred",
-      "kernel32.dll!AttachConsole"
-    ],
-    [
-      3,
-      5,
-      "deferred",
-      "kernel32.dll!CancelIo"
-    ],
     [
       3,
       29,
@@ -408,51 +342,9 @@
     ],
     [
       3,
-      66,
-      "deferred",
-      "kernel32.dll!GetCurrentApplicationUserModelId"
-    ],
-    [
-      3,
-      68,
-      "deferred",
-      "kernel32.dll!GetCurrentPackageFullName"
-    ],
-    [
-      3,
-      92,
-      "deferred",
-      "kernel32.dll!GetGeoInfoW"
-    ],
-    [
-      3,
-      110,
-      "deferred",
-      "kernel32.dll!GetOverlappedResultEx"
-    ],
-    [
-      3,
-      121,
-      "deferred",
-      "kernel32.dll!GetSystemCpuSetInformation"
-    ],
-    [
-      3,
       124,
       "deferred",
       "kernel32.dll!GetSystemPowerStatus"
-    ],
-    [
-      3,
-      144,
-      "deferred",
-      "kernel32.dll!GetUserGeoID"
-    ],
-    [
-      3,
-      148,
-      "deferred",
-      "kernel32.dll!GetVolumeInformationW"
     ],
     [
       3,
@@ -462,21 +354,9 @@
     ],
     [
       3,
-      181,
-      "deferred",
-      "kernel32.dll!K32QueryWorkingSet"
-    ],
-    [
-      3,
       201,
       "deferred",
       "kernel32.dll!OpenThread"
-    ],
-    [
-      3,
-      202,
-      "deferred",
-      "kernel32.dll!OutputDebugStringA"
     ],
     [
       3,
@@ -498,33 +378,9 @@
     ],
     [
       3,
-      215,
-      "deferred",
-      "kernel32.dll!QueryProcessCycleTime"
-    ],
-    [
-      3,
-      219,
-      "deferred",
-      "kernel32.dll!ReOpenFile"
-    ],
-    [
-      3,
       222,
       "deferred",
       "kernel32.dll!RegisterApplicationRestart"
-    ],
-    [
-      3,
-      230,
-      "deferred",
-      "kernel32.dll!ReplaceFileA"
-    ],
-    [
-      3,
-      236,
-      "deferred",
-      "kernel32.dll!RtlCaptureStackBackTrace"
     ],
     [
       3,
@@ -537,12 +393,6 @@
       240,
       "deferred",
       "kernel32.dll!SetCommTimeouts"
-    ],
-    [
-      3,
-      254,
-      "deferred",
-      "kernel32.dll!SetPriorityClass"
     ],
     [
       3,
@@ -576,27 +426,9 @@
     ],
     [
       3,
-      297,
-      "deferred",
-      "kernel32.dll!WTSGetActiveConsoleSessionId"
-    ],
-    [
-      3,
       309,
       "deferred",
       "kernel32.dll!WriteProcessMemory"
-    ],
-    [
-      4,
-      2,
-      "deferred",
-      "advapi32.dll!AllocateLocallyUniqueId"
-    ],
-    [
-      4,
-      6,
-      "deferred",
-      "advapi32.dll!ConvertSidToStringSidA"
     ],
     [
       4,
@@ -636,12 +468,6 @@
     ],
     [
       4,
-      40,
-      "deferred",
-      "advapi32.dll!GetTraceLoggerHandle"
-    ],
-    [
-      4,
       44,
       "deferred",
       "advapi32.dll!LogonUserW"
@@ -651,126 +477,6 @@
       54,
       "deferred",
       "advapi32.dll!RegCreateKeyTransactedW"
-    ],
-    [
-      4,
-      62,
-      "deferred",
-      "advapi32.dll!RegNotifyChangeKeyValue"
-    ],
-    [
-      4,
-      66,
-      "deferred",
-      "advapi32.dll!RegRenameKey"
-    ],
-    [
-      4,
-      70,
-      "deferred",
-      "advapi32.dll!RegisterTraceGuidsW"
-    ],
-    [
-      4,
-      80,
-      "deferred",
-      "advapi32.dll!TraceEvent"
-    ],
-    [
-      4,
-      81,
-      "deferred",
-      "advapi32.dll!UnregisterTraceGuids"
-    ],
-    [
-      5,
-      0,
-      "deferred",
-      "ntdll.dll!NtCancelIoFileEx"
-    ],
-    [
-      5,
-      3,
-      "deferred",
-      "ntdll.dll!NtOpenDirectoryObject"
-    ],
-    [
-      5,
-      4,
-      "deferred",
-      "ntdll.dll!NtOpenFile"
-    ],
-    [
-      5,
-      5,
-      "deferred",
-      "ntdll.dll!NtQueryDirectoryObject"
-    ],
-    [
-      5,
-      7,
-      "deferred",
-      "ntdll.dll!NtQueryObject"
-    ],
-    [
-      5,
-      9,
-      "deferred",
-      "ntdll.dll!NtReadFile"
-    ],
-    [
-      5,
-      10,
-      "deferred",
-      "ntdll.dll!NtWriteFile"
-    ],
-    [
-      5,
-      11,
-      "deferred",
-      "ntdll.dll!RtlAddGrowableFunctionTable"
-    ],
-    [
-      6,
-      3,
-      "deferred",
-      "ws2_32.dll!WSASendMsg"
-    ],
-    [
-      6,
-      6,
-      "deferred",
-      "ws2_32.dll!WSCEnumProtocols"
-    ],
-    [
-      6,
-      7,
-      "deferred",
-      "ws2_32.dll!WSCGetProviderInfo"
-    ],
-    [
-      6,
-      8,
-      "deferred",
-      "ws2_32.dll!WSCGetProviderPath"
-    ],
-    [
-      8,
-      1,
-      "deferred",
-      "combase.dll!CoIncrementMTAUsage"
-    ],
-    [
-      8,
-      4,
-      "deferred",
-      "combase.dll!RoGetAgileReference"
-    ],
-    [
-      11,
-      0,
-      "deferred",
-      "dbghelp.dll!SymFromAddr"
     ]
   ]
 }

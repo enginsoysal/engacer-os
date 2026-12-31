@@ -2,16 +2,22 @@
   "xul.dll": {
     "resolved-at-bind": [
       [
-        8,
-        1,
+        3,
+        58,
         "deferred",
-        "combase.dll!CoIncrementMTAUsage"
+        "kernel32.dll!GetCommState"
       ],
       [
-        8,
-        4,
+        3,
+        239,
         "deferred",
-        "combase.dll!RoGetAgileReference"
+        "kernel32.dll!SetCommState"
+      ],
+      [
+        3,
+        240,
+        "deferred",
+        "kernel32.dll!SetCommTimeouts"
       ]
     ]
   }

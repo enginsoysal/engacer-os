@@ -12,7 +12,7 @@ cpu=read('cpu.json')['records']
 ref=read('reference.json')
 root='/Applications/Windows/'+fixture['product']+'/'
 def validate(x,t,cpu):
- need(native['source']=='944efed384113a64687d481b8b51632714d9fa1e' and x['build']==native['build'] and 'M7_DESKTOP_READY build='+x['build'] in t,'source/guest')
+ need(native['source']=='abfed0b95c3bf9d51a31cda949a83da997c38a31' and x['build']==native['build'] and 'M7_DESKTOP_READY build='+x['build'] in t,'source/guest')
  need(x['runtime']==native['runtime'] and x['proof']['source_sha256']==x['proof']['clone_sha256']==read('base.json')['disk']=='527eeca038fd5679d976ab01d1df9263c3cafee0909e344658bfe65cb81cb2b7','guest provenance')
  need(ref['msi']=='6dc28633cbd77cb1d044f339185cd467dda39397e4bcca942bfb0ddb2360c681','supplier MSI')
  files={k[5:]:v['sha256'] for k,v in ref['items'].items() if k.count('/')==1 and (k=='core/firefox.exe' or k.lower().endswith('.dll'))}
@@ -51,14 +51,15 @@ def validate(x,t,cpu):
  module=match.slots['xul.dll']
  need(len(module['imports'])==33 and sum(len(y) for d,y in module['imports'])==1793 and module['size']==181129216,'XUL independent inventory')
  need('Mapped PE image: xul.dll bytes=181129216 source-fnv32=2594005097' in s,'XUL image')
- need(len(table)==6 and sum(len(v) for v in table.values())==125 and len(table['xul.dll'])==64,'complete failure inventory')
+ need(len(table)==6 and sum(len(v) for v in table.values())==75 and len(table['xul.dll'])==23,'complete failure inventory')
  totals=[]
  for name,rows in table.items():
     missing=sum(r[2]=='missing' for r in rows)
     deferred=len(rows)-missing
     if missing or deferred>24:
         totals.append((name,str(sum(len(y) for _,y in match.slots[name]['imports'])),str(missing),str(deferred)))
- need(totals==[('firefox.exe','325','0','36'),('xul.dll','1793','0','64')],'XUL and EXE counts')
+ need(all(r[2]=='deferred' for r in table['xul.dll']) and len(table['xul.dll'])==23,'full XUL rejection list')
+ need(totals==[('firefox.exe','325','0','31')],'XUL and EXE counts')
  need(re.findall(r'Import totals: (\S+) checked=(\d+) missing=(\d+) unavailable-on-call=(\d+)',s)==totals,'worker totals')
  for kind,label in [('missing','Unsupported import: '),('deferred','Unavailable on call: ')]:
     sample=collections.Counter(z for rows in table.values() for z in [r[3].replace('!#','!') for r in rows if r[2]==kind][:24])
@@ -66,14 +67,14 @@ def validate(x,t,cpu):
  need('M8_PROCESS_FAULT' not in t and 'M142_ROOT_EXIT pid=0x0000000000000008 code=0x0000000000000001' in t and 'M8_JOB_FAILED code=0x0000000000000001' in t,'exit')
 
 
- need(hashlib.sha256((w/'prior-matched.json').read_bytes()).hexdigest()=='a3d5be657abf882662efd0d658b79b3b6992c83dc46893963b6bdef0d7605220','prior source')
+ need(hashlib.sha256((w/'prior-matched.json').read_bytes()).hexdigest()=='afda5a8ffab8105f7e9df7e887b3231ea6d0ee6333fa41901bfa91518766058c','prior source')
  previous=read('prior-matched.json')
- expected='CoIncrementMTAUsage RoGetAgileReference'.split()
+ expected='GetCommState SetCommState SetCommTimeouts'.split()
  changes={}
- for module,slots in [('xul.dll',[1,4])]:
+ for module,slots in [('xul.dll',[58,239,240])]:
     rows=previous[module]
     removed=[r for r in rows if r[2]=='deferred' and r[3].split('!')[-1] in expected]
-    need([r[1] for r in removed]==slots and all(r[3].lower().startswith('combase.dll!') for r in removed),'ordinary import delta '+module)
+    need([r[1] for r in removed]==slots and all(r[3].lower().startswith('kernel32.dll!') for r in removed),'ordinary import delta '+module)
     if module=='xul.dll':need(sorted(r[3].split('!')[-1] for r in removed)==sorted(expected),'target import totals')
     previous[module]=[r for r in rows if r not in removed]
     changes[module]={'resolved-at-bind':removed}
@@ -98,7 +99,7 @@ for i in range(52):
  elif i==44:s=s.replace('PE_IMPORT36','PE_BOGUS36',1)
  elif i==45:s=s.replace(' descriptor=0x',' descriptor=0xff',1)
  elif i==46:s=re.sub(r'(PE_IMPORT36 [^\n]*? slot=0x)',r'\g<1>ff',s,count=1)
- elif i==47:y['run']['worker']=y['run']['worker'].replace('Import totals: xul.dll','Changed xul.dll')
+ elif i==47:y['run']['worker']+='Import totals: xul.dll checked=1793 missing=0 unavailable-on-call=25'
  elif i==48:s=s.replace('PE_IMPORT36 pid=0x0000000000000008','PE_IMPORT36 pid=0x0000000000000007',1)
  elif i==49:y['run']['worker']=y['run']['worker'].replace('11002d7e7','11002d7f0')
  elif i==50:y['run']['worker']=y['run']['worker'].replace('ABI GPR arguments:','Changed:')
@@ -108,4 +109,6 @@ for i in range(52):
  except ValueError:continue
  raise ValueError('mutation accepted '+str(i))
 print('Failed isolated start recorded. 35 original PE hashes verified. 52 mutations rejected. No marker for 1117.')
+
+
 

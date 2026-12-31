@@ -1,3 +1,3 @@
-# X36.11 — browser AN
+# X36.11 — browser BK
 
-Independent QEMU development boot 113f840f2bd656430dae803a5efd5962. Two COM changes since AM. Zero missing and 64 deferred XUL slots. 125 deferred across six modules. The original process exits 1 at GetProductInfo. 52 corruptions rejected, no 1117 observed. Replay with python -B qa/verify.py.
+Independent QEMU development boot 56ceb8c0abbb2cc87c94e3ef3133cb23. XUL slots 58, 239 and 240 changed since BJ. The guest lists all 23 deferred XUL names below its truncation threshold. See the retained verifier history and full name checks. 75 slots remain deferred across six modules. The original process exits 1 at GetProductInfo. 52 corruptions rejected and no 1117 observed. Replay with python -B qa/verify.py. This isolated diagnostic does not establish a successful installation.

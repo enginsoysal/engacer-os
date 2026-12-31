@@ -1,5 +1,5 @@
 {
-  "build": "113f840f2bd656430dae803a5efd5962",
+  "build": "56ceb8c0abbb2cc87c94e3ef3133cb23",
   "baseline_iso": "12b61e1050da752d45e7e0b3297f7414a6d7a0bd32098b8b63cab83818ff601e",
   "proof": {
     "source_sha256": "527eeca038fd5679d976ab01d1df9263c3cafee0909e344658bfe65cb81cb2b7",
@@ -8,8 +8,8 @@
     "allocated_bytes": 495386624
   },
   "runtime": {
-    "/System/Windows/runtime8.elf": "f2c9c9f292d27f0d388a8ab9d8b3f5f057f0981d8cb5e1a7625a49538b97f10d",
-    "/System/Windows/Installer/msi.dll": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383",
+    "/System/Windows/runtime8.elf": "b02d343e9c12ce27885c4e0cd8ef5429c0f77fe58b903d42a3ad3c80b5cadf59",
+    "/System/Windows/Installer/msi.dll": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db",
     "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
   },
   "development_record_count": 2,
@@ -187,8 +187,8 @@
         "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
       },
       "/System/Windows/runtime8.elf": {
-        "size": 966788,
-        "sha256": "f2c9c9f292d27f0d388a8ab9d8b3f5f057f0981d8cb5e1a7625a49538b97f10d"
+        "size": 1003652,
+        "sha256": "b02d343e9c12ce27885c4e0cd8ef5429c0f77fe58b903d42a3ad3c80b5cadf59"
       },
       "/System/Windows/Tools/xcopy.exe": {
         "size": 8192,
@@ -199,8 +199,8 @@
         "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
       },
       "/System/Windows/Installer/msi.dll": {
-        "size": 509440,
-        "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+        "size": 509952,
+        "sha256": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db"
       },
       "/System/Windows/Installer/msiexec.exe": {
         "size": 3072,
@@ -727,8 +727,8 @@
         "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
       },
       "/System/Windows/runtime8.elf": {
-        "size": 966788,
-        "sha256": "f2c9c9f292d27f0d388a8ab9d8b3f5f057f0981d8cb5e1a7625a49538b97f10d"
+        "size": 1003652,
+        "sha256": "b02d343e9c12ce27885c4e0cd8ef5429c0f77fe58b903d42a3ad3c80b5cadf59"
       },
       "/System/Windows/Tools/xcopy.exe": {
         "size": 8192,
@@ -739,8 +739,8 @@
         "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
       },
       "/System/Windows/Installer/msi.dll": {
-        "size": 509440,
-        "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+        "size": 509952,
+        "sha256": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db"
       },
       "/System/Windows/Installer/msiexec.exe": {
         "size": 3072,
@@ -1070,12 +1070,12 @@
     }
   },
   "run": {
-    "host_nanoseconds": 85032065200,
+    "host_nanoseconds": 143576154600,
     "boot": 1,
     "start": 10426,
-    "end": 27253,
+    "end": 21153,
     "args": "",
-    "worker": "Mapped PE image: firefox.exe bytes=1089536 source-fnv32=728256047\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/firefox.exe\nMapped PE image: mozglue.dll bytes=815104 source-fnv32=1167197081\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/mozglue.dll\nUnavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCaptureStackBackTrace\nUnavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCompareMemory\nMapped PE image: ntdll.dll bytes=16384 source-fnv32=966855253\nPE source path: /System/Windows/System32/ntdll.dll\nUnavailable on call: ntdll.dll!RtlAllocateHeap\nUnavailable on call: ntdll.dll!RtlDuplicateUnicodeString\nUnavailable on call: ntdll.dll!RtlReAllocateHeap\nMapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/msvcp140.dll\nMapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/vcruntime140.dll\nMapped PE image: kernel32.dll bytes=53248 source-fnv32=1108678087\nPE source path: /System/Windows/System32/kernel32.dll\nUnavailable on call: KERNEL32.dll!RtlUnwind\nMapped PE image: vcruntime140_1.dll bytes=49152 source-fnv32=2512111523\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/vcruntime140_1.dll\nUnavailable on call: KERNEL32.dll!CloseThreadpoolWork\nUnavailable on call: KERNEL32.dll!CompareStringEx\nUnavailable on call: KERNEL32.dll!LCMapStringEx\nUnavailable on call: KERNEL32.dll!CreateEventExW\nUnavailable on call: KERNEL32.dll!GetStringTypeW\nUnavailable on call: KERNEL32.dll!SubmitThreadpoolWork\nUnavailable on call: KERNEL32.dll!CreateThreadpoolWork\nUnavailable on call: KERNEL32.dll!FreeLibraryWhenCallbackReturns\nUnavailable on call: KERNEL32.dll!RtlCaptureStackBackTrace\nUnavailable on call: KERNEL32.dll!CreateSymbolicLinkW\nUnavailable on call: KERNEL32.dll!CopyFile2\nUnavailable on call: KERNEL32.dll!CreateFile2\nUnavailable on call: KERNEL32.dll!CreateWaitableTimerExA\nUnavailable on call: KERNEL32.dll!IsBadReadPtr\nUnavailable on call: ntdll.dll!NtDuplicateObject\nUnavailable on call: ntdll.dll!NtMapViewOfSection\nUnavailable on call: ntdll.dll!NtOpenFile\nUnavailable on call: ntdll.dll!NtQueryObject\nUnavailable on call: ntdll.dll!NtReadVirtualMemory\nUnavailable on call: ntdll.dll!NtUnmapViewOfSection\nUnavailable on call: ntdll.dll!RtlAllocateHeap\nUnavailable on call: ntdll.dll!RtlAnsiStringToUnicodeString\nUnavailable on call: ntdll.dll!RtlCaptureStackBackTrace\nUnavailable on call: ntdll.dll!RtlCompareUnicodeString\nUnavailable on call: ntdll.dll!RtlDuplicateUnicodeString\nUnavailable on call: ntdll.dll!RtlEqualUnicodeString\nUnavailable on call: ntdll.dll!RtlInitAnsiString\nUnavailable on call: ntdll.dll!RtlReAllocateHeap\nUnavailable on call: api-ms-win-core-winrt-string-l1-1-0.dll!WindowsCreateStringReference\nUnavailable on call: KERNEL32.dll!AssignProcessToJobObject\nUnavailable on call: KERNEL32.dll!AttachConsole\nUnavailable on call: KERNEL32.dll!CreateJobObjectW\nUnavailable on call: KERNEL32.dll!CreateRemoteThread\nUnavailable on call: KERNEL32.dll!DeleteProcThreadAttributeList\nUnavailable on call: KERNEL32.dll!EnumSystemLocalesEx\nUnavailable on call: KERNEL32.dll!GetCurrentPackageFullName\nUnavailable on call: KERNEL32.dll!GetProcessHandleCount\nUnavailable on call: KERNEL32.dll!GetProcessHeaps\nImport totals: firefox.exe checked=325 missing=0 unavailable-on-call=36 (up to 24 names per category shown)\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: user32.dll!SetProcessDpiAwarenessContext\nMapped PE image: nss3.dll bytes=3072000 source-fnv32=1215413097\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/nss3.dll\nMapped PE image: wsock32.dll bytes=16384 source-fnv32=36452053\nPE source path: /System/Windows/System32/wsock32.dll\nUnavailable on call: KERNEL32.dll!CancelIo\nUnavailable on call: KERNEL32.dll!GetEnvironmentStrings\nUnavailable on call: KERNEL32.dll!GetFileAttributesExA\nUnavailable on call: KERNEL32.dll!OpenSemaphoreA\nUnavailable on call: KERNEL32.dll!OutputDebugStringA\nMapped PE image: gkcodecs.dll bytes=11108352 source-fnv32=1417213070\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/gkcodecs.dll\nMapped PE image: lgpllibs.dll bytes=159744 source-fnv32=841919163\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/lgpllibs.dll\nMapped PE image: xul.dll bytes=181129216 source-fnv32=2594005097\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/xul.dll\nUnavailable on call: kernel32.dll!AttachConsole\nUnavailable on call: kernel32.dll!CancelIo\nUnavailable on call: kernel32.dll!CreateRemoteThread\nUnavailable on call: kernel32.dll!GetApplicationRestartSettings\nUnavailable on call: kernel32.dll!GetCommState\nUnavailable on call: kernel32.dll!GetCurrentApplicationUserModelId\nUnavailable on call: kernel32.dll!GetCurrentPackageFullName\nUnavailable on call: kernel32.dll!GetGeoInfoW\nUnavailable on call: kernel32.dll!GetOverlappedResultEx\nUnavailable on call: kernel32.dll!GetSystemCpuSetInformation\nUnavailable on call: kernel32.dll!GetSystemPowerStatus\nUnavailable on call: kernel32.dll!GetUserGeoID\nUnavailable on call: kernel32.dll!GetVolumeInformationW\nUnavailable on call: kernel32.dll!K32GetPerformanceInfo\nUnavailable on call: kernel32.dll!K32QueryWorkingSet\nUnavailable on call: kernel32.dll!OpenThread\nUnavailable on call: kernel32.dll!OutputDebugStringA\nUnavailable on call: kernel32.dll!PowerClearRequest\nUnavailable on call: kernel32.dll!PowerCreateRequest\nUnavailable on call: kernel32.dll!PowerSetRequest\nUnavailable on call: kernel32.dll!QueryProcessCycleTime\nUnavailable on call: kernel32.dll!ReOpenFile\nUnavailable on call: kernel32.dll!RegisterApplicationRestart\nUnavailable on call: kernel32.dll!ReplaceFileA\nMapped PE image: rpcrt4.dll bytes=16384 source-fnv32=3299799428\nPE source path: /System/Windows/System32/rpcrt4.dll\nImport totals: xul.dll checked=1793 missing=0 unavailable-on-call=64 (up to 24 names per category shown)\nUnavailable provider export: user32.dll!GetThreadDpiAwarenessContext\nUnavailable provider export: user32.dll!AreDpiAwarenessContextsEqual\nUnavailable provider export: user32.dll!GetSystemMetricsForDpi\nUnavailable provider export: user32.dll!GetDpiForWindow\nUnavailable Win32 API caller=0x000000011002d7e7 main=0x0000000110000000\nABI GPR arguments: 0x000000000000000a 0x0000000000000000 0x0000000000000000 0x0000000000000000\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
+    "worker": "Mapped PE image: firefox.exe bytes=1089536 source-fnv32=728256047\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/firefox.exe\nMapped PE image: mozglue.dll bytes=815104 source-fnv32=1167197081\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/mozglue.dll\nUnavailable on call: api-ms-win-core-rtlsupport-l1-1-0.dll!RtlCompareMemory\nMapped PE image: ntdll.dll bytes=20480 source-fnv32=3284631193\nPE source path: /System/Windows/System32/ntdll.dll\nUnavailable on call: ntdll.dll!RtlAllocateHeap\nUnavailable on call: ntdll.dll!RtlDuplicateUnicodeString\nUnavailable on call: ntdll.dll!RtlReAllocateHeap\nMapped PE image: msvcp140.dll bytes=643072 source-fnv32=1685433850\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/msvcp140.dll\nMapped PE image: vcruntime140.dll bytes=180224 source-fnv32=139412534\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/vcruntime140.dll\nMapped PE image: kernel32.dll bytes=57344 source-fnv32=868261652\nPE source path: /System/Windows/System32/kernel32.dll\nUnavailable on call: KERNEL32.dll!RtlUnwind\nMapped PE image: vcruntime140_1.dll bytes=49152 source-fnv32=2512111523\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/vcruntime140_1.dll\nUnavailable on call: KERNEL32.dll!CloseThreadpoolWork\nUnavailable on call: KERNEL32.dll!CompareStringEx\nUnavailable on call: KERNEL32.dll!LCMapStringEx\nUnavailable on call: KERNEL32.dll!CreateEventExW\nUnavailable on call: KERNEL32.dll!GetStringTypeW\nUnavailable on call: KERNEL32.dll!SubmitThreadpoolWork\nUnavailable on call: KERNEL32.dll!CreateThreadpoolWork\nUnavailable on call: KERNEL32.dll!FreeLibraryWhenCallbackReturns\nUnavailable on call: KERNEL32.dll!CreateSymbolicLinkW\nUnavailable on call: KERNEL32.dll!CopyFile2\nUnavailable on call: KERNEL32.dll!CreateFile2\nUnavailable on call: KERNEL32.dll!CreateWaitableTimerExA\nUnavailable on call: KERNEL32.dll!IsBadReadPtr\nUnavailable on call: ntdll.dll!NtDuplicateObject\nUnavailable on call: ntdll.dll!NtMapViewOfSection\nUnavailable on call: ntdll.dll!NtReadVirtualMemory\nUnavailable on call: ntdll.dll!NtUnmapViewOfSection\nUnavailable on call: ntdll.dll!RtlAllocateHeap\nUnavailable on call: ntdll.dll!RtlAnsiStringToUnicodeString\nUnavailable on call: ntdll.dll!RtlCompareUnicodeString\nUnavailable on call: ntdll.dll!RtlDuplicateUnicodeString\nUnavailable on call: ntdll.dll!RtlEqualUnicodeString\nUnavailable on call: ntdll.dll!RtlInitAnsiString\nUnavailable on call: ntdll.dll!RtlReAllocateHeap\nUnavailable on call: api-ms-win-core-winrt-string-l1-1-0.dll!WindowsCreateStringReference\nUnavailable on call: KERNEL32.dll!AssignProcessToJobObject\nUnavailable on call: KERNEL32.dll!CreateJobObjectW\nUnavailable on call: KERNEL32.dll!CreateRemoteThread\nUnavailable on call: KERNEL32.dll!DeleteProcThreadAttributeList\nUnavailable on call: KERNEL32.dll!EnumSystemLocalesEx\nUnavailable on call: KERNEL32.dll!GetProcessHandleCount\nUnavailable on call: KERNEL32.dll!GetProcessHeaps\nUnavailable on call: KERNEL32.dll!GetProcessMitigationPolicy\nUnavailable on call: KERNEL32.dll!GetProductInfo\nUnavailable on call: KERNEL32.dll!InitializeProcThreadAttributeList\nUnavailable on call: KERNEL32.dll!SetInformationJobObject\nUnavailable on call: KERNEL32.dll!SetProcessMitigationPolicy\nImport totals: firefox.exe checked=325 missing=0 unavailable-on-call=31 (up to 24 names per category shown)\nRunning the Windows executable in a protected process.\n\nUnavailable provider export: user32.dll!SetProcessDpiAwarenessContext\nMapped PE image: nss3.dll bytes=3072000 source-fnv32=1215413097\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/nss3.dll\nMapped PE image: wsock32.dll bytes=16384 source-fnv32=36452053\nPE source path: /System/Windows/System32/wsock32.dll\nMapped PE image: ws2_32.dll bytes=16384 source-fnv32=3028317998\nPE source path: /System/Windows/System32/ws2_32.dll\nUnavailable on call: KERNEL32.dll!GetEnvironmentStrings\nUnavailable on call: KERNEL32.dll!GetFileAttributesExA\nUnavailable on call: KERNEL32.dll!OpenSemaphoreA\nMapped PE image: gkcodecs.dll bytes=11108352 source-fnv32=1417213070\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/gkcodecs.dll\nMapped PE image: lgpllibs.dll bytes=159744 source-fnv32=841919163\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/lgpllibs.dll\nMapped PE image: xul.dll bytes=181129216 source-fnv32=2594005097\nPE source path: /Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/xul.dll\nUnavailable on call: kernel32.dll!CreateRemoteThread\nUnavailable on call: kernel32.dll!GetApplicationRestartSettings\nUnavailable on call: kernel32.dll!GetSystemPowerStatus\nUnavailable on call: kernel32.dll!K32GetPerformanceInfo\nUnavailable on call: kernel32.dll!OpenThread\nUnavailable on call: kernel32.dll!PowerClearRequest\nUnavailable on call: kernel32.dll!PowerCreateRequest\nUnavailable on call: kernel32.dll!PowerSetRequest\nUnavailable on call: kernel32.dll!RegisterApplicationRestart\nUnavailable on call: kernel32.dll!SetProcessShutdownParameters\nUnavailable on call: kernel32.dll!TerminateThread\nUnavailable on call: kernel32.dll!UnregisterApplicationRestart\nUnavailable on call: kernel32.dll!VirtualProtectEx\nUnavailable on call: kernel32.dll!VirtualQueryEx\nUnavailable on call: kernel32.dll!WriteProcessMemory\nUnavailable on call: advapi32.dll!CreatePrivateObjectSecurityEx\nUnavailable on call: advapi32.dll!CredDeleteA\nUnavailable on call: advapi32.dll!CredFree\nUnavailable on call: advapi32.dll!CredReadA\nUnavailable on call: advapi32.dll!CredWriteA\nUnavailable on call: advapi32.dll!DestroyPrivateObjectSecurity\nUnavailable on call: advapi32.dll!LogonUserW\nUnavailable on call: advapi32.dll!RegCreateKeyTransactedW\nMapped PE image: rpcrt4.dll bytes=16384 source-fnv32=3299799428\nPE source path: /System/Windows/System32/rpcrt4.dll\nUnavailable provider export: user32.dll!GetThreadDpiAwarenessContext\nUnavailable provider export: user32.dll!AreDpiAwarenessContextsEqual\nUnavailable provider export: user32.dll!GetSystemMetricsForDpi\nUnavailable provider export: user32.dll!GetDpiForWindow\nUnavailable Win32 API caller=0x000000011002d7e7 main=0x0000000110000000\nABI GPR arguments: 0x000000000000000a 0x0000000000000000 0x0000000000000000 0x0000000000000000\n\nEngacer OS: Required Windows API is unavailable; see the call-site diagnostic.\n",
     "disk": {
       "generation": 215,
       "denied": {},
@@ -1271,8 +1271,8 @@
           "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
         },
         "/System/Windows/runtime8.elf": {
-          "size": 966788,
-          "sha256": "f2c9c9f292d27f0d388a8ab9d8b3f5f057f0981d8cb5e1a7625a49538b97f10d"
+          "size": 1003652,
+          "sha256": "b02d343e9c12ce27885c4e0cd8ef5429c0f77fe58b903d42a3ad3c80b5cadf59"
         },
         "/System/Windows/Tools/xcopy.exe": {
           "size": 8192,
@@ -1283,8 +1283,8 @@
           "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
         },
         "/System/Windows/Installer/msi.dll": {
-          "size": 509440,
-          "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+          "size": 509952,
+          "sha256": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db"
         },
         "/System/Windows/Installer/msiexec.exe": {
           "size": 3072,
@@ -1613,23 +1613,23 @@
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k35390f5453e810b6248028c63e5860ce": {
           "size": 1808,
-          "sha256": "a08421981f0fc51710277194ba0528e4818a2a5abbe4830f7db5c9b662f56cf8"
+          "sha256": "bbf9d46863a5f2abe95479d69ab6c31141f3da6d6520925c9bcf1d5339528161"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kc0ac868c6aea062cf99014a22e2b418c": {
           "size": 1808,
-          "sha256": "617aae4b24678936079bb23cc853df02de8be73b74eb750d52988b0141503c41"
+          "sha256": "b5c1ce786d3e84ce83071fa8c03d0af9314496aa81d34867b47860176ac1d137"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kfbcb5f1439fbdc5290fc576f21f847ef": {
           "size": 1808,
-          "sha256": "6f0b40b555810797259bd1209ee3d934502bed7a700c4957d84c6619bbbf2a26"
+          "sha256": "f58002beeaed2e6ee97cdd111fba6a7941126a777ac8cadb6cf398242d88967f"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc": {
           "size": 1808,
-          "sha256": "ba813b7aba92647dfb52a3b955b33523c520807c4a52014b4c8e3c6452eeb42b"
+          "sha256": "c901e4e1bf03cab38849454745a948f128bd341716c52fea23ab57fa2633db22"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc.6092ae18f910fda50ed7932db555a": {
           "size": 1560,
-          "sha256": "bd66c703d44ac7ddf7547c27e4e56ed546582e34844e408ac74f18792e596571"
+          "sha256": "84c7aaa48e0574ee0937182b9948731e73165ef30f74153471fc59d58fa5bffb"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc.36d82ba86924f4d9c47c0aa1997d1": {
           "size": 1560,
@@ -1637,11 +1637,11 @@
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/AppData/0c137590566279cf9aa0d442a1c7fd09/Local/Application.events": {
           "size": 140,
-          "sha256": "feea74eb7bcb3172a06c247f5f1c938de8458344764c3b65009830e8de1076a8"
+          "sha256": "45bc62d160072a48283b815459b07b7ecbd69b2d51c2d8df78c4c10d609922f5"
         },
         "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/m9a5e8f18576bc3d3ac09f6988015f136": {
           "size": 552,
-          "sha256": "46162bffe47e68626d38e5f9bf576089ed239228ece13bb06f5f238d7e536fe4"
+          "sha256": "c58c7842b14e08ec5ca394cc889390ff809a3fd420d1daaef82a0b00d0892740"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc.bb06d2091c82ca63c2c997b877ba2": {
           "size": 1556,
@@ -1649,7 +1649,7 @@
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k7e34f5e69aace54d91df63e2e1161f93": {
           "size": 1808,
-          "sha256": "d7b18cfc1f4bbe5052474f6e498f535ed3aa97f1218642de1cd3c6f26364122e"
+          "sha256": "6880925f311fcd1e26e88abdac798c3c83247652b9398ea0d41cbb23ac7c515c"
         },
         "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k7e34f5e69aace54d91df63e2e1161f93.422a6018294110b6d703b826f13fc": {
           "size": 1556,
@@ -1660,28 +1660,53 @@
     "frames": [
       {
         "name": "run-qmp-000.png",
-        "raw": "44df61ac7aa5828831ff3f91c387450e492a46d73965aa287bb5ca2c8fc3d823",
-        "sha256": "189fd76f9d7319ab3b3f4c63362df36f2e9bb5640320cd9e6173184fa50e0483"
+        "raw": "17e7adcd5c4d2f2edf4c898a1c71202644c563c287ad1d9eafa689e5f0d49339",
+        "sha256": "3d44aedddb6e19791f599027788aa2fb5fdb7add8ad786b4569d116a49b5cf27"
       },
       {
         "name": "run-qmp-001.png",
-        "raw": "f4afc26d2a79a4ee97f93e8916294a4758707d55d173954e09f0e28c61240f40",
-        "sha256": "43d7023b8d2a24b2eb9748fb0d901a9a2770edac39002791159895395eae3b57"
+        "raw": "bf22e1ead6383194ec8ababa848e9505a834613e36389ec993746f63e71844b3",
+        "sha256": "c108cd1d011fca5397bdd51840414aefe8ae9475d7ce93b834f6067fdae4ec69"
       },
       {
         "name": "run-qmp-002.png",
-        "raw": "5ad42efc72f28e014e174fdf081225ca1ae8b2e1fac5ce0284b4988a20651cb0",
-        "sha256": "fec70d447056ac4c7c9a96a8aecb9b80d61628255150722c56ba2abaae261195"
+        "raw": "fcad74d6331c66b618ec6e3c584c8158b44f319f5c70dbc929b2bf5e289b7495",
+        "sha256": "914680f9cfd92a95203af3a2b13dc33722f6c33daf19f051dfb7e0be6d047daa"
       },
       {
         "name": "run-qmp-003.png",
-        "raw": "4b3b10cbbae9385be8e18e1f162ad13c81fbb2646aa7537eca9a93c36760e079",
-        "sha256": "5ac1d5ce4603126d8909ee895426da5045f18b912381da831c850871e0fd5447"
+        "raw": "aae295e53f48d89b98b8782f5157734d5346984a89da78a36b4d7bfc828a7ab7",
+        "sha256": "3aed4262351cc4d534c7a6eaa3d73b3ac81d55f94e6831ba88a0bbae6d577c78"
       },
       {
         "name": "run-qmp-004.png",
-        "raw": "c487f8d400198130803e7f67d3b7ca25399b56dfdaa0e031c5aabca05285301b",
-        "sha256": "8bc173425d9bc7f957c5d1434f719d64224427f356b9113b1244a97cc18a38ec"
+        "raw": "7cb1acab170cbc9976d6422322a3e486dbe42ec9faab1456a38b84348c4548ed",
+        "sha256": "899f6b794a33bc1525cfcd60846ba7e383da3bf25abca2b7171130e43a15c7fe"
+      },
+      {
+        "name": "run-qmp-005.png",
+        "raw": "aae295e53f48d89b98b8782f5157734d5346984a89da78a36b4d7bfc828a7ab7",
+        "sha256": "3aed4262351cc4d534c7a6eaa3d73b3ac81d55f94e6831ba88a0bbae6d577c78"
+      },
+      {
+        "name": "run-qmp-006.png",
+        "raw": "7cb1acab170cbc9976d6422322a3e486dbe42ec9faab1456a38b84348c4548ed",
+        "sha256": "899f6b794a33bc1525cfcd60846ba7e383da3bf25abca2b7171130e43a15c7fe"
+      },
+      {
+        "name": "run-qmp-007.png",
+        "raw": "aae295e53f48d89b98b8782f5157734d5346984a89da78a36b4d7bfc828a7ab7",
+        "sha256": "3aed4262351cc4d534c7a6eaa3d73b3ac81d55f94e6831ba88a0bbae6d577c78"
+      },
+      {
+        "name": "run-qmp-008.png",
+        "raw": "85e4e051e6cc2b439ed1f159dcb836fd07c704943ca88f270bafd07bc0995bb0",
+        "sha256": "638177fe8911f5cb34d8faa053cc6c63849a330fc20b51ffcd64e281e03dbe15"
+      },
+      {
+        "name": "run-qmp-009.png",
+        "raw": "a84e07d5e6e2e2d966bb5a9dde1611e4f1e8339ce8de519b1f72a81751514048",
+        "sha256": "858454fc4462c50541ec3adcd03f5f89cadcc4bb4c5dff43c2c4843a5e0172db"
       }
     ],
     "app": {
@@ -1906,8 +1931,8 @@
         "sha256": "5c858f2a626e5d014397ab2cb6ec07d2f3098764c74a50ce485facaa9130829b"
       },
       "/System/Windows/runtime8.elf": {
-        "size": 966788,
-        "sha256": "f2c9c9f292d27f0d388a8ab9d8b3f5f057f0981d8cb5e1a7625a49538b97f10d"
+        "size": 1003652,
+        "sha256": "b02d343e9c12ce27885c4e0cd8ef5429c0f77fe58b903d42a3ad3c80b5cadf59"
       },
       "/System/Windows/Tools/xcopy.exe": {
         "size": 8192,
@@ -1918,8 +1943,8 @@
         "sha256": "3eb8c4455e8e9cda075e3c6361e0d945a6166cd4e56cc30abd49c8fc0a1107a8"
       },
       "/System/Windows/Installer/msi.dll": {
-        "size": 509440,
-        "sha256": "57d2d1cc6f8f8072e31ebf5e34c69d47ec58a57fb2711d474e908a45240ce383"
+        "size": 509952,
+        "sha256": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db"
       },
       "/System/Windows/Installer/msiexec.exe": {
         "size": 3072,
@@ -2248,23 +2273,23 @@
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k35390f5453e810b6248028c63e5860ce": {
         "size": 1808,
-        "sha256": "a08421981f0fc51710277194ba0528e4818a2a5abbe4830f7db5c9b662f56cf8"
+        "sha256": "bbf9d46863a5f2abe95479d69ab6c31141f3da6d6520925c9bcf1d5339528161"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kc0ac868c6aea062cf99014a22e2b418c": {
         "size": 1808,
-        "sha256": "617aae4b24678936079bb23cc853df02de8be73b74eb750d52988b0141503c41"
+        "sha256": "b5c1ce786d3e84ce83071fa8c03d0af9314496aa81d34867b47860176ac1d137"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/kfbcb5f1439fbdc5290fc576f21f847ef": {
         "size": 1808,
-        "sha256": "6f0b40b555810797259bd1209ee3d934502bed7a700c4957d84c6619bbbf2a26"
+        "sha256": "f58002beeaed2e6ee97cdd111fba6a7941126a777ac8cadb6cf398242d88967f"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc": {
         "size": 1808,
-        "sha256": "ba813b7aba92647dfb52a3b955b33523c520807c4a52014b4c8e3c6452eeb42b"
+        "sha256": "c901e4e1bf03cab38849454745a948f128bd341716c52fea23ab57fa2633db22"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc.6092ae18f910fda50ed7932db555a": {
         "size": 1560,
-        "sha256": "bd66c703d44ac7ddf7547c27e4e56ed546582e34844e408ac74f18792e596571"
+        "sha256": "84c7aaa48e0574ee0937182b9948731e73165ef30f74153471fc59d58fa5bffb"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc.36d82ba86924f4d9c47c0aa1997d1": {
         "size": 1560,
@@ -2272,11 +2297,11 @@
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/AppData/0c137590566279cf9aa0d442a1c7fd09/Local/Application.events": {
         "size": 140,
-        "sha256": "feea74eb7bcb3172a06c247f5f1c938de8458344764c3b65009830e8de1076a8"
+        "sha256": "45bc62d160072a48283b815459b07b7ecbd69b2d51c2d8df78c4c10d609922f5"
       },
       "/Data/Windows/0c137590566279cf9aa0d442a1c7fd09/Files/m9a5e8f18576bc3d3ac09f6988015f136": {
         "size": 552,
-        "sha256": "46162bffe47e68626d38e5f9bf576089ed239228ece13bb06f5f238d7e536fe4"
+        "sha256": "c58c7842b14e08ec5ca394cc889390ff809a3fd420d1daaef82a0b00d0892740"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k0ce55764a8bbda6025b5e10560b273dc.bb06d2091c82ca63c2c997b877ba2": {
         "size": 1556,
@@ -2284,7 +2309,7 @@
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k7e34f5e69aace54d91df63e2e1161f93": {
         "size": 1808,
-        "sha256": "d7b18cfc1f4bbe5052474f6e498f535ed3aa97f1218642de1cd3c6f26364122e"
+        "sha256": "6880925f311fcd1e26e88abdac798c3c83247652b9398ea0d41cbb23ac7c515c"
       },
       "/Applications/Windows/{5FFC4E34-9C9E-40C2-8E47-3F170C7D93E3}/.Engacer/Registry/0c137590566279cf9aa0d442a1c7fd09/k7e34f5e69aace54d91df63e2e1161f93.422a6018294110b6d703b826f13fc": {
         "size": 1556,
