@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        230,
+        "deferred",
+        "kernel32.dll!ReplaceFileA"
+      ]
+    ]
+  }
+}
