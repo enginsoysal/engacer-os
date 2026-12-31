@@ -1,0 +1,2 @@
+# AMD64 private data descriptors
+Replay with python -B verify.py. Two private absolute inputs have distinct owner/group SIDs and explicit versus inheritable DACL entries. The child is not a container. Validate offsets, ACL, explicit deny and inherited allow with generic rights mapped, and exclusion of a container-only and a non-inheritable entry. Check destruction, bad ACL rejection and no object produced on failure. No access rights are modified.
