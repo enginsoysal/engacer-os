@@ -1,0 +1,2 @@
+# AMD64 working set
+Replay with python -B verify.py. Two private committed allocations are filled and retained through first and second snapshot. Change only page 2 to read-only and compare all 12288 bytes. Free three pages, require them absent in third snapshot and the independent fourth page still present. Count and matching raw entries come from a caller-owned array of 32,768 slots. The test samples the target four pages rather than classifying unrelated entries. The short query and a bad handle must both fail.
