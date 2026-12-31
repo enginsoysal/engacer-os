@@ -84,6 +84,7 @@ typedef struct {
 #define W8_INFO_AFFINITY36 9u
 #define W8_INFO_PROCESSOR36 10u
 #define W8_INFO_VOLUME36 11u
+#define W8_INFO_PERFORMANCE36 13u
 #define W8_INFO_APPX36 12u
 #define W8_BOOTSTRAP_ARGS1412 "EngacerBootstrapMSI"
 #define W8_BOOTSTRAP_RECORD1412 "/.Engacer/BootstrapMsi.bin"

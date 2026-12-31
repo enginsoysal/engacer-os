@@ -597,10 +597,26 @@ static uint64_t *pte8(uint64_t va,unsigned create){
  uint64_t*pd=(void*)(uintptr_t)directory;unsigned at=(unsigned)((va>>21)&511);uint64_t page=pd[at]&UINT64_C(0x000ffffffffff000);
  if(!page&&create){page=allocate8();if(!page)return 0;pd[at]=page|7;}return page?(uint64_t*)(uintptr_t)page+((va>>12)&511):0;
 }
+#ifdef ENGINE_M14
+static uint64_t commit_peak36;
+static uint64_t charged_pages36(page_stats stats){
+ uint64_t charged=stats.current_pages;
+ for(unsigned i=0;i<SPACES142;i++){
+  const private_space142*s=spaces142[i];
+  if(s&&s->commit_pages>s->resident_pages)charged+=s->commit_pages-s->resident_pages;
+ }
+ if(stats.peak_pages>commit_peak36)commit_peak36=stats.peak_pages;
+ if(charged>commit_peak36)commit_peak36=charged;
+ return charged;
+}
+#endif
 static void account_memory1411(int resident,int committed){
  private_space142 *space=spaces142[active_space142];
  space->resident_pages+=resident;
  space->commit_pages+=committed;
+#ifdef ENGINE_M14
+ if(committed>resident)charged_pages36(pages_stats());
+#endif
  if(space->resident_pages>space->peak_resident_pages)
   space->peak_resident_pages=space->resident_pages;
  if(space->commit_pages>space->peak_commit_pages)
@@ -1698,6 +1714,51 @@ static int64_t critical_region1413(thread142 *thread,unsigned leave){
 #include "sync142.inc"
 #ifdef ENGINE_M14
 #include "mapping146.inc"
+#endif
+#ifdef ENGINE_M14
+/* The desktop Windows subsystem has no paging file, pageable kernel pool
+ * or standby cache. Report pages from the managed allocator, including
+ * commitments that have not yet faulted in. Count live kernel grants. */
+typedef struct {
+ uint32_t size,padding;
+ uint64_t commit,limit,peak,physical,available,cache,kernel,paged,nonpaged,page_size;
+ uint32_t handles,processes,threads,end;
+} performance36;
+_Static_assert(sizeof(performance36)==104,"AMD64 PERFORMANCE_INFORMATION");
+static int64_t performance_info36(uint64_t address,uint64_t capacity){
+ if(capacity<sizeof(performance36))return -122;
+ if(!user_access142(address,sizeof(performance36),2))return -998;
+ page_stats stats=pages_stats();
+ performance36 info={.size=sizeof(performance36),.physical=stats.total_pages,
+  .available=stats.total_pages-stats.current_pages,.limit=stats.total_pages,.page_size=4096};
+ info.commit=charged_pages36(stats);info.peak=commit_peak36;
+ uint64_t resident=0;
+ for(unsigned i=0;i<SPACES142;i++){
+  private_space142*s=spaces142[i];
+  if(!s||!process_objects142[s->object].live)continue;
+  info.processes++;resident+=s->resident_pages;
+  for(unsigned j=0;j<THREADS142;j++){
+   thread142*t=s->threads+j;
+   if(t->state&&t->state!=T142_EXITED)info.threads++;
+   if(j&&t->state&&!t->closed)info.handles++;
+  }
+  for(unsigned j=0;j<16;j++)info.handles+=s->thread_duplicates1411[j]!=0;
+  for(unsigned j=0;j<32;j++){
+   info.handles+=!!s->files[j].live+!!s->handles[j].live+!!s->registry_handles[j].live;
+   info.handles+=!!s->profile_tokens36[j].handle+!!s->events24[j];
+   if(pipe_processes147[i])info.handles+=pipe_processes147[i]->caps[j].handle!=0;
+  }
+  for(unsigned j=0;j<64;j++){
+   info.handles+=!!s->sync_handles[j].live;
+   if(mapping_processes146[i])info.handles+=!!mapping_processes146[i]->handles[j].live;
+  }
+ }
+ if(uart36.handle)info.handles++;
+ if(resident>stats.current_pages)return -13;
+ info.nonpaged=stats.current_pages-resident;
+ info.kernel=info.nonpaged+info.paged;
+ return user8(address,&info,sizeof(info),1)?-998:0;
+}
 #endif
 unsigned w8_pending(void){for(unsigned i=0;i<SPACES142;++i)if(foreground_space1411(i))return 1;return 0;}
 unsigned w8_runnable(void){
@@ -3283,6 +3344,7 @@ static int64_t dispatch8(trap_frame*f){
  }
  case W8_SYS_INFO:
 #ifdef ENGINE_M14
+  if(a==W8_INFO_PERFORMANCE36)return d||e?-87:performance_info36(b,c);
   if(a==W8_INFO_APPX36){
    if(c||d||e)return -87;
    return current_manifest36(b);

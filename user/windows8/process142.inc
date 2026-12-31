@@ -69,6 +69,10 @@ typedef struct {
  uint64_t peak_nonpaged_pool,nonpaged_pool,commit,peak_commit,private_usage;
 } process_memory_counters1411;
 _Static_assert(sizeof(process_memory_counters1411)==80,"Win64 process memory counters ABI");
+static int MS f_K32GetPerformanceInfo(void*out,unsigned bytes){
+ int64_t s=(int64_t)sys8(W8_SYS_INFO,W8_INFO_PERFORMANCE36,(uintptr_t)out,bytes,0,0);
+ if(s<0){last8((unsigned)-s);return 0;}return 1;
+}
 static int MS f_K32QueryWorkingSet(HANDLE process,void *out,unsigned bytes){
  int64_t status=(int64_t)sys8(W8_SYS_VMINFO,process,2,(uintptr_t)out,bytes,0);
  if(status<0){last8((unsigned)-status);return 0;}return 1;

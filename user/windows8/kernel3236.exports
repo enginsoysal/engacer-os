@@ -513,3 +513,4 @@ GetCommTimeouts
 SetCommTimeouts
 OpenThread
 TerminateThread
+K32GetPerformanceInfo
