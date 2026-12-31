@@ -502,3 +502,4 @@ GetCurrentApplicationUserModelId
 GetCurrentPackageFullName
 ReplaceFileA
 ReplaceFileW
+OutputDebugStringA

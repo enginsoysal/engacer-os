@@ -1520,8 +1520,23 @@ static HANDLE MS f_FindFirstFileExW(const WCHAR *path,unsigned information,void 
  if(!out||sys8(W8_SYS_ACCESS,(uintptr_t)out,592,2,0,0)){last8(998);return UINT64_MAX;}
  return f_FindFirstFileW(path,out);
 }
-/* There is no Win32 debugger attached to these processes. */
-static void MS f_OutputDebugStringW(const WCHAR *text){(void)text;}
+/* Ask the kernel whether a diagnostics sink is listening before reading
+ * from the caller. The sink uses an independent channel from stdout. */
+static void debug_message36(const void*text,unsigned wide){
+ if(!text||sys8(W8_SYS_OUTPUT,0,0,5,0,0)!=1)return;
+ unsigned saved=f_GetLastError(),more=0;
+ const unsigned char*p=text;
+ for(;;){
+  unsigned n=0;
+  while(n<128&&(wide?((const WCHAR*)p)[n/2]:p[n]))n+=wide?2:1;
+  int end=n<128||!(wide?((const WCHAR*)p)[n/2]:p[n]);
+  if((int64_t)sys8(W8_SYS_OUTPUT,(uintptr_t)p,n,wide?7:6,more,end)!=(int64_t)n||end)break;
+  more=1;p+=n;
+ }
+ last8(saved);
+}
+static void MS f_OutputDebugStringW(const WCHAR *text){debug_message36(text,1);}
+static void MS f_OutputDebugStringA(const char *text){debug_message36(text,0);}
 #endif
 static int MS f_FindNextFileW(HANDLE handle,void*out){
  if(!out){last8(87);return 0;}lock_enter142(&find_lock143);int slot=find_slot143(handle);if(slot<0||finds8[slot].stream){lock_leave142(&find_lock143);last8(6);return 0;}int found=next_find8(finds8+slot,out);lock_leave142(&find_lock143);if(!found)last8(18);return found>0;
@@ -3655,7 +3670,7 @@ static const api8 api8_table[]={
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),
 #ifdef ENGINE_M14
  API8(IsProcessInJob,1),API8(QueryInformationJobObject,1),API8(IsWow64Process,1),API8(IsWow64Process2,1),
- API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),API8(AreFileApisANSI,1),
+ API8(FindFirstFileExW,1),API8(OutputDebugStringW,1),API8(OutputDebugStringA,1),API8(AreFileApisANSI,1),
  API8(InitializeConditionVariable,1),API8(WakeConditionVariable,1),API8(WakeAllConditionVariable,1),
  API8(SleepConditionVariableCS,1),API8(SleepConditionVariableSRW,1),
  API8(GetActiveProcessorGroupCount,1),API8(GetCurrentProcessorNumberEx,1),
