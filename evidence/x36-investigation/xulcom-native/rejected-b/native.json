@@ -1,0 +1,49 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "abfed0b95c3bf9d51a31cda949a83da997c38a31",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/xulrenamecheck-native/.gitattributes",
+    "evidence/x36-investigation/xulrenamecheck-native/README.md",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/README.md",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/SHA256SUMS",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/base.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/base.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/boot1.log",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/callsite.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/callsite.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/control.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/cpu.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/delta.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/fixtures.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/llvmcheck.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/match.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/matched.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/native.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/observation.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/pin.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/prepare.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/prior-matched.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/prior.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/prior.log",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/reference.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/repeat.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/slots.json",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/slots.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/summarize.py",
+    "evidence/x36-investigation/xulrenamecheck-native/qa/verify.py"
+  ],
+  "build": "56ceb8c0abbb2cc87c94e3ef3133cb23",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "b02d343e9c12ce27885c4e0cd8ef5429c0f77fe58b903d42a3ad3c80b5cadf59",
+    "/System/Windows/Installer/msi.dll": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "ce29807235f97ca62475dd3ca10c1403f5d92f30e6d0ac99963509aaefe08374",
+    "INIT.BIN": "842e7b55785584c8b522c3bda6832d5e478af840f991f6029469a21551dc8128",
+    "KERNEL.ELF": "008f4e03a25798a876cc4dac5cad582caf479030f8c987a2c5dfd2800159289f",
+    "kernel.map": "e481d3845127c142454a97dbdd450d197aefe30ef2fd77d67cfb1df059d7a4ef"
+  },
+  "esp_trimmed": "fedbf171ded124f4ff4386d2f227977bed67664230de3e71786b73bb6d3d32d2",
+  "build_confirmation": "Development ESP b'56ceb8c0abbb2cc87c94e3ef3133cb23' 10240 1da99962f474c834fda59e88eed6d4a803d133eb057dfc384daf4b8bb8be7d00"
+}

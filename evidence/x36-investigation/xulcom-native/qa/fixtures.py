@@ -13,7 +13,7 @@ def build(tmp,exe,seed):
     lib=tmp/'imports.lib'
     obj=tmp/'peer.obj'
     tool=w.name=='vri32'
-    names='GetModuleHandleA QueryPerformanceCounter QueryPerformanceFrequency GetExitCodeProcess@8 ExitProcess@4 GetCurrentProcessId@0 WriteFile@20 ReadFile@20 CreateFileW@28 CloseHandle@4 GetLastError@0 SetLastError@4 GetCurrentThreadId@0 LoadLibraryA@4 GetProcAddress@8 FreeLibrary@4 CreateThread@24 GetExitCodeThread@8 WaitForSingleObject@8 CreateFileA@28 AreFileApisANSI@0 GetACP@0 GetOEMCP@0 GetModuleFileNameW@12 GetModuleFileNameA@12 SetFileApisToOEM@0 GetStdHandle@4 GetTickCount@0 SetEvent@4 ResetEvent@4 Sleep@4'.split()
+    names='GetCommState SetCommState GetCommTimeouts SetCommTimeouts GetModuleHandleA QueryPerformanceCounter QueryPerformanceFrequency GetExitCodeProcess@8 ExitProcess@4 GetCurrentProcessId@0 WriteFile@20 ReadFile@20 CreateFileW@28 CloseHandle@4 GetLastError@0 SetLastError@4 GetCurrentThreadId@0 LoadLibraryA@4 GetProcAddress@8 FreeLibrary@4 CreateThread@24 GetExitCodeThread@8 WaitForSingleObject@8 CreateFileA@28 AreFileApisANSI@0 GetACP@0 GetOEMCP@0 GetModuleFileNameW@12 GetModuleFileNameA@12 SetFileApisToOEM@0 GetStdHandle@4 GetTickCount@0 SetEvent@4 ResetEvent@4 Sleep@4'.split()
     if not tool:names=[n.split('@')[0] for n in names]
     defs.write_text('LIBRARY KERNEL32.dll\nEXPORTS\n'+'\n'.join(names)+'\n')
     run('llvm-dlltool','--kill-at','-m','i386' if tool else 'i386:x86-64','-d',defs,'-l',lib)
@@ -56,10 +56,10 @@ END
 """,encoding="utf-8")
         extra=[tmp/'version.res']
         run('llvm-rc','/c','65001','/fo',extra[0],rc)
-    libs=[('COMBASE', 'CoIncrementMTAUsage CoDecrementMTAUsage CoGetApartmentType RoGetAgileReference'), ('OLE32', 'CoCreateInstance CoInitializeEx CoUninitialize')]
+    libs=[]
     for i,(library,symbols) in enumerate(libs):
         f=tmp/f'ct{i}.def'
-        f.write_text('LIBRARY '+('api-ms-win-' if not library.isupper() else '')+library+'.dll\nEXPORTS\n'+'\n'.join(symbols.split())+'\n')
+        f.write_text('LIBRARY api-ms-win-'+library+'.dll\nEXPORTS\n'+'\n'.join(symbols.split())+'\n')
         libpath=f.with_suffix('.lib')
         run('llvm-dlltool','-m','i386:x86-64','-d',f,'-l',libpath)
         extra.append(libpath)
@@ -87,8 +87,8 @@ def package(tmp,name,seed,seven):
     for n in names36:
         raw=subprocess.check_output(['llvm-readobj','--coff-imports','--coff-exports','--file-headers',tmp/n],cwd=tmp,text=True)
         (w/(n+'.txt')).write_text(raw.replace(str(tmp),'TMP'))
-        assert 'Name: COMBASE.dll' in raw if n.endswith('.exe') else True
-    assert all('Symbol: '+sym+' ' in info for sym in ['CoIncrementMTAUsage', 'CoDecrementMTAUsage', 'CoGetApartmentType', 'RoGetAgileReference', 'CoCreateInstance', 'CoInitializeEx', 'CoUninitialize'])
+        assert 'Name: KERNEL32.dll' in raw if n.endswith('.exe') else True
+    assert all('Symbol: '+sym+' ' in info for sym in [])
     (w/'headers.log').write_text(info.replace(str(tmp),'TMP'))
     import re
     assert re.search(r'Name: COMCTL32\.dll[^}]*Symbol:\s+\(17\)',info)

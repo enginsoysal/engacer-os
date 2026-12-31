@@ -21,8 +21,8 @@ ImageOptionalHeader {
   Magic: 0x20B
   MajorLinkerVersion: 14
   MinorLinkerVersion: 0
-  SizeOfCode: 3072
-  SizeOfInitializedData: 2048
+  SizeOfCode: 1536
+  SizeOfInitializedData: 1536
   SizeOfUninitializedData: 0
   AddressOfEntryPoint: 0x1000
   BaseOfCode: 0x1000
@@ -52,8 +52,8 @@ ImageOptionalHeader {
   DataDirectory {
     ExportTableRVA: 0x0
     ExportTableSize: 0x0
-    ImportTableRVA: 0x20D4
-    ImportTableSize: 0x64
+    ImportTableRVA: 0x213C
+    ImportTableSize: 0x3C
     ResourceTableRVA: 0x4000
     ResourceTableSize: 0x1B8
     ExceptionTableRVA: 0x0
@@ -74,8 +74,8 @@ ImageOptionalHeader {
     LoadConfigTableSize: 0x0
     BoundImportRVA: 0x0
     BoundImportSize: 0x0
-    IATRVA: 0x21D0
-    IATSize: 0x98
+    IATRVA: 0x21E8
+    IATSize: 0x70
     DelayImportDescriptorRVA: 0x0
     DelayImportDescriptorSize: 0x0
     CLRRuntimeHeaderRVA: 0x0
@@ -105,36 +105,23 @@ DOSHeader {
 }
 Import {
   Name: KERNEL32.dll
-  ImportLookupTableRVA: 0x2138
-  ImportAddressTableRVA: 0x21D0
+  ImportLookupTableRVA: 0x2178
+  ImportAddressTableRVA: 0x21E8
   Symbol: CloseHandle (0)
   Symbol: CreateFileW (0)
-  Symbol: CreateThread (0)
   Symbol: ExitProcess (0)
-  Symbol: GetCurrentThreadId (0)
-  Symbol: WaitForSingleObject (0)
+  Symbol: GetCommState (0)
+  Symbol: GetCommTimeouts (0)
+  Symbol: GetLastError (0)
+  Symbol: GetTickCount (0)
+  Symbol: ReadFile (0)
+  Symbol: SetCommState (0)
+  Symbol: SetCommTimeouts (0)
   Symbol: WriteFile (0)
 }
 Import {
   Name: COMCTL32.dll
-  ImportLookupTableRVA: 0x2178
-  ImportAddressTableRVA: 0x2210
-  Symbol:  (17)
-}
-Import {
-  Name: COMBASE.dll
-  ImportLookupTableRVA: 0x2188
-  ImportAddressTableRVA: 0x2220
-  Symbol: CoDecrementMTAUsage (0)
-  Symbol: CoGetApartmentType (0)
-  Symbol: CoIncrementMTAUsage (0)
-  Symbol: RoGetAgileReference (0)
-}
-Import {
-  Name: OLE32.dll
-  ImportLookupTableRVA: 0x21B0
+  ImportLookupTableRVA: 0x21D8
   ImportAddressTableRVA: 0x2248
-  Symbol: CoCreateInstance (0)
-  Symbol: CoInitializeEx (0)
-  Symbol: CoUninitialize (0)
+  Symbol:  (17)
 }

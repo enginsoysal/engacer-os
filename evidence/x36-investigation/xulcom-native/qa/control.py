@@ -201,7 +201,51 @@ for boot in (1,):
         from exports_check import scan,checked
         data["controls"]=scan(b)
         filters.extend(checked(data["controls"]))
-    vm=ui.guest(work/tag,disk,media='installed',ready='M7_DESKTOP_READY',ram=512,extra=['-cpu','max,x2apic=off,rdrand=on','-d','cpu','-dfilter',','.join(hex(t)+'+1' for t in filters),'-D',str(trace)])
+    import socket,threading
+    server=socket.socket()
+    server.bind(('127.0.0.1',0))
+    server.listen(1)
+    server.settimeout(180)
+    port=server.getsockname()[1]
+    uart=data['uart']=dict(device='isa-serial,index=1,iobase=0x2f8,irq=3,chardev=qacom')
+    ready=threading.Event()
+    def uart_io():
+        with server:
+            conn,_=server.accept()
+            with conn:
+                import select
+                conn.settimeout(180)
+                pre=b''
+                while not ready.is_set():
+                    if select.select([conn],[],[],0.1)[0]:
+                        data=conn.recv(1024)
+                        if not data:return
+                        pre+=data
+                uart['before']=dict(size=len(pre),sha256=hashlib.sha256(pre).hexdigest())
+                uart['start_ns']=time.perf_counter_ns()
+                buf=b''
+                while len(buf)<12:
+                    part=conn.recv(12-len(buf))
+                    if not part:break
+                    buf+=part
+                    uart['out']=buf.hex()
+                if buf==challenge[:12]:
+                    uart['complete_ns']=time.perf_counter_ns()
+                    conn.sendall(challenge[39:51])
+                    uart['sent_ns']=time.perf_counter_ns()
+                    uart['in']=challenge[39:51].hex()
+                    try:
+                        tail=conn.recv(1)
+                        uart['termination']='close' if not tail else 'extra'
+                    except ConnectionResetError:
+                        tail=b''
+                        uart['termination']='reset'
+                    uart['closed_ns']=time.perf_counter_ns()
+                    if tail:uart['out']+=tail.hex()
+                    else:uart['eof']=True
+    io=threading.Thread(target=uart_io,daemon=True)
+    io.start()
+    vm=ui.guest(work/tag,disk,media='installed',ready='M7_DESKTOP_READY',ram=512,extra=['-chardev',f'socket,id=qacom,host=127.0.0.1,port={port},server=off','-device',uart['device'],'-cpu','max,x2apic=off,rdrand=on','-d','cpu','-dfilter',','.join(hex(t)+'+1' for t in filters),'-D',str(trace)])
     ui.s.normal_boot(vm)
     default=vm.wait
     vm.wait=lambda tag,*rest,**kw: default(tag,*rest,**kw) if rest or kw else default(tag,0,600)
@@ -215,6 +259,7 @@ for boot in (1,):
             for cpu in data['cpus']:
                 cpu['apic']=g.qmp('qom-get',{'path':cpu['qom-path'],'property':'apic-id'})
             print('Topology',data['cpus'],flush=True)
+            ready.set()
             p=ui.Pointer(g)
 
             c=desktop.c
@@ -230,6 +275,7 @@ for boot in (1,):
                 shot(g,out,'failure')
                 raise
     finally:
+        io.join(2)
         if vm.serial.exists():(out/(tag+'.log')).write_bytes(vm.log().encode())
         data[tag+'-end']=inspect()
         h.save(out/'observation.json',data)

@@ -1,0 +1,4 @@
+# AMD64 COM2
+Replay with python -B verify.py. A second emulated ISA UART is connected to a Python listener bound only to the loopback address. Wait for the caller challenge and send a different reply. DCB, timeouts, exclusive access, complete byte arrays, empty read delay and stale handle tested in QEMU only.
+The identical MSI was repeated on the same ESP after the first receiver mistook firmware terminal output for an application packet. The host now drains the second serial port until desktop readiness and records a pre-test count and SHA-256. Following this, exactly twelve bytes must arrive before replying. Any trailing data rejects the run.## Rejected observation
+Run python -B rejected.py. Both messages match but timestamps coincide and receiver did not record explicit termination when the peer reset the connection. More precise timing and a termination check required.

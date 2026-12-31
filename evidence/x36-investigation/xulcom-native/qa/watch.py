@@ -9,7 +9,7 @@ wait=time.monotonic()+3600
 while 'Development ESP' not in build.read_text():
  if 'Traceback' in build.read_text() or time.monotonic()>wait:raise ValueError(build.read_text()[-500:])
  time.sleep(5)
-source='944efed384113a64687d481b8b51632714d9fa1e'
+source='abfed0b95c3bf9d51a31cda949a83da997c38a31'
 status=subprocess.check_output(['git','diff','--name-only',source],text=True).splitlines()+subprocess.check_output(['git','ls-files','--others','--exclude-standard'],text=True).splitlines()
 print('changed from source',status)
 assert all(f.startswith('tests/') or f.startswith('docs/') or f.startswith('evidence/') for f in status)
