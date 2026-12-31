@@ -1,0 +1,12 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        181,
+        "deferred",
+        "kernel32.dll!K32QueryWorkingSet"
+      ]
+    ]
+  }
+}
