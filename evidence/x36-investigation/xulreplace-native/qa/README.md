@@ -1,0 +1,3 @@
+# AMD64 file replacement
+Replay with python -B verify.py. Two new QA documents per case. Set creation and write stamps on each independently. Reject an open destination and an absent replacement before proceeding. Recheck all bytes and timestamps after refusals. Each ANSI and UTF16 variant is then called both with and without a backup. Require original creation time, replacement write time, removal of replacement path, correct optional backup and actual V6 bytes through a second QEMU process. This tests completed operations and persistence, not power loss during a replacement.
+This is the byte-identical MSI retest. Run python -B verify.py for replay. The previous host fixture failed to link before QEMU.
