@@ -1,0 +1,22 @@
+{
+  "firefox.exe": {
+    "resolved-at-bind": [
+      [
+        6,
+        2,
+        "deferred",
+        "KERNEL32.dll!AttachConsole"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        4,
+        "deferred",
+        "kernel32.dll!AttachConsole"
+      ]
+    ]
+  }
+}
