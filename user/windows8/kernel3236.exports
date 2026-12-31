@@ -514,3 +514,5 @@ SetCommTimeouts
 OpenThread
 TerminateThread
 K32GetPerformanceInfo
+VirtualQueryEx
+VirtualProtectEx

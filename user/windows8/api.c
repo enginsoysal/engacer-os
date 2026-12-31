@@ -3747,7 +3747,7 @@ static const api8 api8_table[]={
  API8(GetActiveProcessorGroupCount,1),API8(GetCurrentProcessorNumberEx,1),
  API8(GetThreadIdealProcessorEx,1),API8(SetThreadIdealProcessorEx,1),API8(GetNumaProcessorNodeEx,1),
  API8(CoWaitForMultipleHandles,9),API8(CoRegisterInitializeSpy,9),API8(CoRevokeInitializeSpy,9),API8(CoCreateGuid,9),API8(CoGetObjectContext,9),API8(CoGetContextToken,9),API8(CoGetMarshalSizeMax,9),API8(CoMarshalInterface,9),API8(CoUnmarshalInterface,9),API8(CoReleaseMarshalData,9),API8(CoCreateFreeThreadedMarshaler,9),
- API8(VirtualAllocExNuma,1),API8(K32GetPerformanceInfo,1),API8(K32QueryWorkingSet,1),API8(K32GetProcessMemoryInfo,1),
+ API8(VirtualQueryEx,1),API8(VirtualProtectEx,1),API8(VirtualAllocExNuma,1),API8(K32GetPerformanceInfo,1),API8(K32QueryWorkingSet,1),API8(K32GetProcessMemoryInfo,1),
  API8(GetLogicalProcessorInformationEx,1),API8(GetThreadGroupAffinity,1),API8(GetProcessGroupAffinity,1),
  API8(RaiseFailFastException,1),API8(DebugBreak,1),API8(CreateSemaphoreExW,1),API8(CreateSemaphoreA,1),API8(CreateMutexExW,1),API8(CreateFileMappingA,1),API8(CancelIoEx,1),API8(CancelSynchronousIo,1),
  API8(RtlInstallFunctionTableCallback,1),API8(RtlDeleteFunctionTable,1),

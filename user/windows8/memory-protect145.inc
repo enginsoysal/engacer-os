@@ -183,3 +183,18 @@ static int MS f_VirtualProtect(void*pointer,size_t size,unsigned protection,unsi
  lock_leave142(&virtual_lock145);if(!matched)result=pe8_protect145(first,bytes,permissions,(uint64_t)(uintptr_t)old);
  if(result<0){last8((unsigned)-result);return 0;}return 1;
 }
+
+#ifdef ENGINE_M14
+/* The existing VM operations act on this address space. Resolve a real
+ * grant before using them. Other processes are explicitly unsupported. */
+static size_t MS f_VirtualQueryEx(HANDLE process,const void*addr,void*info,size_t bytes){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,W8_PROCESS_QUERY_SELF36,0,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return f_VirtualQuery(addr,info,bytes);
+}
+static int MS f_VirtualProtectEx(HANDLE process,void*addr,size_t bytes,unsigned protection,unsigned*old){
+ int64_t status=(int64_t)sys8(W8_SYS_PROCESSES148,process,18,0,0,0);
+ if(status<0){last8((unsigned)-status);return 0;}
+ return f_VirtualProtect(addr,bytes,protection,old);
+}
+#endif
