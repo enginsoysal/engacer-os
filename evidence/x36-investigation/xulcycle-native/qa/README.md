@@ -1,0 +1,2 @@
+# AMD64 process cycle time
+Replay with python -B verify.py. Two distinct threads each run two million dependent steps. The parent waits on the worker. Compare both data results and require rising totals across each CPU loop without loss after worker exit and handle release. No claim about exact frequency or SMP attribution. Counter mutations substitute impossible samples for variable pairs of DWORDs.
