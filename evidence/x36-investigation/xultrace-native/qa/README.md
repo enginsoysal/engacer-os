@@ -1,0 +1,2 @@
+# AMD64 classic trace registration on the opt-in profile
+Replay with python -B verify.py. Register a variable control and event GUID and require an enable callback with matching GUID and context. Verify that session handle matches the WNODE context and differs from the registration handle. Independently reconstruct the 84-byte inline event and the 363-byte flattened three-field event. Header pid/tid values differ from the actual actor in the serial framing. Reject invalid size and stale handles. No claim about Windows file collectors or a non-diagnostic build.
