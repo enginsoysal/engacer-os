@@ -1,0 +1,30 @@
+{
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        40,
+        "deferred",
+        "advapi32.dll!GetTraceLoggerHandle"
+      ],
+      [
+        4,
+        70,
+        "deferred",
+        "advapi32.dll!RegisterTraceGuidsW"
+      ],
+      [
+        4,
+        80,
+        "deferred",
+        "advapi32.dll!TraceEvent"
+      ],
+      [
+        4,
+        81,
+        "deferred",
+        "advapi32.dll!UnregisterTraceGuids"
+      ]
+    ]
+  }
+}
