@@ -2616,6 +2616,7 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_VMINFO:{
   uint64_t values[4]={virtual_pages141,count8,lazy_faults141,OWN8};
 #ifdef ENGINE_M14
+  if(b==2&&!e)return working_set36(a,c,d);
   if(b==1&&!c&&!d&&!e){
    uint64_t total=(uint64_t)VIRTUAL141_PAGES*4096;
    uint64_t used=virtual_pages141*4096;

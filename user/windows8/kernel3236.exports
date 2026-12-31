@@ -503,3 +503,4 @@ GetCurrentPackageFullName
 ReplaceFileA
 ReplaceFileW
 OutputDebugStringA
+K32QueryWorkingSet

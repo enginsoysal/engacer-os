@@ -1,4 +1,63 @@
 /* Only query the current private address space. Never expose physical addresses. */
+#ifdef ENGINE_M14
+/* Walk only the calling AMD64 process. A missing page table covers the
+ * rest of that two MiB region. Never put physical frame numbers in PSAPI. */
+static int64_t resident_list36(uint64_t output,uint64_t capacity){
+ uint64_t count=0,block[128];unsigned used=0;
+ for(unsigned range=0;range<2;range++){
+  uint64_t base=range?W8_BASE:W8_FIXED_PE_BASE1412;
+  uint64_t limit=range?W8_LIMIT:W8_FIXED_PE_LIMIT1412;
+  while(base<limit){
+   uint64_t end=(base|UINT64_C(0x1fffff))+1;if(end>limit)end=limit;
+   const uint64_t *p=pte8(base,0);
+   if(!p){base=end;continue;}
+   for(;base<end;base+=4096,p++){
+    if((*p&5)!=5)continue;
+    if(output){
+     if(count>=capacity)return -24;
+     unsigned protection=(*p&NX)?((*p&2)?4:1):((*p&2)?6:3);
+     block[used++]=base|protection;
+     if(used==128){
+      if(user8(output,block,sizeof(block),1))return -998;
+      output+=sizeof(block);used=0;
+     }
+    }
+    count++;
+   }
+  }
+ }
+ if(used&&user8(output,block,used*8,1))return -998;
+ return (int64_t)count;
+}
+static int64_t working_set36(uint64_t handle,uint64_t output,uint64_t bytes){
+ int64_t error=process_self_access1411(handle,0x410);if(error)return error;
+ if(spaces142[active_space142]->compat_x86)return -50;
+ if(bytes<8)return -24;
+ if(!user_access142(output,8,2))return -998;
+ /* Fault in just the needed output pages before the snapshot. Including a
+  * newly resident buffer page can itself grow the answer by another word. */
+ uint64_t touched=0;
+ for(;;){
+  uint64_t count=(uint64_t)resident_list36(0,0),need=(count+1)*8;
+  if(need>bytes)return user8(output,&count,8,1)?-998:-24;
+  if(!user_access142(output,need,2))return -998;
+  uint64_t end=(output+need+4095)&~UINT64_C(4095);
+  if(touched==end){
+   int64_t written=resident_list36(output+8,count);
+   if(written<0)return written;
+   if((uint64_t)written!=count)return -24;
+   return user8(output,&count,8,1)?-998:0;
+  }
+  for(uint64_t at=touched?touched:output&~UINT64_C(4095);at<end;at+=4096){
+   uint64_t *p=pte8(at,0);
+   if(!p)return -998;
+   if(!(*p&1)&&commit141(at,1,0))return -8;
+  }
+  touched=end;
+ }
+}
+
+#endif
 static unsigned vm_page_protection1411(uint64_t address){
  const uint64_t *entry=pte8(address,0);
  if(!entry||!(*entry&(1|RESERVED141)))return 0;
