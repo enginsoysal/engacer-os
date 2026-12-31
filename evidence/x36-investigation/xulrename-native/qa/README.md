@@ -1,0 +1,2 @@
+# AMD64 registry rename
+Replay with python -B verify.py. Two QEMU boots on a disposable disk. Own application HKCU only. Read-only and collision failures followed by successful rename by subkey and by handle. Open key and leaf continue to read data, and the final nested values plus a sibling sharing the original prefix remain available after reboot. Two shorter binary payloads are tagged residual by the reused V6 recorder.
