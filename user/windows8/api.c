@@ -77,6 +77,10 @@ static unsigned thread_error_modes1411[16];
 static lock142 tls_lock142;
 static void last8(unsigned e){error8=e;*(volatile uint32_t*)(uintptr_t)(teb142()+0x68)=e;}
 #ifdef ENGINE_M14
+#ifdef ENGINE_M14
+static int serial_handle36(HANDLE h){return h>>48==0x434du;}
+static int serial_control36(HANDLE,unsigned,void*);
+#endif
 #include "pipe147.inc"
 #endif
 static unsigned MS f_lstrlenA(const char*text){return text?win_units36(text,1,UINT32_MAX):0;}
@@ -1143,6 +1147,9 @@ static w8_file_request143 file_request36(unsigned access,unsigned share,unsigned
 #ifdef ENGINE_M14
 #include "ntio36.inc"
 #endif
+#ifdef ENGINE_M14
+#include "serial36.inc"
+#endif
 static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,void*security,unsigned creation,unsigned flags,HANDLE template){
  unsigned inherit=0;
  if(template){last8(50);return UINT64_MAX;}
@@ -1159,6 +1166,12 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
  }
  if(access&~0xe00701a0u||share&~7u){last8(87);return UINT64_MAX;}
 #ifdef ENGINE_M14
+ if(serial_name36(name)){
+  if(creation!=3||share){last8(87);return UINT64_MAX;}
+  if(inherit||(flags&~0x80u)||(access&~0xc0000000u)){last8(50);return UINT64_MAX;}
+  int64_t result=(int64_t)sys8(W8_SYS_UART36,0,((access>>31)&1u)|((access>>29)&2u),0,0,0);
+  if(result<0){last8((unsigned)-result);return UINT64_MAX;}return (HANDLE)result;
+ }
  unsigned usb_access=((access>>31)&1u)|((access>>29)&2u);
  int64_t usb=pe8_usb_open1413(name,usb_access,creation,flags,inherit);
  if(usb){last8(usb<0?(unsigned)-usb:0);return usb<0?UINT64_MAX:(HANDLE)usb;}
@@ -1191,6 +1204,7 @@ static HANDLE MS f_CreateFileW(const WCHAR*name,unsigned access,unsigned share,v
 }
 static int MS f_ReadFile(HANDLE h,void*out,unsigned size,unsigned*got,void*overlapped){
 #ifdef ENGINE_M14
+ if(serial_handle36(h))return serial_transfer36(h,out,size,got,overlapped,0);
  if(overlapped)return file_overlapped1411(h,out,size,got,overlapped,0);
 #endif
  if(got)*got=0;if(!got||overlapped){last8(87);return 0;}
@@ -1203,6 +1217,7 @@ static int MS f_ReadFile(HANDLE h,void*out,unsigned size,unsigned*got,void*overl
 }
 static int MS f_WriteFile(HANDLE h,const void*in,unsigned size,unsigned*written,void*overlapped){
 #ifdef ENGINE_M14
+ if(serial_handle36(h))return serial_transfer36(h,(void*)in,size,written,overlapped,1);
  if(overlapped)return file_overlapped1411(h,(void *)in,size,written,overlapped,1);
 #endif
  if(written)*written=0;if(!written||overlapped){last8(87);return 0;}
@@ -3703,6 +3718,7 @@ static const api8 api8_table[]={
  API8(PathIsRelativeW,20),API8(StrRChrW,20),
  API8(GetDiskFreeSpaceA,1),API8(GetDiskFreeSpaceExA,1),
 #ifdef ENGINE_M14
+ API8(GetCommState,1),API8(SetCommState,1),API8(GetCommTimeouts,1),API8(SetCommTimeouts,1),
  API8(AttachConsole,1),
 #endif
  API8(GetConsoleTitleW,1),API8(SetConsoleTitleW,1),API8(FreeConsole,1),API8(AllocConsole,1),

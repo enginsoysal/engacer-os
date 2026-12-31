@@ -507,3 +507,7 @@ K32QueryWorkingSet
 QueryProcessCycleTime
 SetPriorityClass
 AttachConsole
+GetCommState
+SetCommState
+GetCommTimeouts
+SetCommTimeouts

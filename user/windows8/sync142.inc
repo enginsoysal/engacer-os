@@ -175,6 +175,7 @@ static int iocp_close1411(HANDLE);
 #endif
 static int MS f_CloseHandle(HANDLE handle){
 #ifdef ENGINE_M14
+ if(serial_handle36(handle))return serial_control36(handle,1,0);
  if((handle>>48)==0x4b54u)return tx_close36(handle);
  if((handle>>48)==0x4f44u)return directory_close36(handle);
  if(usb_file_handle1413(handle)){

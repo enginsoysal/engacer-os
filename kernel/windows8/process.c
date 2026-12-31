@@ -426,8 +426,12 @@ static void new_console36(unsigned slot){
  }
 }
 #endif
+#ifdef ENGINE_M14
+static void release_uart36(unsigned slot);
+#endif
 static void free_space142(unsigned slot){
 #ifdef ENGINE_M14
+ release_uart36(slot);
  leave_console36(slot);
 #endif
  uint64_t base=META_BASE142(slot),*pt=(void*)(uintptr_t)kernel_entry_pt();spaces142[slot]=0;
@@ -1023,6 +1027,7 @@ static int64_t usb_nodes36(uint64_t token,uint64_t output,uint64_t bytes,unsigne
  return count&&user8(output,list,count*sizeof(*list),1)?-998:(int64_t)count;
 }
 
+#include "uart36.inc"
 static unsigned usb_vendor_claimed1413(uint64_t token){
  for(unsigned i=0;i<SPACES142;++i){
   const private_space142 *other=spaces142[i];
@@ -2508,6 +2513,10 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_RAWINPUT1413:
     if(!device_installation_current1413())return -5;
     return a<=W8_RAW_INFO1413?raw_input1413(a,b,c,d,e):raw_report1413(a,b,c,d,e);
+ case W8_SYS_UART36:
+  if(e||a>8)return -87;
+  if(!device_installation_current1413())return -5;
+  return uart_operation36((unsigned)a,b,c,d);
  case W8_SYS_USB_INTERFACE1413:
   if(e)return -87;
   if(!device_installation_current1413())return -5;
