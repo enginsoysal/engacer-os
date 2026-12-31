@@ -440,6 +440,41 @@ static unsigned no_extent(uint64_t pages,const v6_volume*v){
  return V6_FULL;
 }
 #ifdef ENGINE_M14
+/* Publish a list of new immutable records together or publish none.
+ * Write to unused pages and verify every payload before switching banks. */
+unsigned v6_insert_records36(v6_volume*v,const v6_insert36*head){
+ if(!v->mounted||v->readonly)return V6_RO;
+ if(!head)return V6_INVALID;
+ copy(v->pending,v->entries,TABLE_BYTES);
+ unsigned total=0,index=0;
+ for(const v6_insert36*r=head;r;r=r->next){
+  if(!r->data||!r->bytes||r->bytes>V6_PAGE||!valid_path(r->path)||!parent_exists(v,r->path))return V6_INVALID;
+  if(find(v->pending,r->path)>=0)return V6_EXISTS;
+  if(mutation_guard148&&mutation_guard148(v,r->path,0))return V6_ACCESS;
+  while(index<V6_ENTRIES&&v->pending[index].kind)index++;
+  if(index==V6_ENTRIES)return V6_FULL;
+  v6_entry*e=&v->pending[index++];
+  copy(e->path,r->path,256);e->kind=1;e->size=r->bytes;e->crc=crc(r->data,r->bytes);
+  total++;
+ }
+ uint64_t first=allocate(v,total);if(!first)return no_extent(total,v);
+ unsigned used=0;
+ for(unsigned i=0;i<index;i++)
+  if(!v->entries[i].kind&&v->pending[i].kind)v->pending[i].first=first+used++;
+ if(used!=total||validate(v,v->pending))return V6_INVALID;
+ uint64_t page=first;
+ for(const v6_insert36*r=head;r;r=r->next){
+  zero(v->page,V6_PAGE);copy(v->page,r->data,r->bytes);
+  if(v->write(v->context,page++,v->page,V6_PAGE)){v->readonly=1;return V6_IO;}
+ }
+ if(v->flush(v->context)){v->readonly=1;return V6_IO;}
+ page=first;
+ for(const v6_insert36*r=head;r;r=r->next)
+  if(v->read(v->context,page++,v->page,V6_PAGE)||crc(v->page,r->bytes)!=crc(r->data,r->bytes)){
+   v->readonly=1;return V6_IO;
+  }
+ return commit(v);
+}
 /* Atomic rekey of single-page records. The transform produces a new path
  * and record, or an empty path to leave that entry untouched. Re-run it
  * against the unchanged source catalog after preflight. */

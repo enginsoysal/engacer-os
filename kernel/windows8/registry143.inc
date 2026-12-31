@@ -177,7 +177,14 @@ static unsigned registry_close143(uint64_t handle){if(registry_hkcu143(handle))r
  cap->live=0;
  if(!--registry_objects143[object]->refs){registry_free143((uint64_t)(uintptr_t)registry_objects143[object]);registry_objects143[object]=0;}return 0;
 }
-static void registry_release143(void){for(unsigned i=0;i<32;++i){registry_cap143*cap=spaces142[active_space142]->registry_handles+i;if(cap->live){uint64_t handle=W8_REGISTRY_TAG143|((uint64_t)cap->generation<<5)|i;(void)registry_close143(handle);}}}
+#ifdef ENGINE_M14
+static void registry_abort_all36(void);
+#endif
+static void registry_release143(void){
+#ifdef ENGINE_M14
+ registry_abort_all36();
+#endif
+for(unsigned i=0;i<32;++i){registry_cap143*cap=spaces142[active_space142]->registry_handles+i;if(cap->live){uint64_t handle=W8_REGISTRY_TAG143|((uint64_t)cap->generation<<5)|i;(void)registry_close143(handle);}}}
 static unsigned registry_full_key143(uint64_t root,uint64_t name,unsigned access,unsigned create,char*display,char*canonical){
  if(access&~0xf003fu)return 50;display[0]=0;
  if(!registry_hkcu143(root)){int slot=registry_slot143(root);if(slot<0)return 6;registry_cap143*cap=spaces142[active_space142]->registry_handles+slot;registry_object143*object=registry_objects143[cap->object];if(object->deleted)return 1018;
@@ -355,12 +362,15 @@ static unsigned registry_profile_value1411(unsigned operation,const w8_registry_
 }
 #endif
 #ifdef ENGINE_M14
+#include "registry-transaction36.inc"
 #include "registry-rename36.inc"
 #endif
 static int64_t registry_request1410(uint64_t operation,w8_registry_request143 request,w8_registry_result143 *native_result){
  w8_registry_result143 result={0};
 #ifdef ENGINE_M14
  registry_machine147=0;
+ if(operation==15||operation==16||operation==17||(request.root>>48)==0x5452u)
+  return -(int64_t)registry_transaction36(operation,&request);
  unsigned flags=request.access&0x300u;
  if(flags==0x300u)return -87;
  request.access&=~0x300u;

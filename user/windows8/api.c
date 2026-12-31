@@ -3085,6 +3085,9 @@ static int MS legacy_RegQueryValueExW(HANDLE h,const WCHAR*name,unsigned*reserve
 }
 static int MS legacy_RegCloseKey(HANDLE h){if(h<0x4000||h>=0x4010||!registry_handles8[h-0x4000].live)return 6;memset(registry_handles8+(h-0x4000),0,sizeof(reg_handle8));return 0;}
 
+#ifdef ENGINE_M14
+static int MS f_RegCreateKeyTransactedW(HANDLE,const WCHAR*,unsigned,WCHAR*,unsigned,unsigned,void*,HANDLE*,unsigned*,HANDLE,void*);
+#endif
 #include "registry143.inc"
 #ifdef ENGINE_M14
 static int MS f_RegNotifyChangeKeyValue(HANDLE key,int tree,unsigned filter,HANDLE event,int async){
@@ -3854,6 +3857,7 @@ static const api8 api8_table[]={
  API8(GetDC,4),API8(ReleaseDC,4),API8(InvalidateRect,4),API8(ValidateRect,4),API8(GetUpdateRect,4),API8(UpdateWindow,4),API8(BeginPaint,4),API8(EndPaint,4),API8(GetSysColor,4),API8(GetSysColorBrush,4),API8(FillRect,4),API8(SetTextColor,8),API8(SetBkColor,8),API8(SetBkMode,8),API8(GetTextExtentPoint32W,8),API8(TextOutW,8),
  API8(CharUpperW,4),API8(CharPrevExA,4),API8(LookupPrivilegeValueW,5),API8(OpenProcessToken,5),API8(AdjustTokenPrivileges,5),API8(GetFileSecurityW,5),API8(SetFileSecurityW,5),API8(SystemFunction036,5),API8(RegOpenKeyExW,5),API8(RegOpenKeyExA,5),API8(RegGetValueW,5),API8(RegQueryValueExW,5),API8(RegQueryValueExA,5),API8(RegCloseKey,5),API8(RegCreateKeyExW,5),API8(RegSetValueExW,5),API8(RegDeleteValueW,5),
 #ifdef ENGINE_M14
+ API8(RegCreateKeyTransactedW,5),
  API8(RegRenameKey,5),
 #endif
  API8(RegDeleteKeyW,5),API8(RegEnumValueW,5),API8(RegEnumKeyW,5),API8(RegEnumKeyExW,5),API8(RegQueryInfoKeyW,5),API8(RegFlushKey,5)

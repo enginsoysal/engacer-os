@@ -69,6 +69,13 @@ unsigned v6_mkdir(v6_volume*,const char*);
 /* Paths in order: destination, source, optional backup. The auxiliary
  * records follow the same order. Data and records share a catalog commit. */
 typedef unsigned (*v6_transform36)(void*,const v6_entry*,char*,void*);
+typedef struct v6_insert36 {
+ const struct v6_insert36 *next;
+ char path[256];
+ const void*data;
+ unsigned bytes;
+} v6_insert36;
+unsigned v6_insert_records36(v6_volume*,const v6_insert36*);
 unsigned v6_rewrite_records36(v6_volume*,v6_transform36,void*,void*);
 unsigned v6_replace36(v6_volume*,const char*const*,const char*const*,const void*,const void*,unsigned);
 #endif
