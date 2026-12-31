@@ -511,3 +511,5 @@ GetCommState
 SetCommState
 GetCommTimeouts
 SetCommTimeouts
+OpenThread
+TerminateThread

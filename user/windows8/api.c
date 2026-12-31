@@ -1862,15 +1862,24 @@ void driver_worker_join1413(HANDLE worker){
 #endif
 static NORETURN void MS f__endthreadex(unsigned code){f_ExitThread(code);}
 #ifdef ENGINE_M14
+static HANDLE MS f_OpenThread(unsigned access,int inherit,unsigned id){
+ if(inherit){last8(50);return 0;}
+ int64_t h=(int64_t)sys8(W8_SYS_THREAD_ID,id,4,access,0,0);
+ if(h<0){last8((unsigned)-h);return 0;}return (HANDLE)h;
+}
+static int MS f_TerminateThread(HANDLE h,unsigned code){
+ int64_t result=(int64_t)sys8(W8_SYS_THREAD_ID,h,5,code,0,0);
+ if(result<0){last8((unsigned)-result);return 0;}return 1;
+}
 static unsigned MS f_GetProcessIdOfThread(HANDLE thread){
  int64_t value=(int64_t)sys8(W8_SYS_THREAD_ID,thread,3,0,0,0);
  if(value<0){last8((unsigned)-value);return 0;}
  return (unsigned)value;
 }
 #endif
-static unsigned MS f_GetThreadId(HANDLE h){int64_t id=(int64_t)sys8(W8_SYS_THREAD_ID,h,0,0,0,0);if(id<0){last8(6);return 0;}return (unsigned)id;}
+static unsigned MS f_GetThreadId(HANDLE h){int64_t id=(int64_t)sys8(W8_SYS_THREAD_ID,h,0,0,0,0);if(id<0){last8(id==-5?5:6);return 0;}return (unsigned)id;}
 static uint64_t MS f__beginthreadex(void*security,unsigned stack,uint64_t entry,void*arg,unsigned flags,unsigned*id){return f_CreateThread(security,stack,entry,arg,flags,id);}
-static int MS f_GetExitCodeThread(HANDLE h,unsigned*code){if(!code){last8(87);return 0;}int64_t state=(int64_t)sys8(W8_SYS_THREAD_STATUS,h,(uint64_t)(uintptr_t)code,0,0,0);if(state<0){last8(6);return 0;}if(state==259)*code=259;return 1;}
+static int MS f_GetExitCodeThread(HANDLE h,unsigned*code){if(!code){last8(87);return 0;}int64_t state=(int64_t)sys8(W8_SYS_THREAD_STATUS,h,(uint64_t)(uintptr_t)code,0,0,0);if(state<0){last8(state==-5?5:6);return 0;}if(state==259)*code=259;return 1;}
 static int MS f_SetThreadStackGuarantee(unsigned *size){
  int64_t status=(int64_t)sys8(W8_SYS_STACK_GUARANTEE1411,(uint64_t)(uintptr_t)size,0,0,0,0);
  if(status<0){last8((unsigned)-status);return 0;}
@@ -3758,7 +3767,7 @@ static const api8 api8_table[]={
  API8(GetVolumeInformationW,1),API8(GetCurrentApplicationUserModelId,1),API8(GetCurrentPackageFullName,1),API8(GetUserGeoID,1),API8(GetGeoInfoW,1),API8(GetSystemCpuSetInformation,1),API8(WTSGetActiveConsoleSessionId,1),
  API8(K32GetProcessImageFileNameW,1),API8(GetFinalPathNameByHandleW,1),
  API8(GetFileInformationByHandleEx,1),API8(SetFileInformationByHandle,1),
- API8(GetProcessIdOfThread,1),API8(GetDynamicTimeZoneInformation,1),API8(GetTimeZoneInformationForYear,1),API8(GetNumberFormatEx,1),API8(GetCurrencyFormatEx,1),API8(GetDateFormatA,1),API8(GetDateFormatEx,1),API8(GetTimeFormatA,1),API8(GetTimeFormatEx,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),
+ API8(OpenThread,1),API8(TerminateThread,1),API8(GetProcessIdOfThread,1),API8(GetDynamicTimeZoneInformation,1),API8(GetTimeZoneInformationForYear,1),API8(GetNumberFormatEx,1),API8(GetCurrencyFormatEx,1),API8(GetDateFormatA,1),API8(GetDateFormatEx,1),API8(GetTimeFormatA,1),API8(GetTimeFormatEx,1),API8(CompareStringOrdinal,1),API8(RegSetKeyValueW,5),API8(RegDeleteKeyValueW,5),API8(RegDeleteTreeW,5),API8(GetNamedPipeServerProcessId,1),
  API8(HeapLock,1),API8(HeapUnlock,1),API8(HeapCreate,1),API8(HeapDestroy,1),API8(HeapReAlloc,1),API8(HeapValidate,1),API8(HeapSetInformation,1),API8(HeapQueryInformation,1),
  API8(SetErrorMode,1),API8(GetErrorMode,1),
  API8(SetThreadErrorMode,1),API8(GetThreadErrorMode,1),

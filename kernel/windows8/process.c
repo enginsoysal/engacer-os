@@ -133,6 +133,7 @@ typedef struct {
  char service_name1411[256];
  w8_service_status1411 service_status1411;
  unsigned service_stop_requested1411,service_stop_pending1411,background_service1411;
+ uint32_t thread_access36[16];
  uint64_t thread_duplicates1411[16];
  uint32_t thread_duplicate_targets1411[16],thread_duplicate_serial1411;
 #endif
@@ -280,11 +281,13 @@ static unsigned exe_volume_guard148(v6_volume*volume,const char*path,const v6_en
 #define input8 (spaces142[active_space142]->input)
 
 static uint64_t thread_token142(unsigned i){return UINT64_C(0x40000000)|((uint64_t)threads142[i].generation<<8)|i;}
-static int thread_slot142(uint64_t token){
+static int thread_access_slot36(uint64_t token,unsigned need){
  if((token&UINT64_C(0xffff000000000000))==W8_THREAD_DUP_TAG1411){
   const private_space142 *space=spaces142[active_space142];
   unsigned cap=token&15;
   if(space->thread_duplicates1411[cap]!=token)return -1;
+  unsigned granted=space->thread_access36[cap];
+  if(need&&!(granted&need))return -5;
   unsigned target=space->thread_duplicate_targets1411[cap],i=target&255;
   return i<THREADS142&&threads142[i].state&&thread_token142(i)==target?(int)i:-1;
  }
@@ -292,6 +295,22 @@ static int thread_slot142(uint64_t token){
  return i<THREADS142&&threads142[i].state&&!threads142[i].closed&&threads142[i].generation==((token&UINT64_C(0x3fffffff))>>8)&&(token&UINT64_C(0xffffffffc0000000))==UINT64_C(0x40000000)?(int)i:-1;
 }
 #ifdef ENGINE_M14
+/* Existing unrestricted thread handles retain their behavior. A grant
+ * opened by ID must be explicitly understood by each consumer. */
+static int thread_slot142(uint64_t token){return thread_access_slot36(token,0x80000000u);}
+static int64_t open_local_thread36(uint64_t id,uint64_t access){
+ if(access&~UINT64_C(0x100843))return -50;
+ unsigned n=(unsigned)id&255;
+ if(n>=THREADS142||!threads142[n].state||thread_token142(n)!=id)return -87;
+ private_space142*s=spaces142[active_space142];
+ unsigned i=0;while(i<16&&s->thread_duplicates1411[i])i++;
+ if(i==16||s->thread_duplicate_serial1411==UINT32_MAX)return -8;
+ uint64_t h=W8_THREAD_DUP_TAG1411|((uint64_t)++s->thread_duplicate_serial1411<<4)|i;
+ s->thread_duplicate_targets1411[i]=(uint32_t)id;
+ s->thread_access36[i]=(unsigned)access;
+ s->thread_duplicates1411[i]=h;
+ return (int64_t)h;
+}
 static int enqueue_kernel_apc1413(thread142 *thread,kernel_apc1413 apc){
  if(thread->kernel_apc_count==KERNEL_APCS1413)return -1816;
  thread->kernel_apcs[thread->kernel_apc_count++]=apc;
@@ -2946,6 +2965,25 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_PROCESS_CLOSE:return close_process_handle142(a);
  case W8_SYS_PROCESS_ID:{if(a==UINT64_MAX)return input8.process_id;int h=process_handle_slot142(a);if(h<0||spaces142[active_space142]->handles[h].kind!=1)return -1;return spaces142[active_space142]->handles[h].access&0x1400u?(int64_t)process_objects142[spaces142[active_space142]->handles[h].object].pid:-5;}
  case W8_SYS_THREAD_ID:{
+  if(b==4&&!d&&!e)return open_local_thread36(a,c);
+  if(b==5&&!d&&!e&&c<=UINT32_MAX){
+   int t=thread_access_slot36(a,1);
+   if(t<0)return t==-5?-5:-6;
+   if(!t||(unsigned)t==current142)return -50;
+   thread142*victim=threads142+t;
+   if(victim->state==T142_EXITED)return -5;
+   if((victim->state!=T142_SLEEP&&victim->state!=T142_SUSPENDED&&victim->state!=T142_READY)||
+      victim->driver_spin_count1413||victim->driver_fast_mutex_depth1413||
+      victim->kernel_apc_count||victim->exiting)return -50;
+   registry_thread_exit36((unsigned)t);
+   ui_thread_release144(active_space142,(unsigned)t);
+   victim->state=T142_EXITED;victim->exit_time=now8();victim->code=(unsigned)c;
+   ++spaces142[active_space142]->wait_epoch;
+   for(unsigned i=0;i<THREADS142;i++)if(threads142[i].state==T142_PARK){
+    threads142[i].state=T142_READY;threads142[i].frame.rax=0;
+   }
+   refresh_sync_waits142();return 0;
+  }
   if(b==3&&!c&&!d&&!e){
    int h=process_handle_slot142(a);
    if(h>=0){
@@ -2954,17 +2992,19 @@ static int64_t dispatch8(trap_frame*f){
     if(!(cap->access&0x0840u))return -5;
     return (int64_t)process_objects142[cap->object].pid;
    }
-   if(a!=UINT64_MAX-1&&thread_slot142(a)<0)return -6;
+   if(a!=UINT64_MAX-1){int n=thread_access_slot36(a,0x840);if(n<0)return n==-5?-5:-6;}
    return (int64_t)input8.process_id;
   }
   if(b==1&&!c&&!d&&!e){
-   int target=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
+   int target=a==UINT64_MAX-1?(int)current142:thread_access_slot36(a,0);
    if(target<0)return -6;
    private_space142 *space=spaces142[active_space142];
    unsigned i=0;
    while(i<16&&space->thread_duplicates1411[i])++i;
    if(i==16||space->thread_duplicate_serial1411==UINT32_MAX)return -8;
    uint64_t handle=W8_THREAD_DUP_TAG1411|((uint64_t)++space->thread_duplicate_serial1411<<4)|i;
+   space->thread_access36[i]=(a&UINT64_C(0xffff000000000000))==W8_THREAD_DUP_TAG1411?
+    space->thread_access36[a&15]:UINT32_MAX;
    space->thread_duplicates1411[i]=handle;
    space->thread_duplicate_targets1411[i]=(uint32_t)thread_token142((unsigned)target);
    return (int64_t)handle;
@@ -2976,7 +3016,7 @@ static int64_t dispatch8(trap_frame*f){
   }
   if(b||c||d||e)return -87;
   if(a==UINT64_MAX-1)return (int64_t)thread_token142(current142);
-  int h=process_handle_slot142(a);if(h>=0){process_handle142*cap=spaces142[active_space142]->handles+h;return cap->kind==2?(int64_t)process_objects142[cap->object].primary_id:-1;}int t=thread_slot142(a);return t<0?-1:(int64_t)thread_token142((unsigned)t);
+  int h=process_handle_slot142(a);if(h>=0){process_handle142*cap=spaces142[active_space142]->handles+h;return cap->kind==2?(int64_t)process_objects142[cap->object].primary_id:-1;}int t=thread_access_slot36(a,0x840);return t<0?(t==-5?-5:-6):(int64_t)thread_token142((unsigned)t);
  }
  case W8_SYS_PROCESS_TERMINATE:return terminate_process142(a,(unsigned)b);
  case W8_SYS_SECURITY148:{
@@ -3100,8 +3140,8 @@ static int64_t dispatch8(trap_frame*f){
   }
   if(b==14){
    if(d||e)return -87;
-   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
-   if(slot<0)return -6;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_access_slot36(a,0x840);
+   if(slot<0)return slot==-5?-5:-6;
    uint64_t cycles=threads142[slot].scheduled_cycles;
    if(slot==(int)current142)cycles+=thread_cycles1411()-thread_enter_cycles1411;
    return user8(c,&cycles,sizeof(cycles),1)?-998:0;
@@ -3109,8 +3149,8 @@ static int64_t dispatch8(trap_frame*f){
   if(b==12)return c||d||e||f->cs!=0x1b?-87:restore_context1411(f,a,0);
   if(b==11){
    if(d||e)return -87;
-   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
-   if(slot<0)return -6;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_access_slot36(a,0x840);
+   if(slot<0)return slot==-5?-5:-6;
    const thread142 *thread=threads142+slot;
    uint64_t times[4]={thread->created_time,thread->exit_time,0,
                       thread->scheduled_ticks*UINT64_C(100000)};
@@ -3119,8 +3159,8 @@ static int64_t dispatch8(trap_frame*f){
   if(b==10)return d>UINT32_MAX||e>1?-87:signal_and_wait1411(f,a,c,(unsigned)d,(unsigned)e);
   if(b==9){
    if(d>1||e||c>UINT32_MAX||(!d&&c))return -87;
-   int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);
-   if(slot<0)return -6;
+   int slot=a==UINT64_MAX-1?(int)current142:thread_access_slot36(a,d?0x80000000u:0x840);
+   if(slot<0)return slot==-5?-5:-6;
    if(d){
     int priority=(int32_t)c;
     if((priority< -2||priority>2)&&priority!= -15&&priority!=15)return -87;
@@ -3161,7 +3201,7 @@ static int64_t dispatch8(trap_frame*f){
 #endif
    if(threads142[i].state!=T142_EXITED)threads142[i].exit_time=now8();threads142[i].state=T142_EXITED;threads142[i].code=(unsigned)a;}return 0;
  case W8_SYS_THREAD_CLOSE:{
-  int slot=thread_slot142(a);if(slot<0)return -1;
+  int slot=thread_access_slot36(a,0);if(slot<0)return -1;
   if((a&UINT64_C(0xffff000000000000))==W8_THREAD_DUP_TAG1411)
    spaces142[active_space142]->thread_duplicates1411[a&15]=0;
   else threads142[slot].closed=1;
@@ -3170,7 +3210,8 @@ static int64_t dispatch8(trap_frame*f){
  case W8_SYS_THREAD_RESUME:{
   if(c||d||e||b>1)return -87;
   if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return b?-50:resume_process_thread142(a);
-  int slot=thread_slot142(a);
+  int slot=thread_access_slot36(a,2);
+  if(slot==-5)return -5;
   if(slot<0||threads142[slot].state==T142_EXITED)return -6;
   thread142 *t=threads142+slot;
   unsigned prior=t->state==T142_SUSPENDED?1+t->suspend_extra:0;
@@ -3183,7 +3224,7 @@ static int64_t dispatch8(trap_frame*f){
   else if(prior)t->state=T142_READY;
   return prior;
  }
- case W8_SYS_THREAD_STATUS:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return process_status142(a,b,2);int slot=a==UINT64_MAX-1?(int)current142:thread_slot142(a);if(slot<0)return -1;thread142*t=threads142+slot;if(b&&user8(b,&t->code,4,1))return -1;return t->state==T142_EXITED?0:259;}
+ case W8_SYS_THREAD_STATUS:{if((a&W8_HANDLE_TAG_MASK)==W8_PROCESS_TAG)return process_status142(a,b,2);int slot=a==UINT64_MAX-1?(int)current142:thread_access_slot36(a,0x840);if(slot<0)return slot==-5?-5:-6;thread142*t=threads142+slot;if(b&&user8(b,&t->code,4,1))return -1;return t->state==T142_EXITED?0:259;}
  case W8_SYS_THREAD_BEGIN_EXIT:{
   thread142*t=threads142+current142;if(t->exiting)return 0;unsigned live=0;
   for(unsigned i=0;i<THREADS142;++i)if(threads142[i].state&&threads142[i].state!=T142_EXITED&&!threads142[i].exiting)++live;
