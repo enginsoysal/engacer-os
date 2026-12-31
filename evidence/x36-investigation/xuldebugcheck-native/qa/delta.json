@@ -1,0 +1,22 @@
+{
+  "nss3.dll": {
+    "resolved-at-bind": [
+      [
+        4,
+        86,
+        "deferred",
+        "KERNEL32.dll!OutputDebugStringA"
+      ]
+    ]
+  },
+  "xul.dll": {
+    "resolved-at-bind": [
+      [
+        3,
+        202,
+        "deferred",
+        "kernel32.dll!OutputDebugStringA"
+      ]
+    ]
+  }
+}
