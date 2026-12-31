@@ -1,0 +1,49 @@
+{
+  "profile": "distros/engacer-m14-api10.json",
+  "source": "10cbcb00f5687942846d4f1fc8000af77f64832c",
+  "auxiliary_diff": [
+    "evidence/x36-investigation/xulthreadcheck-native/.gitattributes",
+    "evidence/x36-investigation/xulthreadcheck-native/README.md",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/README.md",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/SHA256SUMS",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/base.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/base.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/boot1.log",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/callsite.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/callsite.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/control.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/cpu.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/delta.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/fixtures.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/llvmcheck.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/match.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/matched.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/native.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/observation.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/pin.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/prepare.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/prior-matched.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/prior.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/prior.log",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/reference.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/repeat.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/slots.json",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/slots.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/summarize.py",
+    "evidence/x36-investigation/xulthreadcheck-native/qa/verify.py"
+  ],
+  "build": "497a3c3d8aaa19f954e0d9becb037cca",
+  "runtime": {
+    "/System/Windows/runtime8.elf": "6b326d44cbed674ff5e939601195fc179dd64fd30de32d1bbe2c07640178771c",
+    "/System/Windows/Installer/msi.dll": "676feb438fdb297a8a1fd786ca79b43d590fca0245d6b4a7a8ed62c83545c9db",
+    "/System/Windows/Installer/msiexec.exe": "783c7306a50e0ff345870cd4907c4b3684875821180d1d137c6252300583ce66"
+  },
+  "files": {
+    "BOOTX64.EFI": "0477df715a43246da9980e88cd1355359d6e566e6a898d86e4cad46f9eabfa2a",
+    "INIT.BIN": "3ff8978ad1515de9c39c104e36f7b5e180ef9a681afa1d4e1a8789bb1216156b",
+    "KERNEL.ELF": "72a1e3724f7b9022bd1bd55516c838fa831dab061cde0ee84a2dd300c44687d2",
+    "kernel.map": "63cf5844d2576e576e6e694f247747839b5c2981a40b5ec8622a0ed45e17fc22"
+  },
+  "esp_trimmed": "8e719cc947bd728b49db62df35349f469b2f067c7f552961b277fbe93a2cd40f",
+  "build_confirmation": "Development ESP b'497a3c3d8aaa19f954e0d9becb037cca' 10240 234db25bc9a1db8ea713e5d7b21ad2472bc6290e05027036b52d7348ae330dc0"
+}
